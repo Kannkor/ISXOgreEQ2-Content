@@ -1,0 +1,116 @@
+{
+  "_status": "No camp spot. The tail swipe means everyone but the fighters fights from the front, and goes back behind twelve seconds later; the frontal assault means behind. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Eidolon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The massive dragon prepares a tail swipe rear assault that may be fatal"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_settings_moveinfront",
+          "value": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_settings_movebehind",
+          "value": true
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The massive dragon prepares a frontal assault that may be fatal"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_settings_movebehind",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

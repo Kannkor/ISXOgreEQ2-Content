@@ -1,0 +1,406 @@
+{
+  "_status": "Setup: remember him. Libant Decree on me: target myself while it lasts (up to 5 minutes), as on Lady of the Lute. \"begins to focus his magical attacks closer to him\": everyone but the fighters joust out to the sky spot at once, and everyone comes back after Lysander_JoustReturn seconds (8). \"changes himself back into a vampire!\": position on him - or on \"a vampire bat\" when he is not there (behind, a fighter in front, 3m). \"I see you came prepared...\": 2s later position on him, or failing that on my current target.",
+  "named": [
+    {
+      "name": "Lysander Mistmoore",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Castle Vacrul: Thirst for Power [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Lysander_JoustReturn",
+      "value": "8",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lysander_JoustReturn",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Setup: remember him, to follow him later.",
+      "forEach": {
+        "find": {
+          "name": "Lysander Mistmoore"
+        },
+        "as": "lys",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lysId",
+          "value": "{{seq.lys.id}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Libant Decree on me - target myself until it is gone.",
+      "id": "lys.libant",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 289,
+            "back": 1021
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfAt",
+          "value": "1",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "selfAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfOld",
+          "value": "{{target.id}}"
+        },
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 289,
+                    "back": 1021
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{me}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{target.name}}",
+                        "value": "{{me}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.selfOld}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfOld",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.selfOld}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "forwho": "all",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfOld",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.selfOld}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "selfAt",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Everyone but the fighters joust out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to focus his magical attacks closer to him. Be warned!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -84.790314,
+            -26.382563,
+            -0.413927
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lysBack",
+          "set": "{{global.Lysander_JoustReturn}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "lysBack"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "He changes back into a vampire: position on him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "changes himself back into a vampire!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lysPos",
+          "value": "Lysander Mistmoore"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lysPos",
+          "value": "a vampire bat",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Lysander Mistmoore"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.lysPos}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "{{encounter.lysPos}}",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "{{encounter.lysPos}}",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "2s later, position on him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I see you came prepared... Let's see just how prepared your healers are!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lysPos",
+          "value": "@target"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lysPos",
+          "value": "{{encounter.lysId}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lysId",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.lysId}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "{{encounter.lysPos}}",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "{{encounter.lysPos}}",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

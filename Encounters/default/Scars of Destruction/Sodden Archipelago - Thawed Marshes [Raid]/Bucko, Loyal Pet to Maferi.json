@@ -1,0 +1,423 @@
+{
+  "_status": "Setup camps on the first joust spot. Aftershock Release: cures off on the emote (engaged, quietly); the carrier steps 12,0,12 off its camp spot, sends the all-clear once parked, and comes back when the detriment is gone. Favored mark: the marked player stops tanking (IRC call, three threat options, Subtle Strikes); everyone else drops Subtle Strikes and takes threat again. The tallonite dome: inside 25m of the named while it wears the sphere, camp on the joust spot farthest from it, 15s. Between domes, camp on the repairer add whenever it is more than 10m away, 5s.",
+  "named": [
+    {
+      "name": "Bucko, Loyal Pet to Maferi",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "initialize": {
+    "events": [
+      "Bucko_JoustedAllowCures"
+    ]
+  },
+  "spotTables": {
+    "buckoJoust": [
+      [
+        132.107635,
+        129.294769,
+        152.099838
+      ],
+      [
+        142.009476,
+        131.063339,
+        124.986008
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: allow camp spot, fighters target the add then the named, then camp on the first joust spot.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Shelled Repairer, Loyal Pet to Bucko"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Bucko, Loyal Pet to Maferi"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        132.107635,
+        129.294769,
+        152.099838
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"prepares to purge physical damage.\" while engaged: cures off, quietly.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to purge physical damage."
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "The Aftershock carrier is parked on its offset spot: cures back on, quietly.",
+      "on": "Bucko_JoustedAllowCures",
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": false,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "\"places a favored mark on <name>, so they can be remembered later!\" while engaged: that player can no longer tank - it says so on IRC, stops taking threat position / forced targets / threat, and casts Subtle Strikes. The name is word 17 without its comma.",
+      "on": "text",
+      "match": {
+        "needle": "places a favored mark on"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "textEquals": {
+            "text": "{{chat.name17}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} can't tank anymore"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone else: drop Subtle Strikes and take threat again, quietly - so a mark that moves does not leave the previous holder unable to tank.",
+      "on": "text",
+      "match": {
+        "needle": "places a favored mark on"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{chat.name17}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Aftershock Release on me: step off by 12,0,12 from the camp spot.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 313
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "buckoJousted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "buckoJousted",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "buckoAllowCures",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "by": [
+            12,
+            0,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Parked there with it still on: tell the raid, me included, that cures are safe again. Once per detriment.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "buckoJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "buckoAllowCures",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 313
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "Bucko_JoustedAllowCures"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "buckoAllowCures",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Aftershock Release gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "buckoJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 928,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "buckoJousted",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "The named wears the tallonite sphere and I am inside 25m of it: camp on whichever joust spot is farthest from the named, then 15s before looking again.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "buckoDome"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "Bucko, Loyal Pet to Maferi",
+            "aura": "result_tallonite_sphere"
+          }
+        },
+        {
+          "distance": {
+            "to": "Bucko, Loyal Pet to Maferi",
+            "compare": "<",
+            "value": 25
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "buckoJoust",
+          "pick": "farthest",
+          "from": "Bucko, Loyal Pet to Maferi"
+        },
+        {
+          "do": "timer",
+          "name": "buckoDome",
+          "set": 15000
+        }
+      ]
+    },
+    {
+      "_comment": "Not in the 15s after a dome joust, and the repairer add is more than 10m from me: camp on it (the nearest one), then 5s before chasing again.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "buckoDome"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "buckoToAdds"
+          }
+        },
+        {
+          "distance": {
+            "to": "Shelled Repairer, Loyal Pet to Bucko",
+            "compare": ">",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "id": "Shelled Repairer, Loyal Pet to Bucko"
+        },
+        {
+          "do": "timer",
+          "name": "buckoToAdds",
+          "set": 5000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Bucko, Loyal Pet to Maferi": [
+      {
+        "_comment": "Named killed: drop Subtle Strikes. Every option this fight changed, and the relative spot, are put back to what they were before the pull.",
+        "do": "cancelMaintained",
+        "forwho": "all",
+        "args": [
+          "Subtle Strikes"
+        ]
+      }
+    ]
+  }
+}

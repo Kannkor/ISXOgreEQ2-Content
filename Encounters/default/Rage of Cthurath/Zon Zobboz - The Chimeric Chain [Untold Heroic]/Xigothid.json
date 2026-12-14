@@ -1,0 +1,360 @@
+{
+  "_status": "Three mechanics. (1) Tentacle Lash can only be cured by a mage: everyone but mages has cures off, and the afflicted asks the mages. (2) When Xigothid starts casting Tentacle Lash, autotarget parks on myself and I turn my back to Xigothid, staying turned as it moves, until 1s after the cast ends (7s catch-all). (3) A black hole landing within 5 of where the raid is camped walks every box forward round the 25 joust spots to the first one with no black hole within 5. Each box picks the spot for itself from the same black holes.",
+  "named": [
+    {
+      "name": "Xigothid",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Untold Heroic]",
+  "spotTables": {
+    "xigothidJoust": [
+      [
+        -768.024414,
+        104.211327,
+        599.201172
+      ],
+      [
+        -769.752563,
+        104.390839,
+        608.471375
+      ],
+      [
+        -760.390198,
+        103.669601,
+        607.697693
+      ],
+      [
+        -760.047913,
+        104.498871,
+        617.650024
+      ],
+      [
+        -769.769287,
+        104.507576,
+        617.546509
+      ],
+      [
+        -773.596924,
+        104.62912,
+        626.69043
+      ],
+      [
+        -762.480286,
+        105.107559,
+        629.43811
+      ],
+      [
+        -779.022766,
+        105.096535,
+        635.375366
+      ],
+      [
+        -770.001953,
+        105.103973,
+        641.358276
+      ],
+      [
+        -785.039429,
+        105.107559,
+        647.620789
+      ],
+      [
+        -781.516052,
+        105.107559,
+        658.623535
+      ],
+      [
+        -773.604309,
+        105.107552,
+        651.0495
+      ],
+      [
+        -769.738159,
+        104.469887,
+        661.12384
+      ],
+      [
+        -762.009766,
+        104.469887,
+        652.818542
+      ],
+      [
+        -758.758911,
+        104.469887,
+        663.475403
+      ],
+      [
+        -748.002258,
+        104.469887,
+        658.421265
+      ],
+      [
+        -751.547913,
+        104.822433,
+        648.400085
+      ],
+      [
+        -734.985962,
+        104.053314,
+        649.190857
+      ],
+      [
+        -739.054443,
+        104.701271,
+        642.344543
+      ],
+      [
+        -728.911011,
+        104.193237,
+        638.981323
+      ],
+      [
+        -730.439697,
+        104.346809,
+        628.246399
+      ],
+      [
+        -739.482178,
+        104.706001,
+        631.392944
+      ],
+      [
+        -737.282715,
+        104.452271,
+        619.923889
+      ],
+      [
+        -747.051941,
+        104.46566,
+        623.738708
+      ],
+      [
+        -744.610596,
+        103.669601,
+        612.006348
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot for everyone; replaced at once by joust spot 1.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -757.846069,
+        103.669601,
+        602.529907
+      ]
+    },
+    {
+      "_comment": "The NPC cast monitor must be on, or the face-away never fires.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "_comment": "Only mages can cure Tentacle Lash, so everyone else has the cure cast stack turned off.",
+      "do": "ogreBotUIOption",
+      "forwho": "all+-mage",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "_comment": "Joust index 1: everyone camps on joust spot 1.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "xigothidJoust",
+      "index": 1,
+      "indexVar": "xigothidJoustIdx"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Tentacle Lash cast starts on the named -> back to the named until it ends. Autotarget is parked on me so the bot does not turn toward the named, then face away, re-facing as it moves. Fires once per cast.",
+      "when": [
+        {
+          "namedCasting": {
+            "named": "Xigothid",
+            "abilityId": 3359949986
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "movement",
+          "op": "faceLock",
+          "actor": "Xigothid",
+          "away": true,
+          "seconds": 8
+        },
+        {
+          "_comment": "7s catch-all release, so a missed cast end cannot leave the raid turned away.",
+          "do": "timer",
+          "event": "Xigothid_FaceAwayFromNamed_Completed",
+          "after": "7s",
+          "key": "xigothidFaceAwayDone"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Cast ended: let go 1s later rather than at once, so the turn is not undone while the ability is still landing. This replaces the 7s catch-all.",
+      "on": "castEnded",
+      "match": {
+        "abilityId": 3359949986
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Xigothid_FaceAwayFromNamed_Completed",
+          "after": "1s",
+          "key": "xigothidFaceAwayDone"
+        }
+      ]
+    },
+    {
+      "_comment": "Release: stop facing away, put autotarget back as it was, clear the list and put the named back on it.",
+      "on": "Xigothid_FaceAwayFromNamed_Completed",
+      "do": [
+        {
+          "do": "movement",
+          "op": "faceUnlock"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Xigothid",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "A black hole landed. If one is within 5 of where the raid is camped, walk forward round the joust spots to the first with no black hole within 5. None clear: the camp spot is left alone.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "boss_03_black_hole"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "xigothidJoust",
+          "index": "clear",
+          "indexVar": "xigothidJoustIdx",
+          "avoid": {
+            "find": {
+              "name": "boss_03_black_hole"
+            },
+            "within": 5
+          },
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_black_hole"
+                },
+                "within": 5,
+                "of": "campSpotAnchor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Tentacle Lash on me: ask the mages in my group to cure it; only a mage can, and everyone else has the cure cast stack turned off.",
+      "on": "detAdded",
+      "match": {
+        "main": 212,
+        "back": 212
+      },
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+mage"
+        }
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Xigothid_FaceAwayFromNamed_Completed"
+    ]
+  },
+  "onKilled": {
+    "Xigothid": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all+-mage",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "_comment": "Let go of a face lock a cast in progress still holds.",
+        "do": "movement",
+        "op": "faceUnlock"
+      }
+    ]
+  }
+}

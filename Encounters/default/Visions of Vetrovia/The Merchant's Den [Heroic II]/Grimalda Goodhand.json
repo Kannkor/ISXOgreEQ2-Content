@@ -1,0 +1,144 @@
+{
+  "_status": "Setup: no camp spot of its own; a fighter AutoTargets an armless one at 50%, an armless one, and Grimalda Goodhand; stuns off; interrupts off; no stifles; curse cures on. Every 3s: \"vendor trash\" in my bags is destroyed and \"<me> destroying item vendor trash\" goes to the console. Grimalda killed: stuns and interrupts on, stifles allowed. The fight keeps running while Grimalda is gone mid-fight, until the kill. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Grimalda Goodhand",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "setup": [
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "an armless one",
+      "hp": 50,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "an armless one",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Grimalda Goodhand",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "abilities",
+      "op": "interrupts",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nostifles",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    }
+  ],
+  "onKilled": {
+    "Grimalda Goodhand": [
+      {
+        "do": "abilities",
+        "op": "stuns",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "abilities",
+        "op": "interrupts",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nostifles",
+        "value": false
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "Destroy the vendor trash, every 3s.",
+      "id": "grim.trash",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "grimScan"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "grimScan",
+          "set": 3000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "vendor trash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "inventory",
+          "op": "destroy",
+          "forwho": "all",
+          "item": "vendor trash",
+          "count": 1,
+          "iconId": 914
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} destroying item vendor trash"
+        }
+      ]
+    }
+  ]
+}

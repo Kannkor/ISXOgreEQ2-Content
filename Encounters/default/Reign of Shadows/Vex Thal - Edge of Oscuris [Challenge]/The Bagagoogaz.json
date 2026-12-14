@@ -1,0 +1,2254 @@
+{
+  "_status": "Setup and auto-HOs. GAZES: every player counts the gazes on itself once a second - Astonishing, Admonishing, Banishing and Shrouded, one each, and a bard counts Astonishing and Admonishing twice \"to be sure they get cured of this for adds\" - and tells the group whenever its count changes. THE HO, from the tank, at most every 2s and not within 4s of the last one completing, with no HO open: the archetype of whoever carries the most gazes completes it (nobody with a gaze, no HO), and while any of The Bag / agoo / gaz! is up that has to be at least 2. The tank gets the named on target (2s), names that archetype the completer, keeps it off its HO icon and opens the HO on The Bagagoogaz. THE WHEEL: everyone advances when their archetype is on it, except that the completer waits to be the last archetype left, and whoever is last does not advance unless they carry a gaze. THE ADDS: with all three of The Bag, agoo and gaz! up, autotarget takes those three, then the named, at a 100m scan; when the last of them goes it is inklings (if wanted) and the named at 40m. With HighDPSMode on, AEs are off while the adds are up. An HO completion (\"For completing the Mask of Unraveling...\" or \"...gazes are cured!\") holds the next HO 4s, lets everyone use their HO icons again and rebuilds that list. Setup: collision checks off, plain cures on, Absorb Magic on, Cure and Maelstrom of Sound off, a 60m scan. Not handled: the bard's rune deactivation and add spawning.",
+  "named": [
+    {
+      "name": "The Bagagoogaz",
+      "distance": 200
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vex Thal: Edge of Oscuris [Challenge]",
+  "initialize": {
+    "events": [
+      "Bag_Gaze",
+      "Bag_Completer"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Three settings you can tune; InRoomFightSpot starts TRUE. Written only when unset, so a change survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "InRoomFightSpot",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InRoomFightSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DoInklingAdds",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DoInklingAdds",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "InklingAddsHP",
+      "value": "75",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InklingAddsHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Shadows",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Illumination",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "_comment": "The bot's own HO start, starter and wheel handling are off for the whole zone - the fights drive the wheel themselves.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": false,
+      "wheel": false
+    },
+    {
+      "_comment": "A mage completes the wheel with an offensive ability.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_wheel_offensive_only",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Maelstrom of Sound",
+      "value": false
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 60
+    }
+  ],
+  "routines": {
+    "bagTargets": {
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdBag}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdBag",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdAgoo}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdAgoo",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdGaz}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdGaz",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "any of the three up: a 100m scan, otherwise 40m",
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 100,
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdBag",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdAgoo",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdGaz",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 40,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdBag",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdAgoo",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdGaz",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            },
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdBag",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdAgoo",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdGaz",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdBag",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdAgoo",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagIdGaz",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    "bagHoDone": {
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bagHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        },
+        {
+          "use": "bagTargets"
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "HO completed, on the HO's own line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "For completing the Mask of Unraveling Heroic Opportunity"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "bagHoDone"
+        }
+      ]
+    },
+    {
+      "_comment": "...and on the cure line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "gazes are cured!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "bagHoDone"
+        }
+      ]
+    },
+    {
+      "_comment": "A player's gaze count, with its archetype.",
+      "on": "Bag_Gaze",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagGaze.{{event.arg1}}.{{event.arg2}}",
+          "value": "{{event.arg3}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The completer archetype, from the tank.",
+      "on": "Bag_Completer",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagCompleter",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The Bag spawned: remember it; with all three up, target the three.",
+      "on": "spawn",
+      "match": {
+        "name": "The Bag",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdBag",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdBag",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdAgoo",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdGaz",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 100
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdBag}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdAgoo}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdGaz}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "The Bag despawned: forget it - only if it is the one remembered; the last one gone puts the list back to the named.",
+      "on": "despawn",
+      "match": {
+        "name": "The Bag",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.bagIdBag}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdBag",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdBag",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdAgoo",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdGaz",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 40
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "agoo spawned: remember it; with all three up, target the three.",
+      "on": "spawn",
+      "match": {
+        "name": "agoo",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdAgoo",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdBag",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdAgoo",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdGaz",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 100
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdBag}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdAgoo}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdGaz}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "agoo despawned: forget it - only if it is the one remembered; the last one gone puts the list back to the named.",
+      "on": "despawn",
+      "match": {
+        "name": "agoo",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.bagIdAgoo}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdAgoo",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdBag",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdAgoo",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdGaz",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 40
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "gaz! spawned: remember it; with all three up, target the three.",
+      "on": "spawn",
+      "match": {
+        "name": "gaz!",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdGaz",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdBag",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdAgoo",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagIdGaz",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 100
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdBag}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdAgoo}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.bagIdGaz}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "gaz! despawned: forget it - only if it is the one remembered; the last one gone puts the list back to the named.",
+      "on": "despawn",
+      "match": {
+        "name": "gaz!",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.bagIdGaz}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagIdGaz",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdBag",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdAgoo",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagIdGaz",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "HighDPSMode",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 40
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "The Bagagoogaz",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unsetPrefix",
+          "name": "bagGaze."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagCompleter",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Gaze count, once a second on every player.",
+      "id": "bag.gaze",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagMine",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "when": [
+            {
+              "hasDet": {
+                "main": 272,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a bard counts Astonishing Gaze twice",
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "forwho": "bard",
+          "when": [
+            {
+              "hasDet": {
+                "main": 272,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "when": [
+            {
+              "hasDet": {
+                "main": 295,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a bard counts Admonishing Gaze twice",
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "forwho": "bard",
+          "when": [
+            {
+              "hasDet": {
+                "main": 295,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "when": [
+            {
+              "hasDet": {
+                "main": 175,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bagMine",
+          "value": 1,
+          "when": [
+            {
+              "hasDet": {
+                "main": 263,
+                "back": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagLast",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagLast",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.bagMine}}",
+                "value": "{{encounter.bagLast}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagLast",
+          "value": "{{encounter.bagMine}}"
+        },
+        {
+          "do": "broadcast",
+          "forwho": "fighter",
+          "event": "Bag_Gaze",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "fighter",
+            "{{me}}",
+            "{{encounter.bagMine}}"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "forwho": "scout",
+          "event": "Bag_Gaze",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "scout",
+            "{{me}}",
+            "{{encounter.bagMine}}"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "forwho": "mage",
+          "event": "Bag_Gaze",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "mage",
+            "{{me}}",
+            "{{encounter.bagMine}}"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "forwho": "priest",
+          "event": "Bag_Gaze",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "priest",
+            "{{me}}",
+            "{{encounter.bagMine}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "HO start, on the tank: every 2s, not within 4s of an HO completing, not with one open.",
+      "id": "bag.hoStart",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "bagHoCheck"
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagTopN",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bagTopArch",
+          "value": ""
+        },
+        {
+          "_comment": "The most gazes, highest first; zero is nobody.",
+          "forEach": {
+            "vars": {
+              "prefix": "bagGaze.",
+              "order": "descending"
+            },
+            "as": "g"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bagTopN",
+              "value": "{{seq.g.value}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagTopArch",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.g.value}}",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bagTopArch",
+              "value": "fighter",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagTopArch",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.g.value}}",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "textContains": {
+                    "text": "{{seq.g.name}}",
+                    "value": "fighter."
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bagTopArch",
+              "value": "scout",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagTopArch",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.g.value}}",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "textContains": {
+                    "text": "{{seq.g.name}}",
+                    "value": "scout."
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bagTopArch",
+              "value": "mage",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagTopArch",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.g.value}}",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "textContains": {
+                    "text": "{{seq.g.name}}",
+                    "value": "mage."
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bagTopArch",
+              "value": "priest",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagTopArch",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.g.value}}",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "textContains": {
+                    "text": "{{seq.g.name}}",
+                    "value": "priest."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagTopArch",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "with any of the adds up, one gaze is not enough.",
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bagTopN",
+                "compare": "<",
+                "value": 2
+              }
+            },
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"The Bag\" && Type==\"NamedNPC\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"agoo\" && Type==\"NPC\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"gaz!\" && Type==\"NPC\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Only the tank targeting the named directly is supported.",
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "The Bagagoogaz"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Bagagoogaz",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "The Bagagoogaz"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "textEquals": {
+              "text": "{{target.name}}",
+              "value": "The Bagagoogaz"
+            }
+          },
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "The Bagagoogaz"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bag_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.bagTopArch}}"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 0,
+          "sendTo": "igw:{{me}}+fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagTopArch",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 36,
+          "sendTo": "igw:{{me}}+scout",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagTopArch",
+                "value": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 25,
+          "sendTo": "igw:{{me}}+mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagTopArch",
+                "value": "mage"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 14,
+          "sendTo": "igw:{{me}}+priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bagTopArch",
+                "value": "priest"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all",
+          "target": "The Bagagoogaz"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - the completer only once it is last, and whoever is last only with a gaze on them.",
+      "id": "bag.wheel.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagCompleter",
+                    "value": "fighter"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "or": [
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "scout"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "mage"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": "0"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - the completer only once it is last, and whoever is last only with a gaze on them.",
+      "id": "bag.wheel.scout",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagCompleter",
+                    "value": "scout"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "or": [
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "fighter"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "mage"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": "0"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - the completer only once it is last, and whoever is last only with a gaze on them.",
+      "id": "bag.wheel.mage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagCompleter",
+                    "value": "mage"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "or": [
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "fighter"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "scout"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": "0"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - the completer only once it is last, and whoever is last only with a gaze on them.",
+      "id": "bag.wheel.priest",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bagCompleter",
+                    "value": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "or": [
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "fighter"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "scout"
+                  }
+                },
+                {
+                  "heroicOpportunity": {
+                    "state": "wheel",
+                    "for": "mage"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": "0"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bagMine",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

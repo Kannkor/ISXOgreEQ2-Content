@@ -1,0 +1,714 @@
+{
+  "_status": "Setup: the south portal. \"a Disciple of Luclin\" (the shadowy figure) spawning at one of its three spots: that side's portal and a spot 3m off the figure are remembered. \"<name> notices a shadowy figure enter the room...\": HUD slot 1 \"<name> can see ShadowyFigure\" for 30s; the named toon: to the portal (up to 10s), camp spot off and still, double-click the Special up (up to 5 times, until within 5m of Y -21), and - a predator Stealth, a rogue Sneak, a beastlord Spiritshroud, when ready (anyone else stops there, camp spot back on) - camp spot on, to the figure (up to 10s), and hold it targeted (a retarget each second). The figure gone: everyone back to the south portal, the hold ends. A \"Small Chest\" / \"Treasure Chest\" while Ferun is engaged: raid slot 1 targets it and 0.5s later summons it; looting, assigning and using it stays yours. His Ancient Devastation: HUD slots 2/3 (18s / 24s). When the stealth is not ready, the camp spot goes back on.",
+  "named": [
+    {
+      "name": "Ka'Rah Ferun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Echoes of Time [Raid]",
+  "spotTables": {
+    "kfPortal": [
+      [
+        153.527176,
+        -46.624348,
+        -44.92202
+      ],
+      [
+        164.809998,
+        -44.619999,
+        -39.07
+      ],
+      [
+        176.254013,
+        -46.624458,
+        -44.935688
+      ]
+    ],
+    "kfDisc": [
+      [
+        135.889999,
+        -21.762896,
+        -48.900002
+      ],
+      [
+        163.940002,
+        -21.756487,
+        -20.879999
+      ],
+      [
+        192.619995,
+        -21.756487,
+        -49.0
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        164.809998,
+        -44.619999,
+        -39.07
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Disciple of Luclin",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfFig",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfSide",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfSide",
+          "value": "2",
+          "when": [
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "from": [
+                  163.940002,
+                  -21.756487,
+                  -23.879999
+                ],
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfSide",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "from": [
+                  138.889999,
+                  -21.762896,
+                  -48.900002
+                ],
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfSide",
+          "value": "3",
+          "when": [
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "from": [
+                  189.619995,
+                  -21.756487,
+                  -49.0
+                ],
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a Disciple of Luclin",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfFig",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            164.809998,
+            -44.619999,
+            -39.07
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "notices a shadowy figure enter the room"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfWho",
+          "value": "{{chat.name1}}"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "{{encounter.kfWho}} can see ShadowyFigure",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 30000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.kfWho}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kfSide",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "kfPortal",
+          "index": "{{encounter.kfSide}}"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "of": "me",
+              "spots": "kfPortal",
+              "index": "{{encounter.kfSide}}",
+              "within": 4
+            }
+          },
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "movement",
+          "op": "block"
+        },
+        {
+          "repeat": {
+            "max": 5,
+            "until": {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kfUp",
+                    "value": "1"
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "kfY",
+              "value": "{{me.Y}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "kfUp",
+              "value": ""
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "kfUp",
+              "value": "1",
+              "when": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "kfY",
+                    "compare": ">",
+                    "value": -26
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "kfY",
+                    "compare": "<",
+                    "value": -16
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Type==\"Special\" && Distance<10"
+                },
+                "as": "up",
+                "max": 1
+              },
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kfUp",
+                    "value": ""
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.up.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "abilityReady": {
+                        "name": "Stealth"
+                      }
+                    },
+                    {
+                      "abilityReady": {
+                        "name": "Sneak"
+                      }
+                    },
+                    {
+                      "abilityReady": {
+                        "name": "Spiritshroud"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "predator",
+          "ability": "Stealth",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Stealth"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "rogue",
+          "ability": "Sneak",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Sneak"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "beastlord",
+          "ability": "Spiritshroud",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Spiritshroud"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "kfDisc",
+          "index": "{{encounter.kfSide}}"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "of": "me",
+              "spots": "kfDisc",
+              "index": "{{encounter.kfSide}}",
+              "within": 4
+            }
+          },
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfHold",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.kfFig}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kfFig",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Small Chest",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Ka'Rah Ferun"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "summon_chest"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Treasure Chest",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Ka'Rah Ferun"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "summon_chest"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ka'Rah Ferun's Ancient Devastation"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 18,
+          "slot": 2,
+          "message": "Ancient Devastation: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 24,
+          "slot": 3,
+          "message": "Ancient Devastation (T-Swiped): ",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Keep the shadowy figure targeted while it stands.",
+      "id": "kf.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kfHold",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kfFig",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.kfFig}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.kfFig}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.kfFig}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...the figure gone: the hold ends.",
+      "id": "kf.holdEnd",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kfHold",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kfFig",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kfHold",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "_status": "Setup: the raid spot, with the group 1 and group 4 fighters on the tank spot. Crippled Armor (icon 376): a fighter carrying more than 3 stacks stops attacking, and attacks again when it falls back to 3 or fewer. Not handled here: the tank joust - while she casts \"piercing wail\" the raid jousts out and the tank takes the tank joust spot [-288.605743,6.412029,-356.489960], and jousts back in when the cast bar empties.",
+  "named": [
+    {
+      "name": "Priestess Denerva Vah'lis",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Dissension [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -297.369019,
+        6.412029,
+        -361.660278
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:1|fighter+groups:4",
+      "loc": [
+        -280.301208,
+        6.412029,
+        -351.96106
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Too many stacks of Crippled Armor: stop attacking.",
+      "id": "ca.on",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 376,
+            "back": -1,
+            "compare": ">",
+            "value": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "caOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to attacking once they drop.",
+      "id": "ca.off",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "caOff",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 376,
+                "back": -1,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "_status": "Setup: move-to-area on, fighters target the add and the named, the raid spot, then the first joust spot. A nameless spawn with the red ring while engaged: camp on the joust spot farthest from the named. The purge arcane emote turns cures off quietly; they come back on, quietly, once the Aftershock carrier is parked at its spot. Aftershock Release: out to the aftershock spot and warn; back when it clears.",
+  "named": [
+    {
+      "name": "Grand Shaman Grungizt",
+      "distance": 100
+    }
+  ],
+  "spotTables": {
+    "grungiztJoust": [
+      [
+        329.668579,
+        17.849262,
+        519.041931
+      ],
+      [
+        348.202911,
+        17.963446,
+        526.829102
+      ]
+    ]
+  },
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "initialize": {
+    "events": [
+      "Grungizt_JoustedAllowCures"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "_comment": "Fighters target the add and the named.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Minimonuseru Titan"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Grand Shaman Grungizt"
+    },
+    {
+      "_comment": "The raid spot for everyone, then the first joust spot, which wins.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -149.945267,
+        121.162079,
+        150.235077
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        329.668579,
+        17.849262,
+        519.041931
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless spawn, while engaged, wearing the red ring: camp on whichever of the two joust spots is farthest from the named.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "aura": "cast_bright_ring_red_10"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "grungiztJoust",
+          "pick": "farthest",
+          "from": "Grand Shaman Grungizt"
+        }
+      ]
+    },
+    {
+      "_comment": "Emote 'prepares to purge arcane damage' while engaged: every player turns its own cures off.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to purge arcane damage"
+      },
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": true,
+          "silent": true
+        }
+      ],
+      "when": [
+        {
+          "engaged": {}
+        }
+      ]
+    },
+    {
+      "_comment": "The Aftershock carrier is parked: cures back on for everyone.",
+      "on": "Grungizt_JoustedAllowCures",
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": false,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Aftershock Release on me: out to the aftershock spot (relative), and warn.",
+      "on": "detAdded",
+      "match": {
+        "main": 928,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            330.53,
+            17.79,
+            532.39
+          ]
+        },
+        {
+          "do": "announce",
+          "forwho": "all",
+          "message": "{{me}} has aftershock. Try running away?"
+        }
+      ]
+    },
+    {
+      "_comment": "Aftershock cleared: drop the relative camp spot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 928,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Once I have Aftershock and I am parked at the joust spot: tell everyone to turn cures back on.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 313
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "broadcast": true,
+          "event": "Grungizt_JoustedAllowCures",
+          "list": "grungiztAftershock",
+          "skipCureCheckboxes": true
+        }
+      ]
+    }
+  ]
+}

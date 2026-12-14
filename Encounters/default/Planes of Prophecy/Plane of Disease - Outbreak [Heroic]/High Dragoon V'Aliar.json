@@ -1,0 +1,183 @@
+{
+  "_status": "Set up: everyone camps at raid spot 1. \"Planar static increases around high dragoon V'Aliar\" or \"You must not interfere!\": everyone to the raid spot farther from him. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "High Dragoon V'Aliar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: Outbreak [Solo]",
+    "Plane of Disease: Outbreak [Heroic]",
+    "Plane of Disease: Outbreak [Expert]"
+  ],
+  "spotTables": {
+    "dragoonRaid": [
+      [
+        -6.004454,
+        95.114609,
+        -180.769928
+      ],
+      [
+        -22.773006,
+        96.941994,
+        -152.445847
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -6.004454,
+        95.114609,
+        -180.769928
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Planar static increases around high dragoon V'Aliar"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNear",
+          "value": {
+            "spotIndex": {
+              "spots": "dragoonRaid",
+              "nearestTo": "High Dragoon V'Aliar"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "dragoonRaid",
+          "index": "{{encounter.drGo}}"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You must not interfere!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNear",
+          "value": {
+            "spotIndex": {
+              "spots": "dragoonRaid",
+              "nearestTo": "High Dragoon V'Aliar"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "drNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "dragoonRaid",
+          "index": "{{encounter.drGo}}"
+        }
+      ]
+    }
+  ]
+}

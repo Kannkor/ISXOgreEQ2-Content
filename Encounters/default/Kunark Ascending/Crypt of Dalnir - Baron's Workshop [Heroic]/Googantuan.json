@@ -1,0 +1,269 @@
+{
+  "_status": "The valves - on set up or the Special button, standing between two valves: the nearest of the seven \"near valve\" spots is N; an enchanter takes valve N, a bard valve 15-N (the valve across). Each walks there, clicks \"Valve <n>\", waits out the cast and goes back. When Googantuan despawns: a waypoint to the Key.",
+  "named": [
+    {
+      "name": "Googantuan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Baron's Workshop [Heroic]",
+    "Crypt of Dalnir: Baron's Workshop [Expert]"
+  ],
+  "initialize": {
+    "events": [
+      "Goog_Valves"
+    ]
+  },
+  "spotTables": {
+    "nearValves": [
+      [
+        -119.39753,
+        1.229717,
+        -190.407669
+      ],
+      [
+        -174.137955,
+        1.229714,
+        -191.407562
+      ],
+      [
+        -229.212112,
+        1.230252,
+        -189.597778
+      ],
+      [
+        -282.746277,
+        1.229546,
+        -190.121948
+      ],
+      [
+        -339.787354,
+        1.230378,
+        -188.936905
+      ],
+      [
+        -393.249237,
+        1.229717,
+        -189.526581
+      ],
+      [
+        -425.426758,
+        1.229015,
+        -189.752136
+      ]
+    ],
+    "valves": [
+      [
+        -119.42569,
+        1.229717,
+        -195.359909
+      ],
+      [
+        -173.819611,
+        1.229689,
+        -237.416534
+      ],
+      [
+        -229.24382,
+        1.230255,
+        -194.444031
+      ],
+      [
+        -283.417419,
+        1.229624,
+        -237.867203
+      ],
+      [
+        -339.8797,
+        1.230389,
+        -195.439926
+      ],
+      [
+        -394.044861,
+        1.229717,
+        -196.035431
+      ],
+      [
+        -424.099731,
+        1.228983,
+        -195.311386
+      ],
+      [
+        -423.670258,
+        1.228985,
+        -184.685638
+      ],
+      [
+        -392.535919,
+        1.229717,
+        -183.658463
+      ],
+      [
+        -339.849976,
+        1.230385,
+        -183.738266
+      ],
+      [
+        -283.187836,
+        1.22964,
+        -142.707336
+      ],
+      [
+        -229.359802,
+        1.230266,
+        -185.22644
+      ],
+      [
+        -172.299637,
+        1.229592,
+        -142.173874
+      ],
+      [
+        -118.163162,
+        1.229717,
+        -184.665909
+      ]
+    ]
+  },
+  "routines": {
+    "valve": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggN",
+          "value": {
+            "spotIndex": {
+              "spots": "nearValves",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "ggN",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggMy",
+          "value": "{{encounter.ggN}}",
+          "forwho": "enchanter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggMy",
+          "value": {
+            "calc": {
+              "sub": [
+                15,
+                "{{encounter.ggN}}"
+              ]
+            }
+          },
+          "forwho": "bard"
+        },
+        {
+          "do": "stop",
+          "forwho": "notenchanter+notbard"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "valves",
+          "index": "{{encounter.ggMy}}",
+          "relative": true
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "actorIs": {
+                  "id": "{{me}}",
+                  "dead": true
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve {{encounter.ggMy}}",
+          "awaitCastBar": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "valve"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "Goog_Valves",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "valve"
+        }
+      ]
+    },
+    {
+      "_comment": "Googantuan despawned: a waypoint to the Key.",
+      "on": "despawn",
+      "match": {
+        "name": "Googantuan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "name": "Key",
+              "type": "Special"
+            },
+            "as": "k",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "waypoint",
+              "x": "{{seq.k.x}}",
+              "y": "{{seq.k.y}}",
+              "z": "{{seq.k.z}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

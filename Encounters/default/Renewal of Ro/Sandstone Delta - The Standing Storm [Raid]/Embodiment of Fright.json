@@ -1,0 +1,197 @@
+{
+  "_status": "No setup. \"You feel eyes watching from all around YOU!\": for 7s (or while the fear detriment is on me) - go 20m behind the Embodiment; once there, walk and crouch. After it (7s gone, no fear): run, jump, come back.",
+  "named": [
+    {
+      "name": "Embodiment of Fright",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Sandstone Delta: The Standing Storm [Raid]",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel eyes watching from all around YOU!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "frFear",
+          "set": 7000
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Embodiment of Fright",
+          "angle": 0,
+          "dist": 20,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frWalk",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCrouch",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frJoust",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "At the spot while the fear comes - walk, crouch.",
+      "id": "fright.hide",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "frFear"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 764,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "setRunMode",
+          "forwho": "all",
+          "mode": "walk",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frWalk",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frWalk",
+          "value": "1"
+        },
+        {
+          "do": "movement",
+          "op": "crouch",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frCrouch",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCrouch",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The fear is over - run, jump, back.",
+      "id": "fright.done",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frJoust",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "frFear"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 764,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frJoust",
+          "value": ""
+        },
+        {
+          "do": "movement",
+          "op": "setRunMode",
+          "forwho": "all",
+          "mode": "run"
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frWalk",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCrouch",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

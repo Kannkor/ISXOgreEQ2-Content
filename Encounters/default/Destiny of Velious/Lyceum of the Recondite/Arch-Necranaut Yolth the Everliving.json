@@ -1,0 +1,105 @@
+{
+  "_status": "\"a reanimated eradinaut\" appearing: a fighter takes it; when it goes, back to Yolth. Comets in this zone: a comet landing within 10m of my camp spot moves the spot clear of it, and one landing on me jousts out.",
+  "named": [
+    {
+      "name": "Arch-Necranaut Yolth the Everliving",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Lyceum of the Recondite",
+    "Lyceum of the Recondite [Challenge]"
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a reanimated eradinaut",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ],
+      "forwho": "fighter"
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a reanimated eradinaut",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Arch-Necranaut Yolth the Everliving",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A comet landed on my camp spot: move the spot to the nearest clear point.",
+      "id": "cm.spot",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "campSpot",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearOf",
+          "forwho": "all",
+          "avoid": {
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          },
+          "step": 5,
+          "maxDistance": 15
+        }
+      ]
+    },
+    {
+      "_comment": "...and if it landed on ME, joust out of it.",
+      "id": "cm.me",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "me",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    }
+  ]
+}

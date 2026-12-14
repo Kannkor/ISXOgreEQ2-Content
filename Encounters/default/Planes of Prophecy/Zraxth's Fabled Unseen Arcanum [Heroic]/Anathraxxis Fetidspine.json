@@ -1,0 +1,102 @@
+{
+  "_status": "Set up: everyone camps at spot 1 of six around the room. A \"spewing corpuscle\" spawning: everyone camps at the spot after the one it landed nearest (6 wraps to 1) - the blob's spot and the one before it are the ones to leave. The \"the floor cracks and oozes beneath\" red text is not handled. The same fight runs in both zones listed.",
+  "named": [
+    {
+      "name": "Anathraxxis Fetidspine",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Zraxth's Unseen Arcanum",
+    "Zraxth's Fabled Unseen Arcanum [Heroic]"
+  ],
+  "spotTables": {
+    "anSpots": [
+      [
+        -23.001528,
+        102.002502,
+        8.794137
+      ],
+      [
+        -14.916575,
+        102.002502,
+        2.114936
+      ],
+      [
+        -4.86787,
+        102.002495,
+        4.146791
+      ],
+      [
+        -1.6616,
+        102.002502,
+        14.167064
+      ],
+      [
+        -7.001469,
+        102.002495,
+        22.817732
+      ],
+      [
+        -19.100605,
+        102.002502,
+        19.260988
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "anSpots",
+      "index": 1,
+      "indexVar": "anSpot"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A spewing corpuscle spawned: to the next spot.",
+      "on": "spawn",
+      "match": {
+        "name": "spewing corpuscle",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anSpot",
+          "value": {
+            "spotIndex": {
+              "spots": "anSpots",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anSpot",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "anSpots",
+          "index": "next",
+          "indexVar": "anSpot"
+        }
+      ]
+    }
+  ]
+}

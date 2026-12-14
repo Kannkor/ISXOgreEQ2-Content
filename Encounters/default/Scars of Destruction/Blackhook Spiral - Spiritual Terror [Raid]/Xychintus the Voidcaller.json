@@ -1,0 +1,1193 @@
+{
+  "_status": "Voidcaller's Curse comes every ~60s: the cursed player jousts away, fighters drop threat, priests cure the curse. Each player handles its own curse, so a tank that loses the named later still steps out. Scouts ask for a cure 5-10s from the end and switch their cast stack off while they wait; priests pair themselves with scouts, and otherwise cure by archetype order, group before raid. Crushing Darkness and Void Banishment get on-screen timers.",
+  "named": [
+    {
+      "name": "Xychintus the Voidcaller",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Spiritual Terror [Raid]",
+  "setup": [
+    {
+      "_comment": "Raid spot for everyone, fighter spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        111.302193,
+        148.527542,
+        -159.816513
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        131.173737,
+        149.273148,
+        -156.912781
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "Hadooken",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_cancelabilitiestogroupcure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "MaxHealing",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "scout|fighter",
+      "ability": "Item:_Adorn_22_Zimaran Rune: Zakir's Vampiric Requiem",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "scout|fighter",
+      "ability": "Item:_Adorn_21_Zimaran Rune: Zakir's Vampiric Requiem",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "scout|fighter",
+      "ability": "Item:_EQUIPPED_Left_Charm_21",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "scout|fighter",
+      "ability": "Item:_EQUIPPED_Right_Charm_22",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "scout|fighter",
+      "args": [
+        "Vampiric Requiem"
+      ]
+    },
+    {
+      "_comment": "Fighters, mages and scouts at the fighter spot; priests at the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter|mage|scout",
+      "loc": [
+        131.173737,
+        149.273148,
+        -156.912781
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        111.302193,
+        148.527542,
+        -159.816513
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The cure window has closed: forget both lists.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "xycScoutCureSoon"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xycWindowOpen",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycScout.",
+          "op": "unsetPrefix"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPriest.",
+          "op": "unsetPrefix"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPerson",
+          "op": "unset"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycWindowOpen",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycAnnounced",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse on me and not yet handled: the next-curse timer; a fighter drops threat, casts Subtle Strikes once and tells the raid's fighters; a priest stops its cast stack curing curses. Then, unless the named is on me (the tank stays and looks again in 1s), step out to the joust spot.",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 1130,
+                "back": 269
+              }
+            },
+            {
+              "hasDet": {
+                "main": 1128,
+                "back": 269
+              }
+            },
+            {
+              "hasDet": {
+                "main": 269,
+                "back": 269
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "xycTankLook"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 3,
+          "message": "Next Curse in: ",
+          "minUpdate": 45
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "TRUE",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycSubtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "TRUE",
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycSubtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "TRUE",
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycSubtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycSubtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "sendTo": "irw:{{me}}+fighter",
+          "message": "{{me}} curse",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycSubtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycSubtle",
+          "value": "1",
+          "forwho": "fighter"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": "TRUE",
+          "silent": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycTanking",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycTanking",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Xychintus the Voidcaller",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xycTankLook",
+          "set": 1000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycTanking",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycJousted",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycTanking",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            91.199997,
+            147.021469,
+            -161.55838
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycTanking",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A jousted scout 5-10s from the end of its curse asks the raid for a cure, once.",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xycJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycNeededSoon",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 1128,
+            "back": 269,
+            "compare": ">=",
+            "value": 5
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1128,
+            "back": 269,
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Xychintus_ScoutNeedingCure",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycNeededSoon",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "While that scout waits, its cast stack is switched off, so a click or an explicit cast still works.",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xycNeededSoon",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycCastStackOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "silent": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycCastStackOff",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse has gone: release everything the curse took and the cast stack, and re-arm.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xycJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 1130,
+                    "back": 269
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1128,
+                    "back": 269
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 269,
+                    "back": 269
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycSubtle",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycJousted",
+          "value": "0"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycNeededSoon",
+          "value": "0"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "FALSE",
+          "silent": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycCastStackOff",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycCastStackOff",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Priests, Cure Curse off recast: the scout I was paired with, while the window is open - if they are cursed, cure them; either way nothing else this pass.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "abilityReady": {
+            "abilityId": 969542071,
+            "recastOnly": true
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPerson",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "xycScoutCureSoon"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Cure Curse",
+          "target": "{{encounter.xycPerson}}",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{encounter.xycPerson}}",
+                "scope": "raid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Priests otherwise: Scout, Fighter, Mage, Priest - my group first, then the raid - cure the first cursed one, at most every 1.5s.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "abilityReady": {
+            "abilityId": 969542071,
+            "recastOnly": true
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "scout"
+              ],
+              "groupOnly": true
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "scout"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "fighter"
+              ],
+              "groupOnly": true
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "fighter"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "mage"
+              ],
+              "groupOnly": true
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "mage"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "priest"
+              ],
+              "groupOnly": true
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "priest"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xycPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Cure Curse",
+          "target": "{{encounter.xycPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Crushing Darkness: the on-screen timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Xychintus the Voidcaller's Crushing Darkness hits"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Crushing Darkness in: ",
+          "minUpdate": 28
+        }
+      ]
+    },
+    {
+      "_comment": "Void Banishment: the on-screen timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Xychintus the Voidcaller's Void Banishment hits"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Void Banishment in: ",
+          "minUpdate": 55
+        }
+      ]
+    },
+    {
+      "_comment": "A scout 5-10s from its curse ending asks for a cure. Every player keeps the same lists: the scout goes in; the first call of a window (10s) opens the window and the priests' 3s follow-up; a priest with Cure Curse off recast says so to the raid, once per window.",
+      "on": "Xychintus_ScoutNeedingCure",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycScout.{{event.arg1}}",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "event": "Xychintus_FollowUp",
+          "after": "3s",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycWindowOpen",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xycScoutCureSoon",
+          "set": 10000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycWindowOpen",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycWindowOpen",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "forwho": "priest",
+          "event": "Xychintus_PriestCureAvailable",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "abilityReady": {
+                "abilityId": 969542071,
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycAnnounced",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "A priest has a cure available: it goes in the list.",
+      "on": "Xychintus_PriestCureAvailable",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPriest.{{event.arg1}}",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "3s after a window opens, priests: I am the Nth priest in the list, so the Nth scout is mine. Both lists are in name order, which every player agrees on. Not in the list, or no Nth scout: nobody.",
+      "on": "Xychintus_FollowUp",
+      "forwho": "priest",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycPerson",
+          "op": "unset"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycMyIndex",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycI",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "xycPriest."
+            },
+            "as": "p"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "xycI",
+              "op": "add",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "xycMyIndex",
+              "value": "{{encounter.xycI}}",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{seq.p.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xycJ",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "xycScout."
+            },
+            "as": "s"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "xycJ",
+              "op": "add",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "xycPerson",
+              "value": "{{seq.s.name}}",
+              "when": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "xycJ",
+                    "compare": "==",
+                    "value": "{{encounter.xycMyIndex}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} is in charge of curing {{encounter.xycPerson}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xycPerson",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Xychintus the Voidcaller": [
+      {
+        "do": "ogreBotUIOption",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": "FALSE",
+        "silent": true
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "ogreBotUIOption",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "value": "FALSE",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": "FALSE",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "id": "checkbox_settings_no_threatincreases",
+        "value": "FALSE",
+        "silent": true
+      }
+    ]
+  }
+}

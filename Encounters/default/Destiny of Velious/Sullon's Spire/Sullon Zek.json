@@ -1,0 +1,393 @@
+{
+  "_status": "Setup: the priests of groups 1-3 on their own spot, everyone else together. His Rageslam keeps a 45s countdown on screen.",
+  "named": [
+    {
+      "name": "Sullon Zek",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sullon's Spire",
+    "Sullon's Spire [Challenge]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -19.188637,
+        451.266663,
+        -41.729477
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest+groups:1|priest+groups:2|priest+groups:3",
+      "loc": [
+        -22.717606,
+        451.266693,
+        -32.81424
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sullon Zek's Rageslam"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "suSlam",
+                    "compare": "<",
+                    "value": 25000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "suSlam",
+          "set": 45000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Rrrrrrage slam: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    }
+  ]
+}

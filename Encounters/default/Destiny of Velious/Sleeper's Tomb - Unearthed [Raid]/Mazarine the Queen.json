@@ -1,0 +1,91 @@
+{
+  "_status": "Setup: the raid spot, and a very long leash (250) so nobody is dragged back mid-fight. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Mazarine the Queen",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -170.725357,
+        -144.97377,
+        -317.906189
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 250
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,901 @@
+{
+  "_status": "Earnest Behest is a get-away-to-cure the emote cannot name: 8s after the warning each cursed toon reports itself to the raid, and every toon orders the roster alphabetically and walks the cursed out to one of three spots 17m around, asks for the cure there, and comes back when it lands. FullAuto (the global Evuntressa_FullAuto, default FALSE) positions the raid on the tentacles and void rifts with plain camp spots. The 30s curse countdown starts first on the warning, so a tentacle or rift spawn cannot move the raid off the curse spot.",
+  "named": [
+    {
+      "name": "Evuntressa, Kryterion's Behest",
+      "distance": 500
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Abyssal Behest [Raid]",
+  "initialize": {
+    "events": [
+      "EvuntressaKryterionsBehest_EarnestBehestCheck",
+      "Behest_EarnestBehest_ReportCurse",
+      "Evuntressa_GATC_Complete"
+    ]
+  },
+  "dets": {
+    "earnestBehest": {
+      "main": 1096,
+      "back": 317
+    }
+  },
+  "routines": {
+    "evuToCurseSpot": {
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -1278.076782,
+            47.60936,
+            -1135.312988
+          ]
+        }
+      ]
+    },
+    "evuVoidRift": {
+      "_comment": "A void rift is up: the healers (and, when I tank the named, the mages) stand ON the rift, everyone else 19m back from it toward the rifts' centre.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Void Rift\"",
+            "nth": "nearest"
+          },
+          "as": "rift",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "priest",
+          "id": "{{seq.rift.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "mage",
+          "id": "{{seq.rift.id}}",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "towardLoc",
+          "forwho": "notpriest+notmage",
+          "id": "{{seq.rift.id}}",
+          "toward": [
+            -1291.581421,
+            51.430611,
+            -1172.549561
+          ],
+          "dist": 19,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "towardLoc",
+          "forwho": "notpriest",
+          "id": "{{seq.rift.id}}",
+          "toward": [
+            -1291.581421,
+            51.430611,
+            -1172.549561
+          ],
+          "dist": 19,
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "evuTentacle": {
+      "_comment": "A tentacle is up: behind it for non-fighters, in front for fighters, 1m.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Tentacle of Oppression\"",
+            "nth": "nearest"
+          },
+          "as": "tentacle",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "{{seq.tentacle.id}}",
+          "angle": 0,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "{{seq.tentacle.id}}",
+          "angle": 180,
+          "dist": 1,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    "evuDetermineAction": {
+      "_comment": "Tanking the named: a void rift, else the curse spot. Otherwise: a tentacle, then a void rift, else the curse spot.",
+      "params": [],
+      "steps": [
+        {
+          "use": "evuVoidRift",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void Rift\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "evuToCurseSpot",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void Rift\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "evuTentacle",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Tentacle of Oppression\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "evuVoidRift",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Tentacle of Oppression\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void Rift\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "evuToCurseSpot",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Tentacle of Oppression\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void Rift\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "FullAuto defaults to off for a public raid. Set only when unset, so `oc !c -Set_Variable igw:<me> Evuntressa_FullAuto TRUE` survives the next pull. No raid, tank or priest spot in this fight.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Evuntressa_FullAuto",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Setup for FullAuto.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 15,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "voracious protector",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters do not tank: tank swapping prepared, no threat position increases, no force targets, Subtle Strikes.",
+      "do": "template",
+      "use": "tankSwap",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter",
+      "ability": "Subtle Strikes",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Tentacle of Oppression",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Evuntressa, Kryterion's Behest",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Once the 1s report-in window closes, on every toon: my place in the alphabetical roster picks one of three spots 17m around the camp spot, and a toon on the roster now needs a cure.",
+      "id": "evu.start",
+      "when": [
+        {
+          "roster": {
+            "list": "earnestBehest",
+            "state": "settled"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "start",
+          "list": "earnestBehest"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "earnestBehest",
+          "var": "earnestBehest_idx"
+        },
+        {
+          "do": "template",
+          "use": "radialSpread",
+          "distance": 17,
+          "spots": 3,
+          "mode": "relativeBy",
+          "indexVar": "earnestBehest_idx"
+        },
+        {
+          "do": "setVar",
+          "name": "evuNeed",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "earnestBehest_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "evuAsked"
+        }
+      ]
+    },
+    {
+      "_comment": "On my spot, still carrying it - ask my group for the cure, once.",
+      "id": "evu.askCure",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "evuNeed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "evuAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "det": "earnestBehest"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "evuAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Cured - off every roster in the raid, my temporary spot cleared.",
+      "id": "evu.cured",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "evuAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "earnestBehest"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "earnestBehest",
+          "who": "{{me}}",
+          "broadcast": true,
+          "event": "Evuntressa_GATC_Complete",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "evuAsked"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "evuNeed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "The roster is empty, or the 15s failsafe: curses over; FullAuto goes back to positioning.",
+      "id": "evu.allComplete",
+      "when": [
+        {
+          "or": [
+            {
+              "roster": {
+                "list": "earnestBehest",
+                "state": "done"
+              }
+            },
+            {
+              "roster": {
+                "list": "earnestBehest",
+                "state": "timedOut"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "evuCursesActive",
+          "set": 0
+        },
+        {
+          "use": "evuDetermineAction",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Evuntressa_FullAuto",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The Earnest Behest warning, while engaged: fighters call it; in 8s every toon checks itself; curses are active for 30s; FullAuto sends everyone to the curse spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "to bestow a powerful void curse"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "_comment": "First: the spawn/despawn triggers below reposition while this countdown reads expired; set any later, it left a moment in which a tentacle or rift could pull the raid off the curse spot.",
+          "do": "timer",
+          "name": "evuCursesActive",
+          "set": 30000
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "Curses"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Curses"
+        },
+        {
+          "do": "timer",
+          "event": "EvuntressaKryterionsBehest_EarnestBehestCheck",
+          "after": "8s"
+        },
+        {
+          "use": "evuToCurseSpot",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Evuntressa_FullAuto",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed - a fighter says so, and I report myself to the raid (the emote names nobody, so each cursed toon must).",
+      "on": "EvuntressaKryterionsBehest_EarnestBehestCheck",
+      "when": [
+        {
+          "hasDet": {
+            "det": "earnestBehest"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Curse {{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has bad curse!"
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "earnestBehest",
+          "broadcast": true,
+          "event": "Behest_EarnestBehest_ReportCurse",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "A cursed toon reports in.",
+      "on": "Behest_EarnestBehest_ReportCurse",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "earnestBehest",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "That one is cured.",
+      "on": "Evuntressa_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "earnestBehest",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "A tentacle or void rift comes or goes while engaged, no curses active and FullAuto on - reposition.",
+      "on": "spawn",
+      "match": {
+        "name": "Tentacle of Oppression"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "evuCursesActive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "evuDetermineAction"
+        }
+      ]
+    },
+    {
+      "_comment": "A tentacle or void rift comes or goes while engaged, no curses active and FullAuto on - reposition.",
+      "on": "spawn",
+      "match": {
+        "name": "Void Rift"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "evuCursesActive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "evuDetermineAction"
+        }
+      ]
+    },
+    {
+      "_comment": "A tentacle or void rift comes or goes while engaged, no curses active and FullAuto on - reposition.",
+      "on": "despawn",
+      "match": {
+        "name": "Tentacle of Oppression"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "evuCursesActive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "evuDetermineAction"
+        }
+      ]
+    },
+    {
+      "_comment": "A tentacle or void rift comes or goes while engaged, no curses active and FullAuto on - reposition.",
+      "on": "despawn",
+      "match": {
+        "name": "Void Rift"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "evuCursesActive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Evuntressa_FullAuto",
+            "value": "TRUE"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "evuDetermineAction"
+        }
+      ]
+    }
+  ]
+}

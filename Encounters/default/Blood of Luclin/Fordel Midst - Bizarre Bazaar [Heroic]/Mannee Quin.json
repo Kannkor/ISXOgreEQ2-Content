@@ -1,0 +1,98 @@
+{
+  "_status": "\"Mannee Quin likes what <player>'s wearing!\": a priest says \"<me> -> <player> needs to be cured omg omg!\" and cure-curses that player, and again 1s later (\"you\" = me). Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Mannee Quin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Fordel Midst: Bizarre Bazaar [Heroic]",
+    "Fordel Midst: Bizarre Bazaar [Solo]"
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Mannee Quin likes what"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 5,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quWho",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.quWho}}",
+              "index": 1,
+              "sep": "'"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quWho",
+          "value": "{{me}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.quWho}}",
+                "value": "you"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> {{encounter.quWho}} needs to be cured omg omg!"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{encounter.quWho}}",
+          "responders": "{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{encounter.quWho}}",
+          "responders": "{{me}}"
+        }
+      ],
+      "forwho": "priest"
+    }
+  ]
+}

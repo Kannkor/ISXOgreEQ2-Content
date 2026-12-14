@@ -1,0 +1,105 @@
+{
+  "_status": "Announcement \"Teraradus the Gorer prepares to unleash a mighty roar!...\": HUD slot 1 \"Mighty Roar coming soon! JOUST!\" for 15s. \"Teraradus the Gorer's Mighty Roar\" (it landed): HUD slot 1 \"Mighty Roar Hit!\" for 5s.",
+  "named": [
+    {
+      "name": "Teraradus the Gorer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Zavith'loa: The Molten Pools [Raid]",
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Teraradus the Gorer prepares to unleash a mighty roar!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Mighty Roar coming soon! JOUST!",
+          "minUpdate": 2
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Teraradus the Gorer's Mighty Roar"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Mighty Roar Hit!",
+          "minUpdate": 3
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

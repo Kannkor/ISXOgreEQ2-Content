@@ -1,0 +1,305 @@
+{
+  "_status": "Setup: a fighter that is not in group 1 off on its own, everyone else together. Either amalgum appearing starts a 41s explode countdown for the whole raid. The air one is the mages' - they split by their own group order, the even ones to one side and the odd ones to the other, and look at it - and the earth one is the scouts', who joust in to it. When one goes, whoever had it jousts out and takes their setup spot again. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Amalgamon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1143.024414,
+        -164.222473,
+        -87.833138
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:234",
+      "loc": [
+        -1137.148438,
+        -164.222473,
+        -88.317055
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Either amalgum appearing: the explode countdown.",
+      "on": "spawn",
+      "match": {
+        "name": "an amalgum of air",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "amAdd",
+          "set": 41000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 41,
+          "slot": 1,
+          "message": "Add explodes in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "...and the same for the earth one.",
+      "on": "spawn",
+      "match": {
+        "name": "an amalgum of earth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "amAdd",
+          "set": 41000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 41,
+          "slot": 1,
+          "message": "Add explodes in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The air amalgum: the mages' half.",
+      "on": "spawn",
+      "match": {
+        "name": "an amalgum of air",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amRank",
+          "value": {
+            "rank": {
+              "among": "mage",
+              "scope": "group",
+              "wrap": 2
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1140.369873,
+            -164.222473,
+            -103.363998
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "amRank",
+                "compare": "==",
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1140.389038,
+            -164.222473,
+            -73.590897
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "amRank",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "an amalgum of air"
+        }
+      ],
+      "forwho": "mage"
+    },
+    {
+      "_comment": "The earth amalgum: the scouts' half.",
+      "on": "spawn",
+      "match": {
+        "name": "an amalgum of earth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "an amalgum of earth"
+        },
+        {
+          "do": "joust",
+          "op": "in"
+        }
+      ],
+      "forwho": "scout"
+    },
+    {
+      "_comment": "An amalgum gone: back to the setup spot (the mages').",
+      "on": "despawn",
+      "match": {
+        "name": "an amalgum of air",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1143.024414,
+            -164.222473,
+            -87.833138
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:234",
+          "loc": [
+            -1137.148438,
+            -164.222473,
+            -88.317055
+          ]
+        }
+      ],
+      "forwho": "mage"
+    },
+    {
+      "_comment": "...and the scouts'.",
+      "on": "despawn",
+      "match": {
+        "name": "an amalgum of earth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1143.024414,
+            -164.222473,
+            -87.833138
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:234",
+          "loc": [
+            -1137.148438,
+            -164.222473,
+            -88.317055
+          ]
+        }
+      ],
+      "forwho": "scout"
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

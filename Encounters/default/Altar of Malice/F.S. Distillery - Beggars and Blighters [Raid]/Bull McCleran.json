@@ -1,0 +1,99 @@
+{
+  "_status": "\"Bull McCleran prepares himself to unleash a massive smash!\": everyone camps 3m from him at 10 degrees. \"...a massive backlash!\": 3m at 190 degrees, and 9s later everyone but the fighters back to 10 degrees. While he is in combat: enchanters dispel his stacking buff (365/33084) when their dispel is ready.",
+  "named": [
+    {
+      "name": "Bull McCleran",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Beggars and Blighters [Raid]",
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Bull McCleran prepares himself to unleash a massive smash!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Bull McCleran",
+          "angle": 10,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Bull McCleran prepares himself to unleash a massive backlash!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Bull McCleran",
+          "angle": 190,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Bull McCleran",
+          "angle": 10,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "bm.dispel",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Bull McCleran"
+          }
+        },
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "Bull McCleran",
+            "main": 365,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Bull McCleran",
+          "main": 365,
+          "back": 33084
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "_status": "Setup: fighters camp at the first tank spot, everyone else at the raid spot. A fighter, every 10s while the Archon carries Pole Position (357/33085): camp at whichever of the two tank spots is farther from the Archon.",
+  "named": [
+    {
+      "name": "Archon of Death",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Sanctus Seru: Arx Aeturnus [Event Heroic]",
+    "Sanctus Seru: Arx Aeturnus [Solo]"
+  ],
+  "spotTables": {
+    "archonTank": [
+      [
+        -24.152109,
+        78.122375,
+        14.126319
+      ],
+      [
+        -24.055378,
+        78.171173,
+        -6.5873
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -24.152109,
+        78.122375,
+        14.126319
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -24.068611,
+        78.122375,
+        3.998598
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters: Pole Position on the Archon.",
+      "id": "archon.pole",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "archonPole"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Archon of Death",
+            "main": 357,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "archonPole",
+          "set": 10000
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "archonTank",
+          "pick": "farthest",
+          "from": "Archon of Death"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1167 @@
+{
+  "_status": "Water spots, or land spots with the global Dondari_UseLandSpots. Setup: raid spot, curse curing off (priests), the cast-stack edits, the tanks (fighters, flag 1) on the tank spot, everyone else autotargets add then named. Maelstrom of Ice -> 50s countdown + the Repair Robes joust at 45s (not the tanks); 2s after Repair Robes ends everyone returns once the det is off them and repositions (fighters in front / others behind the add, or the named). Forced Procrastination: to the raid spot unless the named is on you (fighters drop threat), ask for a curse cure at 1-10s left, and on the way out tanks go back to the tank spot and take threat again. Spotted Weakness: drop threat while it is on. Toons that jousted for Repair Robes but never got the det are brought back too. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Dondari, Darou Archmage",
+      "distance": 100,
+      "aliases": [
+        "Archmage's Chosen"
+      ]
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Yon Gorroth: The Infinite Abyss [Raid]",
+  "initialize": {
+    "events": [
+      "DondariDarou_RepairRobes_Joust"
+    ]
+  },
+  "routines": {
+    "dondariReposition": {
+      "_comment": "Reposition: not the tanks, not a priest, not while carrying Forced Procrastination. With the add up and alive, fighters camp 3m in FRONT of it and everyone else 2m BEHIND it; otherwise the same on the named. The distance counts my own size, not the mob's.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "angle": "front",
+          "name": "Archmage's Chosen",
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ],
+              "forwho": "notpriest"
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 570,
+                    "back": 317
+                  }
+                }
+              ]
+            },
+            {
+              "actorPresent": {
+                "name": "Archmage's Chosen"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "Archmage's Chosen",
+                "dead": false
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "angle": "behind",
+          "name": "Archmage's Chosen",
+          "dist": 2,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ],
+              "forwho": "notpriest"
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 570,
+                    "back": 317
+                  }
+                }
+              ]
+            },
+            {
+              "actorPresent": {
+                "name": "Archmage's Chosen"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "Archmage's Chosen",
+                "dead": false
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "angle": "front",
+          "name": "Dondari, Darou Archmage",
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ],
+              "forwho": "notpriest"
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 570,
+                    "back": 317
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "name": "Archmage's Chosen"
+                  }
+                },
+                {
+                  "actorIs": {
+                    "id": "Archmage's Chosen",
+                    "dead": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "angle": "behind",
+          "name": "Dondari, Darou Archmage",
+          "dist": 2,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ],
+              "forwho": "notpriest"
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 570,
+                    "back": 317
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "name": "Archmage's Chosen"
+                  }
+                },
+                {
+                  "actorIs": {
+                    "id": "Archmage's Chosen",
+                    "dead": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Water spots by default; the land set when the global Dondari_UseLandSpots is TRUE.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dondariLand",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dondariLand",
+      "value": "1",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{global.Dondari_UseLandSpots}}",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -263.619995,
+        -5.059305,
+        -687.104248
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariLand",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Everyone camps on the raid spot."
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -282.233459,
+        -1.876592,
+        -663.170349
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dondariLand",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "_comment": "The cast stack edits.",
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Mana flow",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "manasoul",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Channel",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Enchanted Vigor",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "enchanter",
+      "args": [
+        "Enchanted Vigor"
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "channeler",
+      "ability": "Emergency Power",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:_ADORN_21_Formless Rune: Unfeeling Pack Mentality",
+      "value": false
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -263.890594,
+        -4.707069,
+        -667.979492
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariLand",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Fighters: the named tank spot, flag 1 (the tanks), no Subtle Strikes, offensive on."
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -271.679199,
+        -2.147054,
+        -647.202576
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dondariLand",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "fighter",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "fighter",
+      "args": [
+        "Subtle Strikes"
+      ]
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "fighter",
+      "value": false,
+      "reason": "Dondari"
+    },
+    {
+      "_comment": "Not flagged (everyone but the tanks): autotarget the add, then the named.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Archmage's Chosen",
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Dondari, Darou Archmage",
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter",
+      "ability": "Subtle Strikes",
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The add spawns: reposition.",
+      "on": "spawn",
+      "match": {
+        "name": "Archmage's Chosen",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "use": "dondariReposition"
+        }
+      ]
+    },
+    {
+      "_comment": "The add despawns: reposition 1s later.",
+      "on": "despawn",
+      "match": {
+        "name": "Archmage's Chosen",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "dondariReposition"
+        }
+      ]
+    },
+    {
+      "_comment": "Repair Robes finished casting: 2s later, everyone who jousted may return - the rule below waits for the det to be gone first.",
+      "on": "castEnded",
+      "match": {
+        "abilityId": 822224979
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariReturn",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "45s after Maelstrom of Ice started (Repair Robes is 50s after it), while engaged: everyone but the tanks jousts to the Repair Robes spot.",
+      "on": "DondariDarou_RepairRobes_Joust",
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -271.327515,
+            -4.081558,
+            -698.050598
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dondariLand",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -289.940979,
+            -0.898845,
+            -674.116699
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariLand",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Maelstrom of Ice starts while engaged: the 50s Repair Robes countdown, and the joust in 45s.",
+      "when": [
+        {
+          "namedCasting": {
+            "abilityId": 1832395596
+          }
+        },
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Next Repair Robes in: "
+        },
+        {
+          "do": "timer",
+          "event": "DondariDarou_RepairRobes_Joust",
+          "after": "45s"
+        }
+      ]
+    },
+    {
+      "_comment": "Told to return and Repair Robes is not on me: back from the joust, and reposition.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dondariReturn",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 552,
+                "back": 795
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariReturn",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "use": "dondariReposition"
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Procrastination on me and the named is NOT on me (re-checked every pulse until it is not): everyone camps on the raid spot; a fighter also drops threat (offensive off, Subtle Strikes, onto the threat ignore list).",
+      "when": [
+        {
+          "hasDet": {
+            "main": 570,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Dondari, Darou Archmage",
+              "targetingMe": true
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -263.619995,
+            -5.059305,
+            -687.104248
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dondariLand",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -282.233459,
+            -1.876592,
+            -663.170349
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariLand",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariFPMoved",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Dondari",
+          "forwho": "fighter"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Procrastination with 1-10s left: ask the raid for a curse cure, once, and say so (curing early heals the named more).",
+      "when": [
+        {
+          "hasDet": {
+            "main": 570,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 570,
+            "back": 317,
+            "compare": "<=",
+            "value": 10
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 570,
+            "back": 317,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "** {{me}} asking for a cure: ",
+              {
+                "detTimeLeft": {
+                  "main": 570,
+                  "back": 317
+                }
+              }
+            ]
+          }
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariFPAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Procrastination gone.",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 570,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPAsked",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -263.890594,
+            -4.707069,
+            -667.979492
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dondariLand",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ],
+          "_comment": "Moved for it: a tank goes back to the tank spot and, unless Spotted Weakness is still on it, takes threat again; anyone else repositions. Then both latches reset."
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -271.679199,
+            -2.147054,
+            -647.202576
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariLand",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 1139,
+                    "back": 920
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Dondari",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 1139,
+                    "back": 920
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 1139,
+                    "back": 920
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "dondariReposition",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariFPMoved",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariFPMoved",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariFPAsked",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Spotted Weakness on me (any class): say so and drop threat.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1139,
+            "back": 920
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dondariSW",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Spotted Weakness **"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariSW",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Dondari"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Spotted Weakness gone: say so and take threat again.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dondariSW",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1139,
+                "back": 920
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Spotted Weakness GONE **"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dondariSW",
+          "value": "0"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Dondari"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Dondari, Darou Archmage": [
+      {
+        "_comment": "On the kill: Subtle Strikes off, offensive on, the threat ignore list cleared, the Repair Robes countdown cleared. Curse curing and the temporary spot are put back too.",
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "Dondari"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": [
+          1
+        ]
+      }
+    ]
+  }
+}

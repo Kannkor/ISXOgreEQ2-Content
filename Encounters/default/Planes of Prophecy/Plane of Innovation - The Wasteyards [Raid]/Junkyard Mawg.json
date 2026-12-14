@@ -1,0 +1,134 @@
+{
+  "_status": "Set up: a fighter moves 9m along X (nobody else moves). Every pulse: Deadly Pustules on me moves my spot 20m back along X, and once it is gone the set up runs again.",
+  "named": [
+    {
+      "name": "Junkyard Mawg",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Innovation: The Wasteyards [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "setRelativeBy",
+      "forwho": "fighter",
+      "by": [
+        9,
+        0,
+        0
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Deadly Pustules - off the spot.",
+      "id": "pustules.out",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "puOut",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 632,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            -20,
+            0,
+            0
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puOut",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "It is gone - back to the set up.",
+      "id": "pustules.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "puOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 632,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "fighter",
+          "by": [
+            9,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

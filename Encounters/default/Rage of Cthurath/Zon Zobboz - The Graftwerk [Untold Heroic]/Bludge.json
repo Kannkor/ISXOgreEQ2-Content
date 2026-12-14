@@ -1,0 +1,134 @@
+{
+  "_status": "Mages dispel Mincemeat and Meatshield off the mob. Also positioning and fighter autotarget.",
+  "named": [
+    {
+      "name": "Bludge the Bludgeoner",
+      "aliases": [
+        "Bludge"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Graftwerk [Untold Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        414.165192,
+        9.423583,
+        749.512695
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        410.726196,
+        9.428434,
+        738.640015
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "setScanRadius",
+      "radius": 35
+    },
+    {
+      "_comment": "Each add is kept only while its health is at or above the given HP, so the bot picks up a fresh add and drops it once damaged, which stops adds maturing. Adds are taken at once rather than waiting for them to attack the group. 'an unsightly voidcyst' is listed twice at two thresholds on purpose.",
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "a dumped prototype",
+      "hp": 95,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "an unsightly voidcyst",
+      "hp": 75,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "an unsightly voidcyst",
+      "hp": 35,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The named is only taken once he is on the group.",
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "Bludge the Bludgeoner",
+      "hp": 0,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "forwho": "all",
+      "op": "out"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mages dispel Mincemeat, then Meatshield, off Bludge while he is engaged, with the class ability only. If Bludge carries both Mincemeat and Meatshield neither can be dispelled, so in practice at most one is up.",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Bludge the Bludgeoner"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "template",
+          "use": "dispel",
+          "forwho": "mage",
+          "op": "ability",
+          "mob": "Bludge the Bludgeoner",
+          "main": 895,
+          "back": 33663
+        },
+        {
+          "do": "template",
+          "use": "dispel",
+          "forwho": "mage",
+          "op": "ability",
+          "mob": "Bludge the Bludgeoner",
+          "main": 894,
+          "back": 33662
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Bludge the Bludgeoner": [
+      {
+        "do": "autotarget",
+        "forwho": "all",
+        "op": "clear"
+      }
+    ]
+  }
+}

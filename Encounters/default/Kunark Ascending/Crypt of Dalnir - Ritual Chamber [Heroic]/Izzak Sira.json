@@ -1,0 +1,582 @@
+{
+  "_status": "Set up (from outside the room): the nearest \"Room N Circle\" says which room; with its six circles up, I take the Nth nearest to that room's outside spot, N being my place in the group, and camp on it N seconds later (the first one in is rooted). \"killed Izzak Sira.\": my console gets the order to click the orbs in - the first word of the rune at 18/-485, then 9.5/-485, then -9.5/-485. Only rooms 1 and 2 have outside spots. Casting while moving is turned on while Izzak is engaged and restored after.",
+  "named": [
+    {
+      "name": "Izzak Sira",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Ritual Chamber [Heroic]",
+    "Crypt of Dalnir: Ritual Chamber [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izMe",
+      "value": {
+        "rank": {
+          "among": "all",
+          "scope": "group"
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izN",
+      "value": ""
+    },
+    {
+      "forEach": {
+        "find": {
+          "query": "Name=-\"Room \" && Name=-\" Circle\"",
+          "nth": "nearest"
+        },
+        "as": "rc",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izN",
+          "value": {
+            "textToken": {
+              "text": "{{seq.rc.name}}",
+              "index": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"Room {{encounter.izN}} Circle\" && Type==\"Special\""
+            },
+            "compare": "<",
+            "value": 6
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPX",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPY",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPZ",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPX",
+      "value": "43.741367",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPY",
+      "value": "-38.723541",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPZ",
+      "value": "-316.170288",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPX",
+      "value": "-44.588718",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPY",
+      "value": "-38.741104",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPZ",
+      "value": "-313.682739",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izN",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izc.",
+      "op": "unsetPrefix"
+    },
+    {
+      "forEach": {
+        "find": {
+          "query": "Name=-\"Room {{encounter.izN}} Circle\" && Type==\"Special\""
+        },
+        "as": "a"
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": {
+            "concat": [
+              "izc.",
+              "{{seq.a.id}}"
+            ]
+          },
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "calc": {
+                    "mul": [
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.x}}",
+                            "{{encounter.izPX}}"
+                          ]
+                        }
+                      },
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.x}}",
+                            "{{encounter.izPX}}"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "mul": [
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.y}}",
+                            "{{encounter.izPY}}"
+                          ]
+                        }
+                      },
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.y}}",
+                            "{{encounter.izPY}}"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "mul": [
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.z}}",
+                            "{{encounter.izPZ}}"
+                          ]
+                        }
+                      },
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{seq.a.z}}",
+                            "{{encounter.izPZ}}"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izK",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izPick",
+      "value": ""
+    },
+    {
+      "forEach": {
+        "vars": {
+          "prefix": "izc."
+        },
+        "as": "v"
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izK",
+          "op": "add"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izPick",
+          "value": "{{seq.v.name}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "izK",
+                "value": "{{encounter.izMe}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izPick",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "izT",
+      "value": "0"
+    },
+    {
+      "repeat": {
+        "max": 24,
+        "until": {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "izT",
+            "compare": ">=",
+            "value": "{{encounter.izMe}}"
+          }
+        }
+      },
+      "steps": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izT",
+          "op": "add"
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "id": "{{encounter.izPick}}"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "killed Izzak Sira."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izO1",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izO2",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izO3",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name=-\"Displayed Rune\""
+            },
+            "as": "r"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "izO1",
+              "value": {
+                "textToken": {
+                  "text": "{{seq.r.name}}",
+                  "index": 1
+                }
+              },
+              "when": [
+                {
+                  "distance": {
+                    "from": [
+                      18,
+                      -26,
+                      -485
+                    ],
+                    "to": "{{seq.r.id}}",
+                    "2d": true,
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "izO2",
+              "value": {
+                "textToken": {
+                  "text": "{{seq.r.name}}",
+                  "index": 1
+                }
+              },
+              "when": [
+                {
+                  "distance": {
+                    "from": [
+                      9.5,
+                      -26,
+                      -485
+                    ],
+                    "to": "{{seq.r.id}}",
+                    "2d": true,
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "izO3",
+              "value": {
+                "textToken": {
+                  "text": "{{seq.r.name}}",
+                  "index": 1
+                }
+              },
+              "when": [
+                {
+                  "distance": {
+                    "from": [
+                      -9.5,
+                      -26,
+                      -485
+                    ],
+                    "to": "{{seq.r.id}}",
+                    "2d": true,
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "\\aoOrder of orbs: {{encounter.izO1}} * {{encounter.izO2}} * {{encounter.izO3}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while Izzak Sira is in combat.",
+      "id": "iz.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Izzak Sira"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "izCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "iz.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "izCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Izzak Sira"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "izCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

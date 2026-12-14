@@ -1,0 +1,252 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the group spot. \"Your vision is impaired!\" (only the toon that can see the real one gets it): 1s later it tells every other box where it stands. A bard or enchanter then goes: north of the room (the reported Z under 50) or south, 1s, camps on the reported spot, waits to get there (15s at most, not if dead), double-clicks the Special actor within 5m (the real Kessatras' Illusion), goes north/south by where it now stands, and 2s later back to the setup spot. Tips: walk while nobody is running, and Cure / Cure Magic @ Group on your priests and mages - an uncured fear becomes a group-wide uncurable one.",
+  "named": [
+    {
+      "name": "Kessatras Sonssiu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Inner Sanctum [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        225.004532,
+        -101.081787,
+        53.323406
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        221.587112,
+        -83.303078,
+        56.205914
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Kessatras_Vision"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Your vision is impaired!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Kessatras_Vision",
+          "sendTo": "all",
+          "args": [
+            "{{me.X}}",
+            "{{me.Y}}",
+            "{{me.Z}}"
+          ],
+          "includeSelf": false
+        }
+      ]
+    },
+    {
+      "on": "Kessatras_Vision",
+      "forwho": "enchanter|bard",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ksZ",
+          "value": "{{event.arg3}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ksZ",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "enchanter|bard",
+          "loc": [
+            223.915924,
+            -83.365021,
+            43.702545
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "ksZ",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "enchanter|bard",
+          "loc": [
+            223.915924,
+            -83.365021,
+            63.702545
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "ksZ",
+                "compare": ">=",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{event.arg1}}",
+          "y": "{{event.arg2}}",
+          "z": "{{event.arg3}}"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"Special\" && Distance<5"
+            },
+            "as": "ki",
+            "max": 1
+          },
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "atCampSpot": {}
+            }
+          ],
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.ki.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ksMyZ",
+          "value": "{{me.Z}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "enchanter|bard",
+          "loc": [
+            223.915924,
+            -83.365021,
+            43.702545
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "ksMyZ",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "enchanter|bard",
+          "loc": [
+            223.915924,
+            -83.365021,
+            63.702545
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "ksMyZ",
+                "compare": ">=",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            225.004532,
+            -101.081787,
+            53.323406
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            221.587112,
+            -83.303078,
+            56.205914
+          ]
+        }
+      ]
+    }
+  ]
+}

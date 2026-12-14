@@ -1,0 +1,492 @@
+{
+  "_status": "Setup: everyone camps at the raid spot. The Widow's colour call (Red \"GAS LEAK\", Orange \"BURNING GAS\", Blue \"CRACKED SEALS\", Purple \"BURNING OIL\", Yellow \"COOLANT LEAK\", Green \"BLOWN GASKET\", White \"CORE OVERLOADS\"): everyone camps at the raid spot, then the panels of that colour within 20m (Orange = red+yellow, Purple = red+blue, Green = yellow+blue, White = all three) are counted; a non-fighter whose place among the raid's non-fighters (actor id order) is N, with N no more than the panel count, camps on panel N (the Nth by actor id) and says so on its own console. \"Set up for widow\" (group, raid or officer chat) repeats the last call; before any call it uses blue panels and named NPCs. The last call is forgotten between pulls.",
+  "named": [
+    {
+      "name": "The Iron Widow",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": "Solusek's Eye: The Calling [Raid]",
+  "routines": {
+    "widowImmunity": {
+      "_comment": "The colour call: the panels of that colour.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            44.09,
+            -13.539605,
+            213.690002
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && ( Name = \"blue panel\" || Type = \"NamedNPC\" )",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && Name = \"red panel\"",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && Name = \"yellow panel\"",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Yellow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && Name = \"blue panel\"",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && ( Name = \"red panel\" || Name = \"yellow panel\" )",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Orange"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && ( Name = \"red panel\" || Name = \"blue panel\" )",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Purple"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && ( Name = \"yellow panel\" || Name = \"blue panel\" )",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "Green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wQuery",
+          "value": "Distance < 20 && ( Name = \"yellow panel\" || Name = \"blue panel\" || Name = \"red panel\" )",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wColour",
+                "value": "White"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wPanels",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "{{encounter.wQuery}}"
+              }
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wRank",
+          "value": {
+            "rank": {
+              "among": "notfighter",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wPanels",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "wRank",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wOver",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.wRank}}",
+                "{{encounter.wPanels}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wOver",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "{{encounter.wQuery}}",
+            "nth": "{{encounter.wRank}}"
+          },
+          "as": "panel",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{seq.panel.x}}",
+          "y": "{{seq.panel.y}}",
+          "z": "{{seq.panel.z}}"
+        },
+        {
+          "do": "announce",
+          "message": "MyNum: {{encounter.wRank}} panels: {{encounter.wPanels}}"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        44.09,
+        -13.539605,
+        213.690002
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow has sprung a "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Red"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "GAS LEAK"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow starts "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Orange"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "BURNING GAS"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow appears to have "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Blue"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "CRACKED SEALS"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow starts "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Purple"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "BURNING OIL"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow has sprung a "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Yellow"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "COOLANT LEAK"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow has a "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "Green"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "BLOWN GASKET"
+          }
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Iron Widow's"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wColour",
+          "value": "White"
+        },
+        {
+          "use": "widowImmunity"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "CORE OVERLOADS"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for widow\" in chat: repeat the last call.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "exact",
+        "needle": "Set up for widow"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "widowImmunity"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for widow\" in chat: repeat the last call.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "exact",
+        "needle": "Set up for widow"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "widowImmunity"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for widow\" in chat: repeat the last call.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "exact",
+        "needle": "Set up for widow"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "widowImmunity"
+        }
+      ]
+    }
+  ]
+}

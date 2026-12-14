@@ -1,0 +1,489 @@
+{
+  "_status": "Draconic Misdirection (a curse; damage scales per player within 10m, curable only with no player within 10m): if the carrier is not rooted by Forced Worship, he moves himself to the joust spot and nobody else moves; if he is rooted, he tells the raid and the others move away. The cure ask waits until the curse is curable and repeats every 5s, so priests do not spend Cure Curse on an uncurable curse. Overwhelming Destruction is cured before it expires, asked again every 5s. Forced Worship on a toon: defensive off, Subtle Strikes, everyone ignores it for threat and its threat options go off - all reversed when it falls off. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Darathar, Void Bound Ancient",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Proclamation of Rage [Raid]",
+  "initialize": {
+    "events": [
+      "Darathar_GotDraconicMisdirection",
+      "Darathar_GotDraconicMisdirectionFighter",
+      "Darathar_LostDraconicMisdirection"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        594.345215,
+        268.198273,
+        -666.602722
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        579.194214,
+        268.876007,
+        -658.593933
+      ]
+    },
+    {
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "do": "threatIgnoreList",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_forcenamedcatab",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "warlock",
+      "id": "checkbox_warlock_donotforce_nomythondarksiphoning",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "PowerRestore",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "enchanter",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "set",
+      "height": 15,
+      "forwho": "enchanter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Darathar, Void Bound Ancient"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "PowerDrain",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Absorb Magic",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Cannibalize Thoughts",
+      "value": true,
+      "match": "entry"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Draconic Misdirection landed on ME (a curse; damage scales per player within 10m, curable only with NO player within 10m). Not rooted by Forced Worship -> I move myself to the joust spot and nobody else moves. Rooted -> I cannot move, so I tell everyone and the others move away; whether fighters move too depends on whether I am a fighter. The cure ask is the rule below (it repeats).",
+      "on": "detAdded",
+      "match": {
+        "main": 53,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            597.109192,
+            268.157379,
+            -650.482727
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 468,
+                    "back": 257
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Moving **",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 468,
+                    "back": 257
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "broadcast": true,
+          "event": "Darathar_GotDraconicMisdirection",
+          "who": "{{me}}",
+          "list": "daratharMisdirection",
+          "skipCureCheckboxes": true,
+          "forwho": "notfighter",
+          "when": [
+            {
+              "hasDet": {
+                "main": 468,
+                "back": 257
+              }
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "broadcast": true,
+          "event": "Darathar_GotDraconicMisdirectionFighter",
+          "who": "{{me}}",
+          "list": "daratharMisdirection",
+          "skipCureCheckboxes": true,
+          "forwho": "fighter",
+          "when": [
+            {
+              "hasDet": {
+                "main": 468,
+                "back": 257
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} ROOTED! Raid needs to move **",
+          "when": [
+            {
+              "hasDet": {
+                "main": 468,
+                "back": 257
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A rooted non-fighter has Draconic Misdirection: fighters stay on the mob; everyone else who does not hold the det goes to the joust spot. The role spots from setup are untouched.",
+      "on": "Darathar_GotDraconicMisdirection",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter+-{{event.arg1}}",
+          "loc": [
+            597.109192,
+            268.157379,
+            -650.482727
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 53,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A rooted fighter has Draconic Misdirection: everyone who does not hold the det, fighters included, goes to the joust spot.",
+      "on": "Darathar_GotDraconicMisdirectionFighter",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "-{{event.arg1}}",
+          "loc": [
+            597.109192,
+            268.157379,
+            -650.482727
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 53,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My Draconic Misdirection cleared -> tell everyone to return.",
+      "on": "detRemoved",
+      "match": {
+        "main": 53,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "broadcast": true,
+          "event": "Darathar_LostDraconicMisdirection",
+          "who": "{{me}}",
+          "list": "daratharMisdirection",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} no longer has misdirection **"
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Misdirection cleared somewhere -> return: everyone goes back to the role spot setup gave them.",
+      "on": "Darathar_LostDraconicMisdirection",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Worship landed on ME (roots me; disease damage scaling with the mob's missing health): defensive off, Subtle Strikes, onto every toon's threat-ignore list, and my own threat options off.",
+      "on": "detAdded",
+      "match": {
+        "main": 468,
+        "back": 257
+      },
+      "do": [
+        {
+          "do": "noDefensive",
+          "value": true,
+          "reason": "DaratharForcedWorship"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "TRUE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "TRUE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "TRUE",
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Worship fell off ME -> reverse everything, defensive back on included.",
+      "on": "detRemoved",
+      "match": {
+        "main": 468,
+        "back": 257
+      },
+      "do": [
+        {
+          "do": "noDefensive",
+          "value": false,
+          "reason": "DaratharForcedWorship"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "FALSE",
+          "silent": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Overwhelming Destruction: ask for a curse cure while its remaining time is under 10s, again every 5s. If it EXPIRES or the target dies it moves to a new target with a refreshed duration, so it must be cured before it expires.",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "detTimeLeft": {
+            "main": 916,
+            "back": 314,
+            "value": 10,
+            "compare": "<"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Misdirection: ask for a curse cure every 5s while I hold it and it is curable - that is, once nobody is within 10m. A single ask expires, so it repeats until the spread has happened. The cast-stack curse cure is off for this fight, so curing runs off these asks. Asking while it was still uncurable made a priest spend Cure Curse early and have it on cooldown when it turned curable.",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 53,
+            "back": 317
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Darathar, Void Bound Ancient": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "noDefensive",
+        "value": false,
+        "reason": "DaratharForcedWorship"
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "template",
+        "use": "removeTankSwap"
+      }
+    ]
+  }
+}

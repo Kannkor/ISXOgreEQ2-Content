@@ -1,0 +1,417 @@
+{
+  "_status": "On-screen timer for how long until he gets up. Auto-jousting front and behind and after he gets up. May not work for tanks. The settings Guabancek_TailJoust and Guabancek_RestedJoust (11 each) are written in the setup only when unset. Nothing runs while paused except the regenerate timer. \"inhales deeply in preparation for a frontal breath attack!\": position on him (behind, a fighter in front, 3m). \"takes note of those behind him and prepares a deadly tail backlash!\": everyone in front of him (3m), and after Guabancek_TailJoust seconds positioned on him again. \"now rested, prepares to send out a shockwave\": the camp moves to whichever of his two joust spots is farther from him, and after Guabancek_TailJoust seconds positioned on him again. \"begins to regenerate his damaged plumes\": a 65s \"Regenerate:\" timer. A Feathered plumedrake (the trash): the same frontal and tail lines. Guabancek_RestedJoust is never read; the rested joust waits Guabancek_TailJoust.",
+  "named": [
+    {
+      "name": "Guabancek",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Karuupa Jungle: The Fading Light [Raid]",
+  "spotTables": {
+    "guabancekJoust": [
+      [
+        -796.584167,
+        226.852448,
+        -329.719238
+      ],
+      [
+        -778.487671,
+        228.620758,
+        -430.084045
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Guabancek_TailJoust",
+      "value": "11",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Guabancek_TailJoust",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Guabancek_RestedJoust",
+      "value": "11",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Guabancek_RestedJoust",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The frontal breath: position on him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Guabancek inhales deeply in preparation for a frontal breath attack!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Guabancek",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Guabancek",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "The tail backlash: in front of him, then back in position.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Guabancek takes note of those behind him and prepares a deadly tail backlash!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Guabancek",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "guaTailS",
+          "value": "{{global.Guabancek_TailJoust}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "guaTailS",
+          "value": "11",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "guaTailS",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "guaTail",
+          "set": "{{encounter.guaTailS}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "guaTail"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Guabancek",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Guabancek",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "Rested: joust away from him, then back in position after Guabancek_TailJoust seconds.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Guabancek, now rested, prepares to send out a shockwave to all his enemies! Watch out!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "pick": "farthest",
+          "from": "Guabancek",
+          "spots": "guabancekJoust"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "guaRestS",
+          "value": "{{global.Guabancek_TailJoust}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "guaRestS",
+          "value": "11",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "guaRestS",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "guaRest",
+          "set": "{{encounter.guaRestS}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "guaRest"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Guabancek",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Guabancek",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "Regenerate: the timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Guabancek begins to regenerate his damaged plumes"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Regenerate:"
+        }
+      ]
+    },
+    {
+      "_comment": "The plumedrake's frontal attack.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "a Feathered plumedrake inhales deeply in preparation for a frontal breath attack!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "a Feathered plumedrake",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "a Feathered plumedrake",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "The plumedrake's tail backlash.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "a Feathered plumedrake takes note of those behind him and prepares a deadly tail backlash!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "a Feathered plumedrake",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "plumeTailS",
+          "value": "{{global.Guabancek_TailJoust}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "plumeTailS",
+          "value": "11",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "plumeTailS",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "plumeTail",
+          "set": "{{encounter.plumeTailS}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "plumeTail"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "a Feathered plumedrake",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "a Feathered plumedrake",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

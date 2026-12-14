@@ -1,0 +1,288 @@
+{
+  "_status": "Decarun's Decree: the emote names the cursed player, and each cursed player moves to its own spot to be cured. Fated Overwatch on the tank: the raid stops forcing threat onto it and it detaunts.",
+  "named": [
+    {
+      "name": "Overseer Decarun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Frenzied Breach [Raid]",
+  "initialize": {
+    "events": [
+      "Decarun_GATC_Complete"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -262.02536,
+        202.103256,
+        -323.373108
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "_comment": "Sets up the raid's dispel abilities.",
+      "do": "abilities",
+      "op": "dispelSetup",
+      "enabled": true
+    },
+    {
+      "_comment": "Fighters target the named and the Blackhook Lackey add.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Overseer Decarun"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Blackhook Lackey"
+    },
+    {
+      "_comment": "Mages target the named only.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "mage"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "Overseer Decarun"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The emote '<name> gives into Decarun's Decree.' is seen by every player, so all of them build the same list and each cursed player gets its own spot.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "gives into Decarun's Decree"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "decarunDecree",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Decarun's Decree landed on me: go to my spot (one of 6) and ask for a cure. Cures wait until I am in place.",
+      "on": "detAdded",
+      "match": {
+        "main": 620,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "decarunDecree",
+          "reportIn": false,
+          "spots": [
+            [
+              -271.52536,
+              202.103256,
+              -339.827576
+            ],
+            [
+              -281.02536,
+              202.103256,
+              -323.373108
+            ],
+            [
+              -271.52536,
+              202.103256,
+              -306.91864
+            ],
+            [
+              -252.52536,
+              202.103256,
+              -306.91864
+            ],
+            [
+              -243.02536,
+              202.103256,
+              -323.373108
+            ],
+            [
+              -252.52536,
+              202.103256,
+              -339.827576
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My Decarun's Decree was cured: leave the spot, report done, and cures are turned back on.",
+      "on": "detRemoved",
+      "match": {
+        "main": 620,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "decarunDecree",
+          "completeEvent": "Decarun_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "Fated Overwatch landed on me (the tank: 'I can't tank anymore'): the raid stops forcing threat onto me, and I detaunt.",
+      "on": "detAdded",
+      "match": {
+        "main": 543,
+        "back": 239
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} can't tank anymore"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "TRUE"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "TRUE"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "TRUE"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        }
+      ]
+    },
+    {
+      "_comment": "Fated Overwatch fell off me: undo the threat drop and cancel the detaunt.",
+      "on": "detRemoved",
+      "match": {
+        "main": 543,
+        "back": 239
+      },
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": "FALSE"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": "FALSE"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": "FALSE"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Decarun_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "decarunDecree",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Overseer Decarun": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "all",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatincreases",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "mage",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      }
+    ]
+  }
+}

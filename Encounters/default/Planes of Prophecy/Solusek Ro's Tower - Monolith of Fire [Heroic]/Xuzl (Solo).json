@@ -1,0 +1,268 @@
+{
+  "_status": "No set up. While Xuzl is engaged and off his spawn spot: with an upside-down Obsidian Shard up, I am more than 3m from the top spot and a fissure vent is blowing up - camp on that vent, wait until a vent is within 3m (up to 30s), 0.2s, camp at the top spot, and 5s later target the Shard of Obsidian. With no shard up and me at my camp spot: the interactable Flame Sword Sign - camp on it, wait until I am within 2m or it is no longer interactable (up to 30s), 0.5s, double-click it, 1s, camp back at the middle. This file is the [Solo] zone. The zone's braziers and So'Valiz's pillar report are on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Xuzl",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Solusek Ro's Tower: Monolith of Fire [Solo]",
+  "spotTables": {
+    "xzTop": [
+      [
+        -3.544757,
+        135.544296,
+        -85.241592
+      ]
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "A shard is up - ride the blowing vent to the top.",
+      "id": "xuzl.vent",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "Xuzl"
+                },
+                "ofLoc": [
+                  0.11,
+                  102.912415,
+                  -76.949997
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Name =- \"Obsidian Shard Upside Down\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "xzTop",
+                "index": 1,
+                "within": 3
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a fissure vent\" && Aura == \"design_gas_fire_blast_up\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "query": "Name == \"a fissure vent\" && Aura == \"design_gas_fire_blast_up\""
+        },
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"a fissure vent\" && Distance <= 3"
+              },
+              "compare": ">=",
+              "value": 1
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -3.544757,
+            135.544296,
+            -85.241592
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Shard of Obsidian",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Shard of Obsidian"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No shard - click a Flame Sword Sign, back to the middle.",
+      "id": "xuzl.sign",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "Xuzl"
+                },
+                "ofLoc": [
+                  0.11,
+                  102.912415,
+                  -76.949997
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type == \"Special\" && Name =- \"Obsidian Shard Upside Down\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Interactable && Name =- \"Flame Sword Sign\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Interactable && Name =- \"Flame Sword Sign\""
+            },
+            "as": "s",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.s.id}}"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "query": "ID=={{seq.s.id}} && Distance <= 2"
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "not": [
+                      {
+                        "count": {
+                          "of": "actors",
+                          "find": {
+                            "query": "ID=={{seq.s.id}} && Interactable"
+                          },
+                          "compare": ">=",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "limitMs": 30000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.s.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "loc": [
+                0.750023,
+                102.912415,
+                -74.92585
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

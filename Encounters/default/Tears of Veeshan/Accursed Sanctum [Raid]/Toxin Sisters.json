@@ -1,0 +1,615 @@
+{
+  "_status": "Setup (\"Set up for Sisters\"): everyone on the one spot. \"I am tired of your plundering ways, give me a <class>!\" (fighters): cast Recapture; if your class is the one asked for, target that sister, offence on, and \"You should be tanking <sister>\" on screen; otherwise \"Sit back and have a beer!\", offence off unless you are tanking from this round, and 50s later offence back on if neither sister is in combat. \"<sister> -> <class>\" on screen for 45s (Denani or Cesria); and on the first call of a round (10s apart), \"Tank swap in: \" 38s. Classes: paladin/shadowknight = crusader, guardian/berserker = warrior, monk/bruiser = brawler.",
+  "named": [
+    {
+      "name": "Sister Denani",
+      "distance": 100
+    },
+    {
+      "name": "Sister Cesria",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Accursed Sanctum [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        30.242474,
+        64.593056,
+        -19.885511
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'I am tired of your plundering ways': the tank swap (fighters).",
+      "on": "chat",
+      "match": {
+        "mode": "substring",
+        "needle": "I am tired of your plundering ways"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsTank",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "tsWin"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsMine",
+          "value": "",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.token11}}",
+                "value": "crusader"
+              }
+            },
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "paladin"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "shadowknight"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.token11}}",
+                "value": "warrior"
+              }
+            },
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "guardian"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "berserker"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.token11}}",
+                "value": "brawler"
+              }
+            },
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "monk"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "bruiser"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{chat.speaker}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsTank",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Sisters",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 0,
+          "slot": 1,
+          "message": "You should be tanking {{chat.speaker}}",
+          "minUpdate": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 45000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 0,
+          "slot": 1,
+          "message": "Sit back and have a beer!",
+          "minUpdate": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 45000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "Sisters",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsTank",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 0,
+          "slot": 3,
+          "message": "{{chat.speaker}} -> {{chat.token11}}",
+          "minUpdate": 1,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.speaker}}",
+                "value": "Sister Denani"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 45000,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.speaker}}",
+                "value": "Sister Denani"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.speaker}}",
+                "value": "Sister Denani"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 0,
+          "slot": 4,
+          "message": "{{chat.speaker}} -> {{chat.token11}}",
+          "minUpdate": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.speaker}}",
+                    "value": "Sister Denani"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 45000,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.speaker}}",
+                    "value": "Sister Denani"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.speaker}}",
+                    "value": "Sister Denani"
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 38,
+          "slot": 2,
+          "message": "Tank swap in: ",
+          "minUpdate": 25,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "tsWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tsWin",
+          "set": 10000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "tsWin"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsMine",
+                "value": "1"
+              }
+            }
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 50000,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Sisters",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "engaged": {
+                        "named": "Sister Denani"
+                      }
+                    },
+                    {
+                      "engaged": {
+                        "named": "Sister Cesria"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Clear on-screen timer slot 1 when its time is up.",
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 3 when its time is up.",
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 4 when its time is up.",
+      "id": "hud4.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud4On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud4"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

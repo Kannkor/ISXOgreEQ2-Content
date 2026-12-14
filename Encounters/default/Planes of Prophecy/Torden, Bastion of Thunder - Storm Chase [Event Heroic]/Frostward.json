@@ -1,0 +1,115 @@
+{
+  "_status": "Set up: everyone camps at the south-west spot. \"A cold wind blows in from the southwest.\": everyone to the south-east spot; \"...from the southeast.\": to the south-west spot. Once a second while it is engaged: holding \"a spark of frost\" (bags) with an interactable Ice Brazier within 15m, double-click it - nothing announces the spark arriving. The same fight runs in [Event Heroic], [Expert Event] and [Duo].",
+  "named": [
+    {
+      "name": "Frostward",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Torden, Bastion of Thunder: Storm Chase [Event Heroic]",
+    "Torden, Bastion of Thunder: Storm Chase [Expert Event]",
+    "Torden, Bastion of Thunder: Storm Chase [Duo]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        691.078308,
+        309.283508,
+        -597.815857
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Wind from the southwest: to the south-east spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A cold wind blows in from the southwest."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            630.563049,
+            309.283508,
+            -597.473022
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Wind from the southeast: to the south-west spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A cold wind blows in from the southeast."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            691.078308,
+            309.283508,
+            -597.815857
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A spark of frost in hand - light the Ice Brazier.",
+      "id": "frostward.brazier",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasItem": {
+            "item": "a spark of frost"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name =- \"Ice Brazier\" && Distance < 15 && Interactable"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name =- \"Ice Brazier\" && Distance < 15 && Interactable"
+            },
+            "as": "b",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.b.id}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

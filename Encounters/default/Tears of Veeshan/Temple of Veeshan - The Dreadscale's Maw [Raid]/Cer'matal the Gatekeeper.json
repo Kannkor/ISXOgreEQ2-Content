@@ -1,0 +1,524 @@
+{
+  "_status": "Setup (\"Set up for Cermatal\"): raid groups 1 and 2 on their spot. \"You are being locked down!...\" (seen by the one locked down): joust out, the joust spot. Not raid groups 3/4: Lockdown on you with more than 8s left -> joust out to the joust spot; gone -> back. \"Cer'matal the Gatekeeper's Awakened Barrage\": on-screen timer \"Awakened Barrage in (or 60s after): \" 50s. A machine becoming energized: \"Alive: <machine>\" in its slot (centre, northeast, northwest) for 180s; its protectors dispatched: \"DEAD: <machine>\" for 5s.",
+  "named": [
+    {
+      "name": "Cer'matal the Gatekeeper",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: The Dreadscale's Maw [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cmJ",
+      "value": ""
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        11.723598,
+        108.944824,
+        1119.051758
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{me.RaidGroupNum}}",
+                "value": "1"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{me.RaidGroupNum}}",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Locked down.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are being locked down! If not released quickly your groupmates will join you!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            17.036983,
+            108.944824,
+            1130.081177
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cmJ",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Awakened Barrage.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Cer'matal the Gatekeeper's Awakened Barrage"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Awakened Barrage in (or 60s after): ",
+          "minUpdate": 20
+        }
+      ]
+    },
+    {
+      "_comment": "Centre machine energized.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The center machine becomes energized"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 2,
+          "message": "Alive: center",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud2",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Centre machine's protectors dispatched.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "With its protectors dispatched the center machine loses all charge"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 2,
+          "message": "DEAD: center",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud2",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Northeast machine energized.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The northeast machine becomes energized"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Alive: northeast",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Northeast machine's protectors dispatched.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "With its protectors dispatched the northeast machine loses all charge"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "DEAD: northeast",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Northwest machine energized.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The northwest machine becomes energized"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 4,
+          "message": "Alive: northwest",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Northwest machine's protectors dispatched.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "With its protectors dispatched the northwest machine loses all charge"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 4,
+          "message": "DEAD: northwest",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Lockdown with more than 8s: the joust spot.",
+      "id": "cm.lock",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Cer'matal the Gatekeeper"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.RaidGroupNum}}",
+                    "value": "3"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.RaidGroupNum}}",
+                    "value": "4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 828,
+            "back": 312
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 828,
+            "back": 312,
+            "compare": ">",
+            "value": 8
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cmJ",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            17.036983,
+            108.944824,
+            1130.081177
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cmJ",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "No Lockdown and on the joust spot: back.",
+      "id": "cm.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Cer'matal the Gatekeeper"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.RaidGroupNum}}",
+                    "value": "3"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.RaidGroupNum}}",
+                    "value": "4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 828,
+                "back": 312
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cmJ",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            11.723598,
+            108.944824,
+            1119.051758
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cmJ",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 2 when its time is up.",
+      "id": "hud2.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud2On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud2"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 2
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 3 when its time is up.",
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 4 when its time is up.",
+      "id": "hud4.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud4On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud4"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

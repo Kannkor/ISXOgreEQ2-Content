@@ -1,0 +1,231 @@
+{
+  "_status": "No set up. The bombs: the group takes turns (my turn = my place in the group). \"Kly assistants start bringing in more goblins for the vats!\" sets my turn and starts the rotation at 1. The toon whose turn it is uses the soothsayer's Bomb Dispenser on the King while he carries amorphous defense and the dispenser is ready, says so on the fleet console, and when the cast is over tells its group the next turn is its own + 1 (after 6, 1). The Special button prints the click order on my console and starts the rotation over. The turn wraps after 6, so a group of fewer than six waits at a turn nobody holds until the Special button restarts it.",
+  "named": [
+    {
+      "name": "The Gooblin King",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Wizard's Den [Event Heroic]",
+    "Crypt of Dalnir: Wizard's Den [Expert Event]"
+  ],
+  "initialize": {
+    "events": [
+      "GK_Turn",
+      "GK_Restart"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "My turn, and the rotation from 1.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kly assistants start bringing in more goblins for the vats!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkSlot",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkNext",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The next turn is the sender's + 1, after 6 back to 1.",
+      "on": "GK_Turn",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkNext",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkNext",
+          "op": "add"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkNext",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gkNext",
+                "compare": ">",
+                "value": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The Special button: the click order (the group in order), then start over.",
+      "on": "GK_Restart",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkI",
+          "value": "0"
+        },
+        {
+          "repeat": {
+            "times": 6
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gkI",
+              "op": "add"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gkWho",
+              "value": {
+                "rosterPick": {
+                  "among": "all",
+                  "scope": "group",
+                  "nth": "{{encounter.gkI}}"
+                }
+              }
+            },
+            {
+              "do": "announce",
+              "message": "The Gooblin King - Click order: [{{encounter.gkI}}] {{encounter.gkWho}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "gkWho",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "The Gooblin King - Resetting everyone to start over."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkSlot",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gkNext",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "My turn, the dispenser in my bags and ready, the King shielded - bomb him, then pass the turn.",
+      "id": "gk.bomb",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gkSlot",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gkSlot",
+            "value": "{{encounter.gkNext}}"
+          }
+        },
+        {
+          "hasItem": {
+            "item": "soothsayer's Bomb Dispenser"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "soothsayer's Bomb Dispenser"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "The Gooblin King",
+            "main": 897,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "item": "soothsayer's Bomb Dispenser",
+          "target": "The Gooblin King",
+          "await": true
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} using soothsayer's Bomb Dispenser"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "GK_Turn",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.gkSlot}}"
+          ]
+        }
+      ]
+    }
+  ]
+}

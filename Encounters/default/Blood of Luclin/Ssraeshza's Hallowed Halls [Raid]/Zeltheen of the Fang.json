@@ -1,0 +1,146 @@
+{
+  "_status": "No set up. A non-fighter, while Zeltheen is engaged: when Zeltheen is up and casting and R'thessil's Claim of Sustenance (784/316) is on me, move the relative camp spot 20m along X; when any of the three stops, drop the relative spot. Zeltheen's cast is seen whoever I target.",
+  "named": [
+    {
+      "name": "Zeltheen of the Fang",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Ssraeshza's Hallowed Halls [Raid]",
+    "Ssraeshza's Hallowed Halls [Challenge Raid]"
+  ],
+  "onPulse": [
+    {
+      "_comment": "Back in.",
+      "id": "zr.back",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "zrOut",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Zeltheen of the Fang"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 784,
+                    "back": 316
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "namedCasting": {
+                    "named": "Zeltheen of the Fang"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zrOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Out 20m along X.",
+      "id": "zr.out",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zrOut",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Zeltheen of the Fang"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "hasDet": {
+            "main": 784,
+            "back": 316
+          }
+        },
+        {
+          "namedCasting": {
+            "named": "Zeltheen of the Fang"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zrOut",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            20,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

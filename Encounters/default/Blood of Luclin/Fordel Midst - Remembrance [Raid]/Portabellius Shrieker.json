@@ -1,0 +1,505 @@
+{
+  "_status": "No set up. While Portabellius is engaged, a nameless actor spawning with collision radius 1 and scale 1 within 100m of me: if no acid window is open, forget the puddles and open one for 10s. If it sits 15m from Portabellius on the ground (rounded), remember it (at Portabellius's height). On the fourth: camp at the middle of the two puddles nearest me; 11s and 15s later, if the window has closed, position on Portabellius again (fighters in front, the rest behind, 3m).",
+  "named": [
+    {
+      "name": "Portabellius Shrieker",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Fordel Midst: Remembrance [Raid]",
+    "Fordel Midst: Remembrance [Challenge Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Portabellius Shrieker"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{actor.id}} && CollisionRadius==1 && CollisionScale==1"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "distance": {
+            "to": "{{actor.id}}",
+            "compare": "<",
+            "value": 100
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "scope": "encounter",
+          "name": "pb.pt.",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pbWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pbWindow",
+          "set": 10000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pbWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "ID=={{actor.id}}"
+          },
+          "as": "p",
+          "onMissing": "skip"
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Portabellius Shrieker"
+            },
+            "as": "n",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{actor.id}}",
+                    "from": [
+                      "{{seq.n.x}}",
+                      "{{seq.n.y}}",
+                      "{{seq.n.z}}"
+                    ],
+                    "2d": true,
+                    "compare": "<",
+                    "value": 14.5
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{actor.id}}",
+                    "from": [
+                      "{{seq.n.x}}",
+                      "{{seq.n.y}}",
+                      "{{seq.n.z}}"
+                    ],
+                    "2d": true,
+                    "compare": ">=",
+                    "value": 15.5
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pb.pt.{{seq.p.x}} {{seq.n.y}} {{seq.p.z}}",
+              "value": "1"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "vars",
+                        "prefix": "pb.pt.",
+                        "compare": "==",
+                        "value": 4
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "op": "unsetPrefix",
+              "scope": "encounter",
+              "name": "pb.near."
+            },
+            {
+              "forEach": {
+                "vars": {
+                  "prefix": "pb.pt."
+                },
+                "as": "v"
+              },
+              "steps": [
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "pb.near.{{seq.v.name}}",
+                  "value": {
+                    "calc": {
+                      "add": [
+                        {
+                          "calc": {
+                            "mul": [
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 1,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.x}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              },
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 1,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.x}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              }
+                            ],
+                            "round": "none"
+                          }
+                        },
+                        {
+                          "calc": {
+                            "mul": [
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 2,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.y}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              },
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 2,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.y}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              }
+                            ],
+                            "round": "none"
+                          }
+                        },
+                        {
+                          "calc": {
+                            "mul": [
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 3,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.z}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              },
+                              {
+                                "calc": {
+                                  "sub": [
+                                    {
+                                      "textToken": {
+                                        "text": "{{seq.v.name}}",
+                                        "index": 3,
+                                        "sep": " "
+                                      }
+                                    },
+                                    "{{me.z}}"
+                                  ],
+                                  "round": "none"
+                                }
+                              }
+                            ],
+                            "round": "none"
+                          }
+                        }
+                      ],
+                      "round": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbSx",
+              "value": "0"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbSy",
+              "value": "0"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbSz",
+              "value": "0"
+            },
+            {
+              "forEach": {
+                "vars": {
+                  "prefix": "pb.near."
+                },
+                "as": "v",
+                "max": 2
+              },
+              "steps": [
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "pbSx",
+                  "value": {
+                    "calc": {
+                      "add": [
+                        "{{encounter.pbSx}}",
+                        {
+                          "textToken": {
+                            "text": "{{seq.v.name}}",
+                            "index": 1,
+                            "sep": " "
+                          }
+                        }
+                      ],
+                      "round": "none"
+                    }
+                  }
+                },
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "pbSy",
+                  "value": {
+                    "calc": {
+                      "add": [
+                        "{{encounter.pbSy}}",
+                        {
+                          "textToken": {
+                            "text": "{{seq.v.name}}",
+                            "index": 2,
+                            "sep": " "
+                          }
+                        }
+                      ],
+                      "round": "none"
+                    }
+                  }
+                },
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "pbSz",
+                  "value": {
+                    "calc": {
+                      "add": [
+                        "{{encounter.pbSz}}",
+                        {
+                          "textToken": {
+                            "text": "{{seq.v.name}}",
+                            "index": 3,
+                            "sep": " "
+                          }
+                        }
+                      ],
+                      "round": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbMx",
+              "value": {
+                "calc": {
+                  "div": [
+                    "{{encounter.pbSx}}",
+                    2
+                  ],
+                  "round": "none"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbMy",
+              "value": {
+                "calc": {
+                  "div": [
+                    "{{encounter.pbSy}}",
+                    2
+                  ],
+                  "round": "none"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "pbMz",
+              "value": {
+                "calc": {
+                  "div": [
+                    "{{encounter.pbSz}}",
+                    2
+                  ],
+                  "round": "none"
+                }
+              }
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "x": "{{encounter.pbMx}}",
+              "y": "{{encounter.pbMy}}",
+              "z": "{{encounter.pbMz}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 11000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "notfighter",
+              "id": "{{seq.n.id}}",
+              "angle": 0,
+              "dist": 3,
+              "includeNpcSize": false,
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "pbWindow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "fighter",
+              "id": "{{seq.n.id}}",
+              "angle": 180,
+              "dist": 3,
+              "includeNpcSize": false,
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "pbWindow"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 4000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "notfighter",
+              "id": "{{seq.n.id}}",
+              "angle": 0,
+              "dist": 3,
+              "includeNpcSize": false,
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "pbWindow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "fighter",
+              "id": "{{seq.n.id}}",
+              "angle": 180,
+              "dist": 3,
+              "includeNpcSize": false,
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "pbWindow"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

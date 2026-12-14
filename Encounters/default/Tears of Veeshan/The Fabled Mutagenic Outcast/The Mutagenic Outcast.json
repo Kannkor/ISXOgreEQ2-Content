@@ -1,0 +1,316 @@
+{
+  "_status": "Setup: the first raid spot unless the curse (Mutagenic Contagion) is on me. A Mutagenic Sludge appearing within 5m of the current raid spot: switch to the other one (same curse rule). \"The Mutagenic Outcast's Mutagenic Cloud\": a timer, 25s / 38s. The curse on me: wait for a sludge, joust out onto it, wait the curse out, then back to the raid spot. The raid leader precures \"Mutagenic Cloud\" at 45% (the priests' group cures).",
+  "named": [
+    {
+      "name": "The Mutagenic Outcast",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Mutagenic Outcast",
+  "spotTables": {
+    "moSpots": [
+      [
+        218.033478,
+        228.464905,
+        -737.067627
+      ],
+      [
+        205.879272,
+        228.464905,
+        -736.940552
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "moTmp",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "moSpots",
+      "index": "{{encounter.moTmp}}",
+      "forwho": "all",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 633,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Mutagenic Sludge",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moNew",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moNew",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "moTmp",
+                "value": "1"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  218.033478,
+                  228.464905,
+                  -737.067627
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moNew",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "moTmp",
+                "value": "2"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  205.879272,
+                  228.464905,
+                  -736.940552
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "moNew",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moTmp",
+          "value": "{{encounter.moNew}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "moSpots",
+          "index": "{{encounter.moTmp}}",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 633,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Mutagenic Outcast's Mutagenic Cloud"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 25,
+          "slot": 1,
+          "message": "AE non-swiped (swiped 13s later) in: ",
+          "minUpdate": 20
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The curse: onto a sludge until it is gone.",
+      "id": "mo.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Mutagenic Outcast"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 633,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Name==\"Mutagenic Sludge\""
+                  },
+                  "compare": ">=",
+                  "value": 1
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 633,
+                      "back": 317
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all",
+          "when": [
+            {
+              "hasDet": {
+                "main": 633,
+                "back": 317
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Mutagenic Sludge\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "Mutagenic Sludge",
+          "when": [
+            {
+              "hasDet": {
+                "main": 633,
+                "back": 317
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Mutagenic Sludge\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 633,
+                  "back": 317
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "moSpots",
+          "index": "{{encounter.moTmp}}",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 633,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

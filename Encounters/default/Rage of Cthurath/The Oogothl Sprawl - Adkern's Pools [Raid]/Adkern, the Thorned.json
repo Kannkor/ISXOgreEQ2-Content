@@ -1,0 +1,183 @@
+{
+  "_status": "Role camp spots, the Tortured Animosity curse (the carrier isolates), callouts for the strange-potion immunity and its dissolving, and a void-blast scout joust with a real 9s game delay.",
+  "named": [
+    {
+      "name": "Adkern, the Thorned",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Adkern's Pools [Raid]",
+  "initialize": {
+    "events": [
+      "AdkernThorned_VoidBlastEnd"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Camp spots by role: everyone the raid spot, fighters the fighter spot, mages the mage spot; scouts and priests use the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        207.131699,
+        43.318287,
+        -283.464935
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        199.668976,
+        43.282875,
+        -276.049988
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "mage",
+      "loc": [
+        216.561249,
+        46.809059,
+        -291.394836
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Adkern's Loyal Voidpet"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Adkern, the Thorned"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Tortured Animosity landed on ME (targets 1 person = the tank; deals rising physical damage per player within 8m, curable ONLY with no players within 8m). The cursed toon jousts out to the joust spot to isolate itself; its own role spot is kept.",
+      "on": "detAdded",
+      "match": {
+        "main": 165,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            193.145782,
+            43.311722,
+            -288.111053
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Tortured Animosity cured or gone from ME -> return to my own role spot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 165,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "'Adkern splashes a strange potion on himself to protect him from death!' -> the immunity phase begins -> fighters hear 'Immune'.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "splashes a strange potion on himself"
+      },
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Immune"
+        }
+      ]
+    },
+    {
+      "_comment": "'The acidic liquid ... begins to dissolve Adkern, the Thorned's protections... Now is your chance!' -> immunity removed -> fighters hear 'immunity gone'.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to dissolve Adkern"
+      },
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "immunity gone"
+        }
+      ]
+    },
+    {
+      "_comment": "'Adkern, the Thorned begins to gather void energy for a strategic blast!' -> scouts joust to the scout joust spot, then return after 9s (a real game delay, the blast window).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to gather void energy for a strategic blast"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "scout",
+          "loc": [
+            221.075317,
+            47.750713,
+            -294.38385
+          ]
+        },
+        {
+          "do": "timer",
+          "event": "AdkernThorned_VoidBlastEnd",
+          "after": "9s"
+        }
+      ]
+    },
+    {
+      "_comment": "Void-blast window elapsed -> scouts return.",
+      "on": "AdkernThorned_VoidBlastEnd",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "scout"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Adkern, the Thorned": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

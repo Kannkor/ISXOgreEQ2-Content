@@ -1,0 +1,578 @@
+{
+  "_status": "The same fight as Aveliur in Zon Zobboz: Revelations of Consequence. The tentacle corpses land together; once 4 are up, or 1.5s after the first of a short set, raid group N takes the Nth corpse, every toon marks them handled, says Hide and puts up a 15s timer. Unless it is the named's target (the front is held) or Aveliur_Movement is off, it camps 6m behind its corpse, away from the named; within 5m of that spot (or on \"take cover behind\") it hides 15s, and if it never gets there it comes out after 20s. Coming out is 5m behind the named. Mages: autotarget on the named and power drain. Not in a raid = group 1. The spoken alerts come from one toon per PC.",
+  "named": [
+    {
+      "name": "Aveliur, Born of Cthurath",
+      "distance": 400
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Voidborn Emergence [Raid]",
+  "routines": {
+    "aveHide": {
+      "_comment": "Raid group N takes the Nth new corpse.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}",
+            "nth": "{{encounter.aveN}}"
+          },
+          "as": "corpse",
+          "onMissing": "skip"
+        },
+        {
+          "_comment": "The hide spot: 6m past the corpse directly away from the named, on the ground.",
+          "do": "campSpot",
+          "op": "towardLoc",
+          "id": "{{seq.corpse.id}}",
+          "towardActor": "Aveliur, Born of Cthurath",
+          "dist": -6,
+          "2d": true
+        },
+        {
+          "do": "timer",
+          "name": "aveAbort",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "name": "aveState",
+          "value": "1"
+        }
+      ]
+    },
+    "aveComeOut": {
+      "_comment": "Come out: with movement on and the named up, camp 5m behind it.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "aveState"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Aveliur_Movement",
+                        "value": "TRUE"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Aveliur_Movement",
+                        "value": "true"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Aveliur_Movement",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Aveliur, Born of Cthurath"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Aveliur, Born of Cthurath",
+          "angle": 0,
+          "dist": 5,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Aveliur_Movement defaults to FALSE. Set only when unset, so `oc !c -Set_Variable igw:<me> Aveliur_Movement TRUE` survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Aveliur_Movement",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Aveliur_Movement",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My raid group = which corpse I take. Not in a raid = 1.",
+      "do": "setVar",
+      "name": "aveN",
+      "value": "1"
+    },
+    {
+      "do": "setVar",
+      "forwho": "g2",
+      "name": "aveN",
+      "value": "2"
+    },
+    {
+      "do": "setVar",
+      "forwho": "g3",
+      "name": "aveN",
+      "value": "3"
+    },
+    {
+      "do": "setVar",
+      "forwho": "g4",
+      "name": "aveN",
+      "value": "4"
+    },
+    {
+      "_comment": "Mark the corpses already handled...",
+      "do": "setVar",
+      "name": "aveMaxId",
+      "value": "0"
+    },
+    {
+      "_comment": "...including any already lying here: setup can re-run mid-fight, and an old set must not start a false Hide.",
+      "forEach": {
+        "find": {
+          "query": "Type==\"Special\" && TintFlags==46713"
+        },
+        "as": "old",
+        "max": 20
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "aveMaxId",
+          "value": "{{seq.old.id}}"
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "mage"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "Aveliur, Born of Cthurath",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "mage",
+      "ability": "PowerDrain",
+      "match": "tag",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A short set (1-3 corpses) starts the 1.5s grace once.",
+      "id": "ave.partial",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+            },
+            "compare": "<",
+            "value": 4
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "avePartial",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "avePartialGrace",
+          "set": 1500
+        },
+        {
+          "do": "setVar",
+          "name": "avePartial",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "No new corpse up -> the grace is over; the next short set gets its own 1.5s.",
+      "id": "ave.partialReset",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "avePartial",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "avePartial"
+        }
+      ]
+    },
+    {
+      "_comment": "Commit on 4, or on what is up once the grace is over. Every toon marks the set handled whether or not its group gets one.",
+      "id": "ave.commit",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+                    },
+                    "compare": ">=",
+                    "value": 4
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "avePartial",
+                    "value": "1"
+                  }
+                },
+                {
+                  "timerExpired": {
+                    "name": "avePartialGrace"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "_comment": "Fewer corpses up than my group number -> this group stays put; the named's target holds the front; movement off -> stay.",
+          "use": "aveHide",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+                },
+                "compare": ">=",
+                "value": "{{encounter.aveN}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Aveliur, Born of Cthurath",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Aveliur_Movement",
+                    "value": "TRUE"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Aveliur_Movement",
+                    "value": "true"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Aveliur_Movement",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46713 && ID>{{encounter.aveMaxId}}"
+            },
+            "as": "c",
+            "max": 20
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "name": "aveMaxId",
+              "value": "{{seq.c.id}}"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "avePartial"
+        },
+        {
+          "do": "tts",
+          "forwho": "is1",
+          "message": "Hide"
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 15,
+          "slot": 1,
+          "message": "Behind the corpse:"
+        }
+      ]
+    },
+    {
+      "_comment": "Within 5m of my hide spot -> hide 15s. The spot is 6m past a big model, so getting any closer may never happen.",
+      "id": "ave.arrived",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": "1"
+          }
+        },
+        {
+          "distance": {
+            "from": "campSpot",
+            "to": "{{me.ID}}",
+            "compare": "<=",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "aveHidden",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "name": "aveState",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "_comment": "Never got behind the corpse in 20s - come out anyway.",
+      "id": "ave.abort",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "aveAbort"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "aveComeOut"
+        }
+      ]
+    },
+    {
+      "_comment": "The 15s are up (there is no all-clear message).",
+      "id": "ave.out",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": "2"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "aveHidden"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "aveComeOut"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"You take cover behind the giant tentacle's corpse!\" while walking there -> hidden now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "take cover behind"
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "aveState",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "aveHidden",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "name": "aveState",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Aveliur, Born of Cthurath": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "mage"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "mage",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "mage",
+        "ability": "PowerDrain",
+        "match": "tag",
+        "value": false
+      }
+    ]
+  }
+}

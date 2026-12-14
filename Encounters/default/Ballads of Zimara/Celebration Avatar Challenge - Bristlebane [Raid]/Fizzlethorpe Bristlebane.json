@@ -1,0 +1,332 @@
+{
+  "_status": "Everyone camps where they stand with a 200 leash and takes the one fixed spot, and the raid leader anchors its raid window on itself. Prank on me (492/312 or 492/317) with a prankster up: say so on IRC and over TTS, stand on the add (a relative spot, refreshed every pass so it follows) and apply \"Interrupt Prank on <me>\" to it every five seconds while I am actually on it, until the prank is gone, the add is gone, or the fight tells me I have countered it - then off the relative spot. The prank but no add yet is a message on IRC, once every five seconds. \"<me> has countered the hysterical prank on themselves!\" holds the whole mechanic for twenty seconds and ends the click loop, so no extra interrupt goes out after the prank is answered. Aggro: \"I am watching you! Bwahahaha!\" makes me cast Subtle Strikes on myself and tells the rest of my raid window to drop their own Subtle Strikes - the hate handover. Only the watched toon takes Subtle Strikes, not the whole raid.",
+  "named": [
+    {
+      "name": "Fizzlethorpe Bristlebane",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Fizzlethorpe Bristlebane [Raid]",
+  "initialize": {
+    "events": [
+      "Bristlebane_DropSubtle"
+    ]
+  },
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        79.532616,
+        -15.334005,
+        93.172318
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "He is watching me, so I take Subtle Strikes and everyone else in my raid window is told to drop theirs.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I am watching you! Bwahahaha!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "me",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_DropSubtle",
+          "sendTo": "irwbn:{{me}}",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "Told to drop it: drop Subtle Strikes.",
+      "on": "Bristlebane_DropSubtle",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "me",
+          "args": [
+            "Subtle Strikes"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "I have countered the prank, so hold for 20s. The message names the toon, so it is checked against my name.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has countered the hysterical prank on themselves!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "bbDone",
+          "set": 20000,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "{{me}} has countered the hysterical prank on themselves!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "bbPrank": {
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bbBusy",
+          "set": 120000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Prank - found an add"
+        },
+        {
+          "do": "tts",
+          "message": "{{me}} add"
+        },
+        {
+          "repeat": {
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "hasDet": {
+                            "main": 492,
+                            "back": 312
+                          }
+                        },
+                        {
+                          "hasDet": {
+                            "main": 492,
+                            "back": 317
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "a gigglegibber prankster"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "bbDone"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "max": 240
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "name": "a gigglegibber prankster"
+            },
+            {
+              "do": "timer",
+              "name": "bbClick",
+              "set": 5000,
+              "when": [
+                {
+                  "atCampSpot": {}
+                },
+                {
+                  "timerExpired": {
+                    "name": "bbClick"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "name": "a gigglegibber prankster",
+              "verb": "Interrupt Prank on {{me}}",
+              "when": [
+                {
+                  "atCampSpot": {}
+                },
+                {
+                  "timerLeft": {
+                    "name": "bbClick",
+                    "compare": ">",
+                    "value": 4500
+                  }
+                },
+                {
+                  "timerExpired": {
+                    "name": "bbDone"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "bbBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "id": "bb.prank",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 492,
+                "back": 312
+              }
+            },
+            {
+              "hasDet": {
+                "main": 492,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a gigglegibber prankster"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "bbBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "bbDone"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "bbPrank"
+        }
+      ]
+    },
+    {
+      "_comment": "The prank is on me and nothing has spawned yet to interrupt it. Once every 5s.",
+      "id": "bb.noadd",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 492,
+                "back": 312
+              }
+            },
+            {
+              "hasDet": {
+                "main": 492,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a gigglegibber prankster"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has prank but no add up"
+        }
+      ]
+    }
+  ]
+}

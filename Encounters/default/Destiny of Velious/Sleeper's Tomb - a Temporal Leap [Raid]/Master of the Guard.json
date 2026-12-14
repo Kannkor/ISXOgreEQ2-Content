@@ -1,0 +1,164 @@
+{
+  "_status": "Setup: the raid spot. The rift call jousts out and swaps to the other of the two spots, so the raid alternates rather than drifting. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Master of the Guard",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        86.029907,
+        -12.580052,
+        -98.98175
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The ground shakes as a massive rift grows into an ominous crystal!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moAt",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    86.029907,
+                    -12.580052,
+                    -98.98175
+                  ]
+                ],
+                "within": 10
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            85.949249,
+            -12.580052,
+            -78.197731
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "moAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            86.029907,
+            -12.580052,
+            -98.98175
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "moAt",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

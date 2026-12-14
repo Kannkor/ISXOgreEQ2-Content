@@ -1,0 +1,184 @@
+{
+  "_status": "Auto target self. Voltaic Mind Flay on me: auto-target off (if it was on), keep myself targeted while it lasts (up to 5 minutes), then the old target back (or none) and auto-target on - the same as Lady of the Lute. No setup.",
+  "named": [
+    {
+      "name": "Elder Ekron",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "onPulse": [
+    {
+      "_comment": "Voltaic Mind Flay on me - target myself until it is gone.",
+      "id": "elder.mindflay",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 86,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfAt",
+          "value": "1",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "selfAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfOld",
+          "value": "{{target.id}}"
+        },
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 86,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{me}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{target.name}}",
+                        "value": "{{me}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.selfOld}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfOld",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.selfOld}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "forwho": "all",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfOld",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.selfOld}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "selfAt",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

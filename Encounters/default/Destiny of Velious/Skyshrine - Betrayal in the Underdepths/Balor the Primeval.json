@@ -1,0 +1,119 @@
+{
+  "_status": "Setup: the raid spot. His destructive-power call jousts out and swaps to the other of the two spots, so the raid alternates rather than drifting. His Soul Barrier means everyone uses a Soulsand Crystal.",
+  "named": [
+    {
+      "name": "Balor the Primeval",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine: Betrayal in the Underdepths",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -554.752747,
+        -360.900452,
+        -9.631866
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Balor the Primeval begins to glow with a destructive power in preparation for a devastating slaughter."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "baAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "baAt",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -554.752747,
+                    -360.900452,
+                    -9.631866
+                  ]
+                ],
+                "within": 9
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -554.95874,
+            -360.967743,
+            8.933951
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "baAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -554.752747,
+            -360.900452,
+            -9.631866
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "baAt",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Balor gains strength from his Soul Barrier, there must be some way to remove this buff!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "useItem",
+          "item": "Soulsand Crystal",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

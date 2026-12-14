@@ -1,0 +1,130 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. An accursed rift appearing: joust out and take the pair (tank/raid) farther from the rift.",
+  "named": [
+    {
+      "name": "Accursed Custodian",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Accursed Sanctum [Raid]",
+  "spotTables": {
+    "acTank": [
+      [
+        -125.96357,
+        1700.935059,
+        101.101982
+      ],
+      [
+        -126.420448,
+        1700.864014,
+        67.713753
+      ]
+    ],
+    "acRaid": [
+      [
+        -128.086014,
+        1700.916504,
+        89.508644
+      ],
+      [
+        -128.566574,
+        1700.88147,
+        78.640144
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -125.96357,
+        1700.935059,
+        101.101982
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -128.086014,
+        1700.916504,
+        89.508644
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "An accursed rift spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "an accursed rift",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "acGoN",
+          "value": {
+            "spotIndex": {
+              "spots": "acRaid",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "acGoN",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "acGoN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "acGo",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.acGoN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "acTank",
+          "index": "{{encounter.acGo}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "acRaid",
+          "index": "{{encounter.acGo}}",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

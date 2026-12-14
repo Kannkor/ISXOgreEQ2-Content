@@ -1,0 +1,157 @@
+{
+  "_status": "A 'sucks in air' frontal-cone dodge: everyone behind for 10s, then fighters back in front. The Bloom dets (Hallucinogenic / Vitriolic / Wilting) are not handled. The four 'Cap' adds are class-locked in the fight (Sporecrux=priest, Sporerage=fighter, Sporespawn=mage, Sporepox=scout), but all four go on autotarget on all toons and targeting sorts it out.",
+  "named": [
+    {
+      "name": "Molderbeard",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Sacrificial Pursuits [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Molderbeard_SucksInAir",
+      "Molderbeard_SucksInAir_Reposition"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Every toon, not just fighters. The four Caps are grabbed on sight; the named only once it has aggro on the group.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sporepox Cap",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sporecrux Cap",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sporerage Cap",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sporespawn Cap",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Molderbeard",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'Molderbeard sucks in air. Everyone in front of him is at risk!' - the frontal cone. The match drops the trailing words because the message has two forms ('is at risk' / 'is once again at risk'). Wait 1s before moving (a real cast wind-up).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "sucks in air. Everyone in front of him is"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Molderbeard_SucksInAir",
+          "after": "1s"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone behind the mob for the breath, at 3.",
+      "on": "Molderbeard_SucksInAir",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 0,
+          "name": "Molderbeard",
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "timer",
+          "event": "Molderbeard_SucksInAir_Reposition",
+          "after": "10s"
+        }
+      ]
+    },
+    {
+      "_comment": "Breath window over -> fighters back in front, everyone else stays behind.",
+      "on": "Molderbeard_SucksInAir_Reposition",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 180,
+          "name": "Molderbeard",
+          "dist": 3,
+          "includeNpcSize": false,
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 0,
+          "name": "Molderbeard",
+          "dist": 3,
+          "includeNpcSize": false,
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Molderbeard": [
+      {
+        "_comment": "Setup turns autotarget on for everyone, but the kill turns it off for non-fighters only - fighters keep it.",
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      }
+    ]
+  }
+}

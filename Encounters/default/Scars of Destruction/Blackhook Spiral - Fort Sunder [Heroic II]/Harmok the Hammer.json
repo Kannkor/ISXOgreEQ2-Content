@@ -1,0 +1,172 @@
+{
+  "_status": "Fighters must walk, not run, to jump onto the platform. Fighters: combat auto-face off (it stays off), walk, one jump, then the route raid spot -> lip (jump within 1m) -> ledge, 10s per attempt, up to 5 attempts 2s apart; success = above Y 183 once landed. A failure after every attempt is announced. The group leader clears its targets.",
+  "named": [
+    {
+      "name": "Harmok the Hammer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Fort Sunder [Heroic II]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 100
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -22.444704,
+        182.433929,
+        -419.556396
+      ]
+    },
+    {
+      "_comment": "The group leader clears autotarget.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "_comment": "Fighters, once per pull: the game's combat auto-face off - it turns the toon to the named and the jump misses - and it stays off; walk, which the lip needs (\"Must be WALKING not running\"); one jump.",
+      "do": "movement",
+      "op": "setCombatAutoFace",
+      "forwho": "fighter",
+      "value": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "harmokWalking",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "movement",
+      "op": "setRunMode",
+      "forwho": "fighter",
+      "mode": "walk",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "harmokWalking",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "movement",
+      "op": "jump",
+      "forwho": "fighter",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "harmokWalking",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "fighter",
+      "scope": "encounter",
+      "name": "harmokWalking",
+      "value": "1"
+    },
+    {
+      "_comment": "The jump route: raid spot, lip, ledge, jumping within 1m, 10s per attempt. It checks the height itself (above Y 183) and tries up to 5 times, 2s apart. The camp spot goes to the ledge on arrival, and on a failure once moving.",
+      "do": "movement",
+      "op": "jumpRoute",
+      "forwho": "fighter",
+      "start": [
+        -22.444704,
+        182.433929,
+        -419.556396
+      ],
+      "jump": [
+        -14.086004,
+        182.4151,
+        -424.252167
+      ],
+      "end": [
+        -12.25258,
+        183.711746,
+        -425.546997
+      ],
+      "jumpWithin": 1,
+      "maxMs": 10000,
+      "attempts": 5,
+      "retryDelayMs": 2000,
+      "aboveY": 183
+    }
+  ],
+  "onKilled": {
+    "Harmok the Hammer": [
+      {
+        "_comment": "Named killed: end the jump route, and back to running if this fight set walking. The combat auto-face stays off.",
+        "do": "movement",
+        "op": "stopJumpRoute",
+        "forwho": "fighter"
+      },
+      {
+        "do": "movement",
+        "op": "setRunMode",
+        "forwho": "fighter",
+        "mode": "run",
+        "when": [
+          {
+            "varEquals": {
+              "scope": "encounter",
+              "name": "harmokWalking",
+              "value": "1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "Every attempt used and still not on the ledge: say so, once.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "jumpRoute": {
+            "is": "failed"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}} could not get onto the ledge for Harmok the Hammer - move me up by hand."
+        }
+      ]
+    }
+  ]
+}

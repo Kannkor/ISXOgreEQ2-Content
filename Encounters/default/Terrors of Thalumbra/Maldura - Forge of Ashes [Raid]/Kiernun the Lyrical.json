@@ -1,0 +1,986 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"Set up for START\" (group/raid chat): each toon, 5s times its place in its group, goes to its raid group's orb for the Lyrical Protection buff; 32s later \"Everyone has buff!\". While engaged: a bard whose bubble is ready goes to its group's orb and, standing on it, casts it and comes back; anyone with a fresh buff whose camp spot is off their own spot goes back; anyone whose buff is not fresh and whose camp spot is not on their orb goes to the orb (then 5s grace). \"You are touched by the resonance of the lyrical bubble!\": back to my spot (a bard with the bubble ready stays). \"... sends out a lyrical blast in all directions!\": a \"Next Scream @ N%\" timer (180s). Kiernun despawns: the timer goes.",
+  "named": [
+    {
+      "name": "Kiernun the Lyrical",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Forge of Ashes [Raid]",
+  "spotTables": {
+    "lyOrb": [
+      [
+        -160.38826,
+        -7.116598,
+        138.766052
+      ],
+      [
+        -155.560135,
+        -7.236499,
+        129.278976
+      ],
+      [
+        -166.836929,
+        -7.179095,
+        123.042053
+      ],
+      [
+        -170.070313,
+        -7.116981,
+        131.749634
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -161.864456,
+        -6.998221,
+        133.868454
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -164.135574,
+        -6.998225,
+        128.813675
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "lyNext",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "lyNext",
+      "value": "65",
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": ">=",
+            "value": 75
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": "<",
+            "value": 95
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "lyNext",
+      "value": "45",
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": ">=",
+            "value": 55
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": "<",
+            "value": 75
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "lyNext",
+      "value": "25",
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": ">=",
+            "value": 35
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": "<",
+            "value": 55
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "lyNext",
+      "value": "10",
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": ">=",
+            "value": 15
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Kiernun the Lyrical",
+            "compare": "<",
+            "value": 35
+          }
+        }
+      ]
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lyNext",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hud1On",
+      "value": "",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lyNext",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lyNext",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "onScreenTimer",
+      "forwho": "all",
+      "time": 0,
+      "slot": 1,
+      "message": "Next Scream @ {{encounter.lyNext}}%.",
+      "minUpdate": 1
+    },
+    {
+      "do": "timer",
+      "name": "hud1",
+      "set": 180000
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hud1On",
+      "value": "1"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Start: each toon gets the buff at its orb, 5s apart by its place in the group.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "lyGo",
+          "set": {
+            "calc": {
+              "mul": [
+                {
+                  "rank": {
+                    "among": "all",
+                    "scope": "group"
+                  }
+                },
+                5000
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyArmed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Start: each toon gets the buff at its orb, 5s apart by its place in the group.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "lyGo",
+          "set": {
+            "calc": {
+              "mul": [
+                {
+                  "rank": {
+                    "among": "all",
+                    "scope": "group"
+                  }
+                },
+                5000
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyArmed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Start: each toon gets the buff at its orb, 5s apart by its place in the group.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "lyGo",
+          "set": {
+            "calc": {
+              "mul": [
+                {
+                  "rank": {
+                    "among": "all",
+                    "scope": "group"
+                  }
+                },
+                5000
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyArmed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "32s later: \"Everyone has buff!\"",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 32000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Everyone has buff!"
+        }
+      ]
+    },
+    {
+      "_comment": "32s later: \"Everyone has buff!\"",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 32000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Everyone has buff!"
+        }
+      ]
+    },
+    {
+      "_comment": "32s later: \"Everyone has buff!\"",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for START"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 32000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Everyone has buff!"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are touched by the resonance of the lyrical bubble!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "and": [
+                {
+                  "hasAbility": {
+                    "abilityId": 2094956675
+                  }
+                },
+                {
+                  "abilityReady": {
+                    "abilityId": 2094956675
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -161.864456,
+            -6.998221,
+            133.868454
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -164.135574,
+            -6.998225,
+            128.813675
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The lyrical blast: the scream timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kiernun the Lyrical sends out a lyrical blast in all directions!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyNext",
+          "value": "65",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": ">=",
+                "value": 75
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": "<",
+                "value": 95
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyNext",
+          "value": "45",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": ">=",
+                "value": 55
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": "<",
+                "value": 75
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyNext",
+          "value": "25",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": ">=",
+                "value": 35
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": "<",
+                "value": 55
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyNext",
+          "value": "10",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": ">=",
+                "value": 15
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kiernun the Lyrical",
+                "compare": "<",
+                "value": 35
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lyNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lyNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lyNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Next Scream @ {{encounter.lyNext}}%.",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Kiernun the Lyrical",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Bards: the bubble is ready -> my orb, cast it there, back.",
+      "id": "ly.bard",
+      "forwho": "bard",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kiernun the Lyrical"
+          }
+        },
+        {
+          "hasAbility": {
+            "abilityId": 2094956675
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 2094956675
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "lyOrb",
+          "index": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "lyOrb",
+                    "index": "{{me.RaidGroupNum}}",
+                    "within": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 2094956675
+        },
+        {
+          "wait": "ms",
+          "limitMs": 800,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -161.864456,
+            -6.998221,
+            133.868454
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -164.135574,
+            -6.998225,
+            128.813675
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My buff is fresh and my camp spot is off my spot -> back.",
+      "id": "ly.back",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kiernun the Lyrical"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "hasAbility": {
+                    "abilityId": 2094956675
+                  }
+                },
+                {
+                  "abilityReady": {
+                    "abilityId": 2094956675
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 817,
+            "back": 312,
+            "compare": ">",
+            "value": 1
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 817,
+            "back": 312,
+            "compare": "<",
+            "value": 1000
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -161.864456,
+            -6.998221,
+            133.868454
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        -161.864456,
+                        -6.998221,
+                        133.868454
+                      ]
+                    ],
+                    "within": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -164.135574,
+            -6.998225,
+            128.813675
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        -164.135574,
+                        -6.998225,
+                        128.813675
+                      ]
+                    ],
+                    "within": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My buff is not fresh and my camp spot is not on my orb -> to the orb, then up to 7s for the buff.",
+      "id": "ly.get",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kiernun the Lyrical"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "hasAbility": {
+                    "abilityId": 2094956675
+                  }
+                },
+                {
+                  "abilityReady": {
+                    "abilityId": 2094956675
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "lyGrace"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "detTimeLeft": {
+                    "main": 817,
+                    "back": 312,
+                    "compare": ">",
+                    "value": 1
+                  }
+                },
+                {
+                  "detTimeLeft": {
+                    "main": 817,
+                    "back": 312,
+                    "compare": "<",
+                    "value": 1000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "lyOrb",
+                "index": "{{me.RaidGroupNum}}",
+                "within": 2
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "lyOrb",
+          "index": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "timer",
+          "name": "lyGrace",
+          "set": 5000
+        },
+        {
+          "wait": {
+            "and": [
+              {
+                "detTimeLeft": {
+                  "main": 817,
+                  "back": 312,
+                  "compare": ">",
+                  "value": 1
+                }
+              },
+              {
+                "detTimeLeft": {
+                  "main": 817,
+                  "back": 312,
+                  "compare": "<",
+                  "value": 1000
+                }
+              }
+            ]
+          },
+          "limitMs": 7000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn (5s x my place in the group) -> to the orb for the buff.",
+      "id": "ly.start",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lyArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lyGo"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lyArmed",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "lyOrb",
+          "index": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "timer",
+          "name": "lyGrace",
+          "set": 5000
+        }
+      ]
+    },
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

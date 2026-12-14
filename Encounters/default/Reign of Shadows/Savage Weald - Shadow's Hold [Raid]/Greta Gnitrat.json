@@ -1,0 +1,96 @@
+{
+  "_status": "One mechanic: Grimling Cooties is a curse, and with under 10s left on it I ask the whole raid to cure me - once per helping of it. Cast-stack cure curse is switched off for this fight and goes back on when it ends.",
+  "named": [
+    {
+      "name": "Greta Gnitrat",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Savage Weald: Shadow's Hold [Raid]",
+  "setup": [
+    {
+      "_comment": "Cast-stack cure curse is off for this fight; it goes back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Under 10s left on the cooties - ask the raid, once.",
+      "id": "gg.cootiesAsk",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggAsked",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 932,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 932,
+            "back": 315,
+            "compare": "<",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and the latch clears when it has gone, so the next helping asks again.",
+      "id": "gg.cootiesClear",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 932,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

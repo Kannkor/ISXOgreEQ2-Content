@@ -1,0 +1,218 @@
+{
+  "_status": "Setup: particle priority 1 (r_particle_priority 1), fighters at the tank spot, everyone else at the raid spot. A nameless NoKill NPC spawning with aura design_circle_warning_zone within 50m while Jopal is engaged: now and 1s, 2s, 3s, 4s later - if I am wearing the target reticle (animation design_face_target_reticle) I am the one sniped: say so and camp at the joust spot; otherwise, unless I was sniped this time, camp at the safe spot. 10s after the spawn, back to the setup spots. Curse cures are switched off for this fight, and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Jopal the Thief",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Doomfire: The Molten Caldera [Raid]",
+    "Doomfire: The Molten Caldera [Mythic Raid]"
+  ],
+  "routines": {
+    "jopalScreen": {
+      "params": [],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Sniping bitches all day long",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{me}}",
+                "currentAnimation": "design_face_target_reticle"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jpSniper",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{me}}",
+                "currentAnimation": "design_face_target_reticle"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            278.957245,
+            67.898071,
+            168.693802
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jpSniper",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            300.330322,
+            67.707024,
+            171.293488
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jpSniper",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "No curse cures while this fight is engaged; the setting is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "raw",
+      "command": "eq2execute r_particle_priority 1"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        281.562195,
+        69.450455,
+        199.996292
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        284.553711,
+        68.678467,
+        187.318268
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Jopal the Thief"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "type": "NoKill NPC",
+            "aura": "design_circle_warning_zone"
+          }
+        },
+        {
+          "distance": {
+            "to": "{{actor.id}}",
+            "compare": "<=",
+            "value": 50
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jpSniper",
+          "value": ""
+        },
+        {
+          "use": "jopalScreen"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "jopalScreen"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "jopalScreen"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "jopalScreen"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "jopalScreen"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            281.562195,
+            69.450455,
+            199.996292
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            284.553711,
+            68.678467,
+            187.318268
+          ]
+        }
+      ]
+    }
+  ]
+}

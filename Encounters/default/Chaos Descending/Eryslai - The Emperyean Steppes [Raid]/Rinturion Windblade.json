@@ -1,0 +1,190 @@
+{
+  "_status": "Setup: fighters at tank spot 1, everyone else at raid spot 1. \"I dance a dance of blades... Change is upon us!\" (with one, two or three \"!\"): on-screen \"Current: <number of !>. Next Dance in:\" 45s (slot 1), and the spot pair whose raid spot is farther from Rinturion - fighters its tank spot, the rest its raid spot. The HUD removes itself 5s after it ends.",
+  "named": [
+    {
+      "name": "Rinturion Windblade",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: The Emperyean Steppes [Raid]",
+    "Eryslai: The Emperyean Steppes [Mythic Raid]"
+  ],
+  "spotTables": {
+    "rinturionRaid": [
+      [
+        1160.348877,
+        213.325317,
+        14.35796
+      ],
+      [
+        1171.380005,
+        209.710327,
+        -24.182487
+      ]
+    ],
+    "rinturionTank": [
+      [
+        1157.351318,
+        215.799133,
+        28.341791
+      ],
+      [
+        1174.329834,
+        209.173935,
+        -35.634411
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        1157.351318,
+        215.799133,
+        28.341791
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        1160.348877,
+        213.325317,
+        14.35796
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I dance a dance of blades... Change is upon us!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwCount",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwCount",
+          "value": "2",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Change is upon us!!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwCount",
+          "value": "3",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Change is upon us!!!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Current: {{encounter.rwCount}}. Next Dance in:",
+          "minUpdate": 25
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwNear",
+          "value": {
+            "spotIndex": {
+              "spots": "rinturionRaid",
+              "nearestTo": "Rinturion Windblade"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rwNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rwNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rwGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rwNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "rinturionTank",
+          "index": "{{encounter.rwGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "rinturionRaid",
+          "index": "{{encounter.rwGo}}"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

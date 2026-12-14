@@ -1,0 +1,268 @@
+{
+  "_status": "Setup: bards and priests take flag 1, everyone else drops it; the group leader says \"FlagToon 1 is for getting into the host.\". Host of the Dread Torturer on me (I am inside Kurn): the first time, AutoTarget on with only Ione; then every pulse the first ready of the host bar's five abilities. When it goes: AutoTarget off. Flag 1, not inside, no Mental Exhaustion, at most once per 3s: with no \"mystical chains\" NPC within 50m, the empty shell (\"Warlord Kurn Machta\") within 50m and no occupied one (\"Warlord Kurn Machta (\") - \"<me> trying to get into hostshell\" and hail the shell. Ione killed: a non-fighter turns AutoTarget off.",
+  "named": [
+    {
+      "name": "Ione the Lifebringer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower [x2 Raid]",
+  "setup": [
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "bard|priest",
+      "flag": 1
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "-bard+-priest",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "FlagToon 1 is for getting into the host.",
+      "forwho": "groupleader"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Inside the host - AutoTarget Ione (once), and the host bar.",
+      "id": "ione.host",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 764,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ioneIn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ioneIn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Ione the Lifebringer",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ioneIn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ioneIn",
+          "value": "1"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "firstReady": [
+            4238781955,
+            3933341161,
+            3037540643,
+            502624347,
+            378133879
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...out of the host: AutoTarget off.",
+      "id": "ione.out",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ioneIn",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 764,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ioneIn",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1 - into the empty shell.",
+      "id": "ione.enter",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ioneTry"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 764,
+                "back": 312
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 764,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"mystical chains\" && Type==\"NPC\" && Distance<50"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Warlord Kurn Machta\" && Type==\"NoKill NPC\" && Distance<50"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"Warlord Kurn Machta (\" && Type==\"NPC\" && Distance<50"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} trying to get into hostshell"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Warlord Kurn Machta\" && Type==\"NoKill NPC\" && Distance<50"
+            },
+            "as": "shell",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "id": "{{seq.shell.id}}",
+              "verb": "hail"
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "ioneTry",
+          "set": 3000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Ione the Lifebringer": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      }
+    ]
+  }
+}

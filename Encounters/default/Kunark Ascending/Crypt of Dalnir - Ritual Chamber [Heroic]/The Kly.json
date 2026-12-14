@@ -1,0 +1,748 @@
+{
+  "_status": "Set up: the raid spot at the top of the ramp. \"Soon the transfusion of blood will revitalize The Kly ...\": once a second, up to 10 times, read the colour of the west (Ritual Power Source Main 1) and east (Main 2) orbs (gold = yellow) and show \"West orb: <colour>\" / \"East orb: <colour>\" in HUD 1 / 2 for 30s; keep reading while either is unknown or still white. A bard walks the west route (the middle, the west side, then \"Power Source - <colour> Orb\" within 7m), clicks the Power Switch and walks back; an enchanter the east. Each side clicks once per transfusion.",
+  "named": [
+    {
+      "name": "The Kly",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Ritual Chamber [Heroic]",
+    "Crypt of Dalnir: Ritual Chamber [Expert]"
+  ],
+  "initialize": {
+    "events": [
+      "Kly_ClickWest",
+      "Kly_ClickEast"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.655898,
+        -163.812271,
+        -488.23938
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Transfusion: check the orbs, again 1s later while an orb is unknown or white, 10 times at most.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Soon the transfusion of blood will revitalize The Kly unless the ritual is disrupted! Turn off the matching power orbs!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klWClicked",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klEClicked",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klAll",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "klAll",
+                "value": "1"
+              }
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klWRaw",
+              "value": {
+                "actorField": {
+                  "id": "Ritual Power Source Main 1",
+                  "field": "overlay"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klW",
+              "value": {
+                "textToken": {
+                  "text": "{{encounter.klWRaw}}",
+                  "index": 3,
+                  "sep": "_"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klW",
+              "value": "yellow",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klW",
+                    "value": "gold"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klWOk",
+              "value": ""
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klWOk",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "|red|blue|purple|green|orange|white|yellow|",
+                    "value": "|{{encounter.klW}}|"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "onScreenTimer",
+              "time": 0,
+              "slot": 1,
+              "message": "West orb: {{encounter.klW}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "timer",
+              "name": "klHud",
+              "set": 30000,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klHud",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "fireEvent",
+              "event": "Kly_ClickWest",
+              "args": [
+                "{{encounter.klW}}"
+              ],
+              "forwho": "bard",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klW",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWClicked",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klWClicked",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klW",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klERaw",
+              "value": {
+                "actorField": {
+                  "id": "Ritual Power Source Main 2",
+                  "field": "overlay"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klE",
+              "value": {
+                "textToken": {
+                  "text": "{{encounter.klERaw}}",
+                  "index": 3,
+                  "sep": "_"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klE",
+              "value": "yellow",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klE",
+                    "value": "gold"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klEOk",
+              "value": ""
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klEOk",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "|red|blue|purple|green|orange|white|yellow|",
+                    "value": "|{{encounter.klE}}|"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "onScreenTimer",
+              "time": 0,
+              "slot": 2,
+              "message": "East orb: {{encounter.klE}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "timer",
+              "name": "klHud",
+              "set": 30000,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klHud",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "fireEvent",
+              "event": "Kly_ClickEast",
+              "args": [
+                "{{encounter.klE}}"
+              ],
+              "forwho": "enchanter",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klE",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEClicked",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klEClicked",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klE",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klAll",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klWOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klEOk",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klW",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "klE",
+                        "value": "white"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Out along the side, the orb within 7m, the Power Switch, and back to the raid spot.",
+      "on": "Kly_ClickWest",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.894535,
+            -163.778427,
+            -527.477051
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            57.333595,
+            -163.776276,
+            -531.468994
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 7
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Power Source - {{event.arg1}} Orb"
+            },
+            "as": "o",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "id": "{{seq.o.id}}"
+            },
+            {
+              "wait": {
+                "atCampSpot": {}
+              },
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Power Switch"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            57.333595,
+            -163.776276,
+            -531.468994
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.894535,
+            -163.778427,
+            -527.477051
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.655898,
+            -163.812271,
+            -488.23938
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Out along the side, the orb within 7m, the Power Switch, and back to the raid spot.",
+      "on": "Kly_ClickEast",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.894535,
+            -163.778427,
+            -527.477051
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -61.908459,
+            -163.778015,
+            -535.543213
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 7
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Power Source - {{event.arg1}} Orb"
+            },
+            "as": "o",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "id": "{{seq.o.id}}"
+            },
+            {
+              "wait": {
+                "atCampSpot": {}
+              },
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Power Switch"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -61.908459,
+            -163.778015,
+            -535.543213
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.894535,
+            -163.778427,
+            -527.477051
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            0.655898,
+            -163.812271,
+            -488.23938
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The orb colours go 30s after they were shown.",
+      "id": "kl.hudGone",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "klHud",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "klHud"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klHud",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

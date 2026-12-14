@@ -1,0 +1,584 @@
+{
+  "_status": "Setup: scouts on their own spot, everyone else together. \"Your puny magic weakens me no more!\" is the dispel landing - a 10s countdown on slot 1. \"Your fighter taunts will hinder me no more!\" means target him and everyone uses a Crystallized Shard of Hate. Maalus Reborn's Greater Curse of Devastation names a toon on slot 1 and calls for a curse cure on them. The noxious timebomb tells the raid, walks me out to the joust spot, cancels the detriment two seconds after I get there, and puts me back on my setup spot.",
+  "named": [
+    {
+      "name": "Lichlord Skulldugger",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Vallon's Tower",
+    "Vallon's Tower [Challenge]"
+  ],
+  "initialize": {
+    "events": [
+      "Vallons_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.144755,
+        50.20892,
+        21.119677
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "scout",
+      "loc": [
+        -9.110794,
+        50.306763,
+        22.263571
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "Your puny magic weakens me no more!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "liDis",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "Cleared buffs!: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "\"Your fighter taunts will hinder me no more!\": target him and use a Crystallized Shard of Hate.",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "Your fighter taunts will hinder me no more!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Lichlord Skulldugger"
+        },
+        {
+          "do": "useItem",
+          "item": "Crystallized Shard of Hate",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Greater Curse of Devastation: cure the curse on the named toon. Its screen row has an 8s guard; the curse call does not.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Maalus Reborn's Greater Curse of Devastation"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liWho",
+          "value": "{{chat.name8}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liWho",
+          "value": "{{chat.name9}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token7}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.liWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "liCurse",
+                "compare": "<",
+                "value": 8000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "liCurse",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 1,
+          "message": "Cure Curse on {{encounter.liWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.liWho}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The noxious timebomb: out to the joust spot, cancel it, and back.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You have been hit with noxious timebomb"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Vallons_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}}: Noxious Timebomb!"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.148562,
+            52.002407,
+            -3.006301
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cures",
+          "op": "cancelDetrimental",
+          "forwho": "all",
+          "main": 639,
+          "back": -1
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.144755,
+            50.20892,
+            21.119677
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            -9.110794,
+            50.306763,
+            22.263571
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The message on every box, with no sound.",
+      "on": "Vallons_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    }
+  ]
+}

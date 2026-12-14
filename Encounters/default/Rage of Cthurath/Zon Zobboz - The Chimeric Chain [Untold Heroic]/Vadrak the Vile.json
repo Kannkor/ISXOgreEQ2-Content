@@ -1,0 +1,290 @@
+{
+  "_status": "Two chat mechanics. (1) 'irradiated frontal assault': 2s later everyone stacks behind the mob (fighters at 5m, others at 2m), and 5s after that goes back to the raid and tank spots. (2) The Gamma Blast position call (\"... Vadrak can absorb the blast and save everyone!\") sends fighters to the tank joust spot, and non-fighters N-th or later in the group (the tank left out) to the raid joust spot.",
+  "named": [
+    {
+      "name": "Vadrak the Vile",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Vadrak_FrontalAssault",
+      "Vadrak_FrontalAssaultCompleted"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -397.299133,
+        12.808371,
+        840.371643
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -405.319641,
+        13.317351,
+        849.425781
+      ]
+    },
+    {
+      "do": "castAbility",
+      "forwho": "guardian",
+      "ability": "Focused Offensive"
+    },
+    {
+      "do": "castAbility",
+      "forwho": "all",
+      "ability": "Singular Focus"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'Vadrak the Vile prepares itself for an irradiated frontal assault!' -> 2s wind-up, then move.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares itself for an irradiated frontal assault"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Vadrak_FrontalAssault",
+          "after": "2s"
+        }
+      ]
+    },
+    {
+      "_comment": "Behind the mob for the cone - fighters further out (5m) than everyone else (2m), so the tank keeps the mob pinned. Back after 5s.",
+      "on": "Vadrak_FrontalAssault",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 0,
+          "name": "Vadrak the Vile",
+          "dist": 5,
+          "includeNpcSize": false,
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 0,
+          "name": "Vadrak the Vile",
+          "dist": 2,
+          "includeNpcSize": false,
+          "forwho": "notfighter"
+        },
+        {
+          "do": "timer",
+          "event": "Vadrak_FrontalAssaultCompleted",
+          "after": "5s"
+        }
+      ]
+    },
+    {
+      "_comment": "After the 5s, the raid and tank spots are camped again, so the raid goes home from behind the mob.",
+      "on": "Vadrak_FrontalAssaultCompleted",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -397.299133,
+            12.808371,
+            840.371643
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -405.319641,
+            13.317351,
+            849.425781
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"A fighter positioned <Nth|closest|furthest> ... Vadrak can absorb the blast\": a fighter takes the tank joust spot. Anyone else reads N from the 4th word (closest = 1, furthest = 6, else its leading digit) and takes the raid joust spot when it is N-th or later among the group's players with the tank left out. Every box works out the same order.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "Vadrak can absorb the blast and save everyone!"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            -386.367065,
+            12.585054,
+            831.344238
+          ]
+        },
+        {
+          "do": "setVar",
+          "forwho": "notfighter",
+          "scope": "encounter",
+          "name": "vadPos",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.token4}}",
+              "firstOf": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9"
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "forwho": "notfighter",
+          "scope": "encounter",
+          "name": "vadPos",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "closest"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "forwho": "notfighter",
+          "scope": "encounter",
+          "name": "vadPos",
+          "value": "6",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "furthest"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "forwho": "notfighter",
+          "scope": "encounter",
+          "name": "vadRank",
+          "value": {
+            "rank": {
+              "among": "-@tank",
+              "playersOnly": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -381.848083,
+            12.141118,
+            828.113159
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "vadRank",
+                "compare": ">=",
+                "value": "{{encounter.vadPos}}"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "vadRank",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "'You save your party for being in the correct position to absorb Vadrak's Gamma Blast!' -> the blast is spent, release the joust.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "for being in the correct position to absorb Vadrak's Gamma Blast!"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Vadrak the Vile": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "guardian",
+        "args": [
+          "Focused Offensive"
+        ]
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "all",
+        "args": [
+          "Singular Focus"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "_status": "\"...projects his storm away from him!\" / \"...gathers his storm near him!\": HUD slot 4 counts down \"Storm is AWAY|NEAR changes in: \" from 55s. \"Ball Lightning\" spawning: HUD slot 2 \"Ball Lightning explodes in: \" from 28s and slot 3 \"Ball Lightning spawns in: \" from 110s, and the balls are up until one despawns. While he (the Avatar of Storms) is in combat, with the balls up: his 741/33085 -> HUD slot 1 \"INSIDE the triangle\", else his 740/33085 -> \"OUTSIDE the triangle\", for 15s, updated at most every 5s.",
+  "named": [
+    {
+      "name": "Karana",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Precipice of Power",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "projects his storm away from him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 4,
+          "message": "Storm is AWAY changes in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "gathers his storm near him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 4,
+          "message": "Storm is NEAR changes in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Ball Lightning",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaBalls",
+          "value": "1"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 28,
+          "slot": 2,
+          "message": "Ball Lightning explodes in: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 110,
+          "slot": 3,
+          "message": "Ball Lightning spawns in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Ball Lightning",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaBalls",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Inside or outside the triangle.",
+      "id": "ka.triangle",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Karana"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kaBalls",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "actor": "Karana",
+                "main": 741,
+                "back": 33085
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Karana",
+                "main": 740,
+                "back": 33085
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaTri",
+          "value": "OUTSIDE the triangle"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaTri",
+          "value": "INSIDE the triangle",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Karana",
+                "main": 741,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "{{encounter.kaTri}}",
+          "minUpdate": 5
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

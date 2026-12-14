@@ -1,0 +1,219 @@
+{
+  "_status": "No set up. While the Broker is engaged: when his title (the guild line) appears, e.g. \"Wearing Amethyst Ring\", take its second word; if \"<word> Inlaid Merchant Cart\" is up, position on the cart (fighters in front, the rest behind, 3m) and, if in control of assisting, target it; if not, say so on my own console and look again. When the title goes away, target the Broker (in control of assisting) and position on him again. The challenge-only Vestigial Poltergeist is not in this [Raid] file.",
+  "named": [
+    {
+      "name": "Vestigial Broker",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Fordel Midst: Remembrance [Raid]",
+    "Fordel Midst: Remembrance [Challenge Raid]"
+  ],
+  "onPulse": [
+    {
+      "_comment": "The title appears.",
+      "id": "broker.title",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brMoved",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Vestigial Broker"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Vestigial Broker",
+                "guild": ""
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brGuild",
+          "value": {
+            "actorField": {
+              "id": "Vestigial Broker",
+              "field": "guild"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brMoved",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.brGuild}}",
+              "index": 2,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Vestigial Broker - *{{encounter.brMoved}} Inlaid Merchant Cart* not found.",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.brMoved}} Inlaid Merchant Cart"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brMoved",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.brMoved}} Inlaid Merchant Cart"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "brMoved",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "{{encounter.brMoved}} Inlaid Merchant Cart",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "{{encounter.brMoved}} Inlaid Merchant Cart",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.brMoved}} Inlaid Merchant Cart",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The title is gone.",
+      "id": "broker.titleGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "brMoved",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "Vestigial Broker",
+            "guild": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brMoved",
+          "value": ""
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Vestigial Broker",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Vestigial Broker",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Vestigial Broker",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

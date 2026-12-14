@@ -1,0 +1,157 @@
+{
+  "_status": "Priests keep Cure Curse off the cast stack. The curable Curse of Restraint (main 1129 / back 509 - main 1128 is the one not to cure) and Emissary's Mental Instability (main 603 / back 317) each ask the raid for a curse cure once, and re-arm when that det goes. The idol/stack jousting is not handled.",
+  "named": [
+    {
+      "name": "Chromon, Titan of Colors",
+      "distance": 150
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani, Alcazar of Zimara: Chromatic Chamber [Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The curable Curse of Restraint -> ask the raid for a curse cure, once.",
+      "id": "kt.cascade",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1129,
+            "back": 509
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ktCascade",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ktCascade",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "id": "kt.cascadeOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1129,
+                "back": 509
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ktCascade",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ktCascade",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Emissary's Mental Instability -> ask the raid for a curse cure, once.",
+      "id": "kt.emissary",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 603,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ktEmissary",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ktEmissary",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "id": "kt.emissaryOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 603,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ktEmissary",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ktEmissary",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

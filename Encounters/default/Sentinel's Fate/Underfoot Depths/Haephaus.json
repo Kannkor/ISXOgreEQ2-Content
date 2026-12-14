@@ -1,0 +1,72 @@
+{
+  "_status": "One mechanic: his \"Weapon ready in 60 seconds\" call puts a 60s countdown on screen and counts how many times it has come round - the count restarts once the 63s window has lapsed.",
+  "named": [
+    {
+      "name": "Haephaus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "Underfoot Depths",
+  "triggers": [
+    {
+      "_comment": "\"Weapon ready in 60 seconds\" (NPC chat).",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "Weapon ready in 60 seconds"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hpCount",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "hpWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hpCount",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.hpCount}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "hpWindow",
+          "set": 63000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Haephaus thingy: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 63,
+          "slot": 2,
+          "message": "Haephaus Counter: {{encounter.hpCount}}",
+          "minUpdate": 0
+        }
+      ]
+    }
+  ]
+}

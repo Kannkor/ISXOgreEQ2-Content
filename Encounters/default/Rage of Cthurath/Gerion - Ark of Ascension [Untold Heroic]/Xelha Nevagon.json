@@ -1,0 +1,885 @@
+{
+  "_status": "Catchers are chosen at set up (flag 1 scout, 2 mage, 3 priest). Dismal Phage on me: joust out on the named's platform and tell the group which catcher I am; the next catcher jousts out, everyone else comes in; the phage off -> in. Leap of Doubt with trauma from range: flag 3 group-cures (6s). Leap of Faith from range: camp onto the named (fighters in front, the rest behind), then retake the platform spots on landing.",
+  "named": [
+    {
+      "name": "Xelha Nevagon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Ark of Ascension [Untold Heroic]",
+  "spotTables": {
+    "xelPlatforms": [
+      [
+        0.0,
+        -0.623432,
+        -582.391785
+      ],
+      [
+        25.0,
+        -0.949291,
+        -550.0
+      ],
+      [
+        -25.0,
+        -0.949291,
+        -550.0
+      ]
+    ],
+    "xelOut": [
+      [
+        17.859165,
+        -0.542747,
+        -580.859924
+      ],
+      [
+        28.486166,
+        -0.9113,
+        -558.637085
+      ],
+      [
+        -30.295898,
+        -0.907622,
+        -559.794617
+      ]
+    ],
+    "xelIn": [
+      [
+        0.451254,
+        -0.611634,
+        -585.645325
+      ],
+      [
+        19.733799,
+        -0.893819,
+        -539.870117
+      ],
+      [
+        -16.236141,
+        -0.946328,
+        -546.542908
+      ]
+    ]
+  },
+  "routines": {
+    "xelMove": {
+      "_comment": "The platform the named is on picks the spot set - main, west, east. `out` = the joust-out spot, `in` = the platform spot.",
+      "params": [
+        "table"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "xelPlat",
+          "value": {
+            "spotIndex": {
+              "spots": "xelPlatforms",
+              "nearestTo": "Xelha Nevagon"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "{{table}}",
+          "index": "{{encounter.xelPlat}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xelPlat",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "xelPulse": {
+      "_comment": "Landed after Leap of Faith -> take the platform spots again; the flag-3 priest group-cures Leap of Doubt from range while it has trauma, every 6s; Leap of Faith from range -> camp onto the named, fighters in front, everyone else behind (the phage holder never takes the trauma but still needs the ride).",
+      "params": [],
+      "steps": [
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelOut"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelRepositioned",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 175,
+                    "back": 175
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 247,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelIn"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelRepositioned",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 175,
+                    "back": 175
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 247,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "xelRepositioned",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 175,
+                    "back": 175
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xelMoved",
+          "set": 1000,
+          "when": [
+            {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "Trauma"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 175,
+                    "back": 175
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "Trauma"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 175,
+                    "back": 175
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xelMoved",
+          "set": 1000,
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Xelha Nevagon\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Xelha Nevagon\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "responders": "all",
+          "when": [
+            {
+              "afflicted": {
+                "kind": "Trauma"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 3
+              }
+            },
+            {
+              "hasDet": {
+                "main": 75,
+                "back": 75
+              }
+            },
+            {
+              "distance": {
+                "to": "Xelha Nevagon",
+                "compare": ">",
+                "value": 25
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "xelGroupCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xelGroupCure",
+          "set": 6000,
+          "when": [
+            {
+              "afflicted": {
+                "kind": "Trauma"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 3
+              }
+            },
+            {
+              "hasDet": {
+                "main": 75,
+                "back": 75
+              }
+            },
+            {
+              "distance": {
+                "to": "Xelha Nevagon",
+                "compare": ">",
+                "value": 25
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "xelGroupCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xelMoved",
+          "set": 1000,
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "not": [
+                        {
+                          "hasDet": {
+                            "main": 175,
+                            "back": 175
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "Xelha Nevagon",
+                            "compare": ">",
+                            "value": 25
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "not": [
+                        {
+                          "hasDet": {
+                            "main": 175,
+                            "back": 175
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "Xelha Nevagon",
+                            "compare": ">",
+                            "value": 25
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "name": "Xelha Nevagon",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "name": "Xelha Nevagon",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "timer",
+          "name": "xelMoved",
+          "set": 10000
+        },
+        {
+          "do": "timer",
+          "name": "xelPhageHold",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "xelAnnounced"
+        },
+        {
+          "do": "setVar",
+          "name": "xelRepositioned",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "initialize": {
+    "events": [
+      "Xelha_Phage"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "The set up camp spots: the raid spot for everyone, then the tank spot for fighters. The main, west and east spots are phase positions used during the fight, not set up spots.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.451254,
+        -0.611634,
+        -585.645325
+      ]
+    },
+    {
+      "_comment": "Tank spot - fighters only, overriding the raid spot above.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        0.330479,
+        -0.628314,
+        -580.209473
+      ]
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "_comment": "Clear the flags first, then choose - a repeated set up chooses again cleanly.",
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Nobody repositions in the first 10s of the pull.",
+      "do": "timer",
+      "name": "xelMoved",
+      "set": 10000
+    },
+    {
+      "_comment": "The phage catchers and the curer: flag 1 = preferred scout, flag 2 = preferred mage, flag 3 = preferred priest.",
+      "do": "setVar",
+      "name": "xelF1",
+      "value": {
+        "preferredMember": {
+          "pool": "scout",
+          "rank": 1
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "xelF2",
+      "value": {
+        "preferredMember": {
+          "pool": "mage",
+          "rank": 1
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "xelF3",
+      "value": {
+        "preferredMember": {
+          "pool": "priest",
+          "rank": 1
+        }
+      }
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.xelF1}}",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelF1",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.xelF2}}",
+      "flag": 2,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelF2",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.xelF3}}",
+      "flag": 3,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelF3",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The flag meanings are announced 1s after set up so the raid can see who drew what.",
+      "do": "announce",
+      "forwho": "all",
+      "message": "FlagToon 1 -> first spread. FlagToon 2 -> second spread. FlagToon 3 -> priest group cure (T21+)."
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "xel.pulse",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "xelMoved"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "xelPulse"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Dismal Phage on me: unless just repositioned (5s hold) or already announced - wait 0.3s for the last holder's phage to go, joust out, and tell the rest of the group which catcher I am (2 if flag 2, else 1 if flag 1, else 0).",
+      "on": "detAdded",
+      "match": {
+        "main": 247,
+        "back": 315
+      },
+      "when": [
+        {
+          "timerExpired": {
+            "name": "xelPhageHold"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xelAnnounced",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "xelAnnounced",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelOut"
+          }
+        },
+        {
+          "do": "setVar",
+          "name": "xelNum",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "name": "xelNum",
+          "value": "1",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "xelNum",
+          "value": "2",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Xelha_Phage",
+          "args": [
+            "{{encounter.xelNum}}"
+          ],
+          "sendTo": "igw:{{me}}",
+          "includeSelf": false
+        }
+      ]
+    },
+    {
+      "_comment": "The phage call: the holder jousts out; otherwise it is the other catcher's turn - holder flag 1 -> flag 2 goes out, anything else -> flag 1 goes out - and everyone else comes in.",
+      "on": "Xelha_Phage",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelOut"
+          },
+          "when": [
+            {
+              "hasDet": {
+                "main": 247,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 247,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelOut"
+          },
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelIn"
+          },
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelOut"
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelIn"
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The phage came off me: back in, and free to announce the next one.",
+      "on": "detRemoved",
+      "match": {
+        "main": 247,
+        "back": 315
+      },
+      "do": [
+        {
+          "use": "xelMove",
+          "with": {
+            "table": "xelIn"
+          }
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "xelAnnounced"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Xelha Nevagon": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disableabilitycollisionchecks",
+        "value": false
+      },
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      },
+      {
+        "_comment": "Clear the camp spot: the pad this fight happens on MOVES when the fight ends, so a spot anchored to where it used to be would walk everyone off it.",
+        "do": "campSpot",
+        "op": "clearAll",
+        "forwho": "all"
+      },
+      {
+        "_comment": "Stop following after the camp is cleared, so the group does not start moving on a pad that is itself moving.",
+        "do": "movement",
+        "op": "stopFollow",
+        "forwho": "all"
+      }
+    ]
+  }
+}

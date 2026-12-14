@@ -1,0 +1,167 @@
+{
+  "_status": "\"Jessip Daggerheart is attempting to sneak up on <name>, but they haven't noticed...\": the 9th word, less its comma, is told to every box, because the toon it names does not see the message - you must run at least two toons in the raid. Each box then, at most once per 10s: when it is me, a fighter says so everywhere (\"***** <me> needs to RUN ******\" on screen with a sound, on IRC, spoken), and everyone named moves its camp spot 30m along X for 9s, then back.",
+  "named": [
+    {
+      "name": "Jessip Daggerheart",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Brokenskull Bay: Fury of the Cursed [Raid]",
+  "initialize": {
+    "events": [
+      "Jessip_Sneaking"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Jessip Daggerheart is attempting to sneak up on"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jsTok",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 9,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jsWho",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.jsTok}}",
+              "index": 1,
+              "sep": ","
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jsWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Jessip_Sneaking",
+          "sendTo": "all",
+          "args": [
+            "{{encounter.jsWho}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "At most once per 10s: when it is me, run 30m along X for 9s (a fighter says so).",
+      "on": "Jessip_Sneaking",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jsT",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "timerExpired": {
+                        "name": "jsTimer"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "jsTimer",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jsT",
+          "value": "1"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "***** {{me}} needs to RUN ******",
+          "noise": true
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "irc": true,
+          "message": "***** {{me}} needs to RUN ******"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            30,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

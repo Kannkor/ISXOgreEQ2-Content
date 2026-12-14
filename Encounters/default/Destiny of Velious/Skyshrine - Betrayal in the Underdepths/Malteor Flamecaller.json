@@ -1,0 +1,248 @@
+{
+  "_status": "Setup: the raid spot. His immolation call jousts out and swaps to the other of the two spots, so the raid alternates rather than drifting. The infernal conundrum tells the raid I have it. While his mark is on me, the time-phased elemental is the only thing that matters: defend nothing, turn off the target-health check and look at it. Once it is gone, the mark is cancelled and defending comes back.",
+  "named": [
+    {
+      "name": "Malteor Flamecaller",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine: Betrayal in the Underdepths",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -753.141235,
+        -1116.420898,
+        -0.258887
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Skyshrine_Relay"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Malteor's body begins to immolate, the heat around him becomes unbearable!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maAt",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -753.141235,
+                    -1116.420898,
+                    -0.258887
+                  ]
+                ],
+                "within": 14
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -745.70575,
+            -1120.151733,
+            28.608053
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -753.141235,
+            -1116.420898,
+            -0.258887
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maAt",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You are struck with infernal conundrum, allowing you to attack time-phased creatures but presenting a deadly challenge in the end!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Skyshrine_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}}: Gotta kill the time-phased creature!"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Skyshrine_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "His mark and the elemental up: that elemental is the only target.",
+      "id": "ma.kill",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 183,
+            "back": -1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a time-phased elemental"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maOn",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maOn",
+          "value": "1"
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_ignoretargettoattackhealthcheck",
+          "value": true
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "a time-phased elemental"
+        }
+      ]
+    },
+    {
+      "_comment": "...and once it is gone, the mark itself is cancelled.",
+      "id": "ma.clear",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 183,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a time-phased elemental"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maOn",
+          "value": ""
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false
+        },
+        {
+          "do": "cures",
+          "op": "cancelDetrimental",
+          "forwho": "all",
+          "main": 183,
+          "back": -1
+        }
+      ]
+    }
+  ]
+}

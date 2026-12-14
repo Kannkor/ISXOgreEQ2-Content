@@ -1,0 +1,1642 @@
+{
+  "_status": "Walk to a totem through the raid spot; the totem click is the operator's button (Sabelraze_ClickTotem), and Sprint is cancelled after. The noxbomb tank switches its cast stack off while the named is on it. The raid spot can be moved by the operator. Druids: Corrosive Blast -> Natural Cleanse. Noxious Confrontation: on-screen timers and a 45s scout joust cycle.",
+  "named": [
+    {
+      "name": "Sabelraze the Rotting",
+      "distance": 300
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Ancient Tombs [Raid]",
+  "setup": [
+    {
+      "_comment": "Scouts go with the tanks and the noxbomb carrier is sent to a totem by default, and the raid spot is set. Set only when unset, so an operator change survives the next setup.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Sabelraze_AutoJoust",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Sabelraze_AutoJoust",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Sabelraze_ScoutsWithTanks",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Sabelraze_ScoutsWithTanks",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Sabelraze_RaidSpotX",
+      "value": "-61.00",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Sabelraze_RaidSpotX",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Sabelraze_RaidSpotY",
+      "value": "56.70",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Sabelraze_RaidSpotY",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Sabelraze_RaidSpotZ",
+      "value": "490.87",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Sabelraze_RaidSpotZ",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "x": "{{global.Sabelraze_RaidSpotX}}",
+      "y": "{{global.Sabelraze_RaidSpotY}}",
+      "z": "{{global.Sabelraze_RaidSpotZ}}"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -74.58886,
+        56.692616,
+        503.814331
+      ]
+    },
+    {
+      "_comment": "Fighters at the tank spot, everyone else at the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -74.58886,
+        56.692616,
+        503.814331
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "x": "{{global.Sabelraze_RaidSpotX}}",
+      "y": "{{global.Sabelraze_RaidSpotY}}",
+      "z": "{{global.Sabelraze_RaidSpotZ}}"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "Balanced Synergy",
+      "value": false,
+      "match": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Noxious Confrontation hits: the three on-screen timers, the 45s joust call, and scouts go to the tanks when that option is on.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sabelraze the Rotting's Noxious Confrontation hits"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Next Confrontation",
+          "minUpdate": 45
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 2,
+          "message": "Joust Preparation",
+          "minUpdate": 45
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 3,
+          "message": "Port/Curses in",
+          "minUpdate": 45
+        },
+        {
+          "do": "timer",
+          "event": "Sabelraze_Confrontation_Joust",
+          "after": "45s"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            -74.58886,
+            56.692616,
+            503.814331
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Sabelraze_ScoutsWithTanks",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Confrontation joust: everyone but fighters back to the raid spot.",
+      "on": "Sabelraze_Confrontation_Joust",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "x": "{{global.Sabelraze_RaidSpotX}}",
+          "y": "{{global.Sabelraze_RaidSpotY}}",
+          "z": "{{global.Sabelraze_RaidSpotZ}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The operator moves the raid spot (x,y,z).",
+      "on": "Sabelraze_ChangeRaidSpot",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "Sabelraze_RaidSpotX",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "Sabelraze_RaidSpotY",
+          "value": "{{event.arg2}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "Sabelraze_RaidSpotZ",
+          "value": "{{event.arg3}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Move to a totem (engaged, I have the noxbomb): walk to a totem (never the direct move).",
+      "on": "Sabelraze_MoveToTotem",
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabMoveToCrystal",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Click the totem (engaged; the operator's button): click in 2.5s; with the noxbomb, stop casting now.",
+      "on": "Sabelraze_ClickTotem",
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "sabWaitToClick",
+          "set": 2500
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabClickNow",
+          "value": "1"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "when": [
+            {
+              "hasDet": {
+                "main": 128,
+                "back": 189
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "4s after a click: the bomb is gone -> release the relative spot, re-arm, cancel Sprint, and a fighter resets its threat in 4s. Still carrying it: nothing.",
+      "on": "Sabelraze_ClickTotemFollowUp",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 128,
+                "back": 189
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCalledNoxbomb",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTankAnnounced",
+          "value": "0"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ]
+        },
+        {
+          "do": "timer",
+          "event": "Sabelraze_TankReset_FollowUp",
+          "after": "4s",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "_comment": "Tank reset: attack again, Subtle Strikes off, bruiser hostility back, and the raid may force threat onto me again.",
+      "on": "Sabelraze_TankReset_FollowUp",
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "SabelrazeNoxbomb"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": true,
+          "match": "entry"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": true,
+          "match": "entry"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sabelraze the Rotting": [
+      {
+        "_comment": "Named killed: release the relative spot, cancel Sprint, guardians' Recapture back on, threat handling back to normal, and the tank reset.",
+        "do": "campSpot",
+        "op": "clearRelative"
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Sprint"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "guardian",
+        "ability": "Recapture",
+        "value": true,
+        "match": "entry"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "clear"
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "SabelrazeNoxbomb"
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "bruiser",
+        "ability": "Hostility",
+        "value": true,
+        "match": "entry"
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "bruiser",
+        "ability": "Alternate: Shiftiness",
+        "value": true,
+        "match": "entry"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "remove",
+        "sendTo": "irw:{{me}}"
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "The noxbomb and the named is on me: say so, shed threat once (fighter), tell the raid's fighters, and switch the cast stack off - looking again in 1.5s. Nothing else this pass.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabCalledNoxbomb",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Sabelraze the Rotting",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "sabTankLook",
+          "set": 1500
+        },
+        {
+          "do": "announce",
+          "message": "*** {{me}} has noxbomb ***"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "SabelrazeNoxbomb",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false,
+          "match": "entry",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false,
+          "match": "entry",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "forwho": "fighter",
+          "op": "add",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTankAnnounced",
+          "value": "1",
+          "forwho": "fighter"
+        },
+        {
+          "do": "tts",
+          "sendTo": "irw:{{me}}+fighter",
+          "message": "{{me}} aggro"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabCastStackOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCastStackOff",
+          "value": "1"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "The named is off me or the bomb is gone: cast stack back on.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabCastStackOff",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 128,
+                    "back": 189
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Sabelraze the Rotting",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "FALSE",
+          "silent": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCastStackOff",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "The noxbomb (not on me): say so, a fighter sheds threat once, and - if auto-joust is on - send myself (fighter) or every non-fighter in the raid to a totem.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabCalledNoxbomb",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Sabelraze the Rotting",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "*** {{me}} has noxbomb ***"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "SabelrazeNoxbomb",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false,
+          "match": "entry",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false,
+          "match": "entry",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "forwho": "fighter",
+          "op": "add",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTankAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTankAnnounced",
+          "value": "1",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCalledNoxbomb",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "forwho": "fighter",
+          "event": "Sabelraze_MoveToTotem",
+          "sendTo": "{{me}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Sabelraze_AutoJoust",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "forwho": "notfighter",
+          "event": "Sabelraze_MoveToTotem",
+          "sendTo": "irw:{{me}}+notfighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Sabelraze_AutoJoust",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The noxbomb is gone: re-arm, reset threat in 4s, and the raid may force threat onto me again.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabCalledNoxbomb",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 128,
+                "back": 189
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCalledNoxbomb",
+          "value": "0"
+        },
+        {
+          "do": "timer",
+          "event": "Sabelraze_TankReset_FollowUp",
+          "after": "4s"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTankAnnounced",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Druids: Corrosive Blast and no noxbomb called -> Natural Cleanse, checked every 1s.",
+      "forwho": "druid",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabCalledNoxbomb",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 127,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Natural Cleanse"
+        }
+      ]
+    },
+    {
+      "_comment": "A totem click is due and I have the bomb, but the 2.5s is not up: wait.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabClickNow",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "sabWaitToClick"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "A totem click is due: click the totem if one is up, back to the raid spot (relative), the follow-up in 4s, and re-arm the call.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabClickNow",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabWaitToClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabClickNow",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTotemUp",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabTotemUp",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name = \"\" && Type = \"Special\" && TintFlags == 38822"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name = \"\" && Type = \"Special\" && TintFlags == 38822"
+            },
+            "as": "totem",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabTotemUp",
+                "value": "1"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.totem.id}}",
+              "awaitCastBar": true,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "sabTotemUp",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{global.Sabelraze_RaidSpotX}}",
+          "y": "{{global.Sabelraze_RaidSpotY}}",
+          "z": "{{global.Sabelraze_RaidSpotZ}}"
+        },
+        {
+          "do": "timer",
+          "event": "Sabelraze_ClickTotemFollowUp",
+          "after": "4s"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabCalledNoxbomb",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "A totem click is due but the bomb is gone: release the relative spot; drop the call once the 2.5s is up.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabClickNow",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 128,
+                "back": 189
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabClickNow",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "sabWaitToClick"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Walking to a totem but the bomb is gone: stop.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabMoveToCrystal",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 128,
+                "back": 189
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabMoveToCrystal",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Walking to a totem and already next to one: done (3s before looking again).",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabMoveToCrystal",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabMovedRecently"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name = \"\" && Type = \"Special\" && TintFlags == 38822"
+            },
+            "within": 5,
+            "of": "me"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabMoveToCrystal",
+          "value": "0"
+        },
+        {
+          "do": "timer",
+          "name": "sabMovedRecently",
+          "set": 3000
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Walking to a totem: a moment to see whether I got ported (more than 25s left); not at the raid spot with more than 25s left -> the raid spot first (relative) and wait to arrive; AT the raid spot -> the totem (relative), wait to arrive, done. 3s before looking again.",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "sabBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabTankLook"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sabMoveToCrystal",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 128,
+            "back": 189
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sabMovedRecently"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"\" && Type = \"Special\" && TintFlags == 38822"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"\" && Type = \"Special\" && TintFlags == 38822"
+          },
+          "as": "totem",
+          "onMissing": "fail"
+        },
+        {
+          "do": "timer",
+          "name": "sabBusy",
+          "set": 60000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 128,
+                "back": 189,
+                "compare": ">",
+                "value": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabAway",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabAway",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  "{{global.Sabelraze_RaidSpotX}}",
+                  "{{global.Sabelraze_RaidSpotY}}",
+                  "{{global.Sabelraze_RaidSpotZ}}"
+                ],
+                "compare": ">",
+                "value": 5
+              }
+            },
+            {
+              "detTimeLeft": {
+                "main": 128,
+                "back": 189,
+                "compare": ">",
+                "value": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{global.Sabelraze_RaidSpotX}}",
+          "y": "{{global.Sabelraze_RaidSpotY}}",
+          "z": "{{global.Sabelraze_RaidSpotZ}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAway",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAway",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Wait to arrive, up to 30s.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAway",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAway",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabAtRaid",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabAtRaid",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  "{{global.Sabelraze_RaidSpotX}}",
+                  "{{global.Sabelraze_RaidSpotY}}",
+                  "{{global.Sabelraze_RaidSpotZ}}"
+                ],
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{seq.totem.x}}",
+          "y": "{{seq.totem.y}}",
+          "z": "{{seq.totem.z}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAtRaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAtRaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAtRaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAtRaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sabMoveToCrystal",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sabAtRaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "sabMovedRecently",
+          "set": 3000
+        },
+        {
+          "do": "timer",
+          "name": "sabBusy",
+          "set": 0
+        }
+      ]
+    }
+  ]
+}

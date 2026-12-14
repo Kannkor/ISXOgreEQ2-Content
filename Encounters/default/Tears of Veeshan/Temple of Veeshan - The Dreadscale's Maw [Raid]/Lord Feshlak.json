@@ -1,0 +1,836 @@
+{
+  "_status": "Setup (\"Set up for Lord Feshlak\"): the raid spot. Curse cures from the cast stack are off for this fight. Each \"...Melting Soles hits <toon>\" message collects that player (YOURSELF = you) into this round: 50s after a round began a new one starts, and 118s after, the count starts again at 0. Melting Soles on you: IRC it, a fighter tells everyone on screen with a sound, a ready Fire Resistant Coating is used, joust out, and go to joust spot N of 3 (N = your place among this round's players), moved 10 per round; then wait for \"super-heated pool spawns on <me>\" (at most 50s), IRC that it is gone, and back to the raid spot. Not in this round: IRC it and stay. Super-Heated Destruction (only without Melting Soles): a fighter tells everyone \"Cursed!!! Move it!\", joust out to the curse spot; once there ask the raid for a curse cure (\"/raid Need a cure curse!\"), and while cursed a priest casts Cure Curse on itself; then back.",
+  "named": [
+    {
+      "name": "Lord Feshlak",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: The Dreadscale's Maw [Raid]",
+  "setup": [
+    {
+      "_comment": "Curse cures from the cast stack are off for this fight, and turned back on when it ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        1125.903198,
+        204.91156,
+        2818.850342
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Feshlak_Relay"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Melting Soles hits a player.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Melting Soles hits"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msInc",
+          "value": "-1",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msChain"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms1",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms2",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms3",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msInc",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.msInc}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "msChain",
+          "set": 118000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "msWin",
+          "set": 50000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "msWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msWho",
+          "value": "{{chat.token5}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msWho",
+          "value": "{{me}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.msWho}}",
+                "value": "YOURSELF"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms1",
+          "value": "{{encounter.msWho}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ms1",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms2",
+          "value": "{{encounter.msWho}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ms1",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.ms1}}",
+                    "value": "{{encounter.msWho}}"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ms2",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ms3",
+          "value": "{{encounter.msWho}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ms2",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.ms1}}",
+                    "value": "{{encounter.msWho}}"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.ms2}}",
+                    "value": "{{encounter.msWho}}"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ms3",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A super-heated pool spawns.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "super-heated pool spawns on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msDrop",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every player's screen.",
+      "on": "Feshlak_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Melting Soles on me: my joust spot until my pool drops.",
+      "id": "lf.soles",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Lord Feshlak"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 569,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Melting Soles"
+        },
+        {
+          "do": "broadcast",
+          "event": "Feshlak_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Melting Soles!"
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msDrop",
+          "value": ""
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Fire Resistant Coating",
+          "when": [
+            {
+              "itemReady": {
+                "item": "Fire Resistant Coating"
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msAmong",
+          "value": "{{encounter.ms1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msAmong",
+          "value": "{{encounter.ms1}}|{{encounter.ms2}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ms2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msAmong",
+          "value": "{{encounter.ms1}}|{{encounter.ms2}}|{{encounter.ms3}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ms3",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msOrd",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msOrd",
+          "value": {
+            "rank": {
+              "among": "{{encounter.msAmong}}",
+              "scope": "raid"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ms1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Order was 0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msD",
+          "value": {
+            "calc": {
+              "mul": [
+                "{{encounter.msInc}}",
+                10
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msD",
+          "value": {
+            "calc": {
+              "mul": [
+                "{{encounter.msD}}",
+                -1
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msX",
+          "value": "1108.432495",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msY",
+          "value": "204.567215",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msZ",
+          "value": "2743.929688",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msX",
+          "value": "1140.552734",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msY",
+          "value": "203.909119",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msZ",
+          "value": "2744.24707",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msX",
+          "value": "1148.858398",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msY",
+          "value": "203.321106",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msZ",
+          "value": "2886.235596",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "msOrd",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "msZ",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.msZ}}",
+                "{{encounter.msD}}"
+              ],
+              "round": "none"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{encounter.msX}}",
+          "y": "{{encounter.msY}}",
+          "z": "{{encounter.msZ}}"
+        },
+        {
+          "wait": {
+            "varEquals": {
+              "scope": "encounter",
+              "name": "msDrop",
+              "value": "1"
+            }
+          },
+          "limitMs": 50000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Melting Soles GONE"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1125.903198,
+            204.91156,
+            2818.850342
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Super-Heated Destruction on me: the curse spot, a cure, back.",
+      "id": "lf.heated",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Lord Feshlak"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 569,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 127,
+            "back": -1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Feshlak_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Cursed!!! Move it!"
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1108.163452,
+            203.913025,
+            2810.256348
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      1108.163452,
+                      203.913025,
+                      2810.256348
+                    ]
+                  ],
+                  "within": 3
+                }
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              },
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": "<=",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}",
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 200,
+            "until": {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          },
+          "steps": [
+            {
+              "do": "castAbility",
+              "forwho": "priest",
+              "ability": "Cure Curse",
+              "target": "{{me.ID}}",
+              "await": true,
+              "when": [
+                {
+                  "myStat": {
+                    "stat": "Cursed",
+                    "compare": ">",
+                    "value": 0
+                  }
+                },
+                {
+                  "abilityReady": {
+                    "name": "Cure Curse"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 300,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1125.903198,
+            204.91156,
+            2818.850342
+          ]
+        }
+      ]
+    }
+  ]
+}

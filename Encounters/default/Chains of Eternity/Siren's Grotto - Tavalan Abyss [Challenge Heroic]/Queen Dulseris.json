@@ -1,0 +1,508 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"Queen Dulseris summons forth protectors ... you may be able to put the barriers back up to keep them at bay!\": the bards go and shut one. \"Queen Dulseris channels her energy to close one of the portals. Only <toon> can reopen it!\": that toon goes. Either way the runner sprints, takes whichever of the three shell spots is nearest an open barrier, and double-clicks it until it shuts, then goes back to its setup spot and drops Sprint.",
+  "named": [
+    {
+      "name": "Queen Dulseris",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Tavalan Abyss [Challenge Heroic]",
+  "spotTables": {
+    "qnShells": [
+      [
+        -168.831528,
+        4.453244,
+        -909.078796
+      ],
+      [
+        -167.839813,
+        4.450777,
+        -890.32666
+      ],
+      [
+        -165.358841,
+        4.45201,
+        -874.289612
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -174.236832,
+        5.061687,
+        -926.813293
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -169.464386,
+        5.139874,
+        -932.100525
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "you may be able to put the barriers back up to keep them at bay!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Queen Dulseris summons forth protectors"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -167.839813,
+            4.450777,
+            -890.32666
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Sprint",
+          "when": [
+            {
+              "not": [
+                {
+                  "maintained": {
+                    "ability": "Sprint"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "times": 1
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type == \"Special\" && Interactable"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "resolve",
+              "find": {
+                "query": "Type == \"Special\" && Interactable",
+                "nth": {
+                  "nearestTo": [
+                    -167.839813,
+                    4.450777,
+                    -890.32666
+                  ]
+                }
+              },
+              "as": "sh",
+              "onMissing": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "qnShell",
+              "value": {
+                "spotIndex": {
+                  "spots": "qnShells",
+                  "nearestTo": "{{seq.sh.id}}"
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "qnShell",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "spotAt",
+              "spots": "qnShells",
+              "index": "{{encounter.qnShell}}"
+            },
+            {
+              "do": "joust",
+              "op": "out"
+            },
+            {
+              "wait": {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": "qnShells",
+                  "index": "{{encounter.qnShell}}",
+                  "within": 2
+                }
+              },
+              "limitMs": 30000,
+              "onTimeout": "proceed"
+            },
+            {
+              "repeat": {
+                "max": 10,
+                "until": {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{seq.sh.id}} && Interactable"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "wait": {
+                    "not": [
+                      {
+                        "myStat": {
+                          "stat": "IsMoving",
+                          "compare": "==",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  "limitMs": 5000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.sh.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 2000,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -174.236832,
+            5.061687,
+            -926.813293
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -169.464386,
+            5.139874,
+            -932.100525
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Sprint"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "bard"
+    },
+    {
+      "_comment": "Red text that names me.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Queen Dulseris channels her energy to close one of the portals."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token13}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "Hey {{me}}. It's your shell. Move your ass.",
+          "noise": true,
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -167.839813,
+            4.450777,
+            -890.32666
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Sprint",
+          "when": [
+            {
+              "not": [
+                {
+                  "maintained": {
+                    "ability": "Sprint"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "times": 1
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type == \"Special\" && Interactable"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "resolve",
+              "find": {
+                "query": "Type == \"Special\" && Interactable",
+                "nth": {
+                  "nearestTo": [
+                    -167.839813,
+                    4.450777,
+                    -890.32666
+                  ]
+                }
+              },
+              "as": "sh",
+              "onMissing": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "qnShell",
+              "value": {
+                "spotIndex": {
+                  "spots": "qnShells",
+                  "nearestTo": "{{seq.sh.id}}"
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "qnShell",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "spotAt",
+              "spots": "qnShells",
+              "index": "{{encounter.qnShell}}"
+            },
+            {
+              "do": "joust",
+              "op": "out"
+            },
+            {
+              "wait": {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": "qnShells",
+                  "index": "{{encounter.qnShell}}",
+                  "within": 2
+                }
+              },
+              "limitMs": 30000,
+              "onTimeout": "proceed"
+            },
+            {
+              "repeat": {
+                "max": 10,
+                "until": {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{seq.sh.id}} && Interactable"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "wait": {
+                    "not": [
+                      {
+                        "myStat": {
+                          "stat": "IsMoving",
+                          "compare": "==",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  "limitMs": 5000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.sh.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 2000,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -174.236832,
+            5.061687,
+            -926.813293
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -169.464386,
+            5.139874,
+            -932.100525
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Sprint"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

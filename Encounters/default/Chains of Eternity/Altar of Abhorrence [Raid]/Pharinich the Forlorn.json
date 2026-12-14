@@ -1,0 +1,269 @@
+{
+  "_status": "Setup: raid spot 1. \"Pharinich the Forlorn begins to chant a devastating ritual!\": HUD slot 1 \"Red text: \" 65s, joust out, and the raid swaps to the other of the two spots - unless an uncurable curse is on me, which is handled separately. With the uncurable curse, joust out to curse spot 1 if I am the first uncurable toon in the raid, else curse spot 2; clean again, back to whichever ritual spot is current.",
+  "named": [
+    {
+      "name": "Pharinich the Forlorn",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Altar of Abhorrence [Raid]",
+  "spotTables": {
+    "phSpots": [
+      [
+        -481.260681,
+        56.083923,
+        32.523563
+      ],
+      [
+        -481.525604,
+        56.137814,
+        63.584747
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "phTmp",
+      "value": "1"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "phAt",
+      "value": "t"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "phSpots",
+      "index": "1",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Pharinich the Forlorn begins to chant a devastating ritual!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Red text: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phNext",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phNext",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phTmp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phTmp",
+          "value": "{{encounter.phNext}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "phSpots",
+          "index": "{{encounter.phTmp}}",
+          "forwho": "all",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phAt",
+          "value": "t",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Uncurable: the first uncurable toon in the raid takes curse spot 1, the rest spot 2.",
+      "id": "ph.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Pharinich the Forlorn"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phAt",
+                "value": "c"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid",
+              "uncurable": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -458.514832,
+            56.114025,
+            43.086273
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phRank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -504.227509,
+            56.11385,
+            42.958069
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phRank",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phAt",
+          "value": "c"
+        }
+      ]
+    },
+    {
+      "_comment": "...clean: back to the current ritual spot.",
+      "id": "ph.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Pharinich the Forlorn"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "phAt",
+            "value": "c"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "phSpots",
+          "index": "{{encounter.phTmp}}",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "phAt",
+          "value": "t"
+        }
+      ]
+    }
+  ]
+}

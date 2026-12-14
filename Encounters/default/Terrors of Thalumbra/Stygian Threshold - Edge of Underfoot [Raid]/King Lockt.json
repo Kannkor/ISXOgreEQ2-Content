@@ -1,0 +1,107 @@
+{
+  "_status": "\"<name>, begone from my sight! YOU are henceforth exiled from this ritual!\": everyone jousts out; the exiled toon shifts its camp spot 15m on X and clears it 12s later; everyone jousts back in 13s after the shout.",
+  "named": [
+    {
+      "name": "King Lockt",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Stygian Threshold: Edge of Underfoot [Raid]",
+  "triggers": [
+    {
+      "_comment": "Joust out; the exiled toon's spot is cleared 12s later; joust back in 13s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begone from my sight! YOU are henceforth exiled from this ritual!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lkExiled",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 2,
+              "sep": ",",
+              "dropStart": 1
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            15,
+            0,
+            0
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.lkExiled}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lkMe",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.lkExiled}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lkMe",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lkMe",
+          "value": ""
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "joust",
+          "op": "in"
+        }
+      ]
+    }
+  ]
+}

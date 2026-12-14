@@ -1,0 +1,109 @@
+{
+  "_status": "His curse (806/-1) or the delevel (261/315) on me asks the raid for a curse cure, once, and again only after both have gone.",
+  "named": [
+    {
+      "name": "Prime Necromunger Maxl",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Wurmbone's End",
+  "onPulse": [
+    {
+      "_comment": "The curse or the delevel: ask the raid, once.",
+      "id": "ne.ask",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Prime Necromunger Maxl"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 806,
+                "back": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 261,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "neAsked",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neAsked",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "...both gone: the next one asks again.",
+      "id": "ne.clear",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "neAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 806,
+                    "back": -1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 261,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

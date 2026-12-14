@@ -1,0 +1,679 @@
+{
+  "_status": "Setup: curse cures off the cast stack; cures off when I am not in a raid and on when I am; the stifle rune onto the belt; the group leader prints, 2s later, how to stop mages casting while they cure. Pact of Shadows - a priest in a raid with it on me asks the raid for a curse cure, every 5s. \"<A> and <B> are key to curing this curse\" (A may be \"You\" = me): both named toons are marked as required to cure, and an enchanter goes idle for up to 20s - turning the whole cast stack off if Rouland_DisableCaststack is TRUE. A toon whose cure is required, not in a raid: with the mage pact on me, a mage with a ready Forlorn Cure Elemental uses it (then 2s), anyone else asks my group's mages to cure me (then 6s); with only the plain pact, ask my group's priests for a curse cure (every 3s, and the first ask waits 2s). The pact gone (and that wait over): no longer required. The cures are done (\"The second of the two chosen...\", \"You have formed a permanent pact...\", \"...Sir Rouland destroys you all!\") or the 20s run out: the enchanter turns the cast stack back on. Rouland killed: cures and curse cures back on.",
+  "named": [
+    {
+      "name": "Sir Rouland",
+      "distance": 50
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower [x2 Raid]",
+  "initialize": {
+    "events": [
+      "Rouland_CuresRequired"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rouRaid",
+      "value": {
+        "rank": {
+          "among": "all",
+          "scope": "raid"
+        }
+      }
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "rouRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "rouRaid",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "do": "beltAdorn",
+      "forwho": "all",
+      "type": "stifle"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 2000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "To disable casting on mages while they are curing:",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "oc !c -Set_Variable \"igw:{{me}}+mage\" \"Rouland_DisableCaststack\" \"TRUE\"",
+      "forwho": "groupleader"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Who is key to curing the curse.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "are key to curing this curse"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouA",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "sep": " ",
+              "dropStart": 8
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouA",
+          "value": "{{me}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.rouA}}",
+                "value": "You"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouB",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 3,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Rouland_CuresRequired",
+          "sendTo": "{{encounter.rouA}}",
+          "args": [
+            "{{encounter.rouA}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "rouA",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Rouland_CuresRequired",
+          "sendTo": "{{encounter.rouB}}",
+          "args": [
+            "{{encounter.rouB}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "rouB",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "notenchanter"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Rouland_DisableCaststack",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "rouIdleT",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouIdle",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "My cure is required.",
+      "on": "Rouland_CuresRequired",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "rouPriest",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouReq",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The cures are done.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The second of the two chosen for Pact of Shadows has been cured, which cures all still afflicted!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouIdle",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "name": "rouIdleT",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "_comment": "The cures are done.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have formed a permanent pact with the shadows!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouIdle",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "name": "rouIdleT",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "_comment": "The cures are done.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The shadow chivalric code rquires that Sir Rouland destroys you all!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouIdle",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "name": "rouIdleT",
+          "set": 0
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A priest in a raid with the pact - ask for a curse cure.",
+      "id": "rou.priest",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 487,
+            "back": 115
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rouCurse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "rouRaid",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "rouCurse",
+          "set": 5000
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Required, not in a raid, the mage pact - a potion (mage) or ask my group's mages.",
+      "id": "rou.mage",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rouReq",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 266,
+            "back": 487
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rouMage"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "rouRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouPot",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouPot",
+          "value": "1",
+          "forwho": "mage",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Forlorn Cure Elemental"
+              }
+            },
+            {
+              "itemReady": {
+                "item": "Forlorn Cure Elemental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "Forlorn Cure Elemental",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rouPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "rouMage",
+          "set": 2000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rouPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rouPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+mage"
+        },
+        {
+          "do": "timer",
+          "name": "rouMage",
+          "set": 6000
+        }
+      ]
+    },
+    {
+      "_comment": "Required, not in a raid, only the plain pact - ask my group's priests.",
+      "id": "rou.pact",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rouReq",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 266,
+                "back": 487
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 487,
+            "back": 115
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rouPriest"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "rouRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+priest"
+        },
+        {
+          "do": "timer",
+          "name": "rouPriest",
+          "set": 3000
+        }
+      ]
+    },
+    {
+      "_comment": "The pact is gone - no longer required.",
+      "id": "rou.clear",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rouReq",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 487,
+                "back": 115
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "rouPriest"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouReq",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The enchanter's 20s are up.",
+      "id": "rou.idle",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rouIdle",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rouIdleT"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rouIdle",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "name": "rouIdleT",
+          "set": 0
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sir Rouland": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      }
+    ]
+  }
+}

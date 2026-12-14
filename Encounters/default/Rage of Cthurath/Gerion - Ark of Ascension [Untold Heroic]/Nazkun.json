@@ -1,0 +1,1136 @@
+{
+  "_status": "First detriment on the named -> the first scout clicks the six sconces of the alcove it is in, 3s apart. Second detriment, first not up -> the first mage ports the group to the other alcove, then clicks that alcove's sconces.",
+  "named": [
+    {
+      "name": "Nazkun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Ark of Ascension [Untold Heroic]",
+  "spotTables": {
+    "nazAlcoves": [
+      [
+        -150.159027,
+        23.678478,
+        -469.097687
+      ],
+      [
+        -122.639145,
+        23.67848,
+        -526.37146
+      ]
+    ]
+  },
+  "routines": {
+    "nazAlcove": {
+      "_comment": "Which alcove the sconces are in: the one I am in (first detriment) or the other one (second detriment).",
+      "params": [
+        "far"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "nazNear",
+          "value": {
+            "spotIndex": {
+              "spots": "nazAlcoves",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "name": "nazLoc",
+          "value": "center",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "nazLoc",
+          "value": "left",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "nazLoc",
+          "value": "left",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{far}}",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "nazLoc",
+          "value": "center",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{far}}",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "nazIdx",
+          "value": "1"
+        }
+      ]
+    },
+    "nazClick": {
+      "_comment": "Click the next of the six sconces in the alcove: stand on it, click between casts, step back. 3s before the next.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 60000
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: WARNING - Sconce sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}} not found!",
+          "noise": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazNext",
+          "set": 3000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}\""
+          },
+          "as": "sconce",
+          "onMissing": "skip"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Clicking sconce sconce_boss_3_{{encounter.nazLoc}}_0{{encounter.nazIdx}}",
+          "noise": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.sconce.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.sconce.id}}",
+          "awaitCastBar": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "name": "nazIdx"
+        },
+        {
+          "do": "setVar",
+          "name": "nazIdx",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "nazIdx",
+                "compare": ">",
+                "value": 6
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazNext",
+          "set": 3000
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0
+        }
+      ]
+    },
+    "nazPort": {
+      "_comment": "The mage ports the group to the far alcove: walk to the teleporter, drop the group's camp before the click (a port that lands on a live camp walks everyone back), click between casts, give the port 5s, set everyone's camp again where they landed, then camp the group in the alcove - fighters on their own spot. If I am not near the alcove the port did not happen: do not drag the group, retry.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 90000
+        },
+        {
+          "do": "setVar",
+          "name": "nazPortal",
+          "value": "boss_03_teleporter_left_02",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "center"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "nazPortal",
+          "value": "boss_03_teleporter_center_02",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: WARNING - Nazkun teleporter not found!",
+          "noise": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"{{encounter.nazPortal}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"{{encounter.nazPortal}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"{{encounter.nazPortal}}\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"{{encounter.nazPortal}}\""
+          },
+          "as": "portal",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "id": "{{seq.portal.id}}"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearAll",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.portal.id}}",
+          "awaitCastBar": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -150.159027,
+            23.678478,
+            -469.097687
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "center"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -150.159027,
+                                23.678478,
+                                -469.097687
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "left"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -122.639145,
+                                23.67848,
+                                -526.37146
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "center"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -150.159027,
+                                23.678478,
+                                -469.097687
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "left"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -122.639145,
+                                23.67848,
+                                -526.37146
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "center"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -150.159027,
+                                23.678478,
+                                -469.097687
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nazLoc",
+                        "value": "left"
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "nearSpot": {
+                            "spots": [
+                              [
+                                -122.639145,
+                                23.67848,
+                                -526.37146
+                              ]
+                            ],
+                            "within": 40,
+                            "of": "me"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "loc": [
+            -150.159027,
+            23.678478,
+            -469.097687
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "center"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "loc": [
+            -117.431335,
+            23.67848,
+            -521.812439
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 100,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+fighter",
+          "loc": [
+            -150.159027,
+            23.678478,
+            -469.097687
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "center"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+fighter",
+          "loc": [
+            -122.639145,
+            23.67848,
+            -526.37146
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazLoc",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 100,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "name": "nazAtSecond",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Everyone at the center raid spot, fighters at the tank spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -150.159027,
+        23.678478,
+        -469.097687
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -140.974304,
+        23.67848,
+        -468.726807
+      ]
+    },
+    {
+      "_comment": "Priest auto-cures are off for this fight: a priest curing the elemental detriment gets the group killed within seconds. Mages keep their cures and answer the cure request instead.",
+      "do": "cures",
+      "op": "disable",
+      "forwho": "priest"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Stop following, so clearing the camp for the port does not walk anyone off the teleporter pad.",
+      "do": "movement",
+      "op": "stopFollow",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Priest auto-cures are off for this fight, so the ordinary cures are asked for instead. Elemental is left out on purpose - curing it is what kills.",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 239,
+                "back": 54
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "kinds": [
+            "trauma",
+            "arcane",
+            "noxious"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "First detriment on Nazkun -> the scout clicks the six sconces of the alcove it is in.",
+      "id": "naz.firstOn",
+      "forwho": "@Scout1",
+      "when": [
+        {
+          "hasDet": {
+            "main": 370,
+            "back": 312,
+            "actor": "Nazkun",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazFirst",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "nazFirst",
+          "value": "1"
+        },
+        {
+          "use": "nazAlcove",
+          "with": {
+            "far": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "naz.firstOff",
+      "forwho": "@Scout1",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 370,
+                "back": 312,
+                "actor": "Nazkun",
+                "maxEffects": 10,
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazFirst",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "nazFirst"
+        }
+      ]
+    },
+    {
+      "id": "naz.firstClick",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 370,
+            "back": 312,
+            "actor": "Nazkun",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazFirst",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "nazNext"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "nazClick"
+        }
+      ]
+    },
+    {
+      "_comment": "Second detriment and not the first - the first wins -> the mage ports the group to the other alcove, then clicks its sconces, with no 3s gap between clicks.",
+      "id": "naz.secondOn",
+      "forwho": "@Mage1",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 370,
+                "back": 312,
+                "actor": "Nazkun",
+                "maxEffects": 10,
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 370,
+            "back": 313,
+            "actor": "Nazkun",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazSecond",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "nazSecond",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "nazAtSecond"
+        },
+        {
+          "use": "nazAlcove",
+          "with": {
+            "far": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "naz.secondOff",
+      "forwho": "@Mage1",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 370,
+                "back": 313,
+                "actor": "Nazkun",
+                "maxEffects": 10,
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazSecond",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "nazSecond"
+        }
+      ]
+    },
+    {
+      "id": "naz.secondPort",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 370,
+                "back": 312,
+                "actor": "Nazkun",
+                "maxEffects": 10,
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 370,
+            "back": 313,
+            "actor": "Nazkun",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazSecond",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nazAtSecond",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "nazPort"
+        }
+      ]
+    },
+    {
+      "id": "naz.secondClick",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 370,
+                "back": 312,
+                "actor": "Nazkun",
+                "maxEffects": 10,
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 370,
+            "back": 313,
+            "actor": "Nazkun",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazSecond",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nazAtSecond",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "nazClick"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The elemental detriment - ask the mages in my group to cure it; a priest cure is what kills. One ask per affliction.",
+      "on": "detAdded",
+      "match": {
+        "main": 239,
+        "back": 54
+      },
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+mage",
+          "kinds": [
+            "elemental"
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Nazkun": [
+      {
+        "_comment": "Priest cures back on after the kill.",
+        "do": "cures",
+        "op": "enable",
+        "forwho": "priest"
+      },
+      {
+        "do": "cures",
+        "op": "cancelDetrimental",
+        "forwho": "all",
+        "main": 859,
+        "back": 859
+      }
+    ]
+  }
+}

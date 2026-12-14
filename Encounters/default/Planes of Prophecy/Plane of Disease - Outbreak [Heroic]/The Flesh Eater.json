@@ -1,0 +1,198 @@
+{
+  "_status": "No set up. \"mucks its way towards you!\": the two checks start again (the stone-skin check for everyone, the dispel check for a mage or a druid) and run 1s later and then every 5s while either is still wanted. Stone skin: I already maintain a Hirudin Extract - the check is done; the Flesh Eater carrying Stone Skin - use a Hirudin Extract and the check is done. Dispel (mage or druid): with my dispel ready and the Flesh Eater carrying its dispellable effect, dispel it; that check keeps running. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "The Flesh Eater",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: Outbreak [Solo]",
+    "Plane of Disease: Outbreak [Heroic]",
+    "Plane of Disease: Outbreak [Expert]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Mucks message: start the checks 1s later, then every 5s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "mucks its way towards you!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "feStone",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "feDispel",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "feDispel",
+          "value": "1",
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "feDispel",
+          "value": "1",
+          "forwho": "druid"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "times": 200
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "feStone",
+              "value": "",
+              "when": [
+                {
+                  "maintained": {
+                    "ability": "Hirudin Extract"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "useItem",
+              "forwho": "all",
+              "item": "Hirudin Extract",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "feStone",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "maintained": {
+                        "ability": "Hirudin Extract"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Flesh Eater",
+                    "main": 803,
+                    "back": 33085
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "feStone",
+              "value": "",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "feStone",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "maintained": {
+                        "ability": "Hirudin Extract"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Flesh Eater",
+                    "main": 803,
+                    "back": 33085
+                  }
+                }
+              ]
+            },
+            {
+              "do": "dispel",
+              "op": "any",
+              "mob": "The Flesh Eater",
+              "main": 613,
+              "back": 33085,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "feDispel",
+                    "value": "1"
+                  }
+                },
+                {
+                  "dispelReady": {}
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Flesh Eater",
+                    "main": 613,
+                    "back": 33085
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "feStone",
+                            "value": "1"
+                          }
+                        },
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "feDispel",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 5000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

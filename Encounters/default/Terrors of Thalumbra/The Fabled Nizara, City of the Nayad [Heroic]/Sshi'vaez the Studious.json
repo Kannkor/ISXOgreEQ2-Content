@@ -1,0 +1,130 @@
+{
+  "_status": "\"Only the book ... can cure you now!\": 1s later click my archetype's book (fighter sun, priest spirit, mage mind, scout moon) when it is within 10m. If you aren't close, move close and use the Special button, which does the same.",
+  "named": [
+    {
+      "name": "Sshi'vaez the Studious",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "The Fabled Nizara, City of the Nayad [Heroic]",
+  "initialize": {
+    "events": [
+      "Studious_CureBook"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "1s later: click the cure book.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "can cure you now!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Only the book"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "fireEvent",
+          "event": "Studious_CureBook"
+        }
+      ]
+    },
+    {
+      "_comment": "My archetype's book within 10m: wait 0.5s, click it, wait 1s.",
+      "on": "Studious_CureBook",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "forwho": "fighter",
+          "name": "book of sun",
+          "when": [
+            {
+              "distance": {
+                "to": "book of sun",
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "forwho": "priest",
+          "name": "book of spirit",
+          "when": [
+            {
+              "distance": {
+                "to": "book of spirit",
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "forwho": "mage",
+          "name": "book of mind",
+          "when": [
+            {
+              "distance": {
+                "to": "book of mind",
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "forwho": "scout",
+          "name": "book of moon",
+          "when": [
+            {
+              "distance": {
+                "to": "book of moon",
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

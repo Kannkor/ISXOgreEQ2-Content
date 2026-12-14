@@ -1,0 +1,293 @@
+{
+  "_status": "Auto-jousting. \"motions his arm toward the <archetype>s!\" names the archetype to joust. Confusion on me, once a second: camp on the Envoy; the named archetype also jousts once per confusion - its camp offset by the Envoy value on z (-28). When it clears: come back and position on him (behind, a fighter in front, 3m).",
+  "named": [
+    {
+      "name": "Envoy to Bloodrite",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Emerging Deceit [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Envoy",
+      "value": "-28",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Envoy",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "motions his arm toward the"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envJoust",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envArch",
+          "value": "fighter",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "toward the fighters!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envArch",
+          "value": "scout",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "toward the scouts!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envArch",
+          "value": "mage",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "toward the mages!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envArch",
+          "value": "priest",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "toward the priests!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Confused - camp on him, and the named archetype jousts once.",
+      "id": "env.confused",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 160,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "Envoy to Bloodrite"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "fighter",
+          "by": [
+            0,
+            0,
+            "{{global.Envoy}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envJoust",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envArch",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "scout",
+          "by": [
+            0,
+            0,
+            "{{global.Envoy}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envJoust",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envArch",
+                "value": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "mage",
+          "by": [
+            0,
+            0,
+            "{{global.Envoy}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envJoust",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envArch",
+                "value": "mage"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "priest",
+          "by": [
+            0,
+            0,
+            "{{global.Envoy}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envJoust",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "envArch",
+                "value": "priest"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envJoust",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The confusion is gone - back onto him.",
+      "id": "env.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "envJoust",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 160,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "envJoust",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Envoy to Bloodrite",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Envoy to Bloodrite",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

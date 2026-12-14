@@ -1,0 +1,78 @@
+{
+  "_status": "\"I spy with my GIGANTIC eye, a <class>!\" naming my class: the first raid member of my class (actor id order) says \"<me> -> Distract time!\" on every console and casts Distract from Tactic (1492036175).",
+  "named": [
+    {
+      "name": "Warlord Gintolaken",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vegarlson: Upheaval [Raid]",
+    "Vegarlson: Upheaval [Mythic Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I spy with my GIGANTIC eye"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "{{me.SubClass}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "giRank",
+          "value": {
+            "rank": {
+              "among": "{{me.SubClass}}",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "giRank",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Distract time!"
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 1492036175,
+          "await": true
+        }
+      ]
+    }
+  ]
+}

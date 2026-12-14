@@ -1,0 +1,2188 @@
+{
+  "_status": "Setup: the raid spot. The bomb game: \"I am going to give everyone here a bomb\" starts it - HUD slot 1 \"Bombs Remaining: <the raid count>\" - and every \"is damaged by the bomb! But, his joke still lingers!\" takes one off, until one is left and the HUD says \"All real bombs gone.\". Each hint names who holds the FAKE bomb, so any toon it does not describe is holding a real one and uses it at once (twice, to be sure): by size (\"has trouble reaching the bar\" small, \"is of medium build\" medium, \"needs to lose a few pounds\" large), by gender, by archetype, and by the weapon a subclass \"would likely wield\" (26 of them). After the weapon round, a toon still holding a bomb runs to the joust spot for 15s. \"The jester appears to be hiding from you\": target it and /taunt. \"...a dance with <me>\": target it and /dance. \"...some sort of way for a bard to remove this effect\": a bard uses \"Stop the Jester from playing the lute\" on it. \"...for your raid to dispel this effect\": dispel it.",
+  "named": [
+    {
+      "name": "Bristlebane",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Arena of the Gods [Raid]",
+  "initialize": {
+    "events": [
+      "Bristlebane_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -0.045708,
+        0.443981,
+        -7.693326
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Bristlebane_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The jester appears to be hiding from you"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Jester hiding"
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "the jester"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "taunt"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The jester appears to be immune to damage, a dance with"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Dance"
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "the jester"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "dance"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The jester appears to be immune to damage, there may be some sort of way for a bard to remove this effect"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Jester needs bard"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "forwho": "bard",
+          "name": "the jester",
+          "verb": "Stop the Jester from playing the lute"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The jester appears to be immune to damage, there may be some sort of way for your raid to dispel this effect"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Jester needs dispelling"
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "the jester"
+        }
+      ]
+    },
+    {
+      "_comment": "The bomb game starts: the raid count is the number of bombs.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "I am going to give everyone here a bomb"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Bomb game"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbLeft",
+          "value": {
+            "count": {
+              "of": "roster",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Bombs Remaining: {{encounter.bbLeft}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 120000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and every bomb that goes off takes one away; one left means the real ones are gone.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "is damaged by the bomb! But, his joke still lingers!"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbLeft",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.bbLeft}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "All real bombs gone.",
+          "minUpdate": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbLeft",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 5000,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbLeft",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbLeft",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbLeft",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Bombs Remaining: {{encounter.bbLeft}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 120000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is described (has trouble reaching the bar).",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "has trouble reaching the bar"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "dwarf"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "fae"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "froglok"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "halfling"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "gnome"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "ratonga"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "arasai"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a small race. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is described (is of medium build).",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "is of medium build"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "wood elf"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "erudite"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "freeblood"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "half elf"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "human"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "dark elf"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a medium race. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is described (needs to lose a few pounds).",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "needs to lose a few pounds"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "kerra"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "high elf"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "barbarian"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "ogre"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "troll"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "sarnak"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{me.race}}",
+                    "value": "iksar"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a large race. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is described (is male).",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "is male"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{me.gender}}",
+            "value": "female"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a male. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is described (is female).",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "is female"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{me.gender}}",
+            "value": "male"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a female. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The fake bomb is held by a fighter.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "enjoys protecting their allies from harm with brute force"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a fighter. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "-fighter"
+    },
+    {
+      "_comment": "The fake bomb is held by a mage.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "enjoys battling their foes with powerful magics"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a mage. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "-mage"
+    },
+    {
+      "_comment": "The fake bomb is held by a priest.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "healing their allies!"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a priest. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "-priest"
+    },
+    {
+      "_comment": "The fake bomb is held by a scout.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "battling their targets with sharp weapons to the back!"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** I am not a scout. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "-scout"
+    },
+    {
+      "_comment": "The weapon round: 26 subclasses, and the one named holds the fake.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "would likely wield"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "the one holding"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "joke bomb"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Vel'Arek"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "guardian"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dragon's Temper"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "berserker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Hand of Serenity"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "monk"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Gorynn's Fist"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "bruiser"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Truth of Marr"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "paladin"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Sedition"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "shadowknight"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dragon's Marrow"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "wizard"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Death's Grip"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "warlock"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Mirage Star"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "illusionist"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Eye of the Siren"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "coercer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Elemental Dominance"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "conjuror"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Insanity's Rapture"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "necromancer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Vazaelle"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "necromancer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Wrath of Nature"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "fury"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Bite of the Wolf"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "warden"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "The Impact of the Sacrosanct"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "templar"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Penitent's Absolution"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "inquisitor"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Cudgel of Obviation"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "mystic"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dream Scorcher"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "defiler"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Lamentation of the Intrepid"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "dirge"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Ayonic Axe"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "troubador"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Eagle's Talon"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "ranger"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Fang of Ichor"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "assassin"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Charm's Way"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "swashbuckler"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Havoc"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "brigand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbMine",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Claws of Khati Sha"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{me.subclass}}",
+                    "value": "beastlord"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bbMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Bristlebane_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** My weapon is not the one named. My bomb is real!"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbReal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Bomb in your bag!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}}: Tried to use my bomb and I still have it...",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Bomb in your bag!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "2s after the weapon round, a toon still holding a bomb runs out for 15s.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "would likely wield"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Bristlebane"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Bomb in your bag!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.12188,
+            0.434109,
+            -47.437641
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -0.045708,
+            0.443981,
+            -7.693326
+          ]
+        }
+      ]
+    }
+  ]
+}

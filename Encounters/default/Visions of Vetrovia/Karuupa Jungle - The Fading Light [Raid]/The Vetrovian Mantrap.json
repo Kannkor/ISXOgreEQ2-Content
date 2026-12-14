@@ -1,0 +1,140 @@
+{
+  "_status": "Uses the bag to cure the decay. Setup: camp at the raid spot; a fighter at the tank spot. Venomized Decay on me (uncurable noxious): without the potion bag - \"<me> does not have <bag>. You are fucked!\", then 2s; with it ready - 1s, \"<me> using <bag>..\", use it, then wait for the cast to start (1.5s) and end (6s). The bag's name (An \"Acquired\" Witchdoctor's Potion Bag) is spelled with the quotes; not checked live.",
+  "named": [
+    {
+      "name": "The Vetrovian Mantrap",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Karuupa Jungle: The Fading Light [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        59.205578,
+        7.276515,
+        -236.658646
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        43.749958,
+        6.976796,
+        -224.950089
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The decay - no bag, say so.",
+      "id": "man.nobag",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 632,
+            "back": 14
+          }
+        },
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "An \"Acquired\" Witchdoctor's Potion Bag"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} does not have An \"Acquired\" Witchdoctor's Potion Bag. You are fucked!"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} does not have An \"Acquired\" Witchdoctor's Potion Bag. You are fucked!"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The decay - use the bag when it is ready.",
+      "id": "man.bag",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 632,
+            "back": 14
+          }
+        },
+        {
+          "hasItem": {
+            "item": "An \"Acquired\" Witchdoctor's Potion Bag"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "An \"Acquired\" Witchdoctor's Potion Bag"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} using An \"Acquired\" Witchdoctor's Potion Bag.. "
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} using An \"Acquired\" Witchdoctor's Potion Bag.. "
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "An \"Acquired\" Witchdoctor's Potion Bag"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

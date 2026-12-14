@@ -1,0 +1,97 @@
+{
+  "_status": "Bolgin Serilis saying \"...pops a cork!\" (NPC chat): all offence off, auto-attack off, pet backed off, cast cancelled, and - unless a player is your target - target yourself. \"Bolgin drank too much of his potion!\": 12s later offence back on and target him.",
+  "named": [
+    {
+      "name": "Bolgin Serilis",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "High Keep: The Pickclaw Depths [Heroic]",
+  "triggers": [
+    {
+      "_comment": "\"...pops a cork!\": stop attacking.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "pops a cork!"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.speaker}}",
+            "value": "Bolgin Serilis"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Bolgin"
+        },
+        {
+          "do": "gameCommand",
+          "command": "auto",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "do": "pet",
+          "op": "off"
+        },
+        {
+          "do": "gameCommand",
+          "command": "cancel_spellcast"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "type": "PC"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Bolgin drank too much of his potion!\": attack again in 12s.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Bolgin drank too much of his potion!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Bolgin"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Bolgin Serilis"
+        }
+      ]
+    }
+  ]
+}

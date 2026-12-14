@@ -1,0 +1,573 @@
+{
+  "_status": "Every player moves its own camp. SHADOWLICH FEALTY on Diabo: above 9 increments, while the glowing orb is more than 15m away, walk onto the orb (on the floor) - then hold that 2s; below 3, while the orb is within 15m, walk to the next of the eight orb spots after the one nearest the orb - hold 2s. Either walk starts a 5s wait; after it, once Diabo is within 8.3m, another 2s, and then (still within 8.3m) take position on him - behind, a fighter in front, 3m. A TARGETING LOCATION WARNING while he is engaged: the red-circle joust spot farthest from the warning, and no walk onto the orb for 7s. SCEPTERS on flag 1, as on Thall Va Xakra Fer: whichever scepter his protection calls for, or hand the flag on. No setup. The challenge-mode controller jousts are not handled; the same file serves [Raid] and [Challenge Raid].",
+  "named": [
+    {
+      "name": "Diabo Xi Va",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": [
+    "Vex Thal: Beyond the Veil [Raid]",
+    "Vex Thal: Beyond the Veil [Challenge Raid]"
+  ],
+  "setup": [
+    {
+      "_comment": "Settings you can tune, written only when unset so a change survives the next pull. DXV_FailController is set TRUE only on raid slot 1 - see Diabo Xi Va.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MinIncrements",
+      "value": "4",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MinIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MaxIncrements",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MaxIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Akhessa_Increments",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Akhessa_Increments",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Emperor_NoScepter",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Emperor_NoScepter",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fealty above 9 - onto the orb, if it is more than 15m away.",
+      "id": "dxv.away",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "dxvAway"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Diabo Xi Va",
+            "main": 579,
+            "back": 32929,
+            "compare": ">",
+            "value": 9
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "type": "Special",
+              "overlay": "design_sen_lightning_rune_orb"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "type": "Special",
+            "overlay": "design_sen_lightning_rune_orb"
+          },
+          "as": "orb",
+          "onMissing": "fail"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.orb.id}}",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dxvAway",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{seq.orb.x}}",
+          "y": 201.530334,
+          "z": "{{seq.orb.z}}"
+        },
+        {
+          "do": "timer",
+          "name": "dxvMonitorT",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvMonitor",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvAllow",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Fealty below 3 - to the orb spot after the one nearest the orb, if the orb is within 15m.",
+      "id": "dxv.in",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "dxvIn"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Diabo Xi Va",
+            "main": 579,
+            "back": 32929,
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "type": "Special",
+              "overlay": "design_sen_lightning_rune_orb"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "type": "Special",
+            "overlay": "design_sen_lightning_rune_orb"
+          },
+          "as": "orb",
+          "onMissing": "fail"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.orb.id}}",
+                    "compare": "<",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dxvIn",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "nextAfterNearest",
+          "from": "{{seq.orb.id}}",
+          "spots": [
+            [
+              -29.28743,
+              201.530334,
+              12.290222
+            ],
+            [
+              -11.723294,
+              201.530334,
+              -28.343515
+            ],
+            [
+              11.192456,
+              201.530334,
+              -28.743107
+            ],
+            [
+              28.220041,
+              201.530334,
+              -12.355556
+            ],
+            [
+              28.14698,
+              201.530334,
+              11.563997
+            ],
+            [
+              11.954782,
+              201.530334,
+              28.666475
+            ],
+            [
+              -11.400586,
+              201.530334,
+              28.348663
+            ],
+            [
+              -29.422235,
+              201.530334,
+              11.602542
+            ]
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dxvMonitorT",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvMonitor",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvAllow",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "5s after a walk, once he is within 8.3m, allow positioning in 2s.",
+      "id": "dxv.monitor",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dxvMonitor",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "dxvMonitorT"
+          }
+        },
+        {
+          "distance": {
+            "to": "Diabo Xi Va",
+            "compare": "<",
+            "value": 8.3
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "dxvPosT",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvAllow",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvMonitor",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Position on him - behind, a fighter in front, 3m.",
+      "id": "dxv.position",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dxvAllow",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "dxvPosT"
+          }
+        },
+        {
+          "distance": {
+            "to": "Diabo Xi Va",
+            "compare": "<",
+            "value": 8.3
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "name": "Diabo Xi Va",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "name": "Diabo Xi Va",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dxvAllow",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The flagged player: protected by shadows - Scepter of Illumination, or hand the flag on.",
+      "id": "dxv.illumination",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Diabo Xi Va",
+            "main": 882,
+            "back": 33082
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Scepter of Illumination",
+          "when": [
+            {
+              "itemReady": {
+                "item": "Scepter of Illumination"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "itemReady": {
+                "item": "Scepter of Illumination"
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false
+        },
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The flagged player: protected by illumination - Scepter of Shadows, or hand the flag on.",
+      "id": "dxv.shadows",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Diabo Xi Va",
+            "main": 881,
+            "back": 33082
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Scepter of Shadows",
+          "when": [
+            {
+              "itemReady": {
+                "item": "Scepter of Shadows"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "itemReady": {
+                "item": "Scepter of Shadows"
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false
+        },
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Targeting Location Warning: the red-circle joust spot farthest from the warning, and no Fealty walk for 7s.",
+      "on": "spawn",
+      "match": {
+        "name": "Targeting Location Warning",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Diabo Xi Va"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "farthest",
+          "from": "{{actor.id}}",
+          "spots": [
+            [
+              0.712791,
+              201.635666,
+              30.778885
+            ],
+            [
+              28.891016,
+              201.530334,
+              -10.739585
+            ],
+            [
+              -0.932489,
+              201.730286,
+              -31.246403
+            ],
+            [
+              -32.861511,
+              201.653839,
+              -0.725802
+            ]
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dxvAway",
+          "set": 7000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "_status": "Setup: NPC cast monitoring on, cures and curse cures off, Mana Cure / Provoke / Mock off, Mana Cure cancelled on templars; the settings Vorigan_JoustTime (3), Vorigan_Joust (FALSE) and Vorigan_OtherSewage (FALSE) are written only when unset. Bloody Buffet (when he starts casting it): with Vorigan_Joust on, camp at the joust spot and after Vorigan_JoustTime seconds position on him again; either way, flag 1 may pop boils for the next 10s. The uncurable on me: walk to a sewage pool (the second one, or the first with Vorigan_OtherSewage on), wait to get there (up to 20s), jump every second while it lasts, then come back. Boils, flag 1, in the 10s after Bloody Buffet, while any vampiric boil is up: onto the first pool and jump; without Sanguinated Sewage by then, say so and come back; with it, walk onto each boil in turn for as long as boils and the sewage last, then come back and ask for a curse cure. While the uncurable is being handled, the boils wait. The two sewage pools are half a metre apart.",
+  "named": [
+    {
+      "name": "Vorigan Mistmoore",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Castle Vacrul: Thirst for Power [Raid]",
+  "initialize": {
+    "events": [
+      "Vorigan_Casting_BloodyBuffet"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Vorigan_JoustTime",
+      "value": "3",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Vorigan_JoustTime",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Vorigan_Joust",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Vorigan_Joust",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Vorigan_OtherSewage",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Vorigan_OtherSewage",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Mana Cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Provoke",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Mock",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "templar",
+      "args": [
+        "Mana Cure"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Vorigan starts casting Bloody Buffet.",
+      "on": "Vorigan_Casting_BloodyBuffet",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "vorBoils",
+          "set": 10000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Vorigan_Joust}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -183.718185,
+            -61.981567,
+            -134.663696
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vorBack",
+          "set": "{{global.Vorigan_JoustTime}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "vorBack"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Vorigan Mistmoore",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Vorigan Mistmoore",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The uncurable: to a sewage pool and jump.",
+      "id": "vor.uncurable",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 5,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -164.253113,
+            -62.922096,
+            -157.623672
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Vorigan_OtherSewage}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -164.655014,
+            -62.922138,
+            -157.386688
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{global.Vorigan_OtherSewage}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 5,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Pop the boils: the toon on flag 1, in the 10s after Bloody Buffet.",
+      "id": "vor.boils",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "vorBoils"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "vampiric boil"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 5,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -164.655014,
+            -62.922138,
+            -157.386688
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} failed to get Sewage... ",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 216,
+                    "back": 75
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 216,
+                    "back": 75
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 216,
+                    "back": 75
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "vampiric boil"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 216,
+                        "back": 75
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "name": "vampiric boil"
+                },
+                "as": "b"
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLocToActor",
+                  "forwho": "all",
+                  "id": "{{seq.b.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 700,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

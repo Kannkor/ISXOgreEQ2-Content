@@ -1,0 +1,164 @@
+{
+  "_status": "No set up. Innoruuk's \"My word is Hate! And right now, ALL your <MAGE|PRIEST|SCOUT|FIGHTER> I shall destroy!\": a priest, 0.5s later, casts Cure on every member of my group of that archetype (itself included when it is PRIESTS), 0.5s apart. Make sure you disable cures first. Utter Contempt [Heroic] and its Udder Contempt [Herd Mode] reskin share this fight.",
+  "named": [
+    {
+      "name": "Estir the Spiteful",
+      "aliases": [
+        "Taurine the Spiteful"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Shard of Hate: Utter Contempt [Heroic]",
+    "Shard of Hate: Udder Contempt [Herd Mode]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Cure the named archetype.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "My word is Hate! And right now"
+      },
+      "forwho": "priest",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esType",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esType",
+          "value": "mage",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "ALL your MAGE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esType",
+          "value": "priest",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "ALL your PRIEST"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esType",
+          "value": "scout",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "ALL your SCOUT"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esType",
+          "value": "fighter",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "ALL your FIGHTER"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "esType",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "esN",
+          "value": "0"
+        },
+        {
+          "repeat": {
+            "times": 6
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "op": "add",
+              "scope": "encounter",
+              "name": "esN"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "esWho",
+              "value": {
+                "rosterPick": {
+                  "among": "{{encounter.esType}}",
+                  "scope": "group",
+                  "nth": "{{encounter.esN}}"
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "esWho",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "do": "castAbility",
+              "forwho": "all",
+              "ability": "Cure",
+              "target": "{{encounter.esWho}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

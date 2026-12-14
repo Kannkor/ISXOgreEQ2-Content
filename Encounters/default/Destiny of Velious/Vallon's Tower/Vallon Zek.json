@@ -1,0 +1,1495 @@
+{
+  "_status": "Setup: the raid spot. Kulaxis appearing starts the domes (150s) and adds (60s) countdowns, and each wave of diaku war riders restarts the adds one. The Warlord's Siphon keeps a 54s countdown of its own and always restarts a 9s damage one. Being assigned a dome puts the colour on screen for a minute and remembers it: my dome coming up jousts me out and camps me 15m past it, and it going away puts me back on the raid spot and restarts the domes countdown. The curse walks me out to the curse spot - or stays on the raid spot if I am supposed to be inside a dome - asks for a cure, and puts me back when it is gone. Group 3 has the side jobs: a suppression field generator or a vallonite volley commander appearing jousts them out and sends them to the spot nearest it, until it is gone.",
+  "named": [
+    {
+      "name": "Vallon Zek",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Vallon's Tower",
+    "Vallon's Tower [Challenge]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.468405,
+        441.062225,
+        35.877857
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Assigned the red dome.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You are assigned to the red dome."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaDome",
+          "value": "red"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "** RED **",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 61000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Assigned the blue dome.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You are assigned to the blue dome."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaDome",
+          "value": "blue"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "** BLUE **",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 61000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The Warlord's Siphon: the 54s row is guarded; the 9s damage row is not.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kulaxis Da`Kraal's Warlord's Siphon"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaSiB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaSiB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "vaSiph",
+                "compare": "<",
+                "value": 30000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vaSiph",
+          "set": 54000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaSiB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 54,
+          "slot": 4,
+          "message": "Siphon in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaSiB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vaSiDmg",
+          "set": 9000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 9,
+          "slot": 5,
+          "message": "Siphon Damage in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Kulaxis appearing: the domes and adds countdowns start.",
+      "on": "spawn",
+      "match": {
+        "name": "Kulaxis Da`Kraal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "vaDomes",
+          "set": 150000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 150,
+          "slot": 1,
+          "message": "Domes in: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "vaAdds",
+          "set": 60000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Adds in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "A wave of diaku war riders: the adds countdown restarts.",
+      "on": "spawn",
+      "match": {
+        "name": "a diaku war rider",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "vaAdds",
+          "set": 60000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Adds in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "A suppression field generator appearing (group 3's job).",
+      "on": "spawn",
+      "match": {
+        "name": "supression field generator",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaGen",
+          "value": "1"
+        }
+      ],
+      "forwho": "groups:3"
+    },
+    {
+      "_comment": "A vallonite volley commander appearing (group 3's job).",
+      "on": "spawn",
+      "match": {
+        "name": "vallonite volley commander",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaCmd",
+          "value": "1"
+        }
+      ],
+      "forwho": "groups:3"
+    },
+    {
+      "_comment": "My dome, so stand 15m past it.",
+      "on": "spawn",
+      "match": {
+        "name": "red shielded dome",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "vaDome",
+                    "value": "red"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A dome gone: back to the raid spot if it was mine, and the domes countdown restarts.",
+      "on": "despawn",
+      "match": {
+        "name": "red shielded dome",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaDome",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vaDomes",
+          "set": 150000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 150,
+          "slot": 1,
+          "message": "Domes in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "My dome, so stand 15m past it.",
+      "on": "spawn",
+      "match": {
+        "name": "blue shielded dome",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "vaDome",
+                    "value": "blue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A dome gone: back to the raid spot if it was mine, and the domes countdown restarts.",
+      "on": "despawn",
+      "match": {
+        "name": "blue shielded dome",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaDome",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vaDomes",
+          "set": 150000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 150,
+          "slot": 1,
+          "message": "Domes in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Clear slot 3 when its time is up.",
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The curse: out to the curse spot (or stay put if I belong inside a dome), ask for a cure, and back where I came from once it is gone.",
+      "id": "va.curse",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaCurseRun",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaCurseRun",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaIn",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaIn",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "red"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "red shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "blue"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "blue shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -0.271961,
+            442.207092,
+            55.751408
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaIn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "red shielded dome",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "red"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "red shielded dome"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            15
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "red"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "red shielded dome"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "blue shielded dome",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "blue"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "blue shielded dome"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            15
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vaDome",
+                "value": "blue"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "blue shielded dome"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "and": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "vaDome",
+                            "value": "red"
+                          }
+                        },
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "name": "red shielded dome"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "vaDome",
+                            "value": "blue"
+                          }
+                        },
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "name": "blue shielded dome"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaCurseRun",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The suppression field generator: go to the spot nearest it. The spots lie in a row, 37m either side of the middle.",
+      "id": "va.gen",
+      "forwho": "groups:3",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaGen",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "red"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "red shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "blue"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "blue shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "supression field generator"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": [
+            [
+              -37.348068,
+              444.900024,
+              38.773129
+            ],
+            [
+              37.350292,
+              444.901306,
+              38.837128
+            ]
+          ],
+          "pick": "nearest",
+          "from": "supression field generator"
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to the raid spot once it is gone.",
+      "id": "va.genGone",
+      "forwho": "groups:3",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaGen",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "supression field generator"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaGen",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The vallonite volley commander: go to the spot nearest it. The spots lie in a row, 37m either side of the middle.",
+      "id": "va.cmd",
+      "forwho": "groups:3",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaCmd",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "red"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "red shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "vaDome",
+                        "value": "blue"
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "blue shielded dome"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "vallonite volley commander"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": [
+            [
+              -37.348068,
+              444.900024,
+              38.773129
+            ],
+            [
+              37.350292,
+              444.901306,
+              38.837128
+            ],
+            [
+              0.468405,
+              441.062225,
+              35.877857
+            ]
+          ],
+          "pick": "nearest",
+          "from": "vallonite volley commander"
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to the raid spot once it is gone.",
+      "id": "va.cmdGone",
+      "forwho": "groups:3",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaCmd",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "vallonite volley commander"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaCmd",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.468405,
+            441.062225,
+            35.877857
+          ]
+        }
+      ]
+    }
+  ]
+}

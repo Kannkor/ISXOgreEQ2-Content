@@ -1,0 +1,173 @@
+{
+  "_status": "Setup: cures off the cast stack; AutoTarget Flora's severed hand, then Flora; the stifle rune onto the belt. Oozing Wound without Pox Paradox on me (they land together and the antiseptic takes the pox), at most once per 4s: one second later, if it is still just the oozing - a priest asks for a group cure; anyone else, a second later again and still just the oozing, asks my group to cure my trauma. Flora killed: cures back on the cast stack.",
+  "named": [
+    {
+      "name": "Flora Maldehyde",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Akashic Incursion [Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Flora's severed hand",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Flora Maldehyde",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Checking belt adorn.. need stifle"
+    },
+    {
+      "do": "beltAdorn",
+      "forwho": "all",
+      "type": "stifle"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The oozing alone - a group cure (priest) or my own trauma request.",
+      "id": "flo.oozing",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 258,
+                "back": 259
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 240,
+            "back": 202
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "floCured"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 258,
+                    "back": 259
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 240,
+                        "back": 202
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "forwho": "priest",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "floCured",
+          "set": 4000
+        },
+        {
+          "do": "stop",
+          "forwho": "priest"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 258,
+                    "back": 259
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 240,
+                "back": 202
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Flora Maldehyde": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "_status": "Priests can have curse cures turned off. Two mechanics: (1) the 'begins healing' emote -> use the Drakebreath Focuser on Rexxil to interrupt the heal; (2) the Entrancing Glimmer curse is cured near its end. No camp spots.",
+  "named": [
+    {
+      "name": "Rexxil the Gilded Spirit",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Ancient Tombs [Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Rexxil begins healing from the crypt -> use the Drakebreath Focuser item on Rexxil to interrupt. Players without the item fail the use harmlessly.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins healing from the power within the ancient crypt"
+      },
+      "do": [
+        {
+          "do": "useItem",
+          "item": "Drakebreath Focuser",
+          "target": "Rexxil the Gilded Spirit"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Entrancing Glimmer (a curse) on me: if allowed to expire or the target dies it moves to a new target, so cure it before it expires - under 15s left.",
+      "when": [
+        {
+          "detTimeLeft": {
+            "main": 959,
+            "back": 314,
+            "value": 15,
+            "compare": "<"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Rexxil the Gilded Spirit": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,1485 @@
+{
+  "_status": "Two emote-driven get-away-to-cures: every toon puts the player named in \"prepares to purge physical pain\" (Trauma) / \"begins to purge a blinding shockwave\" (Noxious) on a roster; 1s after the first report each named player takes one of three spots by name order, cures itself (item + group request) once parked while it still carries that affliction, and tells the raid when the det is gone. Only one mechanic moves a toon at a time. Prepared Stare drops threat; Eye Gouge and Strategic Misdirection move you unless another mechanic has you; the Siphon joust (22s after Arcane Whirlwind, not fighters) holds at least 7s; Siphon / Arcane / Noxious Whirlwind ask the group for a group cure every 10s. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Frejn, Darou Protector",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Yon Gorroth: The Infinite Abyss [Raid]",
+  "initialize": {
+    "events": [
+      "Frejn_SiphonJoust",
+      "Frejn_GATC_Trauma_Complete",
+      "Frejn_GATC_Noxious_Complete"
+    ]
+  },
+  "spotTables": {
+    "frejnCureSpots": [
+      [
+        209.561981,
+        67.977669,
+        -264.765656
+      ],
+      [
+        205.0,
+        67.0,
+        -235.0
+      ],
+      [
+        233.554077,
+        64.774803,
+        -217.807617
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Everyone on the raid spot, then fighters on the tank spot / priests on the priest spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        235.14238,
+        66.126991,
+        -247.573578
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        235.14238,
+        66.126991,
+        -247.573578
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        245.286942,
+        66.076164,
+        -253.235046
+      ]
+    },
+    {
+      "_comment": "Cures off: the cures come from the get-away-to-cure mechanics below.",
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Mana flow",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "manasoul",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Channel",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Enchanted Vigor",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "enchanter",
+      "args": [
+        "Enchanted Vigor"
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "channeler",
+      "ability": "Emergency Power",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:_ADORN_21_Formless Rune: Unfeeling Pack Mentality",
+      "value": false
+    },
+    {
+      "_comment": "Fighters: no forced targets, the tank spot, no Subtle Strikes, offensive on, autotarget on and just the named.",
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        235.14238,
+        66.126991,
+        -247.573578
+      ]
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "fighter",
+      "args": [
+        "Subtle Strikes"
+      ]
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "fighter",
+      "value": false,
+      "reason": "Frejn"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Frejn, Darou Protector"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"<name> prepares to purge physical pain\" while engaged: the next-ability countdown; the named player is purging (and says so out loud if OgreBot is paused): it stops Eye Gouge / Strategic Misdirection handling and returns from them. Every toon puts that name on the Trauma roster - the get-away-to-cure rules below take it from there.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to purge physical pain"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 25,
+          "slot": 2,
+          "message": "Blinding Shockwave in: "
+        },
+        {
+          "do": "tts",
+          "message": "{{me}} Headbutt",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnEyeGouge",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnEyeGouge",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnMisdirection",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnMisdirection",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "frejnTrauma",
+          "who": "{{chat.name1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "\"<name> begins to purge a blinding shockwave\" while engaged: the next-ability countdown; the named player is purging: it stops Eye Gouge / Strategic Misdirection handling and returns from them. Every toon puts that name on the Noxious roster - the get-away-to-cure rules below take it from there.",
+      "on": "text",
+      "match": {
+        "needle": "begins to purge a blinding shockwave"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 26,
+          "slot": 2,
+          "message": "Noxious Whirlwind in: "
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnEyeGouge",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnEyeGouge",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnMisdirection",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnMisdirection",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "frejnNoxious",
+          "who": "{{chat.name1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "\"Arcane Whirlwind hits\" while engaged, at most every 10s (shared with the Siphon line): Siphon Fortitude in 25s, and the non-fighters joust for it in 22s.",
+      "on": "text",
+      "match": {
+        "needle": "Arcane Whirlwind hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "frejnHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "frejnHitLine",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 25,
+          "slot": 2,
+          "message": "Siphon Fortitude in: "
+        },
+        {
+          "do": "timer",
+          "event": "Frejn_SiphonJoust",
+          "after": "22s"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Siphon Fortitude hits\" while engaged, same 10s gate: Purge Physical in 24s.",
+      "on": "text",
+      "match": {
+        "needle": "Siphon Fortitude hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "frejnHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "frejnHitLine",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 24,
+          "slot": 2,
+          "message": "Purge Physical in: "
+        }
+      ]
+    },
+    {
+      "_comment": "The Siphon joust (22s after Arcane Whirlwind): not fighters, not while another mechanic has me - to the siphon spot (relative), and stay at least 7s unless Siphon Fortitude lands sooner.",
+      "on": "Frejn_SiphonJoust",
+      "forwho": "notfighter",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnEyeGouge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnPurge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnMisdirection",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "_comment": "The countdown starts first, so the 7s wait is never skipped.",
+          "do": "timer",
+          "name": "frejnSiphonWait",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnSiphon",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            252.877533,
+            65.313339,
+            -255.990143
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody finished a Trauma cure: off the roster; if it was me I am not purging.",
+      "on": "Frejn_GATC_Trauma_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "frejnTrauma",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody finished a Noxious cure: the same for that roster.",
+      "on": "Frejn_GATC_Noxious_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "frejnNoxious",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "0",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Trauma get-away-to-cure start, 1s after the first report: once per cycle, on every toon. On the roster -> my place in name order picks one of the three cure spots, and I may ask for a cure once I am there.",
+      "when": [
+        {
+          "roster": {
+            "list": "frejnTrauma",
+            "state": "settled"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "start",
+          "list": "frejnTrauma"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "frejnTrauma",
+          "var": "frejnTrauma_idx"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "frejnTrauma_idx",
+          "spots": "frejnCureSpots",
+          "mode": "absolute"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnTraumaNeed",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "frejnTrauma_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnTraumaAsked",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "frejnTrauma_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Trauma: parked on my cure spot, the det still on me and a trauma affliction to cure: my trauma cure item and ask my group to cure me, once.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnTraumaNeed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnTraumaAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "main": 1153,
+            "back": 313
+          }
+        },
+        {
+          "afflicted": {
+            "kind": "trauma"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "cure",
+          "type": "Trauma"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnTraumaAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Trauma: asked, and the det is gone: tell the raid I am done (they take me off the roster), and back to the camp spot.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnTraumaAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1153,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "frejnTrauma",
+          "who": "{{me}}",
+          "broadcast": true,
+          "event": "Frejn_GATC_Trauma_Complete",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnTraumaAsked",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnTraumaNeed",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Trauma: 15s after the first report and somebody never finished: nobody is purging any more.",
+      "when": [
+        {
+          "roster": {
+            "list": "frejnTrauma",
+            "state": "timedOut"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious get-away-to-cure start, 1s after the first report: once per cycle, on every toon. On the roster -> my place in name order picks one of the three cure spots, and I may ask for a cure once I am there.",
+      "when": [
+        {
+          "roster": {
+            "list": "frejnNoxious",
+            "state": "settled"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "start",
+          "list": "frejnNoxious"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "frejnNoxious",
+          "var": "frejnNoxious_idx"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "frejnNoxious_idx",
+          "spots": "frejnCureSpots",
+          "mode": "absolute"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnNoxiousNeed",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "frejnNoxious_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnNoxiousAsked",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "frejnNoxious_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious: parked on my cure spot, the det still on me and a noxious affliction to cure: my noxious cure item and ask my group to cure me, once.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnNoxiousNeed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnNoxiousAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "main": 856,
+            "back": 313
+          }
+        },
+        {
+          "afflicted": {
+            "kind": "noxious"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "cure",
+          "type": "Noxious"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnNoxiousAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious: asked, and the det is gone: tell the raid I am done (they take me off the roster), and back to the camp spot.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnNoxiousAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 856,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "frejnNoxious",
+          "who": "{{me}}",
+          "broadcast": true,
+          "event": "Frejn_GATC_Noxious_Complete",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnNoxiousAsked",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnNoxiousNeed",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious: 15s after the first report and somebody never finished: nobody is purging any more.",
+      "when": [
+        {
+          "roster": {
+            "list": "frejnNoxious",
+            "state": "timedOut"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnPurge",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Prepared Stare on me (any class): say so and drop threat.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 883
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnStare",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Prepared Stare **"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnStare",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Frejn"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Prepared Stare gone: say so and take threat again.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnStare",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 883
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Prepared Stare GONE **"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnStare",
+          "value": "0"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Frejn"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Eye Gouge on me and no other mechanic has me (re-checked every pulse until none does): to the eye gouge spot (relative) and ask my group to cure me.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 856,
+            "back": 313
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnEyeGouge",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnEyeGouge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnPurge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnMisdirection",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnEyeGouge",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            253.977997,
+            67.45575,
+            -241.668884
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Eye Gouge gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnEyeGouge",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 856,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnEyeGouge",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Strategic Misdirection on me, no other mechanic: whichever of the two spots is FARTHER from the Doomclock, or spot 1 with no clock up (relative) - it cannot be cured near Frejn or his clock.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 36,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frejnMisdirection",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnEyeGouge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnPurge",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frejnMisdirection",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnMisdirection",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              262.683197,
+              67.433411,
+              -239.783463
+            ],
+            [
+              247.002457,
+              69.563141,
+              -274.894165
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Frejn's Doomclock",
+          "relative": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Frejn's Doomclock\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            262.683197,
+            67.433411,
+            -239.783463
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Frejn's Doomclock\" && Type!=\"Corpse\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Strategic Misdirection gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnMisdirection",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 36,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnMisdirection",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Siphon joust: Siphon Fortitude landed inside the 7s - the wait is over.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnSiphon",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "frejnSiphonWait"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 511,
+            "back": 600
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "frejnSiphonWait",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "_comment": "Siphon joust: the wait is over and Siphon Fortitude is not on me: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frejnSiphon",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "frejnSiphonWait"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 511,
+                "back": 600
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frejnSiphon",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Siphon Fortitude, Arcane Whirlwind or Noxious Whirlwind on me: ask my group for a GROUP cure, every 10s while it lasts (the group priests cast their group cure).",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "frejnGroupCure"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 511,
+                "back": 600
+              }
+            },
+            {
+              "hasDet": {
+                "main": 305,
+                "back": 343
+              }
+            },
+            {
+              "hasDet": {
+                "main": 889,
+                "back": 343
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "frejnGroupCure",
+          "set": 10000
+        },
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Frejn, Darou Protector": [
+      {
+        "_comment": "On the kill: cures back on, Subtle Strikes off, offensive on, off the raid's threat ignore lists, the countdown cleared. The temporary spot and the no-forced-targets option are put back too.",
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "Frejn"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "remove",
+        "sendTo": "irw:{{me}}"
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": [
+          2
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3319 @@
+{
+  "_status": "The puzzle is tic-tac-toe on a magic square (nine spots numbered so every row, column and diagonal sums to 15). Setup: camp at the raid spot; a fighter turns AutoTarget on with frozen bilge (no collision check, not group-aggro only), a bilge haunt at 50% and Captain Twoshanks; no dispels; Manasoul off the cast stack; curse cures off; no fears; then everything is reset. Reset: camp at the raid spot - or, while a frozen bilge is up (or was, in the last 4s), a fighter does it once none is; the solution, the waiting period, the dispel permission and the pending moves are forgotten. \"successfully dispels X marks the Spot from Captain Twoshanks!\": reset. While unsolved with an \"x\" up: wait 5s; then find the X squares (within 3m of a spot) and O squares (within 2m); the first empty square that completes 15 with two different X squares is the solution - kept, and sent to my group. On the solution: a fighter moves the group to the centre of the room once no frozen bilge is up, then 2s later (still none up) to the solution. Solved and the Captain carries the dispel detriment: a fighter tells the group the cure is allowed (after 3s, a jump, and everyone camps on the solution); a mage allowed, within 3m of the solution, not within 2s of its last dispel, with a dispel ready, dispels the Captain. Solved and the detriment is gone: reset. Priests with Overboard on them: read the detriment's name, take the race off the front (\" Overboard!\" dropped; Vampire = Freeblood, Fae_dark = Arasai, Fae_light = Fae) and cure-curse the first member of my group of that race. Captain killed: dispels, curse cures and fears back to their defaults. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Captain Twoshanks",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "initialize": {
+    "events": [
+      "Captain_PuzzleSolutionLoc",
+      "Captain_AllowPuzzleCure"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -150.75528,
+        -0.468988,
+        -53.808914
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "frozen bilge",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a bilge haunt",
+      "hp": 50,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Captain Twoshanks",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Manasoul",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nofears",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -150.75528,
+        -0.468988,
+        -53.808914
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capMoveRaid",
+      "value": "1",
+      "when": [
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "frozen bilge"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "capFrozen"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capSol",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capSolved",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capWaiting",
+      "value": ""
+    },
+    {
+      "do": "timer",
+      "name": "capPuzzleWait",
+      "set": 0
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capDispelVar",
+      "value": "FALSE"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capAllowCure",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capMoveMiddle",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "capMovePuzzle",
+      "value": ""
+    }
+  ],
+  "onKilled": {
+    "Captain Twoshanks": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodispels",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nofears",
+        "value": false
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Dispelled: reset.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "successfully dispels X marks the Spot from Captain Twoshanks!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -150.75528,
+            -0.468988,
+            -53.808914
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "frozen bilge"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "timerExpired": {
+                            "name": "capFrozen"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveRaid",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSol",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSolved",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capWaiting",
+          "value": ""
+        },
+        {
+          "do": "timer",
+          "name": "capPuzzleWait",
+          "set": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capDispelVar",
+          "value": "FALSE"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capAllowCure",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveMiddle",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMovePuzzle",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The solution (its square number).",
+      "on": "Captain_PuzzleSolutionLoc",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSol",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSolved",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveMiddle",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The cure is allowed.",
+      "on": "Captain_AllowPuzzleCure",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capAllowCure",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capDispelVar",
+          "value": "FALSE",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "capCureWait",
+          "set": 3000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capDispelVar",
+          "value": "TRUE"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capAllowCure",
+          "value": "1"
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "5"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "7"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "8"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "9"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A frozen bilge seen keeps it 'alive' 4s.",
+      "id": "cap.frozen",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "frozen bilge"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "capFrozen",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "A priest with Overboard cures the member of that race.",
+      "id": "cap.overboard",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "capOverboard"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 333,
+            "back": 758
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capOBName",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 150,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "capOBName",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 333,
+                        "back": 758
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capOBName",
+              "value": {
+                "detName": {
+                  "main": 333,
+                  "back": 758
+                }
+              },
+              "when": [
+                {
+                  "hasDet": {
+                    "main": 333,
+                    "back": 758
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capOBName",
+                    "value": ""
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 333,
+                    "back": 758
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "capOverboard",
+          "set": 1000,
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capOBName",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capOBName",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capOBName",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capOBName",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capRace",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.capOBName}}",
+              "index": 1,
+              "sep": "|",
+              "dropEnd": 11
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capRace",
+          "value": "Freeblood",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.capRace}}",
+                "value": "Vampire"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capRace",
+          "value": "Arasai",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.capRace}}",
+                "value": "Fae_dark"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capRace",
+          "value": "Fae",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.capRace}}",
+                "value": "Fae_light"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "capOverboard",
+          "set": 4000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capWho",
+          "value": {
+            "groupMember": {
+              "race": "{{encounter.capRace}}"
+            }
+          }
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{encounter.capWho}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "capWho",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A fighter's deferred move to the raid spot.",
+      "id": "cap.moveRaid",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capMoveRaid",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveRaid",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -150.75528,
+            -0.468988,
+            -53.808914
+          ],
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Solution known - the group to the centre of the room.",
+      "id": "cap.moveMiddle",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capMoveMiddle",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveMiddle",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.536057,
+            -0.468988,
+            -63.161793
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "capAllowPuzzle",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMovePuzzle",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "2s later - the group to the solution.",
+      "id": "cap.movePuzzle",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capMovePuzzle",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "capAllowPuzzle"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMovePuzzle",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "1"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "2"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "3"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "4"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "5"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "6"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.320007,
+            -0.47,
+            -60.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "7"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -160.320007,
+            -0.47,
+            -51.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "8"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -151.320007,
+            -0.47,
+            -69.57
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capSol",
+                "value": "9"
+              }
+            }
+          ],
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Solved and the Captain no longer needs the dispel - reset.",
+      "id": "cap.reset",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSolved",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Captain Twoshanks",
+                "main": 307,
+                "back": 33110
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -150.75528,
+            -0.468988,
+            -53.808914
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "frozen bilge"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "timerExpired": {
+                            "name": "capFrozen"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveRaid",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "frozen bilge"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "capFrozen"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSol",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSolved",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capWaiting",
+          "value": ""
+        },
+        {
+          "do": "timer",
+          "name": "capPuzzleWait",
+          "set": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capDispelVar",
+          "value": "FALSE"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capAllowCure",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMoveMiddle",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capMovePuzzle",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Solved, the dispel is needed - a fighter allows the cure.",
+      "id": "cap.allowCure",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSolved",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Captain Twoshanks",
+            "main": 307,
+            "back": 33110
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capAllowCure",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Captain_AllowPuzzleCure",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "TRUE"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A mage on the solution dispels the Captain.",
+      "id": "cap.dispel",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSolved",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Captain Twoshanks",
+            "main": 307,
+            "back": 33110
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capDispelVar",
+            "value": "TRUE"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capAllowCure",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "capCureWait"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "capRecentlyCured"
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "capMagic",
+            "index": "{{encounter.capSol}}",
+            "within": 3
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "forwho": "all",
+          "mob": "Captain Twoshanks"
+        },
+        {
+          "do": "timer",
+          "name": "capRecentlyCured",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "An x is up - the 5s waiting period.",
+      "id": "cap.puzzleStart",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSolved",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"x\" && Type==\"Special\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "capPuzzleWait"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capWaiting",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "capPuzzleWait",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSol",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capWaiting",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Find the solution.",
+      "id": "cap.solve",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSolved",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"x\" && Type==\"Special\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "capPuzzleWait"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capWaiting",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "capSol",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "scope": "encounter",
+          "name": "capX."
+        },
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "scope": "encounter",
+          "name": "capO."
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"x\" && Type==\"Special\""
+            },
+            "as": "xa"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.1",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.2",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.3",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.4",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.5",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.6",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.7",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.8",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capX.9",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.xa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"o\" && Type==\"Special\""
+            },
+            "as": "oa"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.1",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.2",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.3",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.4",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.5",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.6",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.7",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -142.320007,
+                      -0.47,
+                      -60.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.8",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -160.320007,
+                      -0.47,
+                      -51.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "capO.9",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.oa.id}}",
+                    "from": [
+                      -151.320007,
+                      -0.47,
+                      -69.57
+                    ],
+                    "compare": "<",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.1",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.1",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.2",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.3",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.4",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.5",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.6",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "7",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "7",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "7",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.7",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "8",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.6",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "8",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "8",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.8",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.3",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "9",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.9",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.1",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.5",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capFound",
+          "value": "9",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.9",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capO.9",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.2",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capX.4",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "capFound",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSol",
+          "value": "{{encounter.capFound}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "capSolved",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Captain_PuzzleSolutionLoc",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.capFound}}"
+          ]
+        }
+      ]
+    }
+  ],
+  "spotTables": {
+    "capMagic": [
+      [
+        -151.320007,
+        -0.47,
+        -51.57
+      ],
+      [
+        -142.320007,
+        -0.47,
+        -69.57
+      ],
+      [
+        -160.320007,
+        -0.47,
+        -60.57
+      ],
+      [
+        -160.320007,
+        -0.47,
+        -69.57
+      ],
+      [
+        -151.320007,
+        -0.47,
+        -60.57
+      ],
+      [
+        -142.320007,
+        -0.47,
+        -51.57
+      ],
+      [
+        -142.320007,
+        -0.47,
+        -60.57
+      ],
+      [
+        -160.320007,
+        -0.47,
+        -51.57
+      ],
+      [
+        -151.320007,
+        -0.47,
+        -69.57
+      ]
+    ]
+  }
+}

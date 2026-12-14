@@ -1,0 +1,1018 @@
+{
+  "_status": "\"Auto-HOs when you are close to the add. Auto Face away. YOU do all movement.\" Setup: two scepters off the stack, collision checks off, the bot's own HO start/starter/wheel off, a mage finishes the wheel offensively; curse cures for priests, plain cures for mages only, the ascension combo options off, reduced stun checks, Absorb Magic on, mana cure / Involuntary Gift / Cure off (and mana cure cancelled on the templar), a stifle rune in the belt. TENTACULAR TWIRL: for 5s after the message, and not while an HO is open, every player points autotarget at itself, turns its back on Atramonox and holds it, then puts autotarget back as it was. EBON POWER: AEs off, pets off, a mage may not use HO icon 25, and autotarget goes to the add and itself when the add is close or the mantle is up. THE SUMMONS: when the add spawns, nobody attacks for the HO and autotarget goes to the add and itself. THE HO, while Atramonox wears Spell Mantle and the add is up: a starter window is cancelled; with nothing open, anyone but a priest starts one on the add - not in the 3s after it spawns, and only within 10m of it; with the wheel up, you advance it when your archetype is on it, and a mage only once it is the last archetype left on it (it completes the HO). The mage completion message undoes all of it and puts autotarget back without the add; so does Atramonox despawning.",
+  "named": [
+    {
+      "name": "Atramonox",
+      "distance": 300
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vex Thal: Edge of Oscuris [Challenge]",
+  "setup": [
+    {
+      "_comment": "Three settings you can tune; InRoomFightSpot starts TRUE. Written only when unset, so a change survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "InRoomFightSpot",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InRoomFightSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DoInklingAdds",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DoInklingAdds",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "InklingAddsHP",
+      "value": "75",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InklingAddsHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Shadows",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Illumination",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "_comment": "The bot's own HO start, starter and wheel handling are off for the whole zone - the fights drive the wheel themselves.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": false,
+      "wheel": false
+    },
+    {
+      "_comment": "A mage completes the wheel with an offensive ability.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_wheel_offensive_only",
+      "value": true
+    },
+    {
+      "_comment": "A priest cures curses...",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    },
+    {
+      "_comment": "...a mage keeps plain cures, and nobody else does.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "notmage",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_other_curabledisable",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_use_reduced_stun_checks",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "mana cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Involuntary Gift",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "templar",
+      "args": [
+        "mana cure"
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure",
+      "value": false
+    },
+    {
+      "do": "beltAdorn",
+      "forwho": "all",
+      "type": "stifle"
+    }
+  ],
+  "routines": {
+    "atrTargets": {
+      "_comment": "The add and me first, when I am at the add, Ebon Power is fresh, or the mantle is up.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a summons of Oscuris",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "or": [
+                {
+                  "distance": {
+                    "to": "a summons of Oscuris",
+                    "compare": "<",
+                    "value": 10
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "atrEbonPower"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "hasDet": {
+                    "actor": "Atramonox",
+                    "main": 168,
+                    "back": 32932
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "or": [
+                {
+                  "distance": {
+                    "to": "a summons of Oscuris",
+                    "compare": "<",
+                    "value": 10
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "atrEbonPower"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "hasDet": {
+                    "actor": "Atramonox",
+                    "main": 168,
+                    "back": 32932
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The target is dropped only when autotarget is on, so a player targeting by hand keeps what it clicked.",
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "forwho": "all",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling blotter",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a shaded latcher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "InRoomFightSpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Atramonox",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    "atrTargetsNoAdd": {
+      "_comment": "The same list without the add.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "_comment": "The target is dropped only when autotarget is on, so a player targeting by hand keeps what it clicked.",
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "forwho": "all",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling blotter",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a shaded latcher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "InRoomFightSpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Atramonox",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Tentacular Twirl: 5s of facing away, handled on the pulse.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "gathers its tentacles for a Tentacular Twirl"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "atrTwirl",
+          "set": 5000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Tentacular Twirl"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Atramonox undulates with ebon power!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "atrEbonPower",
+          "set": 5000
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": false
+        },
+        {
+          "do": "pet",
+          "op": "off",
+          "forwho": "all"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "forwho": "mage",
+          "icon": 25
+        },
+        {
+          "use": "atrTargets"
+        }
+      ]
+    },
+    {
+      "_comment": "The mage finished the HO and the mantle is gone.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "completed the Spell Dismantle Heroic Opportunity as a MAGE and removed Atramonox's Spell Mantle!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Atramonox"
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "use": "atrTargetsNoAdd"
+        }
+      ]
+    },
+    {
+      "_comment": "The inky curse: a HUD countdown.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "spits out an inky curse!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 2,
+          "message": "Inky Curses"
+        }
+      ]
+    },
+    {
+      "_comment": "The add spawned: hold offensives and target the add and myself.",
+      "on": "spawn",
+      "match": {
+        "name": "a summons of Oscuris",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "atrPort",
+          "set": 3000
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Atramonox"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a summons of Oscuris",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a shaded latcher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 3,
+          "message": "Latcher in"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Atramonox",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Atramonox"
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "all",
+          "enabled": true
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Tentacular Twirl: autotarget on myself, my back to Atramonox until the 5s are up, then autotarget as it was. Not while an HO is open. The HO rules below wait for the 5s too.",
+      "id": "atr.twirl",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "atrTwirl"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "atrTwirling",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atrTwirling",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "movement",
+          "op": "faceLock",
+          "forwho": "all",
+          "actor": "Atramonox",
+          "away": true,
+          "seconds": 5
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "atrTwirl"
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "faceUnlock",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "silent": true
+        },
+        {
+          "use": "atrTargets"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atrTwirling",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "A starter window is cancelled - this HO is started by hand, on the add.",
+      "id": "atr.hoStarter",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Atramonox",
+            "main": 168,
+            "back": 32932
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a summons of Oscuris"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "atrTwirling",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "atrTwirl"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "heroicOpportunity": {
+            "state": "starter"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter"
+        }
+      ]
+    },
+    {
+      "_comment": "Nothing open - anyone but a priest starts it on the add, not in the 3s after it spawns, and only from within 10m.",
+      "id": "atr.hoStart",
+      "forwho": "notpriest",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Atramonox",
+            "main": 168,
+            "back": 32932
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a summons of Oscuris"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "atrTwirling",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "atrTwirl"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "starter"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "atrPort"
+          }
+        },
+        {
+          "distance": {
+            "to": "a summons of Oscuris",
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all",
+          "target": "a summons of Oscuris"
+        }
+      ]
+    },
+    {
+      "_comment": "The wheel is up and my archetype is on it - advance.",
+      "id": "atr.hoWheel",
+      "forwho": "notmage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Atramonox",
+            "main": 168,
+            "back": 32932
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a summons of Oscuris"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "atrTwirling",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "atrTwirl"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A mage completes it, so it advances only once it is the last archetype on the wheel.",
+      "id": "atr.hoWheelMage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Atramonox",
+            "main": 168,
+            "back": 32932
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a summons of Oscuris"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "atrTwirling",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "atrTwirl"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "priest"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "_status": "Setup: camp at the tank spot. \"Allow this to be a learning experience!\": my group is told to joust away - everyone but the fighters goes to the joust spot and, 20s later, comes back in unless the Spectre is watching. \"reaches into your mind to learn what you fear...\": stay out. \"is no longer watching...\": stay out ends, and anyone who was due back in comes back.",
+  "named": [
+    {
+      "name": "Avenging Desert Spectre",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Raj'Dur Plateaus: The Hunt [Raid]",
+  "initialize": {
+    "events": [
+      "Spectre_JoustAwayCalled"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -276.46167,
+        117.932304,
+        -133.491379
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "spStayOut",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Allow this to be a learning experience!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Spectre_JoustAwayCalled",
+          "sendTo": "igw:{{me}}",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "Joust away when called; back 20s later.",
+      "on": "Spectre_JoustAwayCalled",
+      "forwho": "notfighter",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "spNeedIn",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -256.963135,
+            118.048286,
+            -117.281532
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "spNeedIn",
+          "value": "1"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "spStayOut",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "reaches into your mind to learn what you fear..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "spStayOut",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is no longer watching..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "spStayOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "spNeedIn",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

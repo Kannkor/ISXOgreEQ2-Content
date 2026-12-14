@@ -1,0 +1,701 @@
+{
+  "_status": "About every 21 s Kessatras puts Hypnotic Vision (20.0 s, then the toon succumbs and dies) on ONE player, who lands inside one of about 22 identical illusions, rooted, blind, unable to cast or click. A sighted toon has to stand in that illusion and double-click it. The clickable is an object also named \"Kessatras Sonssiu\", so it is always found by its type, never by the bare name. Only the victim's own client knows where it really is. What this does: setup turns the camp spot on and camps the group on the north pull spot. The victim calls its real location to the rest of the group. Each rescuer crosses the one doorway first when the victim is in the other room, camps on the victim's spot, waits until it is standing on it, settles 1 s and double-clicks the nearest Kessatras object within 40 (otherwise the nearest object that is not a Zone Exit). The victim waits until the det is gone (22 s cap) and calls a regroup: everyone, victim included, camps on the start spot of the victim's room.",
+  "named": [
+    {
+      "name": "Kessatras Sonssiu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Fabled Ssraeshza Temple: Inner Sanctum [Heroic]",
+  "dets": {
+    "hypnoticVision": {
+      "main": 577,
+      "back": 315
+    }
+  },
+  "initialize": {
+    "events": [
+      "Kessatras_Rescue",
+      "Kessatras_Regroup"
+    ]
+  },
+  "routines": {
+    "kessCrossDoor": {
+      "_comment": "The zone is two rooms joined by one doorway, so a cross-room move goes door-first. Each wait ends on reaching the spot or after 4 s. The legs after the door stop if the victim was freed while I was crossing.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "The doorway.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            223.121658,
+            -83.342232,
+            55.546925
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Crossing the doorway to the room of the hypnotised toon."
+        },
+        {
+          "stepId": "kess.cross.door",
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "not": [
+                  {
+                    "varEquals": {
+                      "scope": "encounter",
+                      "name": "kessClick",
+                      "value": "1"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The victim is in the south room (its z above the doorway's): the south spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            223.878601,
+            -83.365028,
+            66.36338
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kessVz",
+                "compare": ">",
+                "value": 55.546925
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The victim is in the north room: the north spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            222.245148,
+            -83.365028,
+            43.801903
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kessVz",
+                "compare": "<=",
+                "value": 55.546925
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "kess.cross.room",
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "not": [
+                  {
+                    "varEquals": {
+                      "scope": "encounter",
+                      "name": "kessClick",
+                      "value": "1"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    "kessClick": {
+      "_comment": "The rescuer's own nearest match, clicked directly: a click by name can grab an illusion across the room, and the name alone would also match the real named.",
+      "params": [
+        "find"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": "{{find}}",
+          "as": "ill",
+          "onMissing": "skip"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.ill.id}}"
+        },
+        {
+          "_comment": "One click per rescue.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessClicked",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: clicked {{seq.ill.name}} id {{seq.ill.id}} (dist {{seq.ill.distance}})"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The fight's own AutoTarget radius.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 30
+    },
+    {
+      "_comment": "AutoTarget enabled.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "Out-of-combat scanning off for the fight; it is restored after the kill.",
+      "do": "autotarget",
+      "op": "setOutOfCombatScanning",
+      "value": false
+    },
+    {
+      "_comment": "The camp spot on for the whole fight: every move in this fight is a camp-spot move, so wherever the group is sent is also the spot it holds.",
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The whole group to the north pull spot, in the same room the walk in ends.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        222.245148,
+        -83.365028,
+        43.801903
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The victim: Hypnotic Vision on me. I am rooted, blind and cannot click, so I only call the group.",
+      "on": "detAdded",
+      "match": {
+        "det": "hypnoticVision"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "_comment": "The det lands before the client moves me into the illusion, so calling at once sent the group's own spot and no rescuer moved. First wait until I am displaced: more than 3 m from my body, which stays with the group. 5 s cap, then call from wherever I am.",
+          "stepId": "kess.victim.displaced",
+          "wait": {
+            "distance": {
+              "from": [
+                "{{me.x}}",
+                "{{me.y}}",
+                "{{me.z}}"
+              ],
+              "to": "{{me}}",
+              "compare": ">",
+              "value": 3
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The rest of the group is called to my real location, read on my own client, where it is true. Sent right after the displacement above, since the det kills in 20.0 s. Each rescuer decides its own door legs and its own arrival.",
+          "stepId": "kess.victim.call",
+          "do": "broadcast",
+          "event": "Kessatras_Rescue",
+          "sendTo": "igw:{{me}}",
+          "includeSelf": false,
+          "args": [
+            "{{me}}",
+            "{{me.x}}",
+            "{{me.y}}",
+            "{{me.z}}"
+          ]
+        },
+        {
+          "_comment": "My room, for the regroup: south when my z is above the doorway's 55.546925, else north.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessSelfZ",
+          "value": "{{me.z}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessSide",
+          "value": "north"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessSide",
+          "value": "south",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kessSelfZ",
+                "compare": ">",
+                "value": 55.546925
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: HYPNOTIC VISION - I am {{encounter.kessSide}} (z {{encounter.kessSelfZ}}) - calling the group to me."
+        },
+        {
+          "_comment": "Wait until I am free or the det runs out: 22 s, just past the 20.0 s det.",
+          "stepId": "kess.victim.waitFree",
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "det": "hypnoticVision"
+                }
+              }
+            ]
+          },
+          "limitMs": 22000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: still hypnotised after the wait - regrouping anyway.",
+          "when": [
+            {
+              "hasDet": {
+                "det": "hypnoticVision"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Freed - regrouping.",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "det": "hypnoticVision"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Clicking is over and everyone, me included, camps on my room's start spot.",
+          "stepId": "kess.victim.regroup",
+          "do": "broadcast",
+          "event": "Kessatras_Regroup",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.kessSide}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The rescuer: runs on every group member but the victim, with the victim's real location. One rescue at a time: a second call while this one runs is dropped.",
+      "on": "Kessatras_Rescue",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "_comment": "The click flag. The regroup drops it and every later step needs it, so a toon still on its way when the victim is freed stops and takes the regroup spot.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessClick",
+          "value": "1"
+        },
+        {
+          "_comment": "Which room the victim is in and which one I am in, split by the doorway's z 55.546925.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessVz",
+          "value": "{{event.arg4}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessMyZ",
+          "value": "{{me.z}}"
+        },
+        {
+          "_comment": "The other room: through the doorway first.",
+          "use": "kessCrossDoor",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "kessVz",
+                        "compare": ">",
+                        "value": 55.546925
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "kessMyZ",
+                        "compare": "<=",
+                        "value": 55.546925
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "kessVz",
+                        "compare": "<=",
+                        "value": 55.546925
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "kessMyZ",
+                        "compare": ">",
+                        "value": 55.546925
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Camp on the victim's own spot.",
+          "stepId": "kess.rescue.go",
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{event.arg2}}",
+          "y": "{{event.arg3}}",
+          "z": "{{event.arg4}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Re-arm the one-click latch for this rescue.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessClicked",
+          "value": "0"
+        },
+        {
+          "_comment": "Arrival is decided by the rescuer: standing on the victim's spot, measured on my own client. Capped at 22 s, the victim's own wait.",
+          "stepId": "kess.rescue.arrive",
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "not": [
+                  {
+                    "varEquals": {
+                      "scope": "encounter",
+                      "name": "kessClick",
+                      "value": "1"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 22000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Settle: I may still be drifting to a stop, and picking then can grab a neighbouring illusion or click out of range.",
+          "stepId": "kess.rescue.settle",
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Still on the spot: the nearest interactable Kessatras object to me, within 40.",
+          "stepId": "kess.rescue.click",
+          "use": "kessClick",
+          "with": {
+            "find": {
+              "query": "Type =~ \"Special\" && Name =- \"Kessatras\" && Interactable && Distance < 40",
+              "nth": "nearest"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type =~ \"Special\" && Name =- \"Kessatras\" && Interactable && Distance < 40"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: no Kessatras Special nearby - falling back to the nearest Special.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kessClicked",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type =~ \"Special\" && Name != \"Zone Exit\" && Interactable && Distance < 40"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Fallback: the nearest object of any name, except a Zone Exit - clicking one zones the toon out mid-fight.",
+          "stepId": "kess.rescue.fallback",
+          "use": "kessClick",
+          "with": {
+            "find": {
+              "query": "Type =~ \"Special\" && Name != \"Zone Exit\" && Interactable && Distance < 40",
+              "nth": "nearest"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kessClicked",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type =~ \"Special\" && Name != \"Zone Exit\" && Interactable && Distance < 40"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: no Special within 40 of me.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kessClick",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kessClicked",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The regroup, on every toon, the victim included: everyone camps on the start spot of the victim's room, not wherever the rescue left them.",
+      "on": "Kessatras_Regroup",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "_comment": "Clicking is over: any rescue still running stops.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kessClick",
+          "value": "0"
+        },
+        {
+          "_comment": "The south start spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            223.878601,
+            -83.365028,
+            66.36338
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "south"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The north start spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            222.245148,
+            -83.365028,
+            43.801903
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "south"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "illusion unravels"
+      },
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}}: An illusion unravelled - someone got freed."
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "succumbs to"
+      },
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}}: TOO SLOW - somebody succumbed to Hypnotic Vision."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"Oligar of the Dead cackles in the direction of <toon>!\" naming me: joust out to the joust spot and back 6s later on hard mode (his title is Empowered Guardian), 10s otherwise.",
+  "named": [
+    {
+      "name": "Oligar of the Dead",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": [
+    "Harrow's End",
+    "Harrow's End [Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -23.213903,
+        173.43219,
+        -155.681564
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -13.745835,
+        173.43219,
+        -157.218018
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Red text that names me.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Oligar of the Dead cackles in the direction of"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token10}}",
+                    "value": "{{me}}!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            7.349017,
+            173.43219,
+            -165.034073
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "olHm",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "olHm",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Oligar of the Dead",
+                "guild": "Empowered Guardian"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "olHm",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "olHm",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -23.213903,
+            173.43219,
+            -155.681564
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -13.745835,
+            173.43219,
+            -157.218018
+          ]
+        }
+      ]
+    }
+  ]
+}

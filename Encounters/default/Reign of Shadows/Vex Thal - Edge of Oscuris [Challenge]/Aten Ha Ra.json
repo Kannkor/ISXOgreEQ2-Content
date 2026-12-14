@@ -1,0 +1,1093 @@
+{
+  "_status": "THE HO, from the tank: the Word on Aten names the archetype that completes it (Command - fighter, Survival - priest, Power - mage, Subterfuge - scout); with Aten within 15m, the tank targeting him and no HO open, the tank names that archetype the completer, keeps it off its HO icon and opens the HO - then waits 3s; with no Word on him it looks again in 2s, and while one is open it holds 3s. \"Invokes the word of moonlight upon\" holds it 4s, lets everyone use their HO icons again and clears the completer. THE WHEEL: advance when your archetype is on it; the completer waits to be last. AVARICE OF DARKNESS: while Aten carries it, a bard uses the Veilwalker's Energy Inverter on him when it is ready; while I carry it and he does not, I shout for a curse cure and ask the group for one, at most every 5s. SILENCE FROM THE SHADOWS: the player that gets it says so and draws everyone a waypoint to where it is standing. HUD: the Maiden's Eye size (the lowered sword statue, 1-5) when it changes, and \"Fling coming in\" on \"Begone, weaklings!\". \"You feel empowered by moonlight\" is announced. Setup: collision checks off, curse cures off, plain cures on, Absorb Magic on, Cure / Cure Magic / Maelstrom of Sound off, continuous camp positioning off.",
+  "named": [
+    {
+      "name": "Aten Ha Ra",
+      "distance": 200
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vex Thal: Edge of Oscuris [Challenge]",
+  "initialize": {
+    "events": [
+      "Aten_Completer",
+      "Aten_Silenced"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Three settings you can tune; InRoomFightSpot starts TRUE. Written only when unset, so a change survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "InRoomFightSpot",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InRoomFightSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DoInklingAdds",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DoInklingAdds",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "InklingAddsHP",
+      "value": "75",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InklingAddsHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Shadows",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Illumination",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "_comment": "The bot's own HO start, starter and wheel handling are off for the whole zone - the fights drive the wheel themselves.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": false,
+      "wheel": false
+    },
+    {
+      "_comment": "A mage completes the wheel with an offensive ability.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_wheel_offensive_only",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure Magic",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Maelstrom of Sound",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Begone, weaklings!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 3,
+          "message": "Fling coming in:"
+        }
+      ]
+    },
+    {
+      "_comment": "Empowered by moonlight: announce it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel empowered by moonlight"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Empowered by Moonlight: {{me}}"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Invokes the word of moonlight upon"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "atenHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenCompleter",
+          "value": "Undefined"
+        }
+      ]
+    },
+    {
+      "_comment": "The completer archetype, from the tank.",
+      "on": "Aten_Completer",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenCompleter",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone learns who is silenced, and gets a waypoint to them.",
+      "on": "Aten_Silenced",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenXakra",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "waypoint",
+          "x": "{{event.arg2}}",
+          "y": "{{event.arg3}}",
+          "z": "{{event.arg4}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The lowered statue is the bubble size; the HUD says so when it changes.",
+      "id": "aten.bubble",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "boss 4 sword statue 5",
+                  "type": "Special",
+                  "overlay": "sword_lower_idle"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "boss 4 sword statue 4",
+                  "type": "Special",
+                  "overlay": "sword_lower_idle"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "boss 4 sword statue 3",
+                  "type": "Special",
+                  "overlay": "sword_lower_idle"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "boss 4 sword statue 2",
+                  "type": "Special",
+                  "overlay": "sword_lower_idle"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubbleNew",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "boss 4 sword statue 1",
+                  "type": "Special",
+                  "overlay": "sword_lower_idle"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubbleNew",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubble",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenBubble",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.atenBubbleNew}}",
+                "value": "{{encounter.atenBubble}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "** Bubble size: {{encounter.atenBubbleNew}} **"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenBubble",
+          "value": "{{encounter.atenBubbleNew}}"
+        }
+      ]
+    },
+    {
+      "_comment": "While an HO is open: hold the next one 3s.",
+      "id": "aten.hoOpen",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "open"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "atenHoCheck",
+          "set": 3000
+        }
+      ]
+    },
+    {
+      "_comment": "HO starter, on the tank.",
+      "id": "aten.hoStart",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "atenHoCheck"
+          }
+        },
+        {
+          "distance": {
+            "to": "Aten Ha Ra",
+            "compare": "<=",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenArch",
+          "value": ""
+        },
+        {
+          "_comment": "Word of Command - fighter",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenArch",
+          "value": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Aten Ha Ra",
+                "main": 295,
+                "back": 33165
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Word of Survival - priest",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenArch",
+          "value": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Aten Ha Ra",
+                "main": 183,
+                "back": 33165
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Word of Power - mage",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenArch",
+          "value": "mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Aten Ha Ra",
+                "main": 185,
+                "back": 33165
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Word of Subterfuge - scout",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenArch",
+          "value": "scout",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Aten Ha Ra",
+                "main": 830,
+                "back": 33165
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "no Word on him: look again in 2s",
+          "do": "timer",
+          "name": "atenHoCheck",
+          "set": 2000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "He is not retargeted - the HO only starts when he is already the target.",
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "Aten Ha Ra"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Aten_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.atenArch}}"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 0,
+          "sendTo": "igw:{{me}}+fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 36,
+          "sendTo": "igw:{{me}}+scout",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 25,
+          "sendTo": "igw:{{me}}+mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": "mage"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 14,
+          "sendTo": "igw:{{me}}+priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atenArch",
+                "value": "priest"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "atenHoCheck",
+          "set": 3000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all",
+          "target": "Aten Ha Ra"
+        }
+      ]
+    },
+    {
+      "_comment": "A bard turns Avarice on Aten with the inverter.",
+      "id": "aten.inverter",
+      "forwho": "bard",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Aten Ha Ra",
+            "main": 384,
+            "back": 33135
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Veilwalker's Energy Inverter"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Veilwalker's Energy Inverter",
+          "target": "Aten Ha Ra"
+        }
+      ]
+    },
+    {
+      "_comment": "Avarice on me and not on him - shout for a curse cure, at most every 5s.",
+      "id": "aten.avariceCure",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 384,
+            "back": 367
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Aten Ha Ra",
+                "main": 384,
+                "back": 33135
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "atenCure"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "atenCure",
+          "set": 5000
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Cure my Avarice of Darkness!!!!"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Silence from the Shadows on me, and the group does not know yet.",
+      "id": "aten.silence",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 266,
+            "back": 231
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{encounter.atenXakra}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atenXakra",
+          "value": "{{me}}"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: SETTING xakra_disrupt_id to {{me}}"
+        },
+        {
+          "do": "broadcast",
+          "event": "Aten_Silenced",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}",
+            "{{me.x}}",
+            "{{me.y}}",
+            "{{me.z}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "aten.wheel.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "atenCompleter",
+                    "value": "fighter"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "aten.wheel.scout",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "atenCompleter",
+                    "value": "scout"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "aten.wheel.mage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "atenCompleter",
+                    "value": "mage"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "aten.wheel.priest",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "atenCompleter",
+                    "value": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

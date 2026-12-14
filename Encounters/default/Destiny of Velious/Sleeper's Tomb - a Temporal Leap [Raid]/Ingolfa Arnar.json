@@ -1,0 +1,107 @@
+{
+  "_status": "No camp spot at all. Her adds are split by class: a physical phantasm is the scouts' and an arcane phantasm the mages' and priests', and whoever it belongs to looks at it. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Ingolfa Arnar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "triggers": [
+    {
+      "_comment": "A class add: the scouts' (a physical phantasm).",
+      "on": "spawn",
+      "match": {
+        "name": "a physical phantasm",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ],
+      "forwho": "scout"
+    },
+    {
+      "_comment": "...and the mages' and priests'.",
+      "on": "spawn",
+      "match": {
+        "name": "an arcane phantasm",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ],
+      "forwho": "mage|priest"
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

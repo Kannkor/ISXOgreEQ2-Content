@@ -1,0 +1,2494 @@
+{
+  "_status": "Heroic needs the HO too: without one, no light comes. The south count (leave 3 lights) and the finale under 3% are the Untold numbers, not yet checked on Heroic. The fighter drives the whole circuit and moves the group with it. The loop: click a 'boss_01_knight_light' to spawn a Knight of Truth, kill it, and each one knocks an increment off Truth Hurts on the named, whose max health tracks that count. The circuit: HO on the named (every 10s) until \"The Light shines...\" lands; north: half-way, the north spot, click every light, kill the Knights, back to the raid spot; south: the same but leave 3 lights; then nothing until the named is below 3%; finale: south again, click every light, then the group lets go and stops moving. You must not kill every Knight - one or more has to stay up. It is not certain how the kill actually completes.",
+  "named": [
+    {
+      "name": "Sir Rendal Cauldthorn",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Heroic]",
+  "setup": [
+    {
+      "_comment": "Move-to-area on and a fresh camp before the set up - this fight walks the fighter a long way from the pull point, and without move-to-area the camp fights the circuit.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The raid spot; there is no tank spot, so the fighter camps there too.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        348.437775,
+        5.98839,
+        201.534698
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "_comment": "HO change target is on for this fight - the HO has to follow the Knight the fighter is on, not stay pinned to the named.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_change_target",
+      "value": true
+    },
+    {
+      "_comment": "Heroic Surge is turned off for the fight, so HOs are not started on their own; it is restored when the fight ends.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "_comment": "Heroic: every toon puts the Knights of Truth on its target list ahead of the named, not the fighter only - otherwise everyone except the tank targets Sir Rendal and the tank solos the Knights.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "a Knight of Truth",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Sir Rendal Cauldthorn",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Named above 95% and Truth Hurts still at 10 -> a fresh pull, so the HO is needed again. A re-issued set up mid-fight must not wipe progress.",
+      "do": "setVar",
+      "name": "completedHO",
+      "value": "0",
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 95
+          }
+        },
+        {
+          "hasDet": {
+            "main": 209,
+            "back": 33349,
+            "actor": "Sir Rendal Cauldthorn",
+            "compare": "==",
+            "value": 10
+          }
+        }
+      ],
+      "forwho": "fighter",
+      "scope": "encounter"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "HP > 10, the HO has not landed, the named is more than 15m away: nothing this pulse.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "completedHO",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "HP > 10, the HO has not landed: every 10s, start an HO on the named, and reset the whole circuit.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "completedHO",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Sir Rendal Cauldthorn",
+            "compare": "<=",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalHO",
+          "set": 10000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "target": "Sir Rendal Cauldthorn"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingNorth",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "northInProgress",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southInProgress",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "returnToCenter",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "northCompleted",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southCompleted",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "deathProcess",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "setNoMove",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Back to the centre: the group is on the spot and gathered (farthest <= 5) -> the raid spot, then wait for it.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "returnToCenter",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<=",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "returnToCenter",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "waitForCenter",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            348.437775,
+            5.98839,
+            201.534698
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Back to the centre: not gathered yet.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "returnToCenter",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Waiting at the centre: gathered -> the circuit may carry on.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "waitForCenter",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<=",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "waitForCenter",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Waiting at the centre: not gathered yet.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "waitForCenter",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: from the centre, head for the half-way spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northInProgress",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingNorth",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingNorth",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "northInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            365.527985,
+            4.86184,
+            171.61293
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: at the half-way spot with the group gathered (farthest < 5) -> on to the final spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingNorth",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            356.848022,
+            2.055353,
+            99.68512
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingNorth",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: half-way, not there yet or the group is strung out - wait.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingNorth",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: at the final spot - not on the spot yet, or a light was clicked in the last 4s: wait.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingNorth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "rendalClickedAdd"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: more than 0 lights within 50 -> click one.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingNorth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+          },
+          "as": "light",
+          "onMissing": "fail"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 60000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the spot.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "rendalClickedAdd",
+          "set": 4000
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 0
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: Knights of Truth still up within 50 - kill them.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingNorth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"a Knight of Truth\" && Distance < 50 && Type = \"NPC\""
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "North: no lights and no Knights left -> back to the half-way spot, north done.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "northCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingNorth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"a Knight of Truth\" && Distance < 50 && Type = \"NPC\""
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "returnToCenter",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "northCompleted",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "northInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            365.527985,
+            4.86184,
+            171.61293
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: from the centre, head for the half-way spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southInProgress",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            332.185608,
+            4.85309,
+            234.78595
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: at the half-way spot with the group gathered (farthest < 5) -> on to the final spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingSouth",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            264.688446,
+            2.050253,
+            259.793549
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: half-way, not there yet or the group is strung out - wait.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingSouth",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: at the final spot - not on the spot yet, or a light was clicked in the last 4s: wait.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "rendalClickedAdd"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: more than 3 lights within 50 -> click one.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": ">",
+            "value": 3
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+          },
+          "as": "light",
+          "onMissing": "fail"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 60000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the spot.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "rendalClickedAdd",
+          "set": 4000
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 0
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: Knights of Truth still up within 50 - kill them.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"a Knight of Truth\" && Distance < 50 && Type = \"NPC\""
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "South: three lights left (never fewer - the Knights they spawn are the finale) and no Knights -> back half-way, south done.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "northCompleted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southCompleted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": "<=",
+            "value": 3
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"a Knight of Truth\" && Distance < 50 && Type = \"NPC\""
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "returnToCenter",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southCompleted",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            332.185608,
+            4.85309,
+            234.78595
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale (HP < 3): a pending return to the centre goes first - gathered -> the raid spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "returnToCenter",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<=",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "returnToCenter",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "waitForCenter",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            348.437775,
+            5.98839,
+            201.534698
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: a return to the centre is pending - not gathered yet.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "returnToCenter",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale, first pulse: head for the half-way south spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "deathProcess",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "deathProcess",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            332.185608,
+            4.85309,
+            234.78595
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: from wherever, head for the half-way south spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "southInProgress",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "southInProgress",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            332.185608,
+            4.85309,
+            234.78595
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: half-way south and gathered (farthest < 5) -> the south spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingSouth",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            264.688446,
+            2.050253,
+            259.793549
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 500
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "headingSouth",
+          "value": "0"
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: half-way, not gathered yet.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "headingSouth",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: at the south spot - not on it yet, or a light was clicked in the last 4s: wait.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "rendalClickedAdd"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: ANY light left within 50 -> click it (the last Knights are what let the deathblow land).",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+          },
+          "as": "light",
+          "onMissing": "fail"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 60000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the spot.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.light.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "rendalClickedAdd",
+          "set": 4000
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 0
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Finale: every light clicked -> once: the group lets go, 0.2s, then stops moving (it stays put for the kill).",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "rendalHO"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "rendalBusy"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "Sir Rendal Cauldthorn",
+            "compare": "<",
+            "value": 3
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "southInProgress",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "headingSouth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "setNoMove",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"boss_01_knight_light\" && Distance < 50"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "setNoMove",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "release",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stopFollow",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "rendalBusy",
+          "set": 0
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"The Light shines...\" - the HO is done, so the circuit starts on the next pulse.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Light shines on those who once fought alongside Sir Rendal Cauldthorn!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "completedHO",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "rendalHO",
+          "set": 0
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sir Rendal Cauldthorn": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "_status": "While he is in combat: mages dispel Enriched Blood (212/33085) off him when their dispel is ready, at most once a second. The \"Absorb magic\" cast-stack entry is switched off in set up for the zone and not turned back on.",
+  "named": [
+    {
+      "name": "The Embodiment of Gore",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Sanguine Fountains [Heroic]",
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb magic",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mages: he carries Enriched Blood -> dispel it; not again for a second.",
+      "id": "eg.dispel",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Embodiment of Gore"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "The Embodiment of Gore",
+            "main": 212,
+            "back": 33085
+          }
+        },
+        {
+          "dispelReady": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "The Embodiment of Gore",
+          "main": 212,
+          "back": 33085
+        }
+      ]
+    }
+  ]
+}

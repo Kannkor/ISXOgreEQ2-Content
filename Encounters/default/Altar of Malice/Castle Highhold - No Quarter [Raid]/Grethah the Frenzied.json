@@ -1,0 +1,274 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else raid spot 1, and the AEs off - named CAs off, dynamic ignore PBAE and encounter nukes on, force named CA tab on, Temporal Mimicry off. \"a swarmling\" spawning: the AEs back on (the force named CA tab stays) and HUD slot 1 counts down \"Adds need to die within: \" from 35s. A swarmling despawning: 1s later, with no swarmling NPC left, the AEs off again. \"the quivering cocoon gathers near\": HUD slot 2 counts down \"Next move in ??: \" from 37s and everyone moves to the side farther from where they stand. The options go back at fight end.",
+  "named": [
+    {
+      "name": "Grethah the Frenzied",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold: No Quarter [Raid]",
+  "spotTables": {
+    "grRaid": [
+      [
+        102.048653,
+        -109.403748,
+        63.252628
+      ],
+      [
+        89.193306,
+        -109.403748,
+        63.08971
+      ]
+    ],
+    "grTank": [
+      [
+        108.050896,
+        -109.289917,
+        60.526291
+      ],
+      [
+        84.138603,
+        -109.289917,
+        58.900623
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "grTank",
+      "index": 1,
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "grRaid",
+      "index": 1,
+      "forwho": "notfighter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_namedca",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_forcenamedcatab",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Temporal Mimicry",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a swarmling",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignoreencounternukes",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Temporal Mimicry",
+          "value": true
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 35,
+          "slot": 1,
+          "message": "Adds need to die within: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a swarmling",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a swarmling\" && Type==\"NPC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignoreencounternukes",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_forcenamedcatab",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Temporal Mimicry",
+          "value": false
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "the quivering cocoon gathers near"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 37,
+          "slot": 2,
+          "message": "Next move in ??: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grSideN",
+          "value": {
+            "spotIndex": {
+              "spots": "grRaid",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grSide",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.grSideN}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "grSideN",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "grSideN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "grTank",
+          "index": "{{encounter.grSide}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "grRaid",
+          "index": "{{encounter.grSide}}",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

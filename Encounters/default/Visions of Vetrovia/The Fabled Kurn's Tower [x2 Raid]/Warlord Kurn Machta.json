@@ -1,0 +1,1089 @@
+{
+  "_status": "There is a group version (not in a raid) and a raid version. Setup: in a group, cures on with selective single-target cures (arcane, elemental, trauma on; noxious off); in a raid, cures off; curse cures off; Intercept off the cast stack; a fighter or bard turns NPC cast monitoring on and takes Provoke off; the stack count and the flags reset. Torture Technique on Kurn (a fighter): the first time its increments are above 0, tell my group the stack count and turn group cures off in my group; when it is gone, 0 and group cures back on. Grim Vision on a fighter (or the key holder), every 5s: ask my group to cure my noxious. Group only - Pain Threshold under 100 increments on me, every 5s: if I am the first cursed member of my group, ask healer 1 in my group for a curse cure, otherwise healer 2 - and 1.5s later every priest in my group. Induce Agony on me without Pain Threshold (every 3s), or with Pain Threshold under 100: a priest (group cures allowed) asks for its own group cure; anyone else uses a ready Forlorn Cure Trauma. Iron Maiden (group): the key holder tells my group it holds the key, once; while Iron Maiden is on me, wait 2s; otherwise a fighter with Intercept ready intercepts the key holder (then 3s); the key holder with the key ready uses it on the first fighter of my group within 12m (then 3s). Iron Maiden (raid): a fighter with Intercept ready, and another fighter in the raid, intercepts the first raid fighter who is not me. Kurn killed: cures and curse cures back on. \"The first cursed member\" counts a curable curse only, so the healer 1 ask never goes to a toon no cure can help.",
+  "named": [
+    {
+      "name": "Warlord Kurn Machta",
+      "distance": 150
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower [x2 Raid]",
+  "initialize": {
+    "events": [
+      "Machta_Stacks",
+      "Machta_GroupCures",
+      "Machta_KeyToon"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "IronMaiden_KeyToon",
+      "value": "DoesNotExist",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "IronMaiden_KeyToon",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "kurnRaid",
+      "value": {
+        "rank": {
+          "among": "all",
+          "scope": "raid"
+        }
+      }
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_enable_selective_st_cures",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_stcure_arcane",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_stcure_elemental",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_stcure_noxious",
+      "value": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_stcure_trauma",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "kurnRaid",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Intercept",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter|bard",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "fighter|bard",
+      "ability": "Provoke",
+      "value": false
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "TortureTechniqueStacks",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "kurnShared",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "kurnKeyAnnounced",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Each box of the group sets the stack count.",
+      "on": "Machta_Stacks",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "TortureTechniqueStacks",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Each box of the group sets its own group-cure option.",
+      "on": "Machta_GroupCures",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disable_group_cures",
+          "value": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disable_group_cures",
+          "value": false,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "FALSE"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Each box of the group records the key holder.",
+      "on": "Machta_KeyToon",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "IronMaiden_KeyToon",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Share the stacks and turn group cures off.",
+      "id": "kurn.stacks",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kurnShared",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 33571,
+            "actor": "Warlord Kurn Machta",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnShared",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnStacks",
+          "value": {
+            "detIncrements": {
+              "main": 472,
+              "back": 33571,
+              "actor": "Warlord Kurn Machta"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Machta_Stacks",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.kurnStacks}}"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Machta_GroupCures",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "TRUE"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: 0 and group cures back on.",
+      "id": "kurn.stacksGone",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kurnShared",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Warlord Kurn Machta",
+                "main": 472,
+                "back": 33571
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnShared",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Machta_Stacks",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Machta_GroupCures",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "FALSE"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Grim Vision: a fighter asks for a noxious cure.",
+      "id": "kurn.grim",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1096,
+            "back": 114
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kurnGrim"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "kurnGrim",
+          "set": 5000
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}",
+          "kinds": [
+            "noxious"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Grim Vision: ...and so does the key holder.",
+      "id": "kurn.grimKey",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kurnKeyAnnounced",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1096,
+            "back": 114
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kurnGrim"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "kurnGrim",
+          "set": 5000
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}",
+          "kinds": [
+            "noxious"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Pain Threshold under 100 - ask healer 1 or healer 2, then every priest (group only).",
+      "id": "kurn.pain",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 299,
+            "back": -1,
+            "compare": "<",
+            "value": 100
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kurnPain"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kurnPain",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnCursedRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "cursed": true
+            }
+          }
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+@healer1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kurnCursedRank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+@healer2",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kurnCursedRank",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+priest"
+        }
+      ]
+    },
+    {
+      "_comment": "Induce Agony - a priest's group cure, or a trauma potion (group only).",
+      "id": "kurn.agony",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 366,
+            "back": 345
+          }
+        },
+        {
+          "or": [
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 299,
+                        "back": -1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "timerExpired": {
+                    "name": "kurnAgony"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 299,
+                "back": -1,
+                "compare": "<",
+                "value": 100
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kurnAgony",
+          "set": 3000
+        },
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "forwho": "priest",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_settings_disable_group_cures",
+                "value": false
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "priest",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_settings_disable_group_cures",
+                "value": false
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "Forlorn Cure Trauma",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Forlorn Cure Trauma"
+              }
+            },
+            {
+              "itemReady": {
+                "item": "Forlorn Cure Trauma"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Iron Maiden (group): the key holder says so, once.",
+      "id": "kurn.key",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kurnKeyAnnounced",
+            "value": ""
+          }
+        },
+        {
+          "hasItem": {
+            "item": "Kurn's Iron Maiden Key"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnKeyAnnounced",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Machta_KeyToon",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Iron Maiden (group): intercept the key holder, or use the key on my group's first fighter.",
+      "id": "kurn.maidenGroup",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "kurnMaiden"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "kurnRaid",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kurnMaiden",
+          "set": 2000,
+          "when": [
+            {
+              "hasDet": {
+                "main": 965,
+                "back": 1102
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 965,
+                "back": 1102
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnDid",
+          "value": ""
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Intercept",
+          "target": "{{global.IronMaiden_KeyToon}}",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Intercept"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{global.IronMaiden_KeyToon}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnDid",
+          "value": "1",
+          "forwho": "fighter",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Intercept"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{global.IronMaiden_KeyToon}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kurnMaiden",
+          "set": 3000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kurnDid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kurnDid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kurnKeyAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "itemReady": {
+                    "item": "Kurn's Iron Maiden Key"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnFirstFighter",
+          "value": {
+            "rosterPick": {
+              "among": "fighter",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kurnFirstFighter",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{encounter.kurnFirstFighter}}",
+                    "compare": "<",
+                    "value": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "Kurn's Iron Maiden Key",
+          "target": "{{encounter.kurnFirstFighter}}"
+        },
+        {
+          "do": "timer",
+          "name": "kurnMaiden",
+          "set": 3000
+        }
+      ]
+    },
+    {
+      "_comment": "Iron Maiden (raid): a fighter intercepts the first raid fighter who is not me.",
+      "id": "kurn.maidenRaid",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "abilityReady": {
+            "name": "Intercept"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnRaid",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "kurnRaid",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kurnOther",
+          "value": {
+            "rosterPick": {
+              "among": "fighter+not:{{me}}",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kurnOther",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Intercept",
+          "target": "{{encounter.kurnOther}}"
+        },
+        {
+          "do": "timer",
+          "name": "kurnMaiden",
+          "set": 2000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Warlord Kurn Machta": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      }
+    ]
+  }
+}

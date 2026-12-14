@@ -1,0 +1,270 @@
+{
+  "_status": "Cure curse is off for all three (Lord Vyemm, the Uncaged Alzid, Doomwright Vakrizt). Whichever is in combat: cursed with the fight's curse with under 7s left - Uncaged Implosion / Doomwright Ignition, or Laboratory Concoction for Vyemm - ask the raid for a curse cure, once; a fresh curse (more than 7s left) re-arms it. Curse cures from the cast stack are switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Lord Vyemm",
+      "distance": 100
+    },
+    {
+      "name": "The Uncaged Alzid",
+      "distance": 100
+    },
+    {
+      "name": "Doomwright Vakrizt",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Laboratory of Lord Vyemm",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure during this fight; it is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Uncaged Alzid / Doomwright Vakrizt: the curse under 7s -> ask the raid once.",
+      "id": "lv.uncaged",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "engaged": {
+                "named": "The Uncaged Alzid"
+              }
+            },
+            {
+              "engaged": {
+                "named": "Doomwright Vakrizt"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lvCalled",
+            "value": ""
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 258,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 258,
+            "back": 315,
+            "compare": "<",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lvCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...re-armed when a fresh one lands (still cursed with more than 7s left).",
+      "id": "lv.uncagedRearm",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "engaged": {
+                "named": "The Uncaged Alzid"
+              }
+            },
+            {
+              "engaged": {
+                "named": "Doomwright Vakrizt"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lvCalled",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 258,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 258,
+            "back": 315,
+            "compare": ">",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lvCalled",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Lord Vyemm: Laboratory Concoction under 7s -> ask the raid once.",
+      "id": "lv.vyemm",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Lord Vyemm"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "The Uncaged Alzid"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lvCalled",
+            "value": ""
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 402,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 402,
+            "back": 315,
+            "compare": "<",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lvCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...re-armed when a fresh one lands (still cursed with more than 7s left).",
+      "id": "lv.vyemmRearm",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Lord Vyemm"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "The Uncaged Alzid"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lvCalled",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 402,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 402,
+            "back": 315,
+            "compare": ">",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lvCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

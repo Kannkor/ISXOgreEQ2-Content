@@ -1,0 +1,96 @@
+{
+  "_status": "Fighters dispel the named with an Energy Inverter when fewer than 3 adds are up, or fewer than 6 with one already below 50% health. A fighter without an inverter is warned at set up.",
+  "named": [
+    {
+      "name": "The Dogmadog",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Ark of Ascension [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Set up: a fighter without a ready Energy Inverter is told \"*** <me> *** Inverters are HIGHLY recommended...\".",
+      "do": "announce",
+      "forwho": "fighter",
+      "message": "*** {{me}} *** Inverters are HIGHLY recommended for this named for higher difficulties.",
+      "when": [
+        {
+          "not": [
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The dynamic ignore-PBAE option is turned on for everyone in this fight, and cleared after the kill.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters dispel the named with an Energy Inverter when fewer than 3 adds are up, or fewer than 6 with one already under 50% health.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "actorPresent": {
+                "name": "a heretick",
+                "compare": "<",
+                "count": 3
+              }
+            },
+            {
+              "and": [
+                {
+                  "actorPresent": {
+                    "name": "a heretick",
+                    "compare": "<",
+                    "count": 6
+                  }
+                },
+                {
+                  "mobHealthPct": {
+                    "named": "a heretick",
+                    "compare": "<",
+                    "value": 50
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "item",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Dogmadog": [
+      {
+        "_comment": "Clear the dynamic ignore-PBAE option set at set up, for everyone.",
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      }
+    ]
+  }
+}

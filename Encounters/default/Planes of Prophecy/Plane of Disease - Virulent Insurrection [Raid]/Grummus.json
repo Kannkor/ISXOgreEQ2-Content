@@ -1,0 +1,269 @@
+{
+  "_status": "Set up: everyone camps at the raid spot. \"Grummus' Brutal Disease\": on-screen \"Next Brutal Disease in:\" 37s. Every pulse: my Gut Check curse with under 17s left asks the fleet for a cure once, and can ask again once it is gone; and a fighter whose Marked has more than 35s left says so on irc and casts subtle strikes (a guardian also casts its own), while under 25s left it says so and cancels subtle strikes and casts Provocation - each once per swing of the timer.",
+  "named": [
+    {
+      "name": "Grummus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Disease: Virulent Insurrection [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -155.316238,
+        239.635071,
+        -58.76326
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grummus' Brutal Disease"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 37,
+          "slot": 1,
+          "message": "Next Brutal Disease in:",
+          "minUpdate": 25
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 37,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Gut Check with under 17s left: ask for a cure.",
+      "id": "grCall.call",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "grCall",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 804,
+            "back": 316
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 804,
+            "back": 316,
+            "compare": "<",
+            "value": 17
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grCall",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse is gone - the call can be made again.",
+      "id": "grCall.clear",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "grCall",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 804,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grCall",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Marked over 35s - into subtle strikes.",
+      "id": "grummus.marked35",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "grAbove35",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 74,
+            "back": 317
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 74,
+            "back": 317,
+            "compare": ">",
+            "value": 35
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grAbove35",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grBelow25",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Going into subtle strikes"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "subtle strikes"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "abilityId": 2263220460
+        }
+      ]
+    },
+    {
+      "_comment": "Marked under 25s - cancel subtle strikes.",
+      "id": "grummus.marked25",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "grBelow25",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 74,
+            "back": 317
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 74,
+            "back": 317,
+            "compare": "<",
+            "value": 25
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grAbove35",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grBelow25",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - cancelling subtle strikes"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "subtle strikes"
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Provocation"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": [
+        1,
+        10
+      ]
+    }
+  ]
+}

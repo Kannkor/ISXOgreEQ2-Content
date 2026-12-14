@@ -1,0 +1,88 @@
+{
+  "_status": "No set up. While Palomidiar is engaged: the nearest nameless, interactable Special actor (a bookcase), once it is within 10m of me - \"Push\" it, then not again for 3s. This happens on its own while the fight is up, not behind the Special button.",
+  "named": [
+    {
+      "name": "Palomidiar Allakhaji",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Fordel Midst: Remembrance [Raid]",
+    "Fordel Midst: Remembrance [Challenge Raid]"
+  ],
+  "routines": {
+    "palPush": {
+      "_comment": "Push the bookcase.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"\" && Type = \"Special\" && Interactable",
+            "nth": "nearest"
+          },
+          "as": "b",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.b.id}}",
+                    "compare": "<=",
+                    "value": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "palPush",
+          "set": 3000
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "id": "{{seq.b.id}}",
+          "verb": "Push"
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "_comment": "Push the bookcase while Palomidiar is engaged.",
+      "id": "palomidiar.push",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "palPush"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name = \"\" && Type = \"Special\" && Interactable"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "palPush"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "_status": "\"A Waking Dream\" spawning while nothing named Terris is in combat: remember it (in spawn order); \"A Waking Dream\" despawning: forget it; either way everyone camps on the first remembered dream that is still up, and the raid HUD text (slot 1) reads \"# of adds alive: <n>\" (cleared at 0). \"A Waking Dream is summoned to distract <toon> from their healing, destroy them in order to return them to the battle!\" naming me: \"<me> has to kill add.\" to every console, auto-target scan radius 100, height 10, rescan 250, the list cleared to \"A Waking Dream\", heal/combat/res cast stack off and auto-target on. \"<toon> has returned to battle!\" naming me: \"<me> done killing add.\", heal/combat/res cast stack back on and auto-target off. A dream is forgotten only on its despawn.",
+  "named": [
+    {
+      "name": "Anaheed the Dreamkeeper",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vaedenmoor, Realm of Despair [Raid]",
+    "Vaedenmoor, Realm of Despair [Expert-Raid]"
+  ],
+  "triggers": [
+    {
+      "_comment": "A Waking Dream spawns while Terris is not in combat.",
+      "on": "spawn",
+      "match": {
+        "name": "A Waking Dream",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"Terris\" && InCombatMode"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "anSeq"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anDream.{{actor.id}}",
+          "value": "{{encounter.anSeq}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anPlaced",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "anDream."
+            },
+            "as": "v"
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.v.name}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anPlaced",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.v.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "anPlaced",
+              "value": "1",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.v.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anAlive",
+          "value": {
+            "count": {
+              "of": "vars",
+              "prefix": "anDream."
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anAlive",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "# of adds alive: {{encounter.anAlive}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anAlive",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "A Waking Dream",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "anDream.{{actor.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anPlaced",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "anDream."
+            },
+            "as": "v"
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.v.name}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anPlaced",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.v.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "anPlaced",
+              "value": "1",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.v.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anAlive",
+          "value": {
+            "count": {
+              "of": "vars",
+              "prefix": "anDream."
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anAlive",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "# of adds alive: {{encounter.anAlive}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anAlive",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The message that names me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A Waking Dream is summoned to distract"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "from their healing, destroy them in order to return them to the battle!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token8}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} has to kill add."
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 100
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanHeight",
+          "forwho": "all",
+          "height": 10
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "A Waking Dream",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_heal",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_combat",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_res",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "\"has returned to battle!\" naming me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has returned to battle!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anBack",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "dropStart": 7
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.anBack}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} done killing add."
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_heal",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_combat",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_res",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

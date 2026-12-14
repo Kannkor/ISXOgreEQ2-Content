@@ -1,0 +1,148 @@
+{
+  "_status": "Setup (\"Set up for Moiana\"): a ring of five spots around the middle, and the first priest in the middle. The rest take ring spots 1..5 by actor id (a mercenary counts). No priest = everyone ranks, the 6th on the middle. While Mo'iana is up: the major curse (207/315) on me asks my group for a curse cure once, again only after it has gone. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Mo'iana the Ravenous",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Zavith'loa: The Lost Caverns [Heroic]",
+  "spotTables": {
+    "moRing": [
+      [
+        -3644.25708,
+        -81.546692,
+        148.619064
+      ],
+      [
+        -3649.25708,
+        -81.546692,
+        118.619064
+      ],
+      [
+        -3662.25708,
+        -81.546692,
+        143.619064
+      ],
+      [
+        -3664.25708,
+        -81.546692,
+        128.619064
+      ],
+      [
+        -3635.25708,
+        -81.546692,
+        125.619064
+      ],
+      [
+        -3649.25708,
+        -81.546692,
+        133.619064
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "moMe",
+      "value": {
+        "rank": {
+          "among": "-@Priest1",
+          "scope": "group"
+        }
+      },
+      "forwho": "-@Priest1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "moRing",
+      "index": "{{encounter.moMe}}",
+      "forwho": "-@Priest1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "moRing",
+      "index": 6,
+      "forwho": "@Priest1"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The major curse on me -> ask for a curse cure, once until it is gone.",
+      "id": "mo.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 207,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "moAsked",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse gone -> the next one asks again.",
+      "id": "mo.curseGone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "moAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 207,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "moAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

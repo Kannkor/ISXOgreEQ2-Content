@@ -1,0 +1,157 @@
+{
+  "_status": "Setup: Mamu_JoustTime (45) is written when unset; camp at the first joust spot. \"Give me your power to use against you!\": everyone but a fighter Mamu is targeting goes to the away spot for Mamu_JoustTime seconds. A \"sizzling metal pool\" spawning while Mamu is engaged: my camp spot to the joust spot farther from the pool.",
+  "named": [
+    {
+      "name": "Raj'Dur Leader Mamu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Raj'Dur Plateaus: The Hunt [Raid]",
+  "spotTables": {
+    "mamuJS": [
+      [
+        -197.530624,
+        87.191818,
+        -530.319458
+      ],
+      [
+        -155.638977,
+        88.609749,
+        -524.557251
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Mamu_JoustTime",
+      "value": "45",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Mamu_JoustTime",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -197.530624,
+        87.191818,
+        -530.319458
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Give me your power to use against you!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mamuStay",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mamuStay",
+          "value": "1",
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Raj'Dur Leader Mamu",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mamuStay",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -173.710068,
+            85.273346,
+            -479.473236
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "mamuJoust",
+          "set": "{{global.Mamu_JoustTime}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "mamuJoust"
+            }
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A \"sizzling metal pool\" spawned: my own camp spot to the joust spot farther from it (only me).",
+      "on": "spawn",
+      "match": {
+        "name": "sizzling metal pool",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Raj'Dur Leader Mamu"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "mamuJS",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        }
+      ]
+    }
+  ]
+}

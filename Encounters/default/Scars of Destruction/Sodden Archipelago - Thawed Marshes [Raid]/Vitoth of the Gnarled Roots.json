@@ -1,0 +1,207 @@
+{
+  "_status": "Mindwrithe / Flamewrithe can only be cured inside their area, so a player with one moves into the nearest area of that kind, and back to the camp spot once the detriment is gone; one area at a time. No setup. A kill, wipe or zone-out while in an area puts the camp spot back.",
+  "named": [
+    {
+      "name": "Vitoth of the Gnarled Roots",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "onPulse": [
+    {
+      "_comment": "Mindwrithe (curable only in the arcane area) on me and its area is up, and I am not already in an area: into the nearest area. Each player moves itself. Checked every pulse, so an area that appears after the detriment still gets used. Never into both areas at once.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 262,
+            "back": 316
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "aura": "result_raid_dark_fire_area"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vitothMind",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vitothFlame",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vitothMind",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "find": {
+            "aura": "result_raid_dark_fire_area"
+          },
+          "pick": "nearest",
+          "relative": true
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Mindwrithe gone (cured in the area): back to the camp spot.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vitothMind",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 262,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vitothMind",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Flamewrithe (curable only in the elemental area) on me and its area is up, and I am not already in an area: into the nearest area. Each player moves itself. Checked every pulse, so an area that appears after the detriment still gets used. Never into both areas at once.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 276,
+            "back": 316
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "aura": "design_raid_fire_area_blue"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vitothMind",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vitothFlame",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vitothFlame",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "find": {
+            "aura": "design_raid_fire_area_blue"
+          },
+          "pick": "nearest",
+          "relative": true
+        },
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "Flamewrithe gone (cured in the area): back to the camp spot.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vitothFlame",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 276,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vitothFlame",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ]
+}

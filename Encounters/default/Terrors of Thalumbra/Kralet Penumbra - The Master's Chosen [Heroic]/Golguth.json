@@ -1,0 +1,292 @@
+{
+  "_status": "Setup: camp on the raid spot. While engaged and alive: the Yothshaval Curse alone -> camp on the joust spot; the Chosen Curse alone -> back to the raid spot when Golguth is within 7m of it, else onto Golguth when my camp spot is more than 7m from him; neither any more -> the raid spot. Each fires once per curse.",
+  "named": [
+    {
+      "name": "Golguth",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Master's Chosen [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1.545597,
+        -41.285072,
+        192.784378
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Yothshaval Curse alone -> the joust spot.",
+      "id": "go.far",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Golguth"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goYoth",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 289,
+            "back": 316
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 291,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            18.541849,
+            -40.839329,
+            192.672012
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goYoth",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goChosen",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The Chosen Curse alone -> the raid spot if Golguth is near it, else onto Golguth.",
+      "id": "go.close",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Golguth"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goChosen",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 291,
+            "back": 316
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 289,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1.545597,
+            -41.285072,
+            192.784378
+          ],
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -1.545597,
+                  -41.285072,
+                  192.784378
+                ],
+                "to": "Golguth",
+                "compare": "<=",
+                "value": 7
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "Golguth",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      -1.545597,
+                      -41.285072,
+                      192.784378
+                    ],
+                    "to": "Golguth",
+                    "compare": "<=",
+                    "value": 7
+                  }
+                }
+              ]
+            },
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": "Golguth",
+                "compare": ">",
+                "value": 7
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goChosen",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goYoth",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Neither curse any more -> the raid spot.",
+      "id": "go.clear",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Golguth"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goYoth",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goChosen",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 291,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 289,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1.545597,
+            -41.285072,
+            192.784378
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goChosen",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goYoth",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

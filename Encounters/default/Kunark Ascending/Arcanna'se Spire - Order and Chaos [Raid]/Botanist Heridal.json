@@ -1,0 +1,140 @@
+{
+  "_status": "A Magic Mushroom spawns: a waypoint to it. \"Plants sprout up around the room\": a 45s \"Next adds in: \" countdown in HUD slot 1. Casting while moving is allowed while the Botanist (or the Guardian) is engaged, and restored after.",
+  "named": [
+    {
+      "name": "Botanist Heridal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Arcanna'se Spire: Order and Chaos [Raid]",
+    "Arcanna'se Spire: Order and Chaos [Expert-Raid]"
+  ],
+  "triggers": [
+    {
+      "_comment": "A Magic Mushroom: a waypoint to it, if it is still there.",
+      "on": "spawn",
+      "match": {
+        "name": "A Magic Mushroom",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{actor.id}}"
+            },
+            "as": "m",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "waypoint",
+              "x": "{{seq.m.x}}",
+              "y": "{{seq.m.y}}",
+              "z": "{{seq.m.z}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"Plants sprout up around the room\": HUD 1 \"Next adds in: \" counting down 45s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Plants sprout up around the room. They will need to be dealt with carefully!"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 45,
+          "slot": 1,
+          "message": "Next adds in: ",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while Botanist Heridal is in combat.",
+      "id": "ah.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Botanist Heridal"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ahCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ahCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "ah.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ahCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Botanist Heridal"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ahCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "_status": "No camp spot at all. His ritual of stone drops the three ground-effect maintained spells that would break it and targets myself. Each damage-type call puts its own text on screen for 10s and casts the first ready ability of that damage type. The block landing says so, and the fighters go back to him. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Eudoxxus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Eudoxxus begins his ritual of stone."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Consecrate",
+            "Furnace of Ro",
+            "Ring of Fire"
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The ritual can be blocked with elemental damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "euRed",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "** Elemental ** Ogres no like water",
+          "minUpdate": 0
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "firstReady": [
+            "Dragonfire",
+            "Draconic Breath",
+            "Firestorm",
+            "Whirl of Permafrost"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The ritual can be blocked with noxious damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "euRed",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "** Noxious ** Non-Ogres stinky",
+          "minUpdate": 0
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "firstReady": [
+            "unending agony",
+            "Defile",
+            "Circle of the Ancients",
+            "Darksong Spin",
+            "Cataclysm",
+            "Bloodcloud"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The ritual can be blocked with physical damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "euRed",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "** Physical ** Strong like Ogre",
+          "minUpdate": 0
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "firstReady": [
+            "Doom Judgment",
+            "Crane Sweep",
+            "Litany Circle",
+            "Assault",
+            "Berserker Onslaught",
+            "Bloodbath",
+            "Dragoon Spin"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The ritual can be blocked with arcane damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "euRed",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "** Arcane ** Ogres nuke gud",
+          "minUpdate": 0
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "firstReady": [
+            "Crescent Strike",
+            "Thunderous Overture",
+            "Shock Wave",
+            "Blast of Devistation",
+            "Static Discharge",
+            "Call of storms",
+            "Holy Circle"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "blocks the ritual of stone with an attack!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "euRed",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "Ogre now kill",
+          "minUpdate": 0
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Eudoxxus",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

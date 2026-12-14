@@ -1,0 +1,115 @@
+{
+  "_status": "Setup: everyone at the one spot. The venom message: mages to their spot 2, and they stay. Blazing winds around someone: everyone else to their role spot 2 (fighter / mage / the rest), back to the setup spot 10s later.",
+  "named": [
+    {
+      "name": "Shanaira the Powermonger",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Arcanna'se Spire: Order and Chaos [Raid]",
+    "Arcanna'se Spire: Order and Chaos [Expert-Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        3.039942,
+        0.196844,
+        -45.864574
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The venom message names the mages: mages to their spot 2.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Shanaira the Powermonger begins to look for mages to spread her venom to. Others may want to avoid mages!"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            8.806555,
+            0.441811,
+            -66.361176
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blazing winds: the one named stays; everyone else to spot 2, then back to spot 1 10s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Shanaira the Powermonger aligns her magic into a ring of blazing winds around"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name14}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            19.787146,
+            1.63818,
+            -56.357365
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            8.806555,
+            0.441811,
+            -66.361176
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter+notmage",
+          "loc": [
+            23.346281,
+            1.63818,
+            -54.356468
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            3.039942,
+            0.196844,
+            -45.864574
+          ]
+        }
+      ]
+    }
+  ]
+}

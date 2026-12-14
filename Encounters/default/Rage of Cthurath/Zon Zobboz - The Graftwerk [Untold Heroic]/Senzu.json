@@ -1,0 +1,848 @@
+{
+  "_status": "Also used in [Heroic]: the group wiped there (\"Senzu has reached its maximum poison pressure point!\") without it; the same thing happens in Untold. The second-ring mage (Untold tier 41+) stays off outside Untold. Grafting Gaze kills a cursed player within 30m of another cursed player on expiry, so the cursed spread out: each takes a spot by its place in the raid's sorted curse list, so every box agrees, after a 1s settle so the first player gazed does not see only itself. A gazed player is not dragged back to the raid spot when the gaze cast starts.",
+  "named": [
+    {
+      "name": "Senzu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": ["Zon Zobboz: The Graftwerk [Untold Heroic]", "Zon Zobboz: The Graftwerk [Heroic]"],
+  "initialize": {
+    "events": [
+      "Senzu_GraftingGazeHit"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Clear every flag first, so a re-issued setup re-elects cleanly instead of stacking flags onto the previous jousters.",
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        491.579224,
+        9.428434,
+        -96.725739
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        499.301941,
+        9.178434,
+        -84.087158
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        488.897064,
+        9.428434,
+        -100.645622
+      ]
+    },
+    {
+      "_comment": "THE ELECTION: the group's first scout flags itself; every box agrees who it is with no comms.",
+      "do": "flagToon",
+      "op": "set",
+      "flag": 1,
+      "value": true,
+      "forwho": "@Scout1"
+    },
+    {
+      "_comment": "Untold tier 41+ elects a second jouster: the group's first mage, flag 2.",
+      "do": "flagToon",
+      "op": "set",
+      "flag": 2,
+      "value": true,
+      "forwho": "@Mage1",
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 41
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: the elected scout opens HOs and targets the named only.",
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_ho_start",
+      "value": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_ho_starter",
+      "value": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_autotarget_enabled",
+      "value": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 40,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Senzu",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone else kills adds, and HO Start goes off so only the elected scout opens the wheel.",
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_ho_start",
+      "value": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_autotarget_enabled",
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 40,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Order, HP tiers and aggro flags all matter. Each add is kept only while its health is at or above the given HP; adds are taken at once instead of waiting for them to attack the group. The seven 'vein of Senzu' rows are a deliberate descending tier, not duplicates.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "eyes without a face",
+      "hp": 0,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Senzu",
+      "hp": 6,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 55,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 35,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 25,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 15,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 10,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 5,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "vein of Senzu",
+      "hp": 0,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Senzu",
+      "hp": 0,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Applied to everyone regardless of flag. Put back on the kill.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_allow_unknown_target",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_change_target",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true,
+      "when": [
+        {
+          "or": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The ring camp: flag 1 parks on ring #1, flag 2 on ring #2, the rings sorted so every box agrees. A ring that has not spawned yet changes nothing; the camp is seated when it spawns.",
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "name": "boss_05_ring",
+      "nth": 1,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "name": "boss_05_ring",
+      "nth": 2,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 2
+          }
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "forwho": "all",
+      "op": "out"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Grafting Gaze curse lands on me. Tell the group so the fighters reposition.",
+      "on": "detAdded",
+      "match": {
+        "main": 170,
+        "back": 170
+      },
+      "do": [
+        {
+          "do": "report",
+          "broadcast": true,
+          "event": "Senzu_GraftingGazeHit",
+          "who": "{{me}}",
+          "list": "senzuGaze",
+          "skipCureCheckboxes": true
+        },
+        {
+          "_comment": "Wait 1s before reading the curse list - the gaze lands on several players across a few hundred ms, and reading too early sees only yourself and everyone picks spot 1.",
+          "do": "timer",
+          "after": "1s",
+          "event": "Senzu_GazeSpread"
+        }
+      ]
+    },
+    {
+      "_comment": "Someone got gazed -> fighters back to the tank spot, and the ring camp again.",
+      "on": "Senzu_GraftingGazeHit",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            499.301941,
+            9.178434,
+            -84.087158
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 1,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 2,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Grafting Gaze fell off -> clear the reposition and re-seat on the ring.",
+      "on": "detRemoved",
+      "match": {
+        "main": 170,
+        "back": 170
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 1,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 2,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A ring spawned -> re-seat on it, after a short settle.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "boss_05_ring"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 1,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "boss_05_ring",
+          "nth": 2,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Eye-to-Eye incoming emote: fighters to the tank joust spot; the flagged jousters go back to the raid spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "pulls the two farthest together"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            490.244843,
+            9.428434,
+            -98.764847
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            491.579224,
+            9.428434,
+            -96.725739
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                },
+                {
+                  "toonFlagged": {
+                    "flag": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Gaze cast ended -> the flagged jousters clear the reposition, unless they are gazed themselves.",
+      "on": "castEnded",
+      "match": {
+        "abilityId": 722130151
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "or": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                },
+                {
+                  "toonFlagged": {
+                    "flag": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 170
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "THE SPREAD: Grafting Gaze kills a cursed player within 30m of another cursed player when it expires, so the cursed must fan out. Each takes a spot by its place in the raid's sorted curse list, so every box agrees; past the last spot it wraps round. The base camp is untouched. Not cursed = stay put.",
+      "on": "Senzu_GazeSpread",
+      "do": [
+        {
+          "do": "curses",
+          "op": "order",
+          "var": "gazeIdx"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "gazeIdx",
+          "mode": "absolute",
+          "spots": [
+            [
+              466.075317,
+              12.048512,
+              -104.840042
+            ],
+            [
+              499.652985,
+              10.677644,
+              -118.133919
+            ]
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "untoldTier": {
+                    "compare": ">=",
+                    "value": 41
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Untold tier 41+ uses a different pair of spots.",
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "gazeIdx",
+          "mode": "absolute",
+          "spots": [
+            [
+              468.912,
+              12.048512,
+              -105.963
+            ],
+            [
+              496.816,
+              10.677644,
+              -117.011
+            ]
+          ],
+          "when": [
+            {
+              "untoldTier": {
+                "compare": ">=",
+                "value": 41
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Gaze cast started -> the flagged jousters go to the raid spot. A player who is itself gazed is not dragged back.",
+      "when": [
+        {
+          "namedCasting": {
+            "named": "Senzu",
+            "abilityId": 722130151
+          }
+        },
+        {
+          "or": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 170
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            491.579224,
+            9.428434,
+            -96.725739
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Senzu": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_start",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "_comment": "The flags are cleared, so a re-pull re-elects from scratch instead of keeping a stale jouster (e.g. the elected scout died and was swapped out).",
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      }
+    ]
+  }
+}

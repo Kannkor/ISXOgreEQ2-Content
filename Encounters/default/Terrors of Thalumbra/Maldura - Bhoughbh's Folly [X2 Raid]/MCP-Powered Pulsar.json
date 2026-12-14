@@ -1,0 +1,195 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. A nameless actor spawning while the Pulsar is in combat is the one to stand on; while I carry the uncurable curse my camp spot follows it (every 0.5s), and when the curse is gone I go back to my spot. Zone: \"Maldura: Bhoughbh's Folly [X2 Raid]\".",
+  "named": [
+    {
+      "name": "MCP-Powered Pulsar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Bhoughbh's Folly [X2 Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        137.37854,
+        62.244064,
+        -2.098976
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        141.593094,
+        62.260605,
+        -0.393299
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless actor spawns: the spot to stand on.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "MCP-Powered Pulsar"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}} && CollisionScale==3"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puInvis",
+          "value": "{{actor.id}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cursed: my camp spot on the invisible actor.",
+      "id": "pu.follow",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "MCP-Powered Pulsar"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "puInvis",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.puInvis}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "id": "{{encounter.puInvis}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puWas",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to my spot once the curse is gone.",
+      "id": "pu.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "puWas",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puWas",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            137.37854,
+            62.244064,
+            -2.098976
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            141.593094,
+            62.260605,
+            -0.393299
+          ]
+        }
+      ]
+    }
+  ]
+}

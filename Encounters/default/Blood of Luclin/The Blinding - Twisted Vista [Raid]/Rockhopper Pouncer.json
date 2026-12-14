@@ -1,0 +1,137 @@
+{
+  "_status": "Setup: fighters camp at tank spot 1, everyone else at raid spot 1. \"Rockhopper Pouncer has found a grouping of players and prepares to pounce!\": 1s later, the spot pair whose raid spot is farther from me (a tie picks pair 2): fighters to its tank spot, the rest to its raid spot. The eggs (run to a spawned egg, click it, carry it to the brazier and click it in first person) are not handled.",
+  "named": [
+    {
+      "name": "Rockhopper Pouncer",
+      "distance": 150
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Blinding: Twisted Vista [Raid]",
+    "The Blinding: Twisted Vista [Challenge Raid]"
+  ],
+  "spotTables": {
+    "rockhopperRaid": [
+      [
+        -721.601379,
+        7.702825,
+        720.782837
+      ],
+      [
+        -747.505859,
+        5.632002,
+        700.999207
+      ]
+    ],
+    "rockhopperTank": [
+      [
+        -712.092163,
+        8.132252,
+        733.447388
+      ],
+      [
+        -754.283508,
+        5.856221,
+        689.296753
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -712.092163,
+        8.132252,
+        733.447388
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -721.601379,
+        7.702825,
+        720.782837
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Rockhopper Pouncer has found a grouping of players and prepares to pounce!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rhNear",
+          "value": {
+            "spotIndex": {
+              "spots": "rockhopperRaid",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rhNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rhGo",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rhGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rhNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "rockhopperTank",
+          "index": "{{encounter.rhGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "rockhopperRaid",
+          "index": "{{encounter.rhGo}}"
+        }
+      ]
+    }
+  ]
+}

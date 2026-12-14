@@ -1,0 +1,231 @@
+{
+  "_status": "Three dispels in this fight: mages dispel Pillar of Life off the named and Veil of Lies off the add (not the named), while one flagged priest (the group's first healer) dispels Pillar of Truth off the named.",
+  "named": [
+    {
+      "name": "Sentry Dillius",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Realm of Conquest [Untold Heroic]",
+  "setup": [
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "_comment": "NPC cast monitoring on - other fights in this zone interrupt off it.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 25
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "a Spirit of truth",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sentry Dillius",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Flag the priest who dispels Pillar of Truth: the group's first healer.",
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Healer1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Pillar of Life off the named - mages only. It fires only while the named actually carries it.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "forwho": "mage",
+          "mob": "Sentry Dillius",
+          "main": 623,
+          "back": 33391
+        }
+      ]
+    },
+    {
+      "_comment": "Pillar of Truth off the named - the flagged priest only. Any dispel counts, so a priest with only the Energy Inverter still contributes.",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ],
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Sentry Dillius",
+          "main": 728,
+          "back": 33496
+        }
+      ]
+    },
+    {
+      "_comment": "Veil of Lies off the add, not the named - note the different mob. Mages only; non-mages start an HO instead (below).",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "forwho": "mage",
+          "mob": "a Spirit of Truth",
+          "main": 341,
+          "back": 33109
+        }
+      ]
+    },
+    {
+      "_comment": "Non-mages answer Veil of Lies with a Heroic Opportunity instead of a dispel, each time the add gains it.",
+      "forwho": "notmage",
+      "when": [
+        {
+          "hasDet": {
+            "main": 341,
+            "back": 33109,
+            "actor": "a Spirit of Truth"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "notmage"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sentry Dillius": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      },
+      {
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Knocked down -> stand up, and again 1s later. The message comes only to the toon that fell, so only that toon stands.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

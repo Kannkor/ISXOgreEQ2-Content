@@ -1,0 +1,62 @@
+{
+  "_status": "Auriac Toxin on me (main 909 / back 315) -> my group intercepts me, every 5s. Setup: Intercept and Guardian off in the cast stack, guardians cancel Guardian; guardians turn Guardian back on at the kill.",
+  "named": [
+    {
+      "name": "Frank",
+      "distance": 100
+    },
+    {
+      "name": "Queen Era'selka",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Splendor Sky Aerie: Vale Invasion [Event Heroic I]",
+  "setup": [
+    {
+      "_comment": "Intercept and Guardian off in the cast stack, guardians cancel Guardian.",
+      "do": "abilities",
+      "op": "setUpForIntercept",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The det on me -> say \"Intercept my Auriac Toxin\" and my group casts Intercept on me, then 5s.",
+      "id": "frank.toxin",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 909,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Intercept my Auriac Toxin"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Frank": [
+      {
+        "_comment": "Guardians turn Guardian back on.",
+        "do": "abilities",
+        "op": "resetForIntercept",
+        "forwho": "all"
+      }
+    ]
+  }
+}

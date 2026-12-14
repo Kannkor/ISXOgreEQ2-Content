@@ -1,0 +1,538 @@
+{
+  "_status": "Monitored Locale on you: a fighter drops threat (three options, Subtle Strikes, target self); if the named is on you, tell the fighters \"<me> can't have aggro\" and try again next pass; otherwise your group is told. The carrier, or anyone carrying Locale, goes to the joust spot; a priest to the cure spot. When it clears: the fighter undoes the threat drop and targets the named again; a non-priest leaves its spot once it is no longer cursed, a priest once nobody is left. Monitored Attention: targeting off and target self every second while it lasts, then back to the named.",
+  "named": [
+    {
+      "name": "Digger Grendok",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Temple Crater [Raid]",
+  "initialize": {
+    "events": [
+      "Digger_CurseJoust",
+      "Digger_CurseJoustCompleted",
+      "Digger_AggroTTS"
+    ]
+  },
+  "routines": {
+    "diggerThreatDrop": {
+      "_comment": "A fighter carrying Locale stops taking threat.",
+      "params": [],
+      "steps": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "subtle",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "target": "{{me}}"
+        }
+      ]
+    },
+    "diggerThreatRestore": {
+      "_comment": "The fighter takes threat again and goes back to the named.",
+      "params": [],
+      "steps": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "subtle",
+          "value": "0"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "target": "Digger Grendok"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        395.457062,
+        5.627195,
+        -614.014648
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        407.864624,
+        9.602132,
+        -610.538208
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cursedCount",
+      "value": "0"
+    },
+    {
+      "_comment": "Drop any relative camp spot.",
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Set up the raid's dispels.",
+      "do": "abilities",
+      "op": "dispelSetup",
+      "forwho": "all",
+      "enabled": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Monitored Locale landed on me (and I have not reported it yet).",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 36,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cursed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "diggerThreatDrop",
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "subtle",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "aggro",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "aggro",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Digger Grendok",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "I have the named: I cannot joust out. Tell the fighters, wait a second, and the next pass asks again.",
+          "do": "broadcast",
+          "event": "Digger_AggroTTS",
+          "sendTo": "irw:{{me}}+fighter",
+          "args": [
+            "{{me}} can't have aggro"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "aggro",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "aggro",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Digger_CurseJoust",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "aggro",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cursed",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "aggro",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Monitored Locale is gone from me.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cursed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 36,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "diggerThreatRestore",
+          "forwho": "fighter"
+        },
+        {
+          "do": "broadcast",
+          "event": "Digger_CurseJoustCompleted",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cursed",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Monitored Attention on me: targeting off and target myself every second while it lasts.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 445,
+            "back": 223
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "suppress",
+          "reason": "INTERNAL_Digger",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfCursed",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfCursed",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "target": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Monitored Attention is gone: targeting back on, and back to the named.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "selfCursed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 445,
+                "back": 223
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "release",
+          "reason": "INTERNAL_Digger"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfCursed",
+          "value": "0"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "target": "Digger Grendok"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Curse joust (one more): the carrier (or anyone carrying Locale) jousts, else a priest moves to cure.",
+      "on": "Digger_CurseJoust",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "cursedCount"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            367.34024,
+            0.714479,
+            -621.198608
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "{{me}}"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 36,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "priest",
+          "loc": [
+            384.781006,
+            3.961581,
+            -616.230591
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "textEquals": {
+                        "text": "{{event.arg1}}",
+                        "value": "{{me}}"
+                      }
+                    },
+                    {
+                      "hasDet": {
+                        "main": 36,
+                        "back": 317
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Curse joust done (one fewer): a non-priest who is no longer cursed, or a priest once nobody is left, lets go.",
+      "on": "Digger_CurseJoustCompleted",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "cursedCount",
+          "value": -1
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "cursed",
+                    "member": "{{me}}",
+                    "compare": "==",
+                    "value": 0
+                  },
+                  "forwho": "notpriest"
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cursedCount",
+                    "value": "0"
+                  },
+                  "forwho": "priest"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Tell the fighters by text-to-speech: \"<carrier> can't have aggro\".",
+      "on": "Digger_AggroTTS",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "tts",
+          "message": "{{event.arg1}}"
+        }
+      ]
+    }
+  ]
+}

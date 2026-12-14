@@ -1,0 +1,413 @@
+{
+  "_status": "Monkey Around: cures off on the emote (engaged); the carrier steps -8,0,-17 off its camp spot, tells the raid cures are safe once it is parked, and comes back when the detriment is gone. Curse of the Totem: onto the nearest nameless heal-shield totem, IRC and spoken call-out, jump once a second while on it and still cursed, back when the curse is gone. The cure option and the relative spot are put back when the fight ends.",
+  "named": [
+    {
+      "name": "Chieftain Maferi",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "initialize": {
+    "events": [
+      "Maferi_JoustedAllowCures"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: allow camp spot, fighters target the add then the named, then everyone camps on the raid spot.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Mandoko Chanter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Chieftain Maferi"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -149.945267,
+        121.162079,
+        150.235077
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"prepares to Monkey Around and Find out!\" while engaged: cures off, quietly - curing the carrier before it is clear hits the group. The option is put back when the fight ends.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to Monkey Around and Find out!"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "The carrier is parked on its offset spot: cures back on, quietly.",
+      "on": "Maferi_JoustedAllowCures",
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": false,
+          "silent": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Monkey Around IV on me: step off by -8,0,-17 from wherever the camp spot is - an offset, not a fixed spot.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 818,
+            "back": 941
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maferiMonkey",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiMonkey",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiAllowCures",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "by": [
+            -8,
+            0,
+            -17
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Arrived there with it still on: tell the raid, me included, that cures are safe again. Once per detriment.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maferiMonkey",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maferiAllowCures",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "main": 818,
+            "back": 941
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "Maferi_JoustedAllowCures"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiAllowCures",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Monkey Around gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maferiMonkey",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 818,
+                "back": 941
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiMonkey",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Curse of the Totem on me and the totem is up - it has no name and the heal-shield aura, nearest first: onto the nearest one, say so on IRC and out loud. Not up yet: this checks again every pulse.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 853,
+            "back": 212
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maferiTotem",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"\" && Aura==\"aa_shield_barrier_heal\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiTotem",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "find": {
+            "query": "Name==\"\" && Aura==\"aa_shield_barrier_heal\""
+          },
+          "pick": "nearest",
+          "relative": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} going for totem!"
+        },
+        {
+          "do": "tts",
+          "message": "{{me}} totem"
+        }
+      ]
+    },
+    {
+      "_comment": "On the totem spot and still cursed: jump, once a second - reaching it should end the curse, this is the fallback.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maferiTotem",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 853,
+            "back": 212
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "campSpotRelative": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"\" && Aura==\"aa_shield_barrier_heal\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "jump"
+        }
+      ]
+    },
+    {
+      "_comment": "At my camp spot, still cursed, but the totem is gone - or the relative spot is (Monkey Around clearing puts me back on the raid spot): give up this attempt and go back; the totem rule picks the next totem up.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maferiTotem",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 853,
+            "back": 212
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"\" && Aura==\"aa_shield_barrier_heal\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "campSpotRelative": {}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiTotem",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Curse of the Totem gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maferiTotem",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 853,
+                "back": 212
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maferiTotem",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ]
+}

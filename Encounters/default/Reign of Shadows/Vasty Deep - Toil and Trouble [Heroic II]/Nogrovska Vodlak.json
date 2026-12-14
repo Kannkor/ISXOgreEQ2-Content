@@ -1,0 +1,321 @@
+{
+  "_status": "Setup: cast-stack cures and cure-curses off - the curing here is ordered by her. THE ORDER: everybody she curses carries Grave Reminder with a number on it (its increments). When she \"curses the last of her chosen victims\", each cursed player waits 2s for the detriment to settle and tells the group which number it is holding. Then, each time she calls for \"the Nth ... to nurse with your Cure Curse\", the priests look up who reported that number and call that player in as cursed, which puts them at the front of the cure queue. The word is read straight out of the message (first/second/third/fourth/fifth/sixth - and \"forth\", which she also says). A number nobody reported is not guessed at; it is said in the console. When a Grave Reminder is cured the whole table is dropped.",
+  "named": [
+    {
+      "name": "Nogrovska Vodlak",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vasty Deep: Toil and Trouble [Heroic II]",
+  "initialize": {
+    "events": [
+      "Nogrovska_GRNumber"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "2s for the detriment to settle, then tell the group which number I am carrying.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "curses the last of her chosen victims!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngMine",
+          "value": {
+            "detIncrements": {
+              "main": 452,
+              "back": -1
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ngMine",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Nogrovska_GRNumber",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.ngMine}}",
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and everybody writes it down.",
+      "on": "Nogrovska_GRNumber",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngGR.{{event.arg2}}",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "She calls a number, the priests cure whoever reported it. The 2s wait is because the call can arrive before the last report has landed.",
+      "on": "chat",
+      "forwho": "priest",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "to nurse with your Cure Curse"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "first"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "2",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "second"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "3",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "third"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "4",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "fourth"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "4",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "forth"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "5",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "fifth"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ngNum",
+          "value": "6",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token4}}",
+                "value": "sixth"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Say so out loud rather than cure somebody at random.",
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} unable to determine who to cure. Token: {{chat.token4}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ngNum",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ngNum",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "ngGR."
+            },
+            "as": "g"
+          },
+          "steps": [
+            {
+              "do": "curses",
+              "op": "request",
+              "forwho": "all",
+              "target": "{{seq.g.name}}",
+              "responders": "all",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{seq.g.value}}",
+                    "value": "{{encounter.ngNum}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "One cure lands and the whole table goes.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grave Reminder was successfully cured!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "ngGR."
+            },
+            "as": "g"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "ngGR.{{seq.g.name}}",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "successfully cured grave reminder from you"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "ngGR."
+            },
+            "as": "g"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "ngGR.{{seq.g.name}}",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

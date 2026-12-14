@@ -1,0 +1,145 @@
+{
+  "_status": "Role camp spots, fighter-only autotarget, an add-spawn countdown, and a shockwave joust with a real 10s game delay. Each joust is a temporary spot, and dropping it puts every role back on its own spot.",
+  "named": [
+    {
+      "name": "Adkern, the Returned",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Adkern's Pools [Raid]",
+  "initialize": {
+    "events": [
+      "AdkernReturned_ShockwaveEnd"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Camp spots by role: everyone the raid spot, fighters the fighter spot, mages the mage spot; scouts and priests use the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        231.949066,
+        32.648411,
+        -146.65274
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        233.167786,
+        32.778412,
+        -133.032791
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "mage",
+      "loc": [
+        231.526855,
+        33.122791,
+        -158.251358
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Autotarget on the add and the named - fighters only.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Adkern's Loyal Voidpet"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Adkern, the Returned"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The add 'Adkern's Loyal Voidpet' spawns (about every 60s) -> 55s countdown to the next add.",
+      "on": "spawn",
+      "match": {
+        "name": "Adkern's Loyal Voidpet"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 1,
+          "message": "Next Add: "
+        }
+      ]
+    },
+    {
+      "_comment": "Shockwave: 'Adkern, the Returned collects surrounding energy as he prepares to unleash a shockwave...'. Fighters hold. Mages joust to the mage joust spot, everyone else (priests and scouts) to the raid joust spot; all return after 10s (a real game delay).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "collects surrounding energy as he prepares to unleash"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "mage",
+          "loc": [
+            221.722778,
+            34.877312,
+            -154.935089
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "priest|scout",
+          "loc": [
+            221.391632,
+            34.543938,
+            -146.164032
+          ]
+        },
+        {
+          "do": "timer",
+          "event": "AdkernReturned_ShockwaveEnd",
+          "after": "10s"
+        }
+      ]
+    },
+    {
+      "_comment": "Shockwave window elapsed -> everyone returns to their own role spot.",
+      "on": "AdkernReturned_ShockwaveEnd",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Adkern, the Returned": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

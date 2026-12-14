@@ -1,0 +1,212 @@
+{
+  "_status": "The contested version of this fight has its own file for the open-world zone. The fighters take the autotarget list - the Stormbreaker Titans, the Storm Sparks and then Karana - with a 35m scan and out-of-combat scanning off. Everyone camps the group spot with a 4m tolerance; the tank takes its own spot and is then let off the leash entirely so it can pull. Storm Break (347) is the curse: whoever has it goes to the centre pillar and clicks it until the curse is gone, then goes back - the raid to the group spot, a fighter to the tank spot and off the leash again.",
+  "named": [
+    {
+      "name": "Karana",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Karana [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_outofcombatscanning",
+      "value": false
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Stormbreaker Titan",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Storm Spark",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Karana",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 4,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -72.144569,
+        993.87262,
+        75.325333
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -80.236801,
+        993.87262,
+        84.138786
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "disable",
+      "forwho": "fighter"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Storm Break on me - the centre pillar, clicked until it is gone.",
+      "id": "ka.storm",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 347,
+            "back": 511
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"\" && TintFlags==11599"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "fighter",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -28.65848,
+            992.537659,
+            124.980438
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"\" && TintFlags==11599"
+          },
+          "as": "kaPillar",
+          "onMissing": "skip"
+        },
+        {
+          "repeat": {
+            "max": 12,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 347,
+                    "back": 511
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.kaPillar.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -72.144569,
+            993.87262,
+            75.325333
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -80.236801,
+            993.87262,
+            84.138786
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "disable",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ]
+}

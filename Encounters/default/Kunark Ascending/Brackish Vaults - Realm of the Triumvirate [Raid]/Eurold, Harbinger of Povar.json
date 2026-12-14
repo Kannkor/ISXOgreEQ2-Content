@@ -1,0 +1,248 @@
+{
+  "_status": "No setup. A toon carrying the curable Through the Mist tells the whole raid once, and may tell it again after the mist is gone. On that call everyone waits out a 20s lockout, then 1s later a priest cures: itself if it is cursed, else the Nth curably-cursed raid member, N being its place among the raid's priests, so each victim gets one priest. It says \"<me> -> <N> -> Curing <toon>\", or, with nobody to cure, \"<me> -> <N> - Unable to find someone to cure curse. Total cursed people: <n>\".",
+  "named": [
+    {
+      "name": "Eurold, Harbinger of Povar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": "Brackish Vaults: Realm of the Triumvirate [Raid]",
+  "initialize": {
+    "events": [
+      "Eurold_Curse"
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "The curable mist on me, not called yet - tell the raid.",
+      "id": "eu.call",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "euCall",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 900,
+            "back": 312
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "euCall",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Eurold_Curse",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "The mist is gone - the call can be made again.",
+      "id": "eu.clear",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "euCall",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 900,
+                "back": 312
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "euCall",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The mist call: a 20s lockout, then the priests cure 1s later.",
+      "on": "Eurold_Curse",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "euCurse"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "euCurse",
+          "set": 20000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{me}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{me}}",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{me}}",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "euRank",
+          "value": {
+            "rank": {
+              "among": "priest",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "euWho",
+          "value": {
+            "rosterPick": {
+              "among": "all",
+              "scope": "raid",
+              "cursed": true,
+              "nth": "{{encounter.euRank}}"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{encounter.euWho}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "euWho",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.euRank}} -> Curing {{encounter.euWho}}",
+          "forwho": "priest",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "euWho",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "euCursed",
+          "value": {
+            "count": {
+              "of": "cursed",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "euWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.euRank}} - Unable to find someone to cure curse. Total cursed people: {{encounter.euCursed}}",
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "euWho",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

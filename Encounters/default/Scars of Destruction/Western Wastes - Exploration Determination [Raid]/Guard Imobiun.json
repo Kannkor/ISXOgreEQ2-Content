@@ -1,0 +1,199 @@
+{
+  "_status": "Doomed Familiarity curse: the afflicted player jousts out, and priests follow to the cure spot. A fighter with it drops threat and targets itself.",
+  "named": [
+    {
+      "name": "Guard Imobiun",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Exploration Determination [Raid]",
+  "initialize": {
+    "events": [
+      "Imobiun_Joust",
+      "Imobiun_JoustCompleted"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: camp here.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -864.729614,
+        233.692993,
+        -434.958405
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -871.423584,
+        234.52562,
+        -417.654327
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_directassisttargeting",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Doomed Familiarity lands on me. If I am a fighter: drop threat (Subtle Strikes + 3 no-threat options) and target myself; anyone afflicted jousts out to the joust spot; tell the priests to follow to the cure spot.",
+      "on": "detAdded",
+      "match": {
+        "main": 906,
+        "back": 1130
+      },
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "fighter",
+          "target": "{{me}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -854.324219,
+            229.704742,
+            -472.690002
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "imobiunCurse",
+          "broadcast": true,
+          "event": "Imobiun_Joust",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Doomed Familiarity cured or expired on me. Fighter: cancel Subtle Strikes, restore the 3 threat options, target the named again; everyone: return from the joust spot; tell the priests it is done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 906,
+        "back": 1130
+      },
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "fighter",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "fighter",
+          "target": "Guard Imobiun"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "imobiunCurse",
+          "broadcast": true,
+          "event": "Imobiun_JoustCompleted",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "A raid member is cursed -> priests that are not cursed move to the cure spot to reach the jousters. Priests come back on the first completion.",
+      "on": "Imobiun_Joust",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "priest",
+          "loc": [
+            -858.794739,
+            231.583359,
+            -454.071136
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Imobiun_JoustCompleted",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "priest"
+        }
+      ]
+    }
+  ]
+}

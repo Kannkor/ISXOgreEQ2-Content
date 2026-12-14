@@ -1,0 +1,364 @@
+{
+  "_status": "Fighters, while engaged, by the Ticking Time Bomb stacks on me: holding with 14+ and the Abomination on me -> Recapture (if ready); not holding and 11+ -> stop offence; holding and none -> offence again and the subclass's first ready taunt (the berserker fires two). Tanks disengage automatically and rescue when resuming. Zone: \"Maldura: Bhoughbh's Folly [X2 Raid]\".",
+  "named": [
+    {
+      "name": "The Tinkered Abomination",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Bhoughbh's Folly [X2 Raid]",
+  "onPulse": [
+    {
+      "id": "ab.bomb",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Tinkered Abomination"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "abInc",
+          "value": {
+            "detIncrements": {
+              "main": 799,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "abTgt",
+          "value": {
+            "actorField": {
+              "id": "The Tinkered Abomination",
+              "field": "targetName"
+            }
+          }
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": ">=",
+                "value": 14
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.abTgt}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "abilityReady": {
+                "name": "Recapture"
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "reason": "TickingTimeBomb",
+          "value": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "abNoOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": ">=",
+                "value": 11
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "abNoOff",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "abNoOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": ">=",
+                "value": 11
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "reason": "TickingTimeBomb",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "firstReady": [
+            "Provocation",
+            "Sneering Assault",
+            "Rescue",
+            "Cry of the Warrior"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "berserker",
+          "firstReady": [
+            "jeering onslaught",
+            "Sneering Assault"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "berserker",
+          "firstReady": [
+            "Insolence",
+            "Rescue",
+            "Cry of the Warrior"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "paladin",
+          "firstReady": [
+            "Holy Ground",
+            "Sneering Assault",
+            "Rescue"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "shadowknight",
+          "firstReady": [
+            "Grave Sacrament",
+            "Sneering Assault",
+            "Rescue",
+            "Touch of Death"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "monk",
+          "firstReady": [
+            "Hidden Openings",
+            "Peel",
+            "Sneering Assault",
+            "Rescue"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "bruiser",
+          "firstReady": [
+            "Wild Beating",
+            "Control Hate",
+            "Sneering Assault",
+            "Rescue"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "abNoOff",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "abNoOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "abInc",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

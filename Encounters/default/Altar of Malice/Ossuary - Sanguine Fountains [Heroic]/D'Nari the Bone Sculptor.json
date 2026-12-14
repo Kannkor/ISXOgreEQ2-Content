@@ -1,0 +1,155 @@
+{
+  "_status": "Setup (jousts the blobs, tanks too; keep him stifled): fighters on tank spot 1, everyone else on group spot 1. \"The Touch of Death\" spawning: joust out, and move to the side away from it - the add nearer group spot 1 sends everyone to side 2 (fighters to tank spot 2), else to side 1. The \"Absorb magic\" cast-stack entry is switched off in set up for the zone and not turned back on.",
+  "named": [
+    {
+      "name": "D'Nari the Bone Sculptor",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Sanguine Fountains [Heroic]",
+  "spotTables": {
+    "dnGroup": [
+      [
+        249.180527,
+        -24.383364,
+        -16.871281
+      ],
+      [
+        249.227692,
+        -24.383364,
+        -30.176785
+      ]
+    ],
+    "dnTank": [
+      [
+        249.037048,
+        -24.383364,
+        -7.82618
+      ],
+      [
+        249.65184,
+        -24.383364,
+        -39.835571
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb magic",
+      "value": false
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "dnTank",
+      "index": 1
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "dnGroup",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "The Touch of Death",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dnNear",
+          "value": {
+            "spotIndex": {
+              "spots": "dnGroup",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dnSide",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.dnNear}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dnNear",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "dnTank",
+          "index": "{{encounter.dnSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dnNear",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "dnGroup",
+          "index": "{{encounter.dnSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dnNear",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

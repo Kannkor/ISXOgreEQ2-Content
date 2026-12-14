@@ -1,0 +1,201 @@
+{
+  "_status": "Setup: pair 1 - fighters at fighter spot 1, everyone else at raid spot 1. \"is about to Rumble the Earth around him!\": the pair whose raid spot is farther from Krogrock (read at the call), 2s later. \"rears back to spit rocks in front of him!\": 1s later everyone (fighters too) at the raid spot of the current pair (as it was at the call), and 10s after the call the current pair again.",
+  "named": [
+    {
+      "name": "Krogrock the Earthcrasher",
+      "distance": 150
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vegarlson: The Terrene Rift [Event Heroic]",
+    "Vegarlson: The Terrene Rift [Expert Event]"
+  ],
+  "spotTables": {
+    "krogrockRaid": [
+      [
+        27.03076,
+        163.967834,
+        -45.778984
+      ],
+      [
+        26.424196,
+        163.967834,
+        -15.541946
+      ]
+    ],
+    "krogrockFighter": [
+      [
+        26.839643,
+        163.967834,
+        -64.723877
+      ],
+      [
+        25.777554,
+        163.96785,
+        3.037882
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "kgCs",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "krogrockFighter",
+      "index": "{{encounter.kgCs}}"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "krogrockRaid",
+      "index": "{{encounter.kgCs}}"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The farther pair, 2s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is about to Rumble the Earth around him!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kgNear",
+          "value": {
+            "spotIndex": {
+              "spots": "krogrockRaid",
+              "nearestTo": "Krogrock the Earthcrasher"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kgNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kgGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kgNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kgGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kgNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kgCs",
+          "value": "{{encounter.kgGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "krogrockFighter",
+          "index": "{{encounter.kgCs}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "krogrockRaid",
+          "index": "{{encounter.kgCs}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone at the raid spot 1s later; the current pair again at 10s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "rears back to spit rocks in front of him!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kgWas",
+          "value": "{{encounter.kgCs}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "krogrockRaid",
+          "index": "{{encounter.kgWas}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "krogrockFighter",
+          "index": "{{encounter.kgCs}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "krogrockRaid",
+          "index": "{{encounter.kgCs}}"
+        }
+      ]
+    }
+  ]
+}

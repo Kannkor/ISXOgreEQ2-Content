@@ -1,0 +1,266 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else on raid spot 1. \"Crohp the Mighty begins to siphon power from the earth around him!\": joust out and move to the other side - spot pair 2 when Crohp is nearer raid spot 1, else pair 1; with Power of the Earth on Crohp above 1000 stacks, Sprint and cancel it 10s later; a \"Next joust in:\" timer (51s); joust back in 14s after.",
+  "named": [
+    {
+      "name": "Crohp the Mighty",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Stygian Threshold: Edge of Underfoot [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        372.240295,
+        45.887554,
+        -279.710022
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        382.345428,
+        44.402885,
+        -284.44043
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Crohp the Mighty begins to siphon power from the earth around him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            456.28067,
+            46.700638,
+            -304.824371
+          ],
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  382.345428,
+                  44.402885,
+                  -284.44043
+                ],
+                "to": "Crohp the Mighty",
+                "compare": "<",
+                "valueOf": {
+                  "from": [
+                    445.296936,
+                    45.686249,
+                    -302.623566
+                  ],
+                  "to": "Crohp the Mighty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            445.296936,
+            45.686249,
+            -302.623566
+          ],
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  382.345428,
+                  44.402885,
+                  -284.44043
+                ],
+                "to": "Crohp the Mighty",
+                "compare": "<",
+                "valueOf": {
+                  "from": [
+                    445.296936,
+                    45.686249,
+                    -302.623566
+                  ],
+                  "to": "Crohp the Mighty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            372.240295,
+            45.887554,
+            -279.710022
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      382.345428,
+                      44.402885,
+                      -284.44043
+                    ],
+                    "to": "Crohp the Mighty",
+                    "compare": "<",
+                    "valueOf": {
+                      "from": [
+                        445.296936,
+                        45.686249,
+                        -302.623566
+                      ],
+                      "to": "Crohp the Mighty"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            382.345428,
+            44.402885,
+            -284.44043
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      382.345428,
+                      44.402885,
+                      -284.44043
+                    ],
+                    "to": "Crohp the Mighty",
+                    "compare": "<",
+                    "valueOf": {
+                      "from": [
+                        445.296936,
+                        45.686249,
+                        -302.623566
+                      ],
+                      "to": "Crohp the Mighty"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "crSprint",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "crInc",
+          "value": {
+            "detIncrements": {
+              "main": 485,
+              "back": 33085,
+              "actor": "Crohp the Mighty"
+            }
+          }
+        },
+        {
+          "do": "castAbility",
+          "ability": "Sprint",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "crInc",
+                "compare": ">",
+                "value": 1000
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "crSprint",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "crInc",
+                "compare": ">",
+                "value": 1000
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 51,
+          "slot": 1,
+          "message": "Next joust in: ",
+          "minUpdate": 5
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "crSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "joust",
+          "op": "in"
+        }
+      ]
+    }
+  ]
+}

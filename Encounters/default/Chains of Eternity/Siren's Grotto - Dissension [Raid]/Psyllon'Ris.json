@@ -1,0 +1,1022 @@
+{
+  "_status": "Setup: how-far 250, the raid spot for everyone but the Psyllon tanks (a fighter in raid group 1 or 3), who are left with no camp spot until the tank-spot button is pressed - it camps them 3 west and 4 in front of him, built from his position. The venom (504) jousts everyone but the tanks out to the joust spot until it falls off. Adds: \"a kelp fiend\" is the mages', \"an abyssal titan\" the scouts' and non-tank fighters', and each is taken at whichever of the west/east spots is nearer it; \"an alluring siren\" is taken at the far west or east spot, by the groups picked for that side. Every add arms the \"Adds in:\" HUD. \"a stinging phoenix\" is the full-heal call: the HUD, the raid takes it, and while it is up no add moves anybody; when it goes, the remembered add is handed back. Crippled Armor (376): more than six stacks stops a fighter attacking. Not handled here: the tank joust on \"Acidic Spray\" (under 85%), which steps the tank between the tank spot and the tank joust spot.",
+  "named": [
+    {
+      "name": "Psyllon'Ris",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Dissension [Raid]",
+  "initialize": {
+    "events": [
+      "SGPsyllon_TankSpot"
+    ]
+  },
+  "spotTables": {
+    "psSpots": [
+      [
+        -30.876539,
+        21.992926,
+        -1282.472168
+      ],
+      [
+        -6.776056,
+        21.269491,
+        -1266.932373
+      ],
+      [
+        -45.984573,
+        21.346405,
+        -1257.802979
+      ],
+      [
+        31.445011,
+        21.312042,
+        -1258.367798
+      ],
+      [
+        -60.87751,
+        21.344997,
+        -1229.252319
+      ]
+    ],
+    "psClassSpots": [
+      [
+        -6.776056,
+        21.269491,
+        -1266.932373
+      ],
+      [
+        -45.984573,
+        21.346405,
+        -1257.802979
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 250
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psPhoenix",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psHoldId",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psRecentId",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psAt",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psCur",
+      "value": "1",
+      "forwho": "notfighter|fighter+groups:24"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter|fighter+groups:24",
+      "loc": [
+        -30.876539,
+        21.992926,
+        -1282.472168
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psCur",
+      "value": "",
+      "forwho": "fighter+groups:13"
+    },
+    {
+      "do": "campSpot",
+      "op": "clear",
+      "forwho": "fighter+groups:13"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The button: camp the tanks off his position.",
+      "on": "SGPsyllon_TankSpot",
+      "forwho": "fighter+groups:13",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "Psyllon'Ris"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "by": [
+            -3,
+            0,
+            -4
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "tank"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psAt",
+          "value": "tank"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You are hit with a contagious living venom"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Has venom"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} HAS VENOM RUN BITCH RUN ***",
+          "forwho": "fighter"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} has venom",
+          "noise": true,
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a stinging phoenix",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 2,
+          "message": "FULL HEAL IN:",
+          "minUpdate": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psPhoenix",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** Phoenix up! ***",
+          "forwho": "fighter"
+        },
+        {
+          "do": "announce",
+          "message": "Phoenix up",
+          "noise": true,
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "1",
+          "forwho": "notfighter|fighter+groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{actor.id}}",
+          "forwho": "notfighter|fighter+groups:24"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "notfighter|fighter+groups:24"
+        }
+      ]
+    },
+    {
+      "_comment": "The phoenix goes: the add it remembered is handed back.",
+      "on": "despawn",
+      "match": {
+        "name": "a stinging phoenix",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psPhoenix",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRecentId",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.psRecentId}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "{{encounter.psRecentCur}}",
+          "forwho": "notfighter|fighter+groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{encounter.psRecentId}}",
+          "forwho": "notfighter|fighter+groups:24"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.psRecentId}}",
+          "forwho": "notfighter|fighter+groups:24"
+        }
+      ]
+    },
+    {
+      "_comment": "An alluring siren, the west one (within 20m of where they come up).",
+      "on": "spawn",
+      "match": {
+        "name": "an alluring siren",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "Adds in:",
+          "minUpdate": 10
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      50.467052,
+                      21.317074,
+                      -1259.415649
+                    ],
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "within": 20,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": "{{actor.id}}",
+          "forwho": "groups:13+notfighter+notpriest|groups:13+cleric|groups:13+druid|groups:13+shaper"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentCur",
+          "value": "4",
+          "forwho": "groups:13+notfighter+notpriest|groups:13+cleric|groups:13+druid|groups:13+shaper"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psPhoenix",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "4",
+          "forwho": "groups:13+notfighter+notpriest|groups:13+cleric|groups:13+druid|groups:13+shaper"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{actor.id}}",
+          "forwho": "groups:13+notfighter+notpriest|groups:13+cleric|groups:13+druid|groups:13+shaper"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "groups:13+notfighter+notpriest|groups:13+cleric|groups:13+druid|groups:13+shaper"
+        }
+      ]
+    },
+    {
+      "_comment": "...and the EAST one, which is the other groups' (the HUD is armed by the west rule - one add, one timer).",
+      "on": "spawn",
+      "match": {
+        "name": "an alluring siren",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      -72.262329,
+                      21.34532,
+                      -1213.586548
+                    ],
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "within": 20,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": "{{actor.id}}",
+          "forwho": "groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentCur",
+          "value": "5",
+          "forwho": "groups:24"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psPhoenix",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "5",
+          "forwho": "groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{actor.id}}",
+          "forwho": "groups:24"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "groups:24"
+        }
+      ]
+    },
+    {
+      "_comment": "A kelp fiend: the mages take it, at the nearer of the west/east spots.",
+      "on": "spawn",
+      "match": {
+        "name": "a kelp fiend",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "Adds in:",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": "{{actor.id}}",
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentCur",
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "spotIndex": {
+                    "spots": "psClassSpots",
+                    "nearestTo": "{{actor.id}}"
+                  }
+                },
+                1
+              ]
+            }
+          },
+          "forwho": "mage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psPhoenix",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "spotIndex": {
+                    "spots": "psClassSpots",
+                    "nearestTo": "{{actor.id}}"
+                  }
+                },
+                1
+              ]
+            }
+          },
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{actor.id}}",
+          "forwho": "mage"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "mage"
+        }
+      ]
+    },
+    {
+      "_comment": "An abyssal titan: the scouts and the non-tank fighters.",
+      "on": "spawn",
+      "match": {
+        "name": "an abyssal titan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "Adds in:",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": "{{actor.id}}",
+          "forwho": "scout|fighter+groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentCur",
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "spotIndex": {
+                    "spots": "psClassSpots",
+                    "nearestTo": "{{actor.id}}"
+                  }
+                },
+                1
+              ]
+            }
+          },
+          "forwho": "scout|fighter+groups:24"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psPhoenix",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "spotIndex": {
+                    "spots": "psClassSpots",
+                    "nearestTo": "{{actor.id}}"
+                  }
+                },
+                1
+              ]
+            }
+          },
+          "forwho": "scout|fighter+groups:24"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": "{{actor.id}}",
+          "forwho": "scout|fighter+groups:24"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "scout|fighter+groups:24"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a kelp fiend",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.psHoldId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "1",
+          "forwho": "notfighter|fighter+groups:24"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "an abyssal titan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.psHoldId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "1",
+          "forwho": "notfighter|fighter+groups:24"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "an alluring siren",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.psHoldId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psHoldId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRecentId",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psCur",
+          "value": "1",
+          "forwho": "notfighter|fighter+groups:24"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The venom: out to the joust spot (never the tanks).",
+      "id": "ps.venom",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "notfighter|fighter+groups:24",
+      "when": [
+        {
+          "hasDet": {
+            "main": 504,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psAt",
+                "value": "joust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -27.844538,
+            21.290485,
+            -1263.702637
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psAt",
+          "value": "joust"
+        }
+      ]
+    },
+    {
+      "_comment": "...and otherwise: wherever the fight currently owes me.",
+      "id": "ps.move",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "notfighter|fighter+groups:24",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 504,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psCur",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psAt",
+                "value": "{{encounter.psCur}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "psSpots",
+          "index": "{{encounter.psCur}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psAt",
+          "value": "{{encounter.psCur}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Keep the add targeted until it goes.",
+      "id": "ps.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psHoldId",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.psHoldId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.psHoldId}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.psHoldId}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Psyllon's own Crippled Armor limit is six stacks.",
+      "id": "ca.on",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 376,
+            "back": -1,
+            "compare": ">",
+            "value": 6
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "caOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to attacking once they drop.",
+      "id": "ca.off",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "caOff",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 376,
+                "back": -1,
+                "compare": ">",
+                "value": 6
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

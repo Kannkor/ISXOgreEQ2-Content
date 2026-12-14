@@ -1,0 +1,98 @@
+{
+  "_status": "While Sterek is engaged and the egg timer is up: Sterek carrying Egged On (153/33085) - find the shaking swiftwind egg; none yet, look again in 2s; found, every session gets a waypoint to it and the next look is 10s off.",
+  "named": [
+    {
+      "name": "Sterek Swiftwind",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: The Midnight Aerie [Solo]",
+    "Eryslai: The Midnight Aerie [Heroic]",
+    "Eryslai: The Midnight Aerie [Expert]"
+  ],
+  "onPulse": [
+    {
+      "id": "sterek.egg",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "ssEgg"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Sterek Swiftwind",
+            "main": 153,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ssEgg",
+          "set": 2000,
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"NoKill NPC\" && Name = \"a swiftwind egg\" && Aura = \"design_egg_shake_gold\" && TargetRingRadius == 4.000000 && CollisionRadius == 1.000000 && CollisionScale == 3.000000"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"NoKill NPC\" && Name = \"a swiftwind egg\" && Aura = \"design_egg_shake_gold\" && TargetRingRadius == 4.000000 && CollisionRadius == 1.000000 && CollisionScale == 3.000000"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "ssEgg",
+          "set": 10000
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type = \"NoKill NPC\" && Name = \"a swiftwind egg\" && Aura = \"design_egg_shake_gold\" && TargetRingRadius == 4.000000 && CollisionRadius == 1.000000 && CollisionScale == 3.000000"
+          },
+          "as": "egg",
+          "onMissing": "skip"
+        },
+        {
+          "do": "waypoint",
+          "forwho": "all",
+          "x": "{{seq.egg.x}}",
+          "y": "{{seq.egg.y}}",
+          "z": "{{seq.egg.z}}"
+        }
+      ]
+    }
+  ]
+}

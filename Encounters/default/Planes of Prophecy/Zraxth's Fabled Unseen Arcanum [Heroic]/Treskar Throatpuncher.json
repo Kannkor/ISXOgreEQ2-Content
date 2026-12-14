@@ -1,0 +1,127 @@
+{
+  "_status": "Set up: fighters camp at tank spot 1, everyone else at raid spot 1. \"plants himself and prepares to destroy\": everyone goes to the pair farther from Treskar - raid spot 1 when he is nearer raid spot 2, else pair 2 (a tie is pair 2) - fighters to that tank spot, anyone else to that raid spot. At least 1 person must speak Ykeshan. The same fight runs in both zones listed.",
+  "named": [
+    {
+      "name": "Treskar Throatpuncher",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Zraxth's Unseen Arcanum",
+    "Zraxth's Fabled Unseen Arcanum [Heroic]"
+  ],
+  "spotTables": {
+    "trRaid": [
+      [
+        10.392488,
+        52.002499,
+        14.172091
+      ],
+      [
+        -5.220932,
+        52.002499,
+        -14.745722
+      ]
+    ],
+    "trTank": [
+      [
+        13.300573,
+        52.002502,
+        24.060917
+      ],
+      [
+        -6.837379,
+        52.002499,
+        -24.778231
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "trTank",
+      "index": 1
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "trRaid",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Destroy: to the farther pair.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "plants himself and prepares to destroy"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trNear",
+          "value": {
+            "spotIndex": {
+              "spots": "trRaid",
+              "nearestTo": "Treskar Throatpuncher"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trGo",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "trTank",
+          "index": "{{encounter.trGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "trRaid",
+          "index": "{{encounter.trGo}}"
+        }
+      ]
+    }
+  ]
+}

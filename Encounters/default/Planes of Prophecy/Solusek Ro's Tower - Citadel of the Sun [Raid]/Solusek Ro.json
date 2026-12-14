@@ -1,0 +1,131 @@
+{
+  "_status": "No set up. Raid slot 1 only: \"Solusek Ro prepares himself to create meltdown conditions!\" - every session casts \"Thermal Depletion\", and IRC \"Meltdown - Sol ro @ <his health>\"; \"...to unleash dancing flames all around you!\" - every session casts \"Siphoned Fervor\", and IRC \"DancingFlames - Sol ro @ <his health>\". Any fight: \" Armor Buster hits \" - on-screen \"Next Armor Buster in:\" 55s. The zone's brazier puzzle is on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Solusek Ro",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Solusek Ro's Tower: Citadel of the Sun [Raid]",
+  "triggers": [
+    {
+      "_comment": "Meltdown: everyone casts \"Thermal Depletion\" (called by raid slot 1).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Solusek Ro prepares himself to create meltdown conditions!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Thermal Depletion",
+          "sendTo": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "srHp",
+          "value": {
+            "mobHealthPct": {
+              "named": "Solusek Ro"
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Meltdown - Sol ro @ {{encounter.srHp}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Dancing flames: everyone casts \"Siphoned Fervor\" (called by raid slot 1).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Solusek Ro prepares himself to unleash dancing flames all around you!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Siphoned Fervor",
+          "sendTo": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "srHp",
+          "value": {
+            "mobHealthPct": {
+              "named": "Solusek Ro"
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "DancingFlames - Sol ro @ {{encounter.srHp}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 10
+    }
+  ]
+}

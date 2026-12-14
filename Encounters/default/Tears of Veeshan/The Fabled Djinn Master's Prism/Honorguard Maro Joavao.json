@@ -1,0 +1,137 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"As powerful Djinn is engulfed in flames, the heat surrounding it becomes intense!\": a 40s \"Red Text in: \" timer, joust out, and move to the pair of spots (tank / raid, or the joust pair) farther from Maro.",
+  "named": [
+    {
+      "name": "Honorguard Maro Joavao",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Djinn Master's Prism",
+  "spotTables": {
+    "mjTank": [
+      [
+        -155.161682,
+        -6.081221,
+        -53.947639
+      ],
+      [
+        -193.540207,
+        -6.081263,
+        -77.818794
+      ]
+    ],
+    "mjRaid": [
+      [
+        -162.859406,
+        -6.08385,
+        -58.636555
+      ],
+      [
+        -185.705887,
+        -6.081257,
+        -72.88871
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -155.161682,
+        -6.081221,
+        -53.947639
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -162.859406,
+        -6.08385,
+        -58.636555
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "As powerful Djinn is engulfed in flames, the heat surrounding it becomes intense!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 1,
+          "message": "Red Text in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mjN",
+          "value": {
+            "spotIndex": {
+              "spots": "mjTank",
+              "nearestTo": "Honorguard Maro Joavao"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mjN",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mjN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mjGo",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.mjN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "mjTank",
+          "index": "{{encounter.mjGo}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "mjRaid",
+          "index": "{{encounter.mjGo}}",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1765 @@
+{
+  "_status": "Auto-cures curses; make sure to turn off cure curses first. Setup: camp at the raid spot; curse cures off; HO start off for fighters, HO starter off for mages, HO wheel off for everyone; Absorb Magic on and Pact of the Fire Tyrant off the cast stack (and cancelled); dispels allowed; cures off; stuns off; a fighter's AutoTarget list (a silk thread, drained merchant marine, drained commodity at Arachlord_AddsHP% when Arachlord_Adds is TRUE, Arachlord, claret collector at 75% and 50%); flags 1 and 2 dropped, and 1s later an enchanter takes flag 1 and a bard flag 2; the group leader prints the settings 2s later. Settings: Arachlord_Adds (TRUE on Heroic II), Arachlord_AddsHP (50) and Arachlord_SkipMageFlags (FALSE). Silken Lining (\"switches his Silken Lining to defend against <x>\"): no-stuns / no-stifles / no-dazes / no-fears all off, then the one named on. \"Whatever you do for the next N seconds, SURVIVE!\": a \"SURVIVE for:\" timer and \"Need to survive!\" for the fighters. Priests, at most once per 5s: when exactly one member of my group is curably cursed (still so half a second later), cure-curse that member myself. Silk Road with an arcane on me, every 4s: my group casts Cure Magic on me. Tangled Web on me, every 5s, while no mage flag is up: if a silk thread is up, my group's fighters AutoTarget it and my group camps on it; once the web is gone, my group comes back (if no mage flag is up) and the fighters go back to the normal list. Counterfeit Medicine on healer 1, every 5s: its own group cure. Behind the Schemes on flag 2 at 2+ increments, while invisible or with Shroud off its recast: camp at the door, target myself, Shroud if not invisible, wait (up to 3s) for \"a shady contract\"; while the schemes last and a contract is up, camp on it and double-click it while it is within 2m; then come back. Mage flags (flag 1, unless Arachlord_SkipMageFlags is TRUE): when a \"boss 7 mage flag\" is up, my group is told a mage flag is in progress (its fighters drop the silk thread from AutoTarget and the web step holds off), my group camps at the door, then (1.5s) on the flag, up to 60s to get there; the flag's owner is the name at the front of its tooltip (\"<name>'s ...\"), announced once, and every 2s while the flag is up that member of my group is told to click it. Flag gone: my group back to the door, 1s, back from the joust, mage flag no longer in progress (the normal AutoTarget list back). Arachlord killed: stuns back on, curse cures back on, cures back on. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Arachlord Dyrraga",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "setup": [
+    {
+      "_comment": "The adds are killed by default everywhere but [Heroic I]. Set at every setup for the zone you are in; a change from the console holds until the next setup.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Arachlord_Adds",
+      "value": "TRUE",
+      "when": [
+        {
+          "not": [
+            {
+              "zone": {
+                "is": "The Merchant's Den [Heroic I]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Arachlord_Adds",
+      "value": "FALSE",
+      "when": [
+        {
+          "zone": {
+            "is": "The Merchant's Den [Heroic I]"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Arachlord_AddsHP",
+      "value": "50",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Arachlord_AddsHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Arachlord_SkipMageFlags",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Arachlord_SkipMageFlags",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -237.084229,
+        -5.005919,
+        111.466568
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_ho_start",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_starter",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Pact of the Fire Tyrant",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "all",
+      "args": [
+        "Pact of the Fire Tyrant"
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": false
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a silk thread",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "drained merchant marine",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "drained commodity",
+      "hp": "{{global.Arachlord_AddsHP}}",
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Arachlord_Adds",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Arachlord Dyrraga",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "claret collector",
+      "hp": 75,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "claret collector",
+      "hp": 50,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 2,
+      "value": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "enchanter",
+      "flag": 1
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "bard",
+      "flag": 2
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "To disable killing of adds use: OgreBotAPI.Vars:Set[\"all\",\"Arachlord_Adds\",\"FALSE\"]",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "To change killing of adds HP use: OgreBotAPI.Vars:Set[\"all\",\"Arachlord_AddsHP\",50]",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Challenge mode only: Flagtoon 1 is for doing the mage flags. Default is enchanter.",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Challenge mode only: To do mage flags manually: OgreBotAPI.Vars:Set[\"all\",\"Arachlord_SkipMageFlags\",\"TRUE\"]",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Challenge mode only: Flagtoon 2 is for doing the scout stealth. Default is bard. Currently only bards are supported.",
+      "forwho": "groupleader"
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Arachlord_AddSilkToAutoTarget",
+      "Arachlord_SilkCamp",
+      "Arachlord_MageFlagInProgress",
+      "Arachlord_ClickFlag"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Silken Lining: only the named no-stuns / no-stifles / no-dazes / no-fears option on.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Silken Lining to defend against"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostuns",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostifles",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nodazes",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nofears",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostuns",
+          "value": true,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "defend against stun"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostifles",
+          "value": true,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "defend against stifle"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nodazes",
+          "value": true,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "defend against daze"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nofears",
+          "value": true,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "defend against fear"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Survive: the timer and the message.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": ", SURVIVE!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Whatever you do for the next"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araSurvive",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 7,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": "{{encounter.araSurvive}}",
+          "slot": 1,
+          "message": "SURVIVE for:",
+          "minUpdate": 5
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "Need to survive!",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "Each box of the group camps on the thread.",
+      "on": "Arachlord_SilkCamp",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "id": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A fighter puts the thread first on AutoTarget, or goes back to the normal list.",
+      "on": "Arachlord_AddSilkToAutoTarget",
+      "forwho": "fighter",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araSilk",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained merchant marine",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained commodity",
+          "hp": "{{global.Arachlord_AddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Arachlord_Adds",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Arachlord Dyrraga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 75,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 50,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araSilk",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "{{event.arg1}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Arachlord Dyrraga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "Mage flag in progress: the web step holds off, and a fighter's list drops the silk thread while it lasts.",
+      "on": "Arachlord_MageFlagInProgress",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araMageFlag",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained merchant marine",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained commodity",
+          "hp": "{{global.Arachlord_AddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Arachlord_Adds",
+                "value": "TRUE"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Arachlord Dyrraga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 75,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 50,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "a silk thread",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained merchant marine",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "drained commodity",
+          "hp": "{{global.Arachlord_AddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Arachlord_Adds",
+                "value": "TRUE"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Arachlord Dyrraga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 75,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "claret collector",
+          "hp": 50,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The owner clicks its \"boss 7 mage flag\".",
+      "on": "Arachlord_ClickFlag",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Arachlord Dyrraga": [
+      {
+        "do": "abilities",
+        "op": "stuns",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "A priest cures the one cursed member of its group.",
+      "id": "ara.curse",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "araScan"
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "compare": "==",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "cursed",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araCursed",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "fighter",
+                "priest",
+                "mage",
+                "scout"
+              ],
+              "groupOnly": true
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araCursed",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{encounter.araCursed}}",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "araScan",
+          "set": 5000
+        }
+      ]
+    },
+    {
+      "_comment": "Silk Road with an arcane - my group casts Cure Magic on me.",
+      "id": "ara.silkRoad",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "arcane",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 565,
+            "back": -1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "araSilkRoad"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "araSilkRoad",
+          "set": 4000
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Tangled Web: onto the silk thread, and my fighters on it.",
+      "id": "ara.web",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "araWeb"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1065,
+            "back": 655
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"boss 7 mage flag\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "araMageFlag",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a silk thread\" && Type==\"NPC\""
+            },
+            "as": "thread",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "broadcast",
+              "event": "Arachlord_AddSilkToAutoTarget",
+              "sendTo": "igw:{{me}}",
+              "args": [
+                "{{seq.thread.id}}"
+              ]
+            },
+            {
+              "do": "broadcast",
+              "event": "Arachlord_SilkCamp",
+              "sendTo": "igw:{{me}}",
+              "args": [
+                "{{seq.thread.id}}"
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "araWebHandled",
+              "value": "1"
+            },
+            {
+              "do": "timer",
+              "name": "araWeb",
+              "set": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The web is gone - back.",
+      "id": "ara.webGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "araWebHandled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1065,
+                "back": 655
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "sendTo": "igw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name=-\"boss 7 mage flag\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "araMageFlag",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araWebHandled",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Arachlord_AddSilkToAutoTarget",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Counterfeit Medicine: healer 1's group cure.",
+      "id": "ara.counterfeit",
+      "forwho": "@healer1",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 967,
+            "back": 623
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "araCounterfeit"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "araCounterfeit",
+          "set": 5000
+        },
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "forwho": "all",
+          "responders": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Behind the Schemes: flag 2 collects the shady contracts under Shroud.",
+      "id": "ara.schemes",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 2
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1087,
+            "back": 860,
+            "compare": ">=",
+            "value": 2
+          }
+        },
+        {
+          "or": [
+            {
+              "myStat": {
+                "stat": "IsInvis",
+                "compare": "==",
+                "value": 1
+              }
+            },
+            {
+              "abilityReady": {
+                "abilityId": 2958443420,
+                "recastOnly": true
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -237.213318,
+            -4.450863,
+            92.890259
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Shroud",
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "IsInvis",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "abilityReady": {
+                "abilityId": 2958443420,
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "name": "a shady contract"
+              },
+              "compare": ">=",
+              "value": 1
+            }
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 1087,
+                        "back": 860,
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "a shady contract"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "name": "a shady contract"
+                },
+                "as": "contract",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLocToActor",
+                  "forwho": "all",
+                  "id": "{{seq.contract.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "repeat": {
+                    "max": 10,
+                    "until": {
+                      "not": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name==\"a shady contract\" && Distance<2"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "steps": [
+                    {
+                      "do": "actorInteract",
+                      "op": "doubleClick",
+                      "id": "{{seq.contract.id}}",
+                      "when": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name==\"a shady contract\" && Distance<2"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "wait": "ms",
+                      "limitMs": 1000,
+                      "onTimeout": "proceed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 300,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage flags (flag 1): walk the group to the flag, read its owner off the tooltip, have the owner click it.",
+      "id": "ara.mageFlags",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Arachlord_SkipMageFlags",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"boss 7 mage flag\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Arachlord_MageFlagInProgress",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "TRUE"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -237.213318,
+            -4.450863,
+            92.890259
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araOwner",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "araAnnounced",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name=-\"boss 7 mage flag\""
+            },
+            "as": "flag",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "broadcast",
+              "event": "Arachlord_SilkCamp",
+              "sendTo": "igw:{{me}}",
+              "args": [
+                "{{seq.flag.id}}"
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 300,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "repeat": {
+                "max": 300,
+                "until": {
+                  "not": [
+                    {
+                      "actorPresent": {
+                        "id": "{{seq.flag.id}}"
+                      }
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "araTip",
+                  "value": {
+                    "actorField": {
+                      "id": "{{seq.flag.id}}",
+                      "field": "tooltip"
+                    }
+                  },
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "araOwner",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "araOwner",
+                  "value": {
+                    "textToken": {
+                      "text": "{{encounter.araTip}}",
+                      "index": 1,
+                      "sep": "'"
+                    }
+                  },
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "araOwner",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{encounter.araOwner}} is who owns this flag!",
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "araOwner",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "araAnnounced",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "araAnnounced",
+                  "value": "1",
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "araOwner",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "do": "broadcast",
+                  "event": "Arachlord_ClickFlag",
+                  "sendTo": "igw:{{me}}+{{encounter.araOwner}}",
+                  "args": [
+                    "{{seq.flag.id}}"
+                  ],
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "araOwner",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "actorPresent": {
+                        "id": "{{seq.flag.id}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 2000,
+                  "onTimeout": "proceed",
+                  "when": [
+                    {
+                      "actorPresent": {
+                        "id": "{{seq.flag.id}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -237.213318,
+            -4.450863,
+            92.890259
+          ],
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "broadcast",
+          "event": "Arachlord_MageFlagInProgress",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "FALSE"
+          ]
+        }
+      ]
+    }
+  ]
+}

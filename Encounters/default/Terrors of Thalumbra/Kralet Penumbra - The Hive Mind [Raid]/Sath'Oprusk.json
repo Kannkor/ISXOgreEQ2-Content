@@ -1,0 +1,292 @@
+{
+  "_status": "Setup: with a Penumbra Captivator's Staff in my bags the joust spot, else the raid spot; named CAs off and Temporal Mimicry off the cast stack. \"...is vulnerable...\": named CAs and Temporal Mimicry back on, and an \"Immunity in: \" timer (20s). \"...regains it's immunity!\": off again, and a \"SUPER Immune for: \" timer (70s). While engaged and alive: The Bends -> the joust spot; gone -> my spot again.",
+  "named": [
+    {
+      "name": "Sath'Oprusk",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Hive Mind [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -85.182449,
+        26.518412,
+        102.638054
+      ],
+      "when": [
+        {
+          "hasItem": {
+            "item": "a Penumbra Captivator's Staff"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -85.670189,
+        26.858046,
+        88.880859
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "a Penumbra Captivator's Staff"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_namedca",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_forcenamedcatab",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Temporal Mimicry",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sath'Oprusk is vulnerable... It will likely not last long!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Temporal Mimicry",
+          "value": true
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 1,
+          "message": "Immunity in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sath'Oprusk regains it's immunity!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_forcenamedcatab",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Temporal Mimicry",
+          "value": false
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 70,
+          "slot": 1,
+          "message": "SUPER Immune for: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Sath'Oprusk",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saBends",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Bends: the joust spot.",
+      "id": "sa.bends",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sath'Oprusk"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saBends",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 831,
+            "back": 313
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -85.182449,
+            26.518412,
+            102.638054
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saBends",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: my spot.",
+      "id": "sa.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "saBends",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 831,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -85.182449,
+            26.518412,
+            102.638054
+          ],
+          "when": [
+            {
+              "hasItem": {
+                "item": "a Penumbra Captivator's Staff"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -85.670189,
+            26.858046,
+            88.880859
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "a Penumbra Captivator's Staff"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saBends",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

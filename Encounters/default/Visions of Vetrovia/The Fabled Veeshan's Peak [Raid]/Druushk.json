@@ -1,0 +1,81 @@
+{
+  "_status": "Flag 1 puts a waypoint where the statue to click is. On flag 1, once a second: with an interactable dragon-bust statue up, say how many and where, and draw a waypoint to the first - then leave it 5s. No setup.",
+  "named": [
+    {
+      "name": "Druushk",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "onPulse": [
+    {
+      "_comment": "The statues, flag 1.",
+      "id": "dru.statue",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "druHold"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"ls_statue_dragon_bust01\" && Interactable"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "druN",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name==\"ls_statue_dragon_bust01\" && Interactable"
+              }
+            }
+          }
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"ls_statue_dragon_bust01\" && Interactable"
+          },
+          "as": "st",
+          "onMissing": "fail"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Found [{{encounter.druN}}] an Interactable statue @ {{seq.st.x}},{{seq.st.y}},{{seq.st.z}}"
+        },
+        {
+          "do": "waypoint",
+          "x": "{{seq.st.x}}",
+          "y": "{{seq.st.y}}",
+          "z": "{{seq.st.z}}"
+        },
+        {
+          "do": "timer",
+          "name": "druHold",
+          "set": 5000
+        }
+      ]
+    }
+  ]
+}

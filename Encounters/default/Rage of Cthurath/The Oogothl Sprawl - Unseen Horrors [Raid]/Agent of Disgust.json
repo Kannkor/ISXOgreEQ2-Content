@@ -1,0 +1,950 @@
+{
+  "_status": "No camp spots. Explosion of Disgust is a get-away-to-cure: the emote names the toon, who goes to a spot picked by alphabetical order, uses the potion and asks for a cure at the spot once the det is curable (noxious); cures come back on after 15s as a failsafe. Mental Disgust (everyone) and Confounding Disgust (fighters) hand threat off; a fighter an aberration picks up tanks it, then resumes. Guardians use Focus Offensive, other fighters Singular Focus. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Agent of Disgust",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Unseen Horrors [Raid]",
+  "initialize": {
+    "events": [
+      "AgentOfDisgust_GATC_Complete",
+      "AgentOfDisgust_AddTankRecovery"
+    ]
+  },
+  "dets": {
+    "explosionOfDisgust": {
+      "_comment": "Explosion of Disgust - the get-away-to-cure det.",
+      "main": 896,
+      "back": 313
+    },
+    "mentalDisgust": {
+      "main": 1139,
+      "back": 919
+    },
+    "confoundingDisgust": {
+      "_comment": "Confounding Disgust - read by fighters only.",
+      "main": 367,
+      "back": 315
+    }
+  },
+  "routines": {
+    "adMyAdd": {
+      "_comment": "The aberration picked me: off the threat race, Subtle Strikes, tank only that aberration, and look again in 15s.",
+      "params": [
+        "id"
+      ],
+      "steps": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} ** My add."
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{id}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "do": "timer",
+          "name": "adRecovery",
+          "set": 15000
+        },
+        {
+          "do": "timer",
+          "event": "AgentOfDisgust_AddTankRecovery",
+          "after": "15s"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 25,
+          "slot": 2,
+          "message": "Resuming Tanking Duties in: "
+        }
+      ]
+    },
+    "adStillTanking": {
+      "_comment": "An aberration still has me - look again in 5s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "adRecovery",
+          "set": 5000
+        },
+        {
+          "do": "timer",
+          "event": "AgentOfDisgust_AddTankRecovery",
+          "after": "5s"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 5,
+          "slot": 2,
+          "message": "Resuming Tanking Duties in: "
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Setup starts by clearing anything left over, then sets up.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_no_threatincreases",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "cancelMaintained",
+      "args": [
+        "Focus Offensive"
+      ]
+    },
+    {
+      "do": "cancelMaintained",
+      "args": [
+        "Singular Focus"
+      ]
+    },
+    {
+      "do": "noOffensive",
+      "value": false,
+      "reason": "MentalDisgust"
+    },
+    {
+      "_comment": "Fighters: 'no force targets' back on, threat ignore list cleared, Subtle Strikes cancelled.",
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "castAbility",
+      "forwho": "guardian",
+      "ability": "Focus Offensive"
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter+-guardian",
+      "ability": "Singular Focus"
+    },
+    {
+      "_comment": "Releases any joust movement block left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "1s after the first report of a cycle: my place in the alphabetical order picks one of the three spots; a toon not on the list does not move.",
+      "id": "ad.start",
+      "when": [
+        {
+          "roster": {
+            "list": "agentDisgust",
+            "state": "settled"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "start",
+          "list": "agentDisgust"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adNeed"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adAsked"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "agentDisgust",
+          "var": "agentDisgust_idx"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "agentDisgust_idx",
+          "spots": [
+            [
+              -759.659973,
+              193.151596,
+              -328.683533
+            ],
+            [
+              -751.105225,
+              192.475479,
+              -359.165436
+            ],
+            [
+              -767.030334,
+              191.543716,
+              -382.900024
+            ]
+          ],
+          "mode": "absolute"
+        },
+        {
+          "do": "setVar",
+          "name": "adNeed",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "agentDisgust_idx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "On my spot, carrying the det, and it is curable as noxious: a noxious cure potion and ask my group, once.",
+      "id": "ad.askCure",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "adNeed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "adAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "hasDet": {
+            "det": "explosionOfDisgust"
+          }
+        },
+        {
+          "afflicted": {
+            "kind": "Noxious"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "cure",
+          "type": "noxious"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "adAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Cured: I come off everyone's list and go back.",
+      "id": "ad.cured",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "adAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "explosionOfDisgust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "agentDisgust",
+          "who": "{{me}}",
+          "broadcast": true,
+          "event": "AgentOfDisgust_GATC_Complete"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adAsked"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adNeed"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "exit"
+        }
+      ]
+    },
+    {
+      "_comment": "Sent to a spot but the det never reached me (or went before I asked): after the failsafe, go back.",
+      "id": "ad.giveUp",
+      "when": [
+        {
+          "roster": {
+            "list": "agentDisgust",
+            "state": "timedOut"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "adNeed",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "explosionOfDisgust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adNeed"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "exit"
+        }
+      ]
+    },
+    {
+      "_comment": "Mental Disgust on, everyone: off the threat race, Subtle Strikes, no offensive casting.",
+      "id": "ad.mental",
+      "when": [
+        {
+          "hasDet": {
+            "det": "mentalDisgust"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "adMental",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "MentalDisgust"
+        }
+      ]
+    },
+    {
+      "_comment": "Mental Disgust off: back to normal - the threat options only if I am not still tanking an aberration.",
+      "id": "ad.mentalOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "adMental",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "mentalDisgust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adMental"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "MentalDisgust"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "adRecovery",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "adRecovery",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "adRecovery",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "adRecovery",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Confounding Disgust on, fighters.",
+      "id": "ad.confound",
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "det": "confoundingDisgust"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "adConfound",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Confounding Disgust off - unless Mental Disgust still wants the threat options on.",
+      "id": "ad.confoundOff",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "adConfound",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "confoundingDisgust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "adConfound"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'<Name> senses a feeling of disgust building up' is seen by every toon; each puts <Name> on its own list. The first report of a cycle turns cast-stack cures off.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "senses a feeling of disgust building up"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "agentDisgust",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured toon comes off every list; the last one turns cures back on.",
+      "on": "AgentOfDisgust_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "agentDisgust",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "An add spawns: the next-add countdown, and 1s later a fighter the aberration has picked tanks it (each spawn is checked).",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "a malglare aberration"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Next Add: "
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "adMyAdd",
+          "with": {
+            "id": "{{actor.id}}"
+          },
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{actor.id}}",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No aberration on me any more - back to the named.",
+      "on": "AgentOfDisgust_AddTankRecovery",
+      "do": [
+        {
+          "use": "adStillTanking",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a malglare aberration",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "adMental",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Agent of Disgust",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Agent of Disgust": [
+      {
+        "_comment": "On the kill: the tank swap is removed, which also clears the threat ignore list and cancels Subtle Strikes.",
+        "do": "template",
+        "use": "removeTankSwap"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatincreases",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Focus Offensive"
+        ]
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Singular Focus"
+        ]
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "MentalDisgust"
+      }
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "_status": "Set up: fighters at tank spot 1, everyone else at the raid spot. \"The brazier increases in heat!\": fighters to the other tank spot (the one farther from their camp spot); everyone else stays.",
+  "named": [
+    {
+      "name": "Tzirathk",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: Reaver's Remnants [Heroic]",
+    "Lost City of Torsis: Reaver's Remnants [Expert]",
+    "Lost City of Torsis: Reaver's Remnants [Challenge Heroic]",
+    "Lost City of Torsis: Reaver's Remnants [Expert Challenge]"
+  ],
+  "spotTables": {
+    "tzTanks": [
+      [
+        4.352622,
+        -4.7282,
+        -698.774963
+      ],
+      [
+        29.781256,
+        -4.810882,
+        -698.570313
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        4.352622,
+        -4.7282,
+        -698.774963
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        17.320049,
+        -5.374262,
+        -697.745361
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Fighters to tank spot 1 when the camp is nearer tank spot 2, else to tank spot 2.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The brazier increases in heat!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tzNear",
+          "value": {
+            "spotIndex": {
+              "spots": "tzTanks",
+              "nearestTo": "campSpot"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tzFar",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.tzNear}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "tzTanks",
+          "index": "{{encounter.tzFar}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            17.320049,
+            -5.374262,
+            -697.745361
+          ]
+        }
+      ]
+    }
+  ]
+}

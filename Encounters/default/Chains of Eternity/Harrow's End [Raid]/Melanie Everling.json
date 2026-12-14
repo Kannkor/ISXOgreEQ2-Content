@@ -1,0 +1,77 @@
+{
+  "_status": "Two named. Setup: fighters on the tank spot, everyone else on the raid spot. Melanie Everling or Caerina the Lost saying \"begins to weep...\" (NPC chat): dispel whoever said it.",
+  "named": [
+    {
+      "name": "Melanie Everling",
+      "distance": 100
+    },
+    {
+      "name": "Caerina the Lost",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": [
+    "Harrow's End",
+    "Harrow's End [Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -42.635117,
+        -59.864964,
+        -137.997345
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -42.833679,
+        -59.996464,
+        -132.552353
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "NPC chat from either speaker: dispel whoever said it.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "exact",
+        "needle": "begins to weep..."
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{chat.speaker}}",
+                "value": "Melanie Everling"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{chat.speaker}}",
+                "value": "Caerina the Lost"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{chat.speaker}}"
+        }
+      ]
+    }
+  ]
+}

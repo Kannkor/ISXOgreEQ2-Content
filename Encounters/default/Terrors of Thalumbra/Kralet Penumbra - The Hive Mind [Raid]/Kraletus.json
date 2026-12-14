@@ -1,0 +1,1101 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot; Singular Focus; the PBAE and encounter-nuke ignores on; coercers take Possess Essence off the cast stack and dismiss their pet. The cure rotation: the raid's coercers and troubadors take turns as curers, and every box follows whose turn it is. With Mental Breach under 15s I joust out to the joust spot; under 10s, once, I call the cure to everyone. On a call for the current turn every box moves the turn on; the curer whose turn it is either cures (target, cast Divert Breach) or - when the victim is itself, it has no Divert Breach ready, or the victim is more than 20m away - passes the call to the next curer (a second pass within 10s = \"Assuming a wipe...\"). Without the breach, back to my spot. A curer whose number has come up among the Coerced adds and has no pet charms \"a Released\" add - odd numbers a Gnemlin, even a Dhalgar - with its class charm. A Penumbran Chanter spawns: the raid leader puts a waypoint on every box.",
+  "named": [
+    {
+      "name": "Kraletus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Hive Mind [Raid]",
+  "initialize": {
+    "events": [
+      "Kraletus_CureCalled",
+      "Kraletus_Waypoint"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -34.263462,
+        -69.884575,
+        335.529663
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -43.708088,
+        -70.198708,
+        336.598938
+      ]
+    },
+    {
+      "do": "castAbility",
+      "ability": "Singular Focus"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "coercer",
+      "ability": "Possess Essence",
+      "value": false
+    },
+    {
+      "do": "pet",
+      "op": "getLost",
+      "forwho": "coercer",
+      "when": [
+        {
+          "myStat": {
+            "stat": "pet",
+            "compare": "==",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "krCur",
+      "value": "1"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "krCalled",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "krReleased",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "krMy",
+      "value": {
+        "rank": {
+          "among": "coercer|troubador",
+          "scope": "raid"
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "krMax",
+      "value": {
+        "calc": {
+          "add": [
+            {
+              "count": {
+                "of": "roster",
+                "scope": "raid",
+                "by": "Class",
+                "is": "Coercer"
+              }
+            },
+            {
+              "count": {
+                "of": "roster",
+                "scope": "raid",
+                "by": "Class",
+                "is": "Troubador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "irc": true,
+      "message": "{{me}} -> My Cure rotation: {{encounter.krMy}}",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "krMy",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A cure call for the current turn, on every box.",
+      "on": "Kraletus_CureCalled",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "krCur",
+                    "value": "{{event.arg1}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMine",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMine",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krMy",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.krCur}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "krMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "krCur",
+                "compare": ">",
+                "value": "{{encounter.krMax}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "krMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "krMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCant",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCant",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg2}}",
+                    "value": "{{me}}"
+                  }
+                },
+                {
+                  "or": [
+                    {
+                      "not": [
+                        {
+                          "hasAbility": {
+                            "abilityId": 3213642942
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "abilityReady": {
+                            "abilityId": 3213642942
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "distance": {
+                        "to": "{{event.arg2}}",
+                        "compare": ">",
+                        "value": 20
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.krCur}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "krCur",
+                "compare": ">",
+                "value": "{{encounter.krMax}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Assuming a wipe... ",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "krRecent"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "krRecent"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "krRecent",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "_why": "SELF-RELAY-OK(the pass to the next curer: the passer moved krCur on itself and must count its own pass like every other box, or it falls one turn behind the raid; it only runs when this curer cannot cure, and a second pass within 10 s stops at the krRecent guard - Assuming a wipe)",
+          "event": "Kraletus_CureCalled",
+          "sendTo": "all",
+          "args": [
+            "{{encounter.krCur}}",
+            "{{event.arg2}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCant",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Queuing cure for {{event.arg2}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{event.arg2}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 3213642942
+        },
+        {
+          "wait": "ms",
+          "limitMs": 800,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{event.arg2}} should be cured..."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.krCur}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCur",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "krCur",
+                "compare": ">",
+                "value": "{{encounter.krMax}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Kraletus_Waypoint",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "waypoint",
+          "x": "{{event.arg1}}",
+          "y": "{{event.arg2}}",
+          "z": "{{event.arg3}}"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Coerced Gnemlin",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krReleased",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.krReleased}}",
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Coerced Dhalgar",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krReleased",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.krReleased}}",
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "A Penumbran Chanter spawns: the raid leader's waypoint for everyone.",
+      "on": "spawn",
+      "match": {
+        "name": "a Penumbran Chanter",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{actor.id}}"
+            },
+            "as": "c",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "broadcast",
+              "event": "Kraletus_Waypoint",
+              "sendTo": "all",
+              "args": [
+                "{{seq.c.x}}",
+                "{{seq.c.y}}",
+                "{{seq.c.z}}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mental Breach under 15s: the joust spot.",
+      "id": "kr.joust",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kraletus"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 170,
+            "back": 314
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 170,
+            "back": 314,
+            "compare": "<",
+            "value": 15
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -52.897488,
+                    -75.686218,
+                    349.000916
+                  ]
+                ],
+                "within": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -52.897488,
+            -75.686218,
+            349.000916
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...under 10s, once: call the cure for the current turn.",
+      "id": "kr.call",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kraletus"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 170,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krCalled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 170,
+            "back": 314,
+            "compare": "<",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCalled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Kraletus_CureCalled",
+          "sendTo": "all",
+          "args": [
+            "{{encounter.krCur}}",
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...back over 10s: the call re-arms.",
+      "id": "kr.rearm",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "krCalled",
+            "value": "1"
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 170,
+            "back": 314,
+            "compare": ">",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCalled",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "...no breach: the call re-arms, and back to my spot.",
+      "id": "kr.home",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kraletus"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 314
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krCalled",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -34.263462,
+            -69.884575,
+            335.529663
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        -34.263462,
+                        -69.884575,
+                        335.529663
+                      ]
+                    ],
+                    "within": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -43.708088,
+            -70.198708,
+            336.598938
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        -43.708088,
+                        -70.198708,
+                        336.598938
+                      ]
+                    ],
+                    "within": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A coercer charms a Coerced add.",
+      "id": "kr.charm.coercer",
+      "forwho": "coercer",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kraletus"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "krMy",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "krReleased",
+            "compare": ">=",
+            "value": "{{encounter.krMy}}"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"a Released\" && Type==\"NPC\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Charm"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "pet",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krOdd",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.krMy}}",
+                {
+                  "calc": {
+                    "mul": [
+                      2,
+                      {
+                        "calc": {
+                          "div": [
+                            "{{encounter.krMy}}",
+                            2
+                          ]
+                        },
+                        "round": "down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMob",
+          "value": "a Released Dhalgar"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMob",
+          "value": "a Released Gnemlin",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krOdd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.krMob}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} casting Charm on {{encounter.krMob}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Charm"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "A troubador charms a Coerced add.",
+      "id": "kr.charm.troubador",
+      "forwho": "troubador",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kraletus"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "krMy",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "krReleased",
+            "compare": ">=",
+            "value": "{{encounter.krMy}}"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"a Released\" && Type==\"NPC\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Bria's Entrancing Sonnet"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "pet",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krOdd",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.krMy}}",
+                {
+                  "calc": {
+                    "mul": [
+                      2,
+                      {
+                        "calc": {
+                          "div": [
+                            "{{encounter.krMy}}",
+                            2
+                          ]
+                        },
+                        "round": "down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMob",
+          "value": "a Released Dhalgar"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krMob",
+          "value": "a Released Gnemlin",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "krOdd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.krMob}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} casting Bria's Entrancing Sonnet on {{encounter.krMob}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Bria's Entrancing Sonnet"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

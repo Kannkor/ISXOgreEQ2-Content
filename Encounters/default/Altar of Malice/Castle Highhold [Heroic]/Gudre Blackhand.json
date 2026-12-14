@@ -1,0 +1,1370 @@
+{
+  "_status": "Setup (\"Set up for Gudre\", and \"Move to next Tapestry spot\" in group say): the next of four raid spots (out of combat always spot 1, and you camp there at once; in combat the next one, which you are walked to; after the 4th comes a 5th where nobody moves, then 1 again). His three shouts: 0.5s later apply Sunder to him. While he is in combat: at exactly 10 Smouldering Combustion (273/315) stacks, the first interactable \"Tapestry 1\"..\"Tapestry 8\" is the target: standing on the raid spot (within 5m, camp spot on it) -> camp on the tapestry; camp spot anywhere else but that tapestry -> back to the raid spot; on the tapestry (within 5m) -> 0.5s, double-click it, 1.5s, and after tapestry 4, 6 or 8, 0.5s more and, with no stacks left, the group moves to the next spot. Under 10 stacks: back on the raid spot if the camp spot has wandered. The typed \"Move to next Tapestry spot\" message still works.",
+  "named": [
+    {
+      "name": "Gudre Blackhand",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold [Heroic]",
+  "spotTables": {
+    "gdRaid": [
+      [
+        111.533287,
+        -85.794983,
+        -191.781204
+      ],
+      [
+        86.709473,
+        -85.784775,
+        -209.427185
+      ],
+      [
+        74.814507,
+        -87.657379,
+        -166.880386
+      ],
+      [
+        73.036163,
+        -87.565514,
+        -151.573929
+      ]
+    ],
+    "gdTaps": [
+      [
+        123.66053,
+        -87.654839,
+        -156.035507
+      ],
+      [
+        128.522034,
+        -87.658607,
+        -176.113129
+      ],
+      [
+        122.269402,
+        -85.784607,
+        -197.548157
+      ],
+      [
+        107.598885,
+        -85.784866,
+        -208.459747
+      ],
+      [
+        86.567528,
+        -85.78479,
+        -208.963669
+      ],
+      [
+        70.803307,
+        -85.784607,
+        -197.478516
+      ],
+      [
+        63.227623,
+        -87.658562,
+        -176.25119
+      ],
+      [
+        69.90287,
+        -87.65522,
+        -157.292343
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Gudre_NextSpot"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdIdx",
+      "value": "0",
+      "when": [
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Gudre Blackhand"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdIdx",
+      "value": "0",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "gdIdx",
+            "compare": ">=",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdIdx",
+      "value": "0",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdIdx",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "op": "add",
+      "name": "gdIdx",
+      "value": 1
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "gdRaid",
+      "index": "{{encounter.gdIdx}}",
+      "when": [
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Gudre Blackhand"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Move to next Tapestry spot"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gdIdx",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Move to next Tapestry spot"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gdIdx",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Move to next Tapestry spot"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gdIdx",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The group's 'move on' (group say: Move to next Tapestry spot).",
+      "on": "Gudre_NextSpot",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdIdx",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gdIdx",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Gudre Blackhand"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "His shout: 0.5s later, apply Sunder to him.",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "I've wielded a sword longer than you've drawn breath!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "Gudre Blackhand",
+          "verb": "Sunder"
+        }
+      ]
+    },
+    {
+      "_comment": "His shout: 0.5s later, apply Sunder to him.",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "You cannot hope to escape here with your lives!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "Gudre Blackhand",
+          "verb": "Sunder"
+        }
+      ]
+    },
+    {
+      "_comment": "His shout: 0.5s later, apply Sunder to him.",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "You shall not take from me what was promised!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "Gudre Blackhand",
+          "verb": "Sunder"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Under 10 stacks: back on the raid spot if the camp spot wandered (spots 1-4 only).",
+      "id": "gd.home",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Gudre Blackhand"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "compare": "==",
+                "value": 10,
+                "main": 273,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "gdIdx",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "gdIdx",
+            "compare": "<",
+            "value": 5
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "gdRaid",
+                "index": "{{encounter.gdIdx}}",
+                "within": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...10 stacks, standing on the raid spot with the camp spot on it: camp on the first interactable tapestry.",
+      "id": "gd.go",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Gudre Blackhand"
+          }
+        },
+        {
+          "hasDet": {
+            "compare": "==",
+            "value": 10,
+            "main": 273,
+            "back": 315
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "gdRaid",
+            "index": "{{encounter.gdIdx}}",
+            "within": 5
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "campSpot",
+            "spots": "gdRaid",
+            "index": "{{encounter.gdIdx}}",
+            "within": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdTap",
+          "value": {
+            "calc": {
+              "min": [
+                {
+                  "calc": {
+                    "add": [
+                      1,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 1\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      2,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 2\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      3,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 3\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      4,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 4\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      5,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 5\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      6,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 6\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      7,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 7\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      8,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 8\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdTap",
+                "compare": ">=",
+                "value": 99
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdTaps",
+          "index": "{{encounter.gdTap}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...10 stacks otherwise: camp spot not on that tapestry -> back to the raid spot; on it and me by it -> click it; after 4, 6 or 8 with no stacks left, the group moves on.",
+      "id": "gd.tapestry",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Gudre Blackhand"
+          }
+        },
+        {
+          "hasDet": {
+            "compare": "==",
+            "value": 10,
+            "main": 273,
+            "back": 315
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "gdRaid",
+                    "index": "{{encounter.gdIdx}}",
+                    "within": 5
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": "gdRaid",
+                    "index": "{{encounter.gdIdx}}",
+                    "within": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdTap",
+          "value": {
+            "calc": {
+              "min": [
+                {
+                  "calc": {
+                    "add": [
+                      1,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 1\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      2,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 2\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      3,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 3\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      4,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 4\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      5,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 5\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      6,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 6\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      7,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 7\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "add": [
+                      8,
+                      {
+                        "calc": {
+                          "mul": [
+                            99,
+                            {
+                              "calc": {
+                                "sub": [
+                                  1,
+                                  {
+                                    "count": {
+                                      "of": "actors",
+                                      "find": {
+                                        "query": "Name==\"Tapestry 8\" && Interactable"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gdTap",
+                "compare": ">=",
+                "value": 99
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "gdRaid",
+          "index": "{{encounter.gdIdx}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": "gdTaps",
+                    "index": "{{encounter.gdTap}}",
+                    "within": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": "gdTaps",
+                    "index": "{{encounter.gdTap}}",
+                    "within": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "gdTaps",
+                    "index": "{{encounter.gdTap}}",
+                    "within": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Tapestry {{encounter.gdTap}}\""
+            },
+            "as": "tp",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.tp.id}}"
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "gdTap",
+                        "value": "4"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "gdTap",
+                        "value": "6"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "gdTap",
+                        "value": "8"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Gudre_NextSpot",
+          "sendTo": "igw:{{me}}",
+          "args": [],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "compare": ">",
+                    "value": 0,
+                    "main": 273,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

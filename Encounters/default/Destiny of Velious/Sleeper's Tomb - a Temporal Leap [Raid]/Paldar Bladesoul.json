@@ -1,0 +1,476 @@
+{
+  "_status": "Setup: the group 2 fighter off on its own, the other fighters on the tank spot, everyone else together. The enkindled sentry call puts a 56s countdown on screen for everyone, and walks the group 2 fighter through its two-step dance - which of the two it does depends on which of its spots it is standing on. The curse sends everyone but that fighter out to the joust spot to ask for a cure and come back when it clears; the group 2 fighter only asks. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Paldar Bladesoul",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        266.042511,
+        20.842625,
+        -347.448975
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        262.643066,
+        20.842186,
+        -350.329498
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:2",
+      "loc": [
+        268.171844,
+        20.95532,
+        -327.975891
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The enkindled sentry call: the countdown, which is everyone's.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The enkindled sentry begins to glow and a strange humming sound warns of imminent danger!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "paRed",
+          "set": 56000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 56,
+          "slot": 1,
+          "message": "Red text: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "...and the group 2 fighter's own dance.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The enkindled sentry begins to glow and a strange humming sound warns of imminent danger!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paB",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    268.171844,
+                    20.95532,
+                    -327.975891
+                  ]
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paB",
+          "value": "2",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    280.173981,
+                    20.956856,
+                    -332.636658
+                  ]
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            294.964264,
+            20.838659,
+            -322.10022
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            260.343231,
+            20.951216,
+            -327.030701
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            280.173981,
+            20.956856,
+            -332.636658
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            266.885529,
+            20.963835,
+            -312.25296
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            268.171844,
+            20.95532,
+            -327.975891
+          ]
+        }
+      ],
+      "forwho": "fighter+groups:2"
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The curse: ask for a cure.",
+      "id": "pa.curse",
+      "forwho": "notfighter|fighter+groups:134",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paRun",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paRun",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            286.415619,
+            21.304972,
+            -346.715332
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            266.042511,
+            20.842625,
+            -347.448975
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            262.643066,
+            20.842186,
+            -350.329498
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paRun",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "...and the group 2 fighter, which does not move at all - it only asks.",
+      "id": "pa.curseOT",
+      "forwho": "fighter+groups:2",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "paRun",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paRun",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "paRun",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "_status": "Setup (\"Set up for Jalkhir\"): the raid spot. A fireball_warning appearing while Jalkhir is in combat: joust out and camp on whichever of the two spots is farther from your current camp spot.",
+  "named": [
+    {
+      "name": "Jalkhir",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "spotTables": {
+    "jkSpots": [
+      [
+        513.122803,
+        14.773526,
+        180.43808
+      ],
+      [
+        536.649048,
+        14.773526,
+        180.188843
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        513.122803,
+        14.773526,
+        180.43808
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A fireball warning spawns (Jalkhir in combat).",
+      "on": "spawn",
+      "match": {
+        "name": "fireball_warning",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Jalkhir"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jkN",
+          "value": {
+            "spotIndex": {
+              "spots": "jkSpots",
+              "nearestTo": "campSpot"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jkN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jkGo",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.jkN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "jkSpots",
+          "index": "{{encounter.jkGo}}",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

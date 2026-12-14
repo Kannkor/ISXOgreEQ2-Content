@@ -1,0 +1,197 @@
+{
+  "_status": "Set up: a fighter stays where it is; the marked toon camps at the far spot; everyone else at the raid spot. \"<toon> has until \"Targeted Destruction\" wears off to get into a position where less allies are between them and Karnah!\": the toon it names camps at the near spot and, once Staged Destruction has gone from it, back to the far spot if it is marked and the raid spot if not; everyone else camps at the raid spot.",
+  "named": [
+    {
+      "name": "Karnah of the Source",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Innovation: The Wasteyards [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -116.729095,
+        4.213838,
+        -196.142593
+      ],
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -112.52948,
+        4.213838,
+        -197.114426
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Targeted Destruction: the named toon to the near spot until Staged Destruction is gone.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "wears off to get into a position where less allies are between them and Karnah!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "dropStart": 8
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaMe",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaMe",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kaWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -112.52948,
+            4.213838,
+            -197.114426
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kaMe",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kaMe",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -110.362526,
+            4.213838,
+            -196.326233
+          ]
+        },
+        {
+          "repeat": {
+            "max": 120,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 403,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -116.729095,
+            4.213838,
+            -196.142593
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -112.52948,
+            4.213838,
+            -197.114426
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 24
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

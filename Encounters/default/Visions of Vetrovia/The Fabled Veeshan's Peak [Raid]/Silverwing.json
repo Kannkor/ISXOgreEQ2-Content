@@ -1,0 +1,212 @@
+{
+  "_status": "Flag 1 auto-targets adds that have the same name as players. Adds, on flag 1, every 2s: while the add I picked is alive, leave it; when it dies, auto-target back on Silverwing; otherwise, any named within 30m that is not Silverwing becomes the only auto-target entry. Mind's Eye: \"<me> can only see through his or her mind's eye!\" - I say that I need to click the Silverwing thingy; \"Silverwing is vulnerable again!\" - if it was me, I say I completed it. No setup.",
+  "named": [
+    {
+      "name": "Silverwing",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "triggers": [
+    {
+      "_comment": "Mind's eye: only when it names me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "can only see through his or her mind's eye!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "{{me}} can only see"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} needs to click silverwing thingy"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swEye",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Silverwing is vulnerable again: the mind's eye is over.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Silverwing is vulnerable again!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} completed silverwing thingy",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "swEye",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swEye",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Add targeting, flag 1.",
+      "id": "sw.adds",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "swAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.swAdd}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "swAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Silverwing",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "swAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swAdd",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type==\"NamedNPC\" && Distance<30 && Name!=\"Silverwing\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NamedNPC\" && Distance<30 && Name!=\"Silverwing\""
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{seq.add.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swAdd",
+          "value": "{{seq.add.id}}"
+        }
+      ]
+    }
+  ]
+}

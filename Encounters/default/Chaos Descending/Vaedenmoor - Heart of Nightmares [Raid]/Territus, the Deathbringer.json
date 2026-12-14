@@ -1,0 +1,1016 @@
+{
+  "_status": "Setup: everyone 3m behind Territus (a fixed point). \"You hear a howl in the distance!\": on-screen \"Next event in:\" 50s (slot 1), the frontal flag down; raid groups 2-4 camp at their add spot (groups 5-6 are not moved); groups 2-6, 1.5s later: with auto-target on, the list cleared to \"A Kaniz Frightfeeder\"; named CAs on and dynamic PBAE ignore on. \"You will not escape me! Feel the wrath of your deepest nightmares!\": the HUD, the frontal flag up, and at 0.5s, 1s, 1.5s and 2s: Residual Nightmares (165/316) on me - 3m behind Territus, otherwise 8m in front; and the buff check at 1s. \"A Kaniz Frightfeeder\" despawning: the buff check 1s later. The buff check: nothing while a live Kaniz Frightfeeder is within 10m; otherwise, with Residual Nightmares on me - watch it every 10s and once it is gone turn named CAs off; frontal flag up, or not raid group 2: the frontal position, the list cleared to Territus (with auto-target on), dynamic PBAE ignore off and named CAs on; raid group 2 without the frontal flag: the Territus list and named CAs off.",
+  "named": [
+    {
+      "name": "Territus, the Deathbringer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": "Vaedenmoor, Heart of Nightmares [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "all",
+      "name": "Territus, the Deathbringer",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The howl: adds coming, and 1.5s later the add target list.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You hear a howl in the distance!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Next event in:",
+          "minUpdate": 5
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsFrontal",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "groups:2",
+          "loc": [
+            38.128891,
+            -113.474472,
+            -591.387756
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "groups:3",
+          "loc": [
+            1.199664,
+            -112.778267,
+            -603.662354
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "groups:4",
+          "loc": [
+            -32.872025,
+            -112.668648,
+            -599.424622
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-groups:23456"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "A Kaniz Frightfeeder",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "The frontal hit: the Residual Nightmares check at 0.5s, 1s, 1.5s and 2s, and the buff check at 1s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You will not escape me! Feel the wrath of your deepest nightmares!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Next event in:",
+          "minUpdate": 5
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsFrontal",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsDet",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsDet",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"A Kaniz Frightfeeder\" && Health > 0 && Distance < 10"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tsCa",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsCaWatch",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": "B",
+          "forwho": "groups:2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsFrontal",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": "A",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsBr",
+                    "value": "B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Territus",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Territus",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A Kaniz Frightfeeder despawns: the buff check 1s later.",
+      "on": "despawn",
+      "match": {
+        "name": "A Kaniz Frightfeeder",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsDet",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsDet",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"A Kaniz Frightfeeder\" && Health > 0 && Distance < 10"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tsCa",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsCaWatch",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": "B",
+          "forwho": "groups:2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsFrontal",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBr",
+          "value": "A",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsDet",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsBr",
+                    "value": "B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "Territus, the Deathbringer",
+          "angle": 180,
+          "dist": 8,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 165,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Territus",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Territus",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            },
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBr",
+                "value": "B"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Every 10s while Residual Nightmares is on me, then named CAs off.",
+      "id": "territus.namedCa",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tsCaWatch",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "tsCa"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "tsCa",
+          "set": 10000,
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 165,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsCaWatch",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

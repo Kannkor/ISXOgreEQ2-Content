@@ -1,0 +1,234 @@
+{
+  "_status": "Setup: camp on the red spot. While engaged: the colour on Bingling (blue first, then yellow, then red) names the portal to stand on. The path is one chain - blue, two blue waypoints, red, two yellow waypoints, yellow - walked a node at a time: when my camp spot and I are both within 5m of a node, the camp spot moves to the next node toward the colour.",
+  "named": [
+    {
+      "name": "Bingling",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Bar Brawl [Event Heroic]",
+  "spotTables": {
+    "bb": [
+      [
+        17.198357,
+        -5.428968,
+        25.454351
+      ],
+      [
+        22.275024,
+        -5.952437,
+        15.988681
+      ],
+      [
+        1.62608,
+        -9.564294,
+        14.887282
+      ],
+      [
+        -11.270089,
+        -9.893127,
+        -5.068215
+      ],
+      [
+        -22.513096,
+        -10.345016,
+        -22.43395
+      ],
+      [
+        -41.262852,
+        -10.345053,
+        -10.711367
+      ],
+      [
+        -43.947155,
+        -9.881682,
+        14.845877
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -11.270089,
+        -9.893127,
+        -5.068215
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "One node toward the colour's portal.",
+      "id": "bb.walk",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Bingling"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbDest",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbDest",
+          "value": "4",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Bingling",
+                "main": 357,
+                "back": 33083
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbDest",
+          "value": "7",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Bingling",
+                "main": 357,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbDest",
+          "value": "1",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Bingling",
+                "main": 357,
+                "back": 33081
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bbDest",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bbCur",
+          "value": {
+            "spotIndex": {
+              "spots": "bb",
+              "nearestTo": "campSpot"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": "bb",
+                    "index": "{{encounter.bbCur}}",
+                    "within": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "bb",
+                    "index": "{{encounter.bbCur}}",
+                    "within": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "bb",
+          "index": {
+            "calc": {
+              "add": [
+                "{{encounter.bbCur}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbCur",
+                "compare": "<",
+                "value": "{{encounter.bbDest}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "bb",
+          "index": {
+            "calc": {
+              "sub": [
+                "{{encounter.bbCur}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bbCur",
+                "compare": ">",
+                "value": "{{encounter.bbDest}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

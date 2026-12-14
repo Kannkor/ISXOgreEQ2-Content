@@ -1,0 +1,142 @@
+{
+  "_status": "Setup (\"Set up for General\"): fighters on the tank spot, everyone else on the raid spot. Non-fighters: Close Quarters on you -> the joust spot; gone -> back to the raid spot.",
+  "named": [
+    {
+      "name": "General Graknus",
+      "distance": 35
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "High Keep [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -34.908073,
+        -110.004517,
+        -31.718748
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -42.021152,
+        -110.040833,
+        -31.601633
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hkAt",
+      "value": "r",
+      "forwho": "notfighter"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Close Quarters on me: the joust spot.",
+      "id": "hk.joust",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "General Graknus"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 856,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hkAt",
+                "value": "j"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -55.855907,
+            -110.016869,
+            -31.683128
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hkAt",
+          "value": "j",
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "_comment": "Not on me: the raid spot.",
+      "id": "hk.raid",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "General Graknus"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 856,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hkAt",
+                "value": "r"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -42.021152,
+            -110.040833,
+            -31.601633
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hkAt",
+          "value": "r",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

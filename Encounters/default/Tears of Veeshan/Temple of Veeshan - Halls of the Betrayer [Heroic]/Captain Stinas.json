@@ -1,0 +1,178 @@
+{
+  "_status": "Setup (\"Set up for Captain\"): each group member on spot N of six, by its place in the group (a mercenary takes a place too). An uncurable curse (Captain's Call to Arms) -> joust out to the joust spot; clean again -> back on your spread spot.",
+  "named": [
+    {
+      "name": "Captain Stinas",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Halls of the Betrayer [Heroic]",
+  "spotTables": {
+    "hsRing": [
+      [
+        523.702515,
+        36.418617,
+        735.13446
+      ],
+      [
+        531.477051,
+        36.418606,
+        730.238403
+      ],
+      [
+        531.033691,
+        36.418606,
+        722.09552
+      ],
+      [
+        523.638,
+        36.41861,
+        718.716125
+      ],
+      [
+        516.711609,
+        36.418606,
+        722.628418
+      ],
+      [
+        516.776062,
+        36.418606,
+        730.884399
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hsMe",
+      "value": {
+        "rank": {
+          "among": "all",
+          "scope": "group"
+        }
+      }
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "hsRing",
+      "index": "{{encounter.hsMe}}",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hsJ",
+      "value": ""
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Uncurable curse: joust out, the joust spot.",
+      "id": "hs.joust",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Captain Stinas"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hsJ",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            523.68219,
+            36.418613,
+            727.259216
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hsJ",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Clean and on the joust spot: back to my spread spot.",
+      "id": "hs.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Captain Stinas"
+          }
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "==",
+                "value": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hsJ",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hsMe",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "hsRing",
+          "index": "{{encounter.hsMe}}",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hsJ",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

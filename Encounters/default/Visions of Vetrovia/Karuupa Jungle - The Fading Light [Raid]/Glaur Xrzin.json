@@ -1,0 +1,193 @@
+{
+  "_status": "Runs to the named and asks for a cure curse; the setup also jousts before he moves. Setup: camp at the raid spot, a fighter at the tank spot. When Glaur goes up in the air, everyone camps where he is; once he is down again, half a second later, the fighters camp where he is then. Sharpshot Technique (hex) on me: camp on him; wait until I am within 5m (or he is gone, or the hex is); ask the raid for a curse cure; wait out the hex (up to 60s); come back. Curse cures from the cast stack are switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Glaur Xrzin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Karuupa Jungle: The Fading Light [Raid]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure during this fight; it is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -2.383205,
+        24.479433,
+        596.796814
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -20.181837,
+        26.444618,
+        603.465027
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "glaurScript",
+      "value": "1"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "VoV_Glaur loaded."
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "He is up in the air - camp under him; when he lands, the fighters onto him.",
+      "id": "glaur.fd",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "glaurScript",
+            "value": "1"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "Glaur Xrzin",
+            "feignDeath": true
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "Glaur Xrzin"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "actorIs": {
+                  "id": "Glaur Xrzin",
+                  "feignDeath": true
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "fighter",
+          "name": "Glaur Xrzin"
+        }
+      ]
+    },
+    {
+      "_comment": "The hex - to him, ask for the curse cure, back when it is gone.",
+      "id": "glaur.hex",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 764,
+            "back": 14
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Glaur Xrzin"
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "not": [
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "name": "Glaur Xrzin"
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "distance": {
+                  "to": "Glaur Xrzin",
+                  "compare": "<=",
+                  "value": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 764,
+                      "back": 14
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 764,
+                  "back": 14
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

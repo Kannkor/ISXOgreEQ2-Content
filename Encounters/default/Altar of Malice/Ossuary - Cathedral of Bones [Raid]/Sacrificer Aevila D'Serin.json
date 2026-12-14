@@ -1,0 +1,1095 @@
+{
+  "_status": "Cure curse is off for the fight. Each of my Sanguine Embrace / Chorus / Touch (901, 915, 914 / 317) stacks going up -> HUD slot 2 counts 15s to the next uptick, going down -> slot 3 counts 15s (the next downtick in 8s). While she is in combat, no Sanguine Splash on me: enchanters dispel 205/33084 off her when Absorb Magic is off cooldown. Sanguine Splash (795/315) on me: everyone gets \"Next splash in: \" 90s in HUD slot 1 (the event Sacrificer_Splash); a fighter says \"***** <me> RUN! ******\" (screen with a sound, IRC, spoken) and a guardian casts Recapture; fighters stop auto-attack, others target themselves; Sprint; the nearer side: its general spot (until within 6m, dead, or the splash gone), the pool, wait for the splash to go, jump out (three jumps 0.3s apart) back to the general spot (until within 6m, dead or Drenched in Blood 784/315 gone), the side's clear room (4m), wait for the blood to go, back to the general spot (10m), and Sprint cancelled. The run moves the relative camp spot, and clearing it puts me back wherever the fight had me. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Sacrificer Aevila D'Serin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Cathedral of Bones [Raid]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Sacrificer_Splash"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "Sacrificer_Splash",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 90,
+          "slot": 1,
+          "message": "Next splash in: ",
+          "minUpdate": 10
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "My Sanguine Embrace stacks changed -> the uptick / downtick HUD.",
+      "id": "sa.embrace",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sacrificer Aevila D'Serin"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saEmbraceNow",
+          "value": {
+            "detIncrements": {
+              "main": 901,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saEmbrace",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saEmbrace",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 2,
+          "message": "Uptick (T-swiped 23s) in: ",
+          "minUpdate": 10,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saEmbraceNow",
+                "compare": ">",
+                "value": "{{encounter.saEmbrace}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 3,
+          "message": "Downtick in 8s, the one after in: ",
+          "minUpdate": 5,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saEmbraceNow",
+                "compare": "<",
+                "value": "{{encounter.saEmbrace}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saEmbrace",
+          "value": "{{encounter.saEmbraceNow}}"
+        }
+      ]
+    },
+    {
+      "_comment": "My Sanguine Chorus stacks changed -> the uptick / downtick HUD.",
+      "id": "sa.chorus",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sacrificer Aevila D'Serin"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saChorusNow",
+          "value": {
+            "detIncrements": {
+              "main": 915,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saChorus",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saChorus",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 2,
+          "message": "Uptick (T-swiped 23s) in: ",
+          "minUpdate": 10,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saChorusNow",
+                "compare": ">",
+                "value": "{{encounter.saChorus}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 3,
+          "message": "Downtick in 8s, the one after in: ",
+          "minUpdate": 5,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saChorusNow",
+                "compare": "<",
+                "value": "{{encounter.saChorus}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saChorus",
+          "value": "{{encounter.saChorusNow}}"
+        }
+      ]
+    },
+    {
+      "_comment": "My Sanguine Touch stacks changed -> the uptick / downtick HUD.",
+      "id": "sa.touch",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sacrificer Aevila D'Serin"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saTouchNow",
+          "value": {
+            "detIncrements": {
+              "main": 914,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saTouch",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saTouch",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 2,
+          "message": "Uptick (T-swiped 23s) in: ",
+          "minUpdate": 10,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saTouchNow",
+                "compare": ">",
+                "value": "{{encounter.saTouch}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 3,
+          "message": "Downtick in 8s, the one after in: ",
+          "minUpdate": 5,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "saTouchNow",
+                "compare": "<",
+                "value": "{{encounter.saTouch}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saTouch",
+          "value": "{{encounter.saTouchNow}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Enchanters: Absorb Magic off cooldown and the mob carrying 205/33084 -> dispel it.",
+      "id": "sa.dispel",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sacrificer Aevila D'Serin"
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Absorb Magic"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Sacrificer Aevila D'Serin",
+            "main": 205,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Sacrificer Aevila D'Serin",
+          "main": 205,
+          "back": 33084
+        }
+      ]
+    },
+    {
+      "_comment": "Sanguine Splash on me: the blood-pool run.",
+      "id": "sa.splash",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sacrificer Aevila D'Serin"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 795,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Sacrificer_Splash",
+          "sendTo": "all",
+          "args": []
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "***** {{me}} RUN! ******",
+          "noise": true
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "irc": true,
+          "message": "***** {{me}} has to run! ******"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "Recapture"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saSide",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saN",
+          "value": {
+            "spotIndex": {
+              "spots": "saGeneral",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saSide",
+          "value": "right",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saN",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "saSide",
+          "value": "left",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saN",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "gameCommand",
+          "forwho": "fighter",
+          "command": "autoattack",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "notfighter",
+          "id": "{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Sprint"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.98645,
+            -11.446361,
+            -39.024944
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "right"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.9245,
+            -11.44636,
+            -8.547443
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "right"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.98645,
+                              -11.446361,
+                              -39.024944
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "left"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.9245,
+                              -11.44636,
+                              -8.547443
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 795,
+                      "back": 315
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            500.132294,
+            -2.255772,
+            -32.795015
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "right"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            500.875671,
+            -2.339931,
+            -15.00286
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "right"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              500.132294,
+                              -2.255772,
+                              -32.795015
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "left"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              500.875671,
+                              -2.339931,
+                              -15.00286
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 795,
+                      "back": 315
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 795,
+                  "back": 315
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.98645,
+            -11.446361,
+            -39.024944
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "right"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.9245,
+            -11.44636,
+            -8.547443
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "right"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.98645,
+                              -11.446361,
+                              -39.024944
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "left"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.9245,
+                              -11.44636,
+                              -8.547443
+                            ]
+                          ],
+                          "within": 6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 784,
+                      "back": 315
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            436.494568,
+            -11.446364,
+            -77.283073
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "right"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            436.27533,
+            -11.446363,
+            28.703217
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "right"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              436.494568,
+                              -11.446364,
+                              -77.283073
+                            ]
+                          ],
+                          "within": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "left"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              436.27533,
+                              -11.446363,
+                              28.703217
+                            ]
+                          ],
+                          "within": 4
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 784,
+                      "back": 315
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 784,
+                  "back": 315
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.98645,
+            -11.446361,
+            -39.024944
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "right"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            433.9245,
+            -11.44636,
+            -8.547443
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "saSide",
+                "value": "left"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "right"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.98645,
+                              -11.446361,
+                              -39.024944
+                            ]
+                          ],
+                          "within": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "varEquals": {
+                          "scope": "encounter",
+                          "name": "saSide",
+                          "value": "left"
+                        }
+                      },
+                      {
+                        "nearSpot": {
+                          "of": "me",
+                          "spots": [
+                            [
+                              433.9245,
+                              -11.44636,
+                              -8.547443
+                            ]
+                          ],
+                          "within": 10
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Sprint"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "spotTables": {
+    "saGeneral": [
+      [
+        433.98645,
+        -11.446361,
+        -39.024944
+      ],
+      [
+        433.9245,
+        -11.44636,
+        -8.547443
+      ]
+    ]
+  }
+}

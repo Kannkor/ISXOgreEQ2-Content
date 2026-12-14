@@ -1,0 +1,143 @@
+{
+  "_status": "Two dets with opposite cure rules, which is the whole fight. SAP CLARET KILLS YOU IF CURED within 10m of the named, so cures are disabled for everyone all fight and the afflicted toon first walks OUT - an offset of +7,-2,-12 from wherever it already is - and only asks for the cure once parked. ANTICOAGULANT can only be cured by MAGES, and is held off while Sap Claret is up so the two never race.",
+  "named": [
+    {
+      "name": "Sinferzall",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Edge of Oblivion [Untold Heroic]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "_comment": "Cures OFF for the whole raid, and this one is lethal rather than merely wasteful: Sap Claret kills the target if it is cured while they are within 10m of Sinferzall.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "SAP CLARET on me -> step out by a fixed offset from wherever I already am, so it works from any camp. Then, and ONLY once parked, ask for the cure (every 8s). Curing early is fatal.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1107,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            7,
+            -2,
+            -12
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The cure ask needs BOTH the det and actually being at the spot - that is the whole safety mechanism here.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1107,
+            "back": 315
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "ANTICOAGULANT - MAGES only, and suppressed while Sap Claret is up so the two cure asks never race.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 594
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1107,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+mage"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Sap Claret gone -> release the offset camp.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1107,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sinferzall": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

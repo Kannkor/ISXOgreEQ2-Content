@@ -1,0 +1,107 @@
+{
+  "_status": "No set up. \"Powered Mechanization begins to cast a powerful beam spell! You may want to avoid it if you plan to stay upright!\": 1s later everyone camps at the raid spot farther from it. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "Powered Mechanization",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Gears in the Machine [Solo]",
+    "Plane of Innovation: Gears in the Machine [Heroic]",
+    "Plane of Innovation: Gears in the Machine [Expert]"
+  ],
+  "spotTables": {
+    "beamRaid": [
+      [
+        0.360855,
+        3.667451,
+        -110.133659
+      ],
+      [
+        -0.557597,
+        3.667451,
+        -120.827087
+      ]
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Beam spell: move 1s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Powered Mechanization begins to cast a powerful beam spell! You may want to avoid it if you plan to stay upright!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pmNear",
+          "value": {
+            "spotIndex": {
+              "spots": "beamRaid",
+              "nearestTo": "Powered Mechanization"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pmNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pmGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pmNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pmGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pmNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "beamRaid",
+          "index": "{{encounter.pmGo}}"
+        }
+      ]
+    }
+  ]
+}

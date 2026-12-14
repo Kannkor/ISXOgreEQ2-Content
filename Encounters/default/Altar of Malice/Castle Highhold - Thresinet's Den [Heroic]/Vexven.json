@@ -1,0 +1,88 @@
+{
+  "_status": "\"killed a Mucktail\": one more Mucktail death, and HUD slot 1 reads \"Mucktail deaths N of 48\" for 120s; each kill restarts the 120s. Counted while the encounter is up.",
+  "named": [
+    {
+      "name": "Vexven",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold: Thresinet's Den [Heroic]",
+  "initialize": {
+    "vars": {
+      "mkDeaths": "0"
+    }
+  },
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "killed a Mucktail"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "mkDeaths",
+          "value": 1
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Mucktail deaths {{encounter.mkDeaths}} of 48",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 120000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "_status": "Set up: fighters camp at tank spot 1, everyone else at raid spot 1. \"begins to overheat, a deadly explosion is imminent!\": leave the joust and take the pair whose tank spot is farther from where I stand. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "The Glitched Guardian 10101",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Masks of the Marvelous [Solo]",
+    "Plane of Innovation: Masks of the Marvelous [Heroic]",
+    "Plane of Innovation: Masks of the Marvelous [Expert]"
+  ],
+  "spotTables": {
+    "guardianRaid": [
+      [
+        168.915146,
+        3.421775,
+        -156.416275
+      ],
+      [
+        143.817017,
+        3.421775,
+        -155.53775
+      ]
+    ],
+    "guardianTank": [
+      [
+        179.720673,
+        3.421775,
+        -158.314972
+      ],
+      [
+        133.648056,
+        3.421775,
+        -157.142899
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "guardianTank",
+      "index": 1
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "guardianRaid",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Overheat: move to the farther pair.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to overheat, a deadly explosion is imminent!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggNear",
+          "value": {
+            "spotIndex": {
+              "spots": "guardianTank",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggGo",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ggGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ggNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "guardianTank",
+          "index": "{{encounter.ggGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "guardianRaid",
+          "index": "{{encounter.ggGo}}"
+        }
+      ]
+    }
+  ]
+}

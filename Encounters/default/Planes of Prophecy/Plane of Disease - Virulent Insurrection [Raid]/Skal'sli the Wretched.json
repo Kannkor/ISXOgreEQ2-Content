@@ -1,0 +1,627 @@
+{
+  "_status": "Set up: fighters camp at tank spot 1, everyone else at raid spot 1. \"holds his stomach as if he is preparing to unleash his weight in vomit!\": the spot pair whose raid spot is farther from him. The curse messages - \"Caster's Caustic Concoction\" or \"Tracker's Terrible Tantrum\" (the raid), \"Warlord's Worrying Woes\" (the tanks), \"Healer's Holistic Hampering\" (the priests themselves) - are taken once per 20s (one timer for all four), and 1s later a priest cures: for the raid and tank messages the Nth cursed raid member of that half, N being my place among the raid's priests, with irc \"<me> -> <N> -> Curing <toon>\"; nobody to cure: irc \"<me> -> <N> - Unable to find someone to cure curse. Total cursed people: <n>\"; for the healer message each priest cures itself. Every pulse, a non-priest whose Caustic has under 9s left asks the fleet for a cure once, and can ask again once it is gone.",
+  "named": [
+    {
+      "name": "Skal'sli the Wretched",
+      "distance": 175
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Disease: Virulent Insurrection [Raid]",
+  "spotTables": {
+    "skalRaid": [
+      [
+        -71.740959,
+        -519.415344,
+        -269.101807
+      ],
+      [
+        -73.047249,
+        -519.414673,
+        -292.250092
+      ]
+    ],
+    "skalTank": [
+      [
+        -70.820854,
+        -519.418579,
+        -261.135406
+      ],
+      [
+        -73.917313,
+        -519.466797,
+        -301.717651
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -70.820854,
+        -519.418579,
+        -261.135406
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -71.740959,
+        -519.415344,
+        -269.101807
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Vomit: move to the farther pair.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "holds his stomach as if he is preparing to unleash his weight in vomit!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skNear",
+          "value": {
+            "spotIndex": {
+              "spots": "skalRaid",
+              "nearestTo": "Skal'sli the Wretched"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "skalTank",
+          "index": "{{encounter.skGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "skalRaid",
+          "index": "{{encounter.skGo}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Curse message for the raid half.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Skal'sli the Wretched's Caster's Caustic Concoction"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "skCurse"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "skCurse",
+          "set": 20000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skRank",
+          "value": {
+            "rank": {
+              "among": "priest",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skWho",
+          "value": {
+            "rosterPick": {
+              "among": "notfighter",
+              "scope": "raid",
+              "cursed": true,
+              "nth": "{{encounter.skRank}}"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCursed",
+          "value": {
+            "count": {
+              "of": "cursed",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} - Unable to find someone to cure curse. Total cursed people: {{encounter.skCursed}}",
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{encounter.skWho}}",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} -> Curing {{encounter.skWho}}",
+          "forwho": "priest"
+        }
+      ]
+    },
+    {
+      "_comment": "Curse message for the raid half.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Skal'sli the Wretched's Tracker's Terrible Tantrum"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "skCurse"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "skCurse",
+          "set": 20000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skRank",
+          "value": {
+            "rank": {
+              "among": "priest",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skWho",
+          "value": {
+            "rosterPick": {
+              "among": "notfighter",
+              "scope": "raid",
+              "cursed": true,
+              "nth": "{{encounter.skRank}}"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCursed",
+          "value": {
+            "count": {
+              "of": "cursed",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} - Unable to find someone to cure curse. Total cursed people: {{encounter.skCursed}}",
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{encounter.skWho}}",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} -> Curing {{encounter.skWho}}",
+          "forwho": "priest"
+        }
+      ]
+    },
+    {
+      "_comment": "Curse message for the tank half.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Skal'sli the Wretched's Warlord's Worrying Woes"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "skCurse"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "skCurse",
+          "set": 20000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skRank",
+          "value": {
+            "rank": {
+              "among": "priest",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skWho",
+          "value": {
+            "rosterPick": {
+              "among": "fighter",
+              "scope": "raid",
+              "cursed": true,
+              "nth": "{{encounter.skRank}}"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCursed",
+          "value": {
+            "count": {
+              "of": "cursed",
+              "scope": "raid"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} - Unable to find someone to cure curse. Total cursed people: {{encounter.skCursed}}",
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{encounter.skWho}}",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{encounter.skRank}} -> Curing {{encounter.skWho}}",
+          "forwho": "priest"
+        }
+      ]
+    },
+    {
+      "_comment": "Healer's curse: each priest cures itself.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Skal'sli the Wretched's Healer's Holistic Hampering"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "skCurse"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "skCurse",
+          "set": 20000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "priest",
+          "target": "{{me}}",
+          "responders": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 37,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A non-priest asks for a cure under 9s left.",
+      "id": "skCall.call",
+      "forwho": "notpriest",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skCall",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 204,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 204,
+            "back": 315,
+            "compare": "<",
+            "value": 9
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCall",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse is gone - the call can be made again.",
+      "id": "skCall.clear",
+      "forwho": "notpriest",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skCall",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 204,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCall",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": [
+        10
+      ]
+    }
+  ]
+}

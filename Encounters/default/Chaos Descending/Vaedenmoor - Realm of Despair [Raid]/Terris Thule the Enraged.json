@@ -1,0 +1,132 @@
+{
+  "_status": "\"The air around you crackles with planar magic!\": cancel my cast, say \"<me> -> Not allowed to cast!\" and target myself; then up to 8s for a curse on me - cursed, target myself again - and once the curse is gone, say \"<me> -> Casting again.\". \"Terris Thule the Berserk's Hemorrhage\" or \"Terris Thule the Enraged's Drain Life\": on-screen \"AE incoming in:\" 105s (slot 2, kept 45s). The HUD removes itself 5s after it ends.",
+  "named": [
+    {
+      "name": "Terris Thule the Enraged",
+      "aliases": [
+        "Terris Thule the Berserk"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vaedenmoor, Realm of Despair [Raid]",
+    "Vaedenmoor, Realm of Despair [Expert-Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The air around you crackles with planar magic!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Not allowed to cast!"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "wait": {
+            "myStat": {
+              "stat": "cursed",
+              "compare": "!=",
+              "value": 0
+            }
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "!=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "cursed",
+                  "compare": "!=",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Casting again."
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Terris Thule the Berserk's Hemorrhage"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 105,
+          "slot": 2,
+          "message": "AE incoming in:",
+          "minUpdate": 45
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Terris Thule the Enraged's Drain Life"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 105,
+          "slot": 2,
+          "message": "AE incoming in:",
+          "minUpdate": 45
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 2
+    }
+  ]
+}

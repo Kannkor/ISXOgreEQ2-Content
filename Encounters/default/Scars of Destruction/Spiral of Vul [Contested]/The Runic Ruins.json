@@ -1,0 +1,531 @@
+{
+  "_status": "Setup: everyone but priests holds combat arts; the group leader targets the Ruins only; cures on, Absorb Magic off. In combat: mages dispel Binding Block when a rune is beside them at the camp spot; combat arts come back once the Ulteran Runes of Binding reach 0; Unyielding Pain at 15s asks the group to Intercept; the group leader tracks Breaking Point and runs a solo HO to turn it at 30 or below falling, 70 or above rising.",
+  "named": [
+    {
+      "name": "The Runic Ruins",
+      "distance": 75
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Spiral of Vul [Contested]",
+  "setup": [
+    {
+      "_comment": "Setup: everyone but priests stops casting combat arts until the Ulteran Runes of Binding are stripped.",
+      "do": "ogreBotUIOption",
+      "forwho": "notpriest",
+      "id": "checkbox_settings_disablecaststack_ca",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "notpriest",
+      "id": "checkbox_settings_disablecaststack_namedca",
+      "value": true,
+      "silent": true
+    },
+    {
+      "_comment": "Group leader: target the Ruins only, 20m, no out-of-combat scanning. The list is cleared when the fight ends.",
+      "do": "autotarget",
+      "op": "set",
+      "forwho": "groupleader",
+      "radius": 20,
+      "enabled": true,
+      "outOfCombatScanning": false
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "The Runic Ruins",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The leader's group: cures and cure curse on, Absorb Magic off. Each player sets its own.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": false
+    }
+  ],
+  "routines": {
+    "ruinsBreakingPoint": {
+      "_comment": "Breaking Point climbs and falls on the Ruins; a solo HO turns it. Watch which way it moves; once it is falling at 30 or below, or rising at 70 or above, run a solo HO to turn it, and look again 10s later.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpCur",
+          "value": {
+            "detIncrements": {
+              "main": 1102,
+              "back": 33085,
+              "actor": "The Runic Ruins"
+            }
+          }
+        },
+        {
+          "_comment": "First read (or the first since a turn): remember it and stop.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpFirst",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpFirst",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "bpLast",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpLast",
+          "value": "{{encounter.bpCur}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpFirst",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpFirst",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpDir",
+          "value": "down",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bpLast",
+                "compare": ">",
+                "value": "{{encounter.bpCur}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpDir",
+          "value": "up",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bpLast",
+                "compare": "<",
+                "value": "{{encounter.bpCur}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bpDir",
+                    "value": "down"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bpDir",
+                    "value": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpTurn",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpTurn",
+          "value": "up",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpDir",
+                "value": "down"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bpCur",
+                "compare": "<=",
+                "value": 30
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpTurn",
+          "value": "down",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpDir",
+                "value": "up"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "bpCur",
+                "compare": ">=",
+                "value": 70
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpLast",
+          "value": "{{encounter.bpCur}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpTurn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bpTurn",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Doing solo ho to change direction [ {{encounter.bpTurn}} ]"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "The Runic Ruins"
+        },
+        {
+          "do": "timer",
+          "name": "ruinsBreakingPointHO",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpLast",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bpDir",
+          "value": ""
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "_comment": "Mages: at my camp spot, a rune within 12m, and the Ruins carrying Binding Block (removing it causes Ruination, so only when the runes are where they should be) -> dispel it; look again in 5s.",
+      "everyPulse": true,
+      "forwho": "mage",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "timerExpired": {
+            "name": "ruinsBindingBlock"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Distance < 12 && (TintFlags == 45328 || TintFlags == 45327)"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "hasDet": {
+            "main": 511,
+            "back": 33674,
+            "actor": "The Runic Ruins"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ruinsBindingBlock",
+          "set": 5000
+        },
+        {
+          "do": "dispel",
+          "op": "spell",
+          "mob": "The Runic Ruins",
+          "main": 511,
+          "back": 33674
+        }
+      ]
+    },
+    {
+      "_comment": "The Ulteran Runes of Binding on the Ruins are at 0 increments -> combat arts back on, once. Every player reads the same Ruins, so each turns its own back on, and the leader says so.",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ruinsDps",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 736,
+            "back": 33675,
+            "actor": "The Runic Ruins",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ruinsDps",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "message": "{{me}}: DPS! Ulteran Runes of Binding is ZERO!"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_ca",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Unyielding Pain on me with 15s or less left -> ask my group to Intercept it; again in 6s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "name": "The Runic Ruins"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ruinsUnyieldingPain"
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 965,
+            "back": 1108,
+            "compare": "<=",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ruinsUnyieldingPain",
+          "set": 6000
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Intercept my Unyielding Pain!"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Breaking Point, group leader: read it while no HO wheel is up and the last turn is 10s old.",
+      "everyPulse": true,
+      "forwho": "groupleader",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "name": "The Runic Ruins"
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "ruinsBreakingPointHO"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "ruinsBreakingPoint"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Runic Ruins": [
+      {
+        "_comment": "Named killed: combat arts on for everyone. The solo HO stands down when its target dies, and options and the target list are put back.",
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_ca",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_namedca",
+        "value": false,
+        "silent": true
+      },
+      {
+        "_comment": "Fighters hold the named, so 2s after the kill fighters turn targeting back on and load the Named list.",
+        "wait": "ms",
+        "limitMs": 2000,
+        "onTimeout": "proceed"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": true
+      },
+      {
+        "do": "autotarget",
+        "op": "loadPreset",
+        "forwho": "fighter",
+        "preset": "Named"
+      }
+    ]
+  }
+}

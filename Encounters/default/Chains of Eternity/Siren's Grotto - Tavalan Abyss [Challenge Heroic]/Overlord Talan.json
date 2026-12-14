@@ -1,0 +1,805 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"begins to study your tactics!\" (NPC chat): HUD slot 4 \"Study Tactics: \" 70s, and with no add up a fighter looks away (targets itself) and takes him again 10s later. \"Overlord Talan's Scorching Faith\": slot 2 \"Scorching Faith: \" 120s. A second Overlord Talan appearing (the add - told from the real one by Faction): slot 3 \"Add in: \" 60s when the other Talan is epic, else 45s; a fighter says \"Add Up\" and moves to the add spot unless it is carrying the mark, and everyone holds the add targeted until it goes. His mark (Cursed -1 with 822/315): a fighter goes to the curse spot (the add's one while an add is up) and the whole raid jousts out, everyone else jousts to the raid curse spot; each says \"Talan Mark!\" on screen. Clean again: fighters back to the tank (or add) spot and everyone jousts in, the marked fighter with them.",
+  "named": [
+    {
+      "name": "Overlord Talan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Tavalan Abyss [Challenge Heroic]",
+  "initialize": {
+    "events": [
+      "SGTalan_Relay",
+      "SGTalan_JoustOut",
+      "SGTalan_JoustIn"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        48.969097,
+        -84.212517,
+        -882.199097
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        37.443981,
+        -84.341553,
+        -898.33374
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tlAt",
+      "value": "home"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "SGTalan_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "The fighter's mark takes the raid out with it.",
+      "on": "SGTalan_JoustOut",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...and back in when the fighter is clean.",
+      "on": "SGTalan_JoustIn",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "in",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "begins to study your tactics!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 70,
+          "slot": 4,
+          "message": "Study Tactics: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlStudy",
+                "compare": "<",
+                "value": 30000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tlStudy",
+          "set": 70000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlStudy",
+                "compare": "<",
+                "value": 30000
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && Distance<50 && Faction!=-4"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "forwho": "fighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Overlord Talan",
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{target.id}}",
+                    "name": "Overlord Talan"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Overlord Talan's Scorching Faith"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 120,
+          "slot": 2,
+          "message": "Scorching Faith: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAE",
+                "compare": "<",
+                "value": 60000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tlAE",
+          "set": 120000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAE",
+                "compare": "<",
+                "value": 60000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A second Overlord Talan appears (the add: its Faction is not the real one's).",
+      "on": "spawn",
+      "match": {
+        "name": "Overlord Talan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}} && Faction!=-4"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 3,
+          "message": "Add in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAdd",
+                "compare": "<",
+                "value": 45000
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && ID!={{actor.id}} && IsEpic"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tlAdd",
+          "set": 60000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAdd",
+                "compare": "<",
+                "value": 45000
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && ID!={{actor.id}} && IsEpic"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 3,
+          "message": "Add in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAdd",
+                "compare": "<",
+                "value": 45000
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && ID!={{actor.id}} && IsEpic"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tlAdd",
+          "set": 45000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "tlAdd",
+                "compare": "<",
+                "value": 45000
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && ID!={{actor.id}} && IsEpic"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "Add Up",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            31.07272,
+            -84.298943,
+            -909.291321
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "Cursed",
+                    "compare": "==",
+                    "value": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAddId",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Overlord Talan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.tlAddId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAddId",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            48.969097,
+            -84.212517,
+            -882.199097
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "Cursed",
+                    "compare": "==",
+                    "value": -1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Keep the add targeted.",
+      "id": "tl.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlAddId",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.tlAddId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.tlAddId}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.tlAddId}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The mark on a fighter: the curse spot, and the raid jousts out with it.",
+      "id": "tl.markTank",
+      "everyPulse": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Overlord Talan"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "hasDet": {
+            "main": 822,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlAt",
+                "value": "curse"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "curse"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            28.665901,
+            -84.298943,
+            -907.30249
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && Distance<50 && Faction!=-4"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            49.969097,
+            -84.212517,
+            -882.199097
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && Distance<50 && Faction!=-4"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "SGTalan_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Talan Mark!"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "SGTalan_JoustOut",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "...and on anyone else: the raid curse spot.",
+      "id": "tl.markRaid",
+      "everyPulse": true,
+      "forwho": "notfighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Overlord Talan"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "hasDet": {
+            "main": 822,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlAt",
+                "value": "curse"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "curse"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            20.011534,
+            -84.066063,
+            -889.830627
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "SGTalan_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Talan Mark!"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Clean: a fighter back to its spot and the raid jousts in.",
+      "id": "tl.cleanTank",
+      "everyPulse": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Overlord Talan"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tlAt",
+            "value": "curse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "home"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            31.07272,
+            -84.298943,
+            -909.291321
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && Distance<50 && Faction!=-4"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            48.969097,
+            -84.212517,
+            -882.199097
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && Distance<50 && Faction!=-4"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "SGTalan_JoustIn",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "...and everyone else back to the raid spot.",
+      "id": "tl.cleanRaid",
+      "everyPulse": true,
+      "forwho": "notfighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Overlord Talan"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tlAt",
+            "value": "curse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "home"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            37.443981,
+            -84.341553,
+            -898.33374
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "in"
+        }
+      ]
+    }
+  ]
+}

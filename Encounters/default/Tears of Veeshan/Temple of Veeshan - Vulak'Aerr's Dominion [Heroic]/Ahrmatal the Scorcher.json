@@ -1,0 +1,72 @@
+{
+  "_status": "Setup: everyone on the raid spot. Fire (a nameless NPC) within 15m of my camp spot: 2.5s later the camp spot moves to the nearest point with no fire within 15m (searched in rings of 5m out to 40m), preferring the room centre.",
+  "named": [
+    {
+      "name": "Ahrmatal the Scorcher",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Vulak'Aerr's Dominion [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -10.016632,
+        395.521301,
+        2432.908691
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fire within 15m of the camp spot: 2.5s later, move to the nearest clear spot.",
+      "id": "sc.fire",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Ahrmatal the Scorcher"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type==\"NoKill NPC\" && CollisionScale==5 && CollisionRadius==1"
+            },
+            "of": "campSpot",
+            "within": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearOf",
+          "forwho": "all",
+          "avoid": {
+            "find": {
+              "query": "Type==\"NoKill NPC\" && CollisionScale==5 && CollisionRadius==1"
+            },
+            "within": 15
+          },
+          "toward": [
+            -8.636484,
+            394.283508,
+            2335.578613
+          ],
+          "step": 5,
+          "maxDistance": 40
+        }
+      ]
+    }
+  ]
+}

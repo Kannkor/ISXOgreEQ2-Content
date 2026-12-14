@@ -1,0 +1,294 @@
+{
+  "_status": "Everyone camps the one spot, PBAE is ignored, the priests stop cast-stacking cure curse, and the autotarget list is the Pulsating Void Essence and then Anashti herself. Touch of Antilife (899) asks my raid window but not me for a cure curse. Touch of Undeath (1163) is the stone run: if I am not carrying a pulsating void stone, stand on the one on the ground and click it up to three times; once I am carrying it, stand on the portal (the nameless actor with tint 11291) and click that instead.",
+  "named": [
+    {
+      "name": "Anashti Sul",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Anashti Sul [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -0.413967,
+        -13.039866,
+        -140.316422
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Pulsating Void Essence",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Anashti Sul",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Touch of Antilife: ask my raid window, but not me, for a cure curse.",
+      "id": "an.curse",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 899,
+            "back": 333
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irwbn:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "I have the stone, so click the portal with it.",
+      "id": "an.portal",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1163,
+            "back": 333
+          }
+        },
+        {
+          "hasItem": {
+            "item": "pulsating void stone"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"\" && TintFlags==11291"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"\" && TintFlags==11291"
+          },
+          "as": "anPortal",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "id": "{{seq.anPortal.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 3,
+            "until": {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "pulsating void stone"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.anPortal.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "...and if I do not have it yet, pick it up off the ground.",
+      "id": "an.stone",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1163,
+            "back": 333
+          }
+        },
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "pulsating void stone"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a pulsing void stone"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "a pulsing void stone"
+          },
+          "as": "anStone",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "id": "{{seq.anStone.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 3,
+            "until": {
+              "hasItem": {
+                "item": "pulsating void stone"
+              }
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.anStone.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "_status": "No set up. \"<one> casts a protection spell on <other>!\": a fighter, the group leader or a toon on its own targets the one not protected (the message ends \"Hreidar Lynhillig!\" - Torstien; \"Torstien Stoneskin!\" - Hreidar); and, if it is not already watching, watches their health every 5s: one of them gone ends the watch; Hreidar at 1% or less - target Torstien; Torstien at 1% or less - target Hreidar (either ends the watch). The same fight runs in [Heroic], [Expert] and [Solo].",
+  "named": [
+    {
+      "name": "Torstien Stoneskin",
+      "distance": 100
+    },
+    {
+      "name": "Hreidar Lynhillig",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Torden, Bastion of Thunder: Winds of Change [Heroic]",
+    "Torden, Bastion of Thunder: Winds of Change [Expert]",
+    "Torden, Bastion of Thunder: Winds of Change [Solo]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Protection spell: target the one not protected.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "casts a protection spell on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Torstien Stoneskin",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Hreidar Lynhillig!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Hreidar Lynhillig",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Hreidar Lynhillig!"
+                  }
+                }
+              ]
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Torstien Stoneskin!"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "fighter|groupleader|eval_num_me:GroupCount==1"
+    },
+    {
+      "_comment": "Watch both healths every 5s (one watch at a time).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "casts a protection spell on"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "repeat": {
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "Hreidar Lynhillig"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "Torstien Stoneskin"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "mobHealthPct": {
+                    "named": "Hreidar Lynhillig",
+                    "compare": "<=",
+                    "value": 1
+                  }
+                },
+                {
+                  "mobHealthPct": {
+                    "named": "Torstien Stoneskin",
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "max": 720
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 5000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Torstien Stoneskin",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Hreidar Lynhillig"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Torstien Stoneskin"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Hreidar Lynhillig",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Hreidar Lynhillig",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Hreidar Lynhillig"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Torstien Stoneskin"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "mobHealthPct": {
+                    "named": "Hreidar Lynhillig",
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "mobHealthPct": {
+                "named": "Torstien Stoneskin",
+                "compare": "<=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "fighter|groupleader|eval_num_me:GroupCount==1"
+    }
+  ]
+}

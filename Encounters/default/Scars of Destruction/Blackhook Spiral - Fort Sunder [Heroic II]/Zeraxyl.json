@@ -1,0 +1,306 @@
+{
+  "_status": "Four pads (where a bird lands, and where you stand). When a famished migrator lands on the pad you are camped on, move to pad 2, or pad 3 if already on 2 (only pads 2 and 3 really want to be active). While Zeraxyl channels Feather Burst the move waits, and happens 2s after that cast ends, while engaged. The group leader sets up targeting; the scan radius goes back on the kill.",
+  "named": [
+    {
+      "name": "Zeraxyl",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Fort Sunder [Heroic II]",
+  "spotTables": {
+    "zeraxylSpawn": [
+      [
+        136.598846,
+        240.833847,
+        -488.031342
+      ],
+      [
+        123.070259,
+        240.046265,
+        -550.639893
+      ],
+      [
+        72.006653,
+        240.76123,
+        -586.971313
+      ],
+      [
+        10.134709,
+        240.674164,
+        -573.353577
+      ]
+    ],
+    "zeraxylCamp": [
+      [
+        82.244202,
+        211.437408,
+        -496.39151
+      ],
+      [
+        77.588676,
+        211.423553,
+        -520.536804
+      ],
+      [
+        61.145157,
+        211.452209,
+        -533.069336
+      ],
+      [
+        37.375034,
+        211.518738,
+        -525.934143
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        67.369583,
+        211.477509,
+        -522.449219
+      ]
+    },
+    {
+      "_comment": "Spread everyone onto pad 3's camp point.",
+      "do": "campSpot",
+      "op": "setRelativeLoc",
+      "forwho": "all",
+      "loc": [
+        61.145157,
+        211.452209,
+        -533.069336
+      ]
+    },
+    {
+      "_comment": "Only the group leader builds a target list and the rest assist. Scan radius 40; the old value goes back on the kill.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "set",
+      "forwho": "groupleader",
+      "radius": 40
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "a famished migrator",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "Zeraxyl",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A famished migrator lands. Which pad am I on, which pad did it land on - if they are the same pad, move (or wait during Feather Burst).",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "a famished migrator"
+      },
+      "when": [
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "type": "NoKill NPC"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "myPad",
+          "value": {
+            "spotIndex": {
+              "spots": "zeraxylCamp",
+              "nearestTo": "campSpot"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "birdPad",
+          "value": {
+            "spotIndex": {
+              "spots": "zeraxylSpawn",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "newPad",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "newPad",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "myPad",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Not channelling: move now.",
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "zeraxylCamp",
+          "index": "{{encounter.newPad}}",
+          "relative": true,
+          "forwho": "all",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.myPad}}",
+                "value": "{{encounter.birdPad}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "myPad",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "namedCasting": {
+                    "abilityId": 4183830793
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Feather Burst is channelling - moving now is what gets people killed. Remember the pad and move when the cast ends.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pendingPad",
+          "value": "{{encounter.newPad}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.myPad}}",
+                "value": "{{encounter.birdPad}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "myPad",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "namedCasting": {
+                "abilityId": 4183830793
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Feather Burst ended (while engaged): 2s later, go to the pad remembered during the channel.",
+      "on": "castEnded",
+      "match": {
+        "named": "Zeraxyl",
+        "abilityId": 4183830793
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pendingPad",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pendingPad",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "zeraxylCamp",
+          "index": "{{encounter.pendingPad}}",
+          "relative": true,
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pendingPad",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Zeraxyl": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

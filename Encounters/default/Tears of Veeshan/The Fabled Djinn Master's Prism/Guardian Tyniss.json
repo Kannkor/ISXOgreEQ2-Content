@@ -1,0 +1,100 @@
+{
+  "_status": "No setup for this fight. Cursed with Guardian Tyniss's curse: ask the raid for a curse cure, once, and again after it has gone. Curse cures from the cast stack are switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Guardian Tyniss",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Djinn Master's Prism",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure during this fight; it is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cursed with his curse: ask the raid for a cure, then wait it out.",
+      "id": "gt.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Guardian Tyniss"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 730,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gtAsked",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gtAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse gone: the next one asks again.",
+      "id": "gt.gone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gtAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 730,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gtAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

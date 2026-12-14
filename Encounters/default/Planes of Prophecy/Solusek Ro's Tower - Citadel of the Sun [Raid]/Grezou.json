@@ -1,0 +1,93 @@
+{
+  "_status": "No set up. \"Grezou's Healing Flames hits\": on-screen \"Next Healing Flame in:\" 30s. Once a second while it is engaged: with my dispel ready and Grezou carrying its dispellable effect, dispel it (anyone with a dispel). Any fight: \" Armor Buster hits \" - on-screen \"Next Armor Buster in:\" 55s. The zone's brazier puzzle is on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Grezou",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Solusek Ro's Tower: Citadel of the Sun [Raid]",
+  "triggers": [
+    {
+      "_comment": "Healing Flames: the timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grezou's Healing Flames hits"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Next Healing Flame in:",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Once a second: dispel Grezou.",
+      "id": "grezou.dispel",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "Grezou",
+            "main": 234,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Grezou",
+          "main": 234,
+          "back": 33084
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 10
+    }
+  ]
+}

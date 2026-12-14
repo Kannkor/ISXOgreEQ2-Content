@@ -1,0 +1,394 @@
+{
+  "_status": "Setup: everyone on the raid spot. A Behemoth spawns: a \"Behemoth in: \" timer (45s). The Well of Power spawns: bards may use it at once, enchanters 45s later (if it is still there); it despawns: nobody. While engaged, a bard or enchanter, alive, within 15m of the Well, with 15 or fewer Tunnel Visioned stacks: by the Well's stacks - 0 nobody, 1 raid group 1 only, 2 groups 1-2, 3 groups 1-3, 4+ everyone (out of a raid counts as group 0) - \"Take Water\" from the Well, then click every \"A Wall Drain\".",
+  "named": [
+    {
+      "name": "Tollen'Eod",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Hive Mind [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        11.763411,
+        0.287863,
+        -44.852253
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Noxious Behemoth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Behemoth in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Arcane Behemoth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Behemoth in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Elemental Behemoth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Behemoth in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Guardian Behemoth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Behemoth in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "_comment": "The Well of Power spawns: bards may use it at once.",
+      "on": "spawn",
+      "match": {
+        "name": "The Well of Power",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psWell",
+          "value": "1"
+        }
+      ],
+      "forwho": "bard"
+    },
+    {
+      "_comment": "The Well of Power for everyone else: 45s later, if it is still there.",
+      "on": "spawn",
+      "match": {
+        "name": "The Well of Power",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 45000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psWell",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "The Well of Power"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "notbard"
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "The Well of Power",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psWell",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "\"Take Water\" from the Well, then click the Wall Drains.",
+      "id": "ps.water",
+      "forwho": "bard|enchanter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Tollen'Eod"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "psWell",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"The Well of Power\" && Distance<=15"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psTun",
+          "value": {
+            "detIncrements": {
+              "main": 736,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "psTun",
+                "compare": ">",
+                "value": 15
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psInc",
+          "value": {
+            "detIncrements": {
+              "main": 758,
+              "back": 33085,
+              "actor": "The Well of Power"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "psRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "psInc",
+                        "compare": ">=",
+                        "value": 4
+                      }
+                    },
+                    {
+                      "and": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "psInc",
+                            "value": "3"
+                          }
+                        },
+                        {
+                          "or": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "value": ""
+                              }
+                            },
+                            {
+                              "varCompare": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "compare": "<=",
+                                "value": 3
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "psInc",
+                            "value": "2"
+                          }
+                        },
+                        {
+                          "or": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "value": ""
+                              }
+                            },
+                            {
+                              "varCompare": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "compare": "<=",
+                                "value": 2
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "psInc",
+                            "value": "1"
+                          }
+                        },
+                        {
+                          "or": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "value": ""
+                              }
+                            },
+                            {
+                              "varCompare": {
+                                "scope": "encounter",
+                                "name": "psRg",
+                                "compare": "<=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "The Well of Power",
+          "verb": "Take Water"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "A Wall Drain",
+              "type": "NoKill NPC"
+            },
+            "as": "w",
+            "max": 10
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.w.id}}"
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

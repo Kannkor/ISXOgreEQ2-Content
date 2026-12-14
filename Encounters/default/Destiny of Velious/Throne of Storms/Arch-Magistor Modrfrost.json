@@ -1,0 +1,686 @@
+{
+  "_status": "Setup: the raid spot. Cyclonic Freeze keeps a 27s knockback countdown on slot 1. The other four emotes each name a toon: Ghastly Pallor is arcane (slots 2/3) and Everlasting Fire elemental (slots 4/5), and each also uses the matching shard on that toon if I am carrying one and their affliction reads uncurable. Lethal Proximity (slots 6/7) and Magistor's Scourge (slots 8/9) are curses, and call for a curse cure on that toon. Each pair fills its second row only once the first row's own 10s countdown has run down, and the curse pairs also refuse to put the same toon on both rows. The emote names the toon it landed on, and the word order shifts when it crits.",
+  "named": [
+    {
+      "name": "Arch-Magistor Modrfrost",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Throne of Storms",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        219.403946,
+        22.328962,
+        1173.062866
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Cyclonic Freeze"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "amKb",
+                    "compare": "<",
+                    "value": 15000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amKb",
+          "set": 27000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 27,
+          "slot": 1,
+          "message": "Knockback in ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Ghastly Pallor: arcane, and the arcane shard.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Ghastly Pallor"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.amArWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "amArT1",
+                "compare": "<",
+                "value": 8000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amArT1",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 2,
+          "message": "Arcane on {{encounter.amArWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amArT2",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 3,
+          "message": "Arcane on {{encounter.amArWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "item": "Echo Fragment",
+          "forwho": "all",
+          "target": "{{encounter.amArWho}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Echo Fragment"
+              }
+            },
+            {
+              "afflicted": {
+                "who": "raid",
+                "name": "{{encounter.amArWho}}",
+                "kind": "arcane",
+                "uncurable": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Everlasting Fire: elemental, and the elemental shard.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Everlasting Fire"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amElWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amElWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.amElWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amElB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amElB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "amElT1",
+                "compare": "<",
+                "value": 8000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amElT1",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amElB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 4,
+          "message": "Elemental on {{encounter.amElWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amElB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amElT2",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amElB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 5,
+          "message": "Elemental on {{encounter.amElWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amElB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "item": "Elemental Shard of Frost",
+          "forwho": "all",
+          "target": "{{encounter.amElWho}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Elemental Shard of Frost"
+              }
+            },
+            {
+              "afflicted": {
+                "who": "raid",
+                "name": "{{encounter.amElWho}}",
+                "kind": "elemental",
+                "uncurable": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Lethal Proximity"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amPxWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amPxWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.amPxWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amPxB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amPxB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "amPxT1",
+                "compare": "<",
+                "value": 4000
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amPxF",
+          "value": "{{encounter.amPxWho}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amPxB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amPxT1",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amPxB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 6,
+          "message": "Curse(Proximity) on {{encounter.amPxWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amPxB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amPxT2",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amPxB",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amPxF}}",
+                    "value": "{{encounter.amPxWho}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 7,
+          "message": "Curse(Proximity) on {{encounter.amPxWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amPxB",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amPxF}}",
+                    "value": "{{encounter.amPxWho}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.amPxWho}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Magistor"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amScWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amScWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.amScWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amScB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amScB",
+          "value": "1",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "amScT1",
+                "compare": "<",
+                "value": 4000
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amScF",
+          "value": "{{encounter.amScWho}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amScB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amScT1",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amScB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 8,
+          "message": "Curse(Scourge) on {{encounter.amScWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amScB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amScT2",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amScB",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amScF}}",
+                    "value": "{{encounter.amScWho}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 9,
+          "message": "Curse(Scourge) on {{encounter.amScWho}}",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amScB",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amScF}}",
+                    "value": "{{encounter.amScWho}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.amScWho}}",
+          "responders": "all"
+        }
+      ]
+    }
+  ]
+}

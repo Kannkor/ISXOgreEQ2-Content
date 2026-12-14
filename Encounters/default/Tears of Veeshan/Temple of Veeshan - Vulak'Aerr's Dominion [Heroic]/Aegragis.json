@@ -1,0 +1,124 @@
+{
+  "_status": "Setup: non-fighters on the raid spot; fighters get no spot here. When a \"dpo_invisible_cube\" spawns while I am in combat with Aegragis: joust out and take whichever of the raid / joust spots is farther from the cube.",
+  "named": [
+    {
+      "name": "Aegragis",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Vulak'Aerr's Dominion [Heroic]",
+  "spotTables": {
+    "aeSpots": [
+      [
+        -0.63275,
+        108.944832,
+        1138.465088
+      ],
+      [
+        -23.748388,
+        108.944832,
+        1140.536377
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -0.63275,
+        108.944832,
+        1138.465088
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A dpo_invisible_cube spawns while I and Aegragis are in combat.",
+      "on": "spawn",
+      "match": {
+        "name": "dpo_invisible_cube",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "inCombat": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Aegragis"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "aeN",
+          "value": {
+            "spotIndex": {
+              "spots": "aeSpots",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "aeN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "aeGo",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.aeN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "aeSpots",
+          "index": "{{encounter.aeGo}}",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

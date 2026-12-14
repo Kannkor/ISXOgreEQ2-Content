@@ -1,0 +1,158 @@
+{
+  "_status": "Setup: fighters 3m in front of Dagrin, everyone else 3m behind. A Magmatic Malformation spawning while I am in combat: bards joust out, target it, keep it targeted and camp on it; when it despawns, they go back.",
+  "named": [
+    {
+      "name": "Dagrin the Defiler",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Vulak'Aerr's Dominion [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "fighter",
+      "name": "Dagrin the Defiler",
+      "angle": 180,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "notfighter",
+      "name": "Dagrin the Defiler",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Magmatic Malformation spawns while I am in combat (bards).",
+      "on": "spawn",
+      "match": {
+        "name": "Magmatic Malformation",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "inCombat": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "bard"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dgAdd",
+          "value": "{{actor.id}}",
+          "forwho": "bard"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "bard",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "bard",
+          "id": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The Magmatic Malformation despawns (bards).",
+      "on": "despawn",
+      "match": {
+        "name": "Magmatic Malformation",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "bard"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dgAdd",
+          "value": "",
+          "forwho": "bard"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Keep the Magmatic Malformation targeted.",
+      "id": "dg.hold",
+      "forwho": "bard",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dgAdd",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.dgAdd}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.dgAdd}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.dgAdd}}"
+        }
+      ]
+    }
+  ]
+}

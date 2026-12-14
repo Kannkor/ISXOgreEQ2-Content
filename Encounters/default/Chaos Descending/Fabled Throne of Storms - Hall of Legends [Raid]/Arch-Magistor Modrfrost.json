@@ -1,0 +1,1247 @@
+{
+  "_status": "The victim of each message is its 6th word, or the 7th when the 5th is \"critically\". \"Cyclonic Freeze\": on-screen \"Knockback in: \" 27s (slot 1). \"Ghastly Pallor\": \"Arcane 1 on: <victim>\" (slot 2) when slot 2 will take a new countdown, else \"Arcane 2 on: <victim>\" (slot 3), 10s; and now and 3s later, whoever carries an Echo Fragment uses it on the victim if the victim's arcane is uncurable. \"Everlasting Fire\": the same on slots 4/5 as \"Elemental 1/2 on:\", with an Elemental Shard of Frost on an uncurable elemental. \"Lethal Proximity\": slot 6 free - \"Curse 1 (Proximity) on: <victim>\", remember the victim, and a shaman adds the victim to its own curse calls; else, for a different victim than the remembered one, slot 7 \"Curse 2 (Proximity) on:\" and everyone but a shaman adds it. The item user targets the victim, uses the item and goes back to its old target. \"Magistor's Scourge\" is not handled. The HUDs remove themselves 5s after they end.",
+  "named": [
+    {
+      "name": "Arch-Magistor Modrfrost",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Throne of Storms: Hall of Legends",
+    "Throne of Storms: Hall of Legends [Challenge]",
+    "Fabled Throne of Storms: Hall of Legends [Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Cyclonic Freeze"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 27,
+          "slot": 1,
+          "message": "Knockback in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "Ghastly Pallor: the arcane HUD, and the Echo Fragment now and 3s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Ghastly Pallor"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArc",
+          "value": "3"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amArc",
+          "value": "2",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "amArcT"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amArcT",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArc",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 2,
+          "message": "Arcane 1 on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArc",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 2,
+          "message": "Arcane 1 on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArc",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 3,
+          "message": "Arcane 2 on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArc",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 3,
+          "message": "Arcane 2 on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amArc",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Echo Fragment",
+          "target": "{{chat.token6}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "hasItem": {
+                "item": "Echo Fragment"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "arcane",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token6}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Echo Fragment",
+          "target": "{{chat.token7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "hasItem": {
+                "item": "Echo Fragment"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "arcane",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token7}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Echo Fragment",
+          "target": "{{chat.token6}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "hasItem": {
+                "item": "Echo Fragment"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "arcane",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token6}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Echo Fragment",
+          "target": "{{chat.token7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "hasItem": {
+                "item": "Echo Fragment"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "arcane",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token7}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Everlasting Fire: the elemental HUD, and the Elemental Shard of Frost now and 3s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Everlasting Fire"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amEle",
+          "value": "5"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amEle",
+          "value": "4",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "amEleT"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amEleT",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amEle",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 4,
+          "message": "Elemental 1 on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amEle",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 4,
+          "message": "Elemental 1 on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amEle",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 5,
+          "message": "Elemental 2 on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amEle",
+                "value": "5"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 5,
+          "message": "Elemental 2 on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amEle",
+                "value": "5"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Elemental Shard of Frost",
+          "target": "{{chat.token6}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "hasItem": {
+                "item": "Elemental Shard of Frost"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "elemental",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token6}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Elemental Shard of Frost",
+          "target": "{{chat.token7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "hasItem": {
+                "item": "Elemental Shard of Frost"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "elemental",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token7}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Elemental Shard of Frost",
+          "target": "{{chat.token6}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "hasItem": {
+                "item": "Elemental Shard of Frost"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "elemental",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token6}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Elemental Shard of Frost",
+          "target": "{{chat.token7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "hasItem": {
+                "item": "Elemental Shard of Frost"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "elemental",
+                "who": "raid",
+                "uncurable": true,
+                "name": "{{chat.token7}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch-Magistor Modrfrost's Lethal Proximity"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amProx",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amProx",
+          "value": "6",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "amProxT"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amProxT",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amCurse1",
+          "value": "{{chat.token6}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amCurse1",
+          "value": "{{chat.token7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amProx",
+          "value": "7",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amCurse1}}",
+                    "value": "{{chat.token6}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amProx",
+          "value": "7",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.amCurse1}}",
+                    "value": "{{chat.token7}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 6,
+          "message": "Curse 1 (Proximity) on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 6,
+          "message": "Curse 1 (Proximity) on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "shaman",
+          "target": "{{chat.token6}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "shaman",
+          "target": "{{chat.token7}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 7,
+          "message": "Curse 2 (Proximity) on: {{chat.token6}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "7"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 7,
+          "message": "Curse 2 (Proximity) on: {{chat.token7}}",
+          "minUpdate": 10,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "7"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "notshaman",
+          "target": "{{chat.token6}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token5}}",
+                    "value": "critically"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "7"
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "notshaman",
+          "target": "{{chat.token7}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amProx",
+                "value": "7"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

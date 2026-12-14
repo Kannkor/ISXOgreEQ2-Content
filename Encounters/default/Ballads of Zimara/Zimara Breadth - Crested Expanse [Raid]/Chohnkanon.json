@@ -1,0 +1,454 @@
+{
+  "_status": "Everyone camps joust spot 1. Charge up (the \"prepares to charge up\" message, named within 30): non-fighters step sideways off their camp spot (relative -22, 5, 0) and keep stepping 5 further every second for 10s while he is within 30; \"sprouts thorny spikes\" ends it and they come back 5s later. Spin (his aura tiered_blast_trail or swim_idle, within 30): tell the group; everyone camps the far joust spot. When the aura has been gone for a second, tell the group again: everyone back to joust spot 1, fighters by way of the reposition spot for 10s so he is dragged back into place. The spin checks wait for the whole 10s step-away.",
+  "named": [
+    {
+      "name": "Chohnkanon",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Zimara Breadth: Crested Expanse [Raid]",
+  "initialize": {
+    "events": [
+      "Chohnkanon_FarJoust",
+      "Chohnkanon_JoustCompleted"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        742.620483,
+        186.578995,
+        344.073364
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Chohnkanon prepares to charge up in preparation to protect himself."
+      },
+      "when": [
+        {
+          "distance": {
+            "to": "Chohnkanon",
+            "compare": "<=",
+            "value": 30
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ckOff",
+          "value": "-22",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "notfighter",
+          "by": [
+            "{{encounter.ckOff}}",
+            5,
+            0
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "ckStayAway",
+          "set": 10000,
+          "forwho": "notfighter"
+        },
+        {
+          "do": "timer",
+          "name": "ckStepDelay",
+          "set": 1000,
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Having charged up sufficiently, Chohnkanon sprouts thorny spikes from his body!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "ckStayAway",
+          "set": 0
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "on": "Chohnkanon_FarJoust",
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "distance": {
+            "to": "Chohnkanon",
+            "compare": "<=",
+            "value": 30
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ckLong",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            704.65863,
+            183.862045,
+            319.082886
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Chohnkanon_JoustCompleted",
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ckLong",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ckLong",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            742.620483,
+            186.578995,
+            344.073364
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            768.873291,
+            187.642883,
+            350.22937
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The step-away grows by 5 each second.",
+      "id": "ck.stepAway",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "ckStayAway"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "ckStepDelay"
+          }
+        },
+        {
+          "distance": {
+            "to": "Chohnkanon",
+            "compare": "<",
+            "value": 30
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "ckOff",
+          "value": -5
+        },
+        {
+          "do": "timer",
+          "name": "ckStepDelay",
+          "set": 1000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "by": [
+            "{{encounter.ckOff}}",
+            5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ck.spinSeen",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "actorIs": {
+                "id": "Chohnkanon",
+                "aura": "tiered_blast_trail"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "Chohnkanon",
+                "aura": "swim_idle"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ckConfirming",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ckConfirming",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Spinning, not out yet, within 30 -> tell the group to take the far joust spot.",
+      "id": "ck.spin",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "ckStayAway"
+          }
+        },
+        {
+          "or": [
+            {
+              "actorIs": {
+                "id": "Chohnkanon",
+                "aura": "tiered_blast_trail"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "Chohnkanon",
+                "aura": "swim_idle"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ckLong",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Chohnkanon",
+            "compare": "<=",
+            "value": 30
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Chohnkanon_FarJoust",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Out, and the spin aura gone - wait a second to be sure.",
+      "id": "ck.confirm",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "ckStayAway"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "actorIs": {
+                    "id": "Chohnkanon",
+                    "aura": "tiered_blast_trail"
+                  }
+                },
+                {
+                  "actorIs": {
+                    "id": "Chohnkanon",
+                    "aura": "swim_idle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ckLong",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ckConfirm"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ckConfirming",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ckConfirm",
+          "set": 1000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ckConfirming",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...still gone a second later -> tell the group the joust is done.",
+      "id": "ck.back",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "ckStayAway"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "actorIs": {
+                    "id": "Chohnkanon",
+                    "aura": "tiered_blast_trail"
+                  }
+                },
+                {
+                  "actorIs": {
+                    "id": "Chohnkanon",
+                    "aura": "swim_idle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ckLong",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ckConfirm"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ckConfirming",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Chohnkanon_JoustCompleted",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

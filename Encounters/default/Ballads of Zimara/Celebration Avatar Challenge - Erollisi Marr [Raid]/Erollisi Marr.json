@@ -1,0 +1,247 @@
+{
+  "_status": "Everyone holds the tank spot, except the scouts, who stand 3m in front of her. Two Hearts Joined (496 on either backdrop) means stay where you are and say so - the raid brings you back and cures the curse. Two Hearts Divided sends you to one of two spots, picked by which backdrop it landed on (317 the near one, 314 the far one), and says so. When none of them is on you, the spot goes back to normal.",
+  "named": [
+    {
+      "name": "Erollisi Marr",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Erollisi Marr [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Two Hearts Joined - it is the raid that has to act, so all this box does is say so.",
+      "id": "er.joined",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 496,
+                "back": 314
+              }
+            },
+            {
+              "hasDet": {
+                "main": 496,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} have Two Hearts Joined: Get me back to the raid and cure my curse."
+        }
+      ]
+    },
+    {
+      "_comment": "Two Hearts Divided on backdrop 317 - the first spot.",
+      "id": "er.div1",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 170,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 314
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} have Two Hearts Divided: Moving out for cure."
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            13.06,
+            37.65,
+            -275.47
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and backdrop 314 - the second.",
+      "id": "er.div2",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 170,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 314
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} have Two Hearts Divided: Moving out for cure."
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -19.55,
+            37.65,
+            -274.65
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Nothing on me, so the tank spot - or 3m in front of her for a scout.",
+      "id": "er.home",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 314
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 314
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notscout",
+          "loc": [
+            -2.75,
+            37.65,
+            -276.06
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "scout",
+          "name": "Erollisi Marr",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

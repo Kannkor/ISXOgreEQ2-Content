@@ -1,0 +1,134 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else group spot 1. \"AE Warning Area\" spawning: everyone to the side farther from it (fighters to that side's tank spot). \"The summoning circles begin to glow red\": fighters turn the dynamic camp spot off. Not handled: the bard's box run - walking to each \"Movable Boss 3 Crate\", double-clicking it, walking to its summoning circle and dropping it there; the bottom half is not handled either. Both [Event Heroic] and [Challenge].",
+  "named": [
+    {
+      "name": "Zaxfalump",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": [
+    "F.S. Distillery: Stowaways [Event Heroic]",
+    "F.S. Distillery: Stowaways [Challenge]"
+  ],
+  "spotTables": {
+    "zxGroup": [
+      [
+        -219.099899,
+        -48.883018,
+        128.74855
+      ],
+      [
+        -210.131256,
+        -48.885189,
+        142.465439
+      ]
+    ],
+    "zxTank": [
+      [
+        -221.641891,
+        -48.883301,
+        122.186897
+      ],
+      [
+        -205.017105,
+        -48.884827,
+        150.283478
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "zxTank",
+      "index": 1,
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "zxGroup",
+      "index": 1,
+      "forwho": "notfighter"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "AE Warning Area",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zxN",
+          "value": {
+            "spotIndex": {
+              "spots": "zxGroup",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zxN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zxSide",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.zxN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "zxTank",
+          "index": "{{encounter.zxSide}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "zxGroup",
+          "index": "{{encounter.zxSide}}",
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The summoning circles begin to glow red"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_donotsave_dynamiccampspot",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

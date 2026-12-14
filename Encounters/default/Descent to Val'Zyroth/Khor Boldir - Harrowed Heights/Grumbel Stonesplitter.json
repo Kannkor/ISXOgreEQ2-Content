@@ -1,0 +1,426 @@
+{
+  "_status": "Heroic. Two camp spots A 119.86/61.12/42.42 and B 79.77/47.95/55.75 (~41 m). The group moves to the other spot when a body lies within 15 m of the current one and not of the other, and on every kick. The ghost goes to its body, clicks it once Grumbel is more than 20 m away, then comes back. Heroic ids: Stone Splitting Swing 3357511723, Back to Work! 2450929657. With the spots closer together (19 m) he sat between them, 5-11 m from every body, and every click died; spot A is on his own walk-in path, 41 m from B.",
+  "named": [
+    {
+      "name": "Grumbel Stonesplitter",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: Harrowed Heights [Solo]",
+    "Khor Boldir: Harrowed Heights [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Auto target: Grumbel, plus the fallen miners (anything hating the group).",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Grumbel Stonesplitter",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "_comment": "Start at spot A; B = 79.77/47.95/55.75.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        119.86,
+        61.12,
+        42.42
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gsSpot",
+      "value": "A"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "gs.kick",
+      "_comment": "Joust the frontal kick by moving to the other camp spot (~41 m) - everyone, the tank too. Move the moment his cast (Back to Work!, ~2.1 s after the emote) starts; he holds his heading through the cast.",
+      "on": "text",
+      "match": {
+        "chatType": 12,
+        "mode": "substring",
+        "needle": "gathers strength to kick back everyone in front of him"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": {
+            "namedCasting": {
+              "named": "Grumbel Stonesplitter"
+            }
+          },
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            79.77,
+            47.95,
+            55.75
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsSpot",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsNext",
+          "value": "B",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsSpot",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            119.86,
+            61.12,
+            42.42
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsSpot",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsNext",
+          "value": "A",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsSpot",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "{{encounter.gsNext}}"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "The fight turned the camp spot on, so the end turns it off.",
+      "do": "campSpot",
+      "op": "release"
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "gs.goToBody",
+      "_comment": "Shove Spirit: 'Havin' an outta body experience? Haha!' separates a toon from its body; ~2 s later a NoKill NPC '<toon>'s  self' (two spaces) lies where it stood. The toon (a ghost) must go to its own body and click it, and the click only works once Grumbel is far enough from the body; a body he is still near ~25-30 s after the shout dies for good. Clicking someone else's body kills you ('dies attempting to return to a body that is not their own'). The tank moves pretty constantly. Me: my body is down - camp spot on, then onto my body and stay there until it is back.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "template",
+          "use": "walkToActor",
+          "find": {
+            "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+          },
+          "as": "myBody",
+          "mode": "relativeCampSpot",
+          "limitMs": 8000
+        }
+      ]
+    },
+    {
+      "id": "gs.clickBody",
+      "_comment": "Me: at my body and Grumbel more than 20 m from me (= from the body) - double-click it. Clicks with him 9.6 m and 11.3 m from the body died on return, so 12 m was too close; 20 m is the current guess.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+            },
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "distance": {
+            "from": "me",
+            "to": "Grumbel Stonesplitter",
+            "compare": ">",
+            "value": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+          },
+          "as": "myBodyClick",
+          "mode": "relativeCampSpot",
+          "keepCamp": true,
+          "limitMs": 4000,
+          "interact": "doubleClick"
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyBack",
+      "_comment": "Me: my body is back - back to the group's spot (A or B).",
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyAtA",
+      "_comment": "Move between the spots when a body is near the current camp spot: we are at A, a body ('<toon>'s  self') lies within 15 m of A and none within 15 m of B -> everyone to B (Grumbel follows the tank away from the body, so its ghost can click it). Every toon runs the same test, so all agree on the spot.",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gsSpot",
+            "value": "A"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+            },
+            "within": 15,
+            "ofLoc": [
+              119.86,
+              61.12,
+              42.42
+            ],
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+            },
+            "within": 15,
+            "ofLoc": [
+              79.77,
+              47.95,
+              55.75
+            ],
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            79.77,
+            47.95,
+            55.75
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "B"
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyAtB",
+      "_comment": "The same the other way: at B, a body within 15 m of B, none near A -> everyone to A.",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gsSpot",
+            "value": "B"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+            },
+            "within": 15,
+            "ofLoc": [
+              79.77,
+              47.95,
+              55.75
+            ],
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+            },
+            "within": 15,
+            "ofLoc": [
+              119.86,
+              61.12,
+              42.42
+            ],
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            119.86,
+            61.12,
+            42.42
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "A"
+        }
+      ]
+    }
+  ]
+}

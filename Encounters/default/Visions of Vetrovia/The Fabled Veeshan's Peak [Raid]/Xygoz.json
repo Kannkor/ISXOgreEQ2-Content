@@ -1,0 +1,57 @@
+{
+  "_status": "Make a button and hit it when you are next to your dopplegangers: it sends the Xygoz_ClickAdd event. On that event every toon double-clicks the NPC named after itself within 10m. No setup.",
+  "named": [
+    {
+      "name": "Xygoz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "initialize": {
+    "events": [
+      "Xygoz_ClickAdd"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Double-click my doppleganger.",
+      "on": "Xygoz_ClickAdd",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"{{me}}\" && Type==\"NoKill NPC\" && Distance<10"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"{{me}}\" && Type==\"NoKill NPC\" && Distance<10"
+          },
+          "as": "me2",
+          "onMissing": "fail"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.me2.id}}"
+        }
+      ]
+    }
+  ]
+}

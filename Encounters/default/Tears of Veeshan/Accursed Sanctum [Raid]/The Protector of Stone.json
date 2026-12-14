@@ -1,0 +1,332 @@
+{
+  "_status": "Setup (\"Set up for Protector\"): everyone on the raid spot. A Protective Custodian appearing: on-screen for 15s - \"Kill add NEAR the named.\" (Projecting Servant) or \"Kill add FAR the named.\" (Perpetual Servant). Get Close on you -> the raid (red, near) spot; else Red Destructive Verses at 3+ stacks while on the red spot -> the blue (far) spot; else Blue Waning Verses at 3+ while on the blue spot -> back.",
+  "named": [
+    {
+      "name": "The Protector of Stone",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Accursed Sanctum [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -92.985344,
+        116.815239,
+        -63.871559
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "ptAt",
+      "value": "r"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Protective Custodian spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "A Protective Custodian",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Kill add NEAR the named.",
+          "minUpdate": 1,
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Projecting Servant"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 15000,
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Projecting Servant"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Projecting Servant"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Kill add FAR the named.",
+          "minUpdate": 1,
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Perpetual Servant"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 15000,
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Perpetual Servant"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Perpetual Servant"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Get Close: the raid (red) spot.",
+      "id": "pt.close",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Protector of Stone"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 570,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ptAt",
+                "value": "r"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -92.985344,
+            116.815239,
+            -63.871559
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ptAt",
+          "value": "r"
+        }
+      ]
+    },
+    {
+      "_comment": "...Red at 3+ on the red spot: the blue spot.",
+      "id": "pt.red",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Protector of Stone"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 570,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "compare": ">=",
+            "value": 3,
+            "main": 771,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ptAt",
+            "value": "r"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -99.416039,
+            118.450005,
+            -57.318554
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ptAt",
+          "value": "b"
+        }
+      ]
+    },
+    {
+      "_comment": "...Blue at 3+ on the blue spot: back.",
+      "id": "pt.blue",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Protector of Stone"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 570,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "compare": ">=",
+                "value": 3,
+                "main": 771,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "compare": ">=",
+            "value": 3,
+            "main": 771,
+            "back": 313
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ptAt",
+            "value": "b"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -92.985344,
+            116.815239,
+            -63.871559
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ptAt",
+          "value": "r"
+        }
+      ]
+    },
+    {
+      "_comment": "Clear on-screen timer slot 1 when its time is up.",
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

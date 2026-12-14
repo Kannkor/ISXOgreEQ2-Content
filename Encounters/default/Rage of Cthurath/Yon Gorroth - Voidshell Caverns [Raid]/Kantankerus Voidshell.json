@@ -1,0 +1,113 @@
+{
+  "_status": "No camp spots: the raid stays where it stands. Spotted Weakness: the marked player sheds threat. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Kantankerus Voidshell",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Yon Gorroth: Voidshell Caverns [Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Spotted Weakness landed on ME (the mob marks its target; if it re-checks and the marked player is still its target, they and their group are slain -> the marked player must shed threat): offensive off, Subtle Strikes, onto every fighter's ignore list, and a raid message.",
+      "on": "detAdded",
+      "match": {
+        "main": 1139,
+        "back": 920
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Spotted Weakness **"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "SpottedWeakness"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Spotted Weakness fell off ME -> reverse everything.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1139,
+        "back": 920
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} Spotted Weakness GONE **"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "SpottedWeakness"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Kantankerus Voidshell": [
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "SpottedWeakness"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false
+      }
+    ]
+  }
+}

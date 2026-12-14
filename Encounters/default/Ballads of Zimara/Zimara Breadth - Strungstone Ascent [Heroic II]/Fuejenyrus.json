@@ -1,0 +1,58 @@
+{
+  "_status": "Setup: Intercept and Guardian off in the cast stack, guardians cancel Guardian; at the kill guardians turn Guardian back on. Titanic Frost on me (main 888 / back 313) -> say so on every console and have my group intercept me, every 8s.",
+  "named": [
+    {
+      "name": "Fuejenyrus",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Zimara Breadth: Strungstone Ascent [Heroic II]",
+  "setup": [
+    {
+      "_comment": "Intercept and Guardian off in the cast stack, guardians cancel Guardian.",
+      "do": "abilities",
+      "op": "setUpForIntercept",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Titanic Frost on me -> say \"Need an intercept for Titanic Frost\" and my group casts Intercept on me, then 8s.",
+      "id": "fuejenyrus.intercept",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 888,
+            "back": 313
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Need an intercept for Titanic Frost"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Fuejenyrus": [
+      {
+        "_comment": "Guardians turn Guardian back on.",
+        "do": "abilities",
+        "op": "resetForIntercept",
+        "forwho": "all"
+      }
+    ]
+  }
+}

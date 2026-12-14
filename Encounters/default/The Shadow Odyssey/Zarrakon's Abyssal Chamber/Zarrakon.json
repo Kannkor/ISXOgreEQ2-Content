@@ -1,0 +1,234 @@
+{
+  "_status": "Two portal marks and an add. The red mark and the blue each say where I am going, joust me out and set the portal as a relative camp spot; when the mark falls off the relative spot is cleared. The add mark holds \"Mystmyrian Wraith\" targeted until it drops. This is said once per mark.",
+  "named": [
+    {
+      "name": "Zarrakon",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Zarrakon's Abyssal Chamber",
+  "onPulse": [
+    {
+      "_comment": "The red portal mark: say so, joust out, and take the red portal as a relative spot.",
+      "id": "za.red",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 913,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zared",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zared",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} ** Going to RED portal **"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ** Going to RED portal **"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -35.660133,
+            -7.524819,
+            98.747696
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and when it falls off, the relative spot goes with it.",
+      "id": "za.redEnd",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "zared",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 913,
+                "back": 314
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zared",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The blue portal mark: say so, joust out, and take the blue portal as a relative spot.",
+      "id": "za.blue",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 902,
+            "back": 313
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zablue",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zablue",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} ** Going to BLUE portal **"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ** Going to BLUE portal **"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            36.255188,
+            -7.544328,
+            99.16555
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and when it falls off, the relative spot goes with it.",
+      "id": "za.blueEnd",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "zablue",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 902,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zablue",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The add mark: hold the wraith targeted.",
+      "id": "za.add",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 639,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "Mystmyrian Wraith"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Mystmyrian Wraith"
+        }
+      ]
+    }
+  ]
+}

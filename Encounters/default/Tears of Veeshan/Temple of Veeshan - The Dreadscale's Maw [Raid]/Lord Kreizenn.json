@@ -1,0 +1,132 @@
+{
+  "_status": "\"Lord Kreizenn changes his Chromatic Storm to <type> damage!\": \"Type: <type>. Kill the same type!\" on screen for 180s. A Super-Charged Storm Lord or Flame Lord appearing: \"Storm Lords spawn in: \" 77s and \"Adds eatten in: \" 55s.",
+  "named": [
+    {
+      "name": "Lord Kreizenn",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: The Dreadscale's Maw [Raid]",
+  "triggers": [
+    {
+      "_comment": "Chromatic Storm type change.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Lord Kreizenn changes his Chromatic Storm to"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Type: {{chat.token8}}. Kill the same type!",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "A Storm Lord or Flame Lord spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "Super-Charged Storm Lord",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 77,
+          "slot": 2,
+          "message": "Storm Lords spawn in: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 3,
+          "message": "Adds eatten in: ",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "A Storm Lord or Flame Lord spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "Super-Charged Flame Lord",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 77,
+          "slot": 2,
+          "message": "Storm Lords spawn in: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 3,
+          "message": "Adds eatten in: ",
+          "minUpdate": 30
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Clear on-screen timer slot 1 when its time is up.",
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

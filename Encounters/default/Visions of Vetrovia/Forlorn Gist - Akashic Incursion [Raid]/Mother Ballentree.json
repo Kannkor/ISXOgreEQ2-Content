@@ -1,0 +1,188 @@
+{
+  "_status": "Setup: camp at joust spot 1. The joust, at most once per 2s and not within 10s of the last one: when a \"gift\" is within 30m of me, or a skulking spirit igniter is within 3m of Mother Ballentree - the next joust spot (1-5, wrapping) goes out to my raid, and every box that has not jousted in 10s camps there. The gift is found by a name containing \"gift\" (the actor is named with quotes, a \"gift\"); not yet checked live.",
+  "named": [
+    {
+      "name": "Mother Ballentree",
+      "distance": 150
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Akashic Incursion [Raid]",
+  "spotTables": {
+    "motherJoust": [
+      [
+        -469.287476,
+        168.734421,
+        549.690796
+      ],
+      [
+        -508.745239,
+        172.242325,
+        561.492188
+      ],
+      [
+        -547.605713,
+        174.328644,
+        573.121033
+      ],
+      [
+        -537.589417,
+        179.131302,
+        533.203308
+      ],
+      [
+        -500.146027,
+        174.890533,
+        521.903931
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Mother_Joust"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "motherIdx",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "motherJoust",
+      "index": 1
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Announce the next joust spot to the raid.",
+      "id": "mom.joust",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "motherJousted"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "motherAnnounced"
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"gift\" && Distance<30"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "name": "skulking spirit igniter"
+                },
+                "within": 3,
+                "ofActor": "Mother Ballentree"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "motherAnnounced",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "motherIdx",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.motherIdx}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "motherIdx",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "motherIdx",
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Mother_Joust",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{encounter.motherIdx}}"
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Camp at that spot, at most once per 10s.",
+      "on": "Mother_Joust",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "motherJousted"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "motherJousted",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "motherIdx",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "motherJoust",
+          "index": "{{event.arg1}}"
+        }
+      ]
+    }
+  ]
+}

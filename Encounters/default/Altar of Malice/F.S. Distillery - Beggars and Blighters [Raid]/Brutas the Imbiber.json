@@ -1,0 +1,394 @@
+{
+  "_status": "Your entire group must be run by you. While he is in combat: Sticky Situation (509/317) on me -> I ask once: a bard asks the enchanters, anyone else the bards; gone -> I tell everyone I am done. A box that hears a request keeps the name only when it is in its group, in the order asked, and drops it on \"done\". While I am not stuck myself and have a name: no Container of Cold Water in my bags -> go to the bucket and double-click the NoKill NPC within 5m; still none -> nothing more. Then go to the first name still in my group, wait to arrive and for the water to be ready, and, alive and still asked, use the water on them.",
+  "named": [
+    {
+      "name": "Brutas the Imbiber",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Beggars and Blighters [Raid]",
+  "initialize": {
+    "events": [
+      "Brutas_NeedWater",
+      "Brutas_NoWater"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Keep a name from my group, in order.",
+      "on": "Brutas_NeedWater",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "inMyGroup": {
+            "who": "{{event.arg1}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bw.{{event.arg1}}",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "bwSeq",
+          "value": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bw.{{event.arg1}}",
+          "value": "{{encounter.bwSeq}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Drop the name.",
+      "on": "Brutas_NoWater",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unset",
+          "name": "bw.{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Stuck: ask (a bard asks the enchanters, anyone else the bards), once.",
+      "id": "br.need",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Brutas the Imbiber"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brAsked",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 509,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brAsked",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Brutas_NeedWater",
+          "sendTo": "enchanter",
+          "args": [
+            "{{me}}"
+          ],
+          "forwho": "bard"
+        },
+        {
+          "do": "broadcast",
+          "event": "Brutas_NeedWater",
+          "sendTo": "bard",
+          "args": [
+            "{{me}}"
+          ],
+          "forwho": "-bard"
+        }
+      ]
+    },
+    {
+      "_comment": "...unstuck: tell everyone I am done.",
+      "id": "br.done",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 509,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brAsked",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Brutas_NoWater",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...otherwise, with a name kept: fetch water if I have none, then take it to the first name.",
+      "id": "br.water",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Brutas the Imbiber"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brAsked",
+            "value": ""
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 509,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "bw.",
+              "groupMember": true
+            },
+            "as": "w",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "value": 2,
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasItem": {
+                        "item": "Container of Cold Water"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "setRelativeLoc",
+              "forwho": "all",
+              "loc": [
+                -11.746305,
+                -124.076538,
+                -8.871229
+              ],
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasItem": {
+                        "item": "Container of Cold Water"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 15000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasItem": {
+                        "item": "Container of Cold Water"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Type==\"NoKill NPC\" && Distance<5"
+                },
+                "as": "bk",
+                "max": 1
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasItem": {
+                        "item": "Container of Cold Water"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.bk.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "value": 1
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative",
+              "forwho": "all"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasItem": {
+                        "item": "Container of Cold Water"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "value": 5
+            },
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "forwho": "all",
+              "name": "{{seq.w.name}}"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 15000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "itemReady": {
+                  "item": "Container of Cold Water"
+                }
+              },
+              "limitMs": 30000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "useItem",
+              "op": "use",
+              "item": "Container of Cold Water",
+              "target": "{{seq.w.name}}",
+              "when": [
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": ">",
+                    "value": 0
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "bw.{{seq.w.name}}",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "value": 1
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative",
+              "forwho": "all"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

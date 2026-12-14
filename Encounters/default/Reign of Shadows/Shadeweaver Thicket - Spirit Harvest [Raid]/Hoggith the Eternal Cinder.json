@@ -1,0 +1,88 @@
+{
+  "_status": "TENTACLES: on \"sticks his tentacles into the ground targeting one of your allies for a massive attack\", wait a second and a half - how long it takes for the Targeted! detriment to land - and then the raid moves to whichever raid spot is farther from him. Anyone carrying it stays exactly where they are while everybody else leaves, until 12s later unless they are still carrying it. No setup; the first camp is the joust.",
+  "named": [
+    {
+      "name": "Hoggith the Eternal Cinder",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Shadeweaver Thicket: Spirit Harvest [Raid]",
+  "triggers": [
+    {
+      "_comment": "The 1.5s matters - the detriment has to land before anyone checks whether they are the one carrying it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "sticks his tentacles into the ground targeting one of your allies for a massive attack"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "I am the one he is aiming at: pin myself where I stand, so the raid can leave without me.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "x": "{{me.x}}",
+          "y": "{{me.y}}",
+          "z": "{{me.z}}",
+          "when": [
+            {
+              "hasDet": {
+                "main": 811,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": [
+            [
+              344.574707,
+              82.372192,
+              477.028168
+            ],
+            [
+              302.486908,
+              75.47242,
+              479.26709
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Hoggith the Eternal Cinder"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Let go only once it has actually gone off me.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 811,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

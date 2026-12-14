@@ -1,0 +1,1028 @@
+{
+  "_status": "Undying Authority on the named: the Nth player stands on the Nth \"souls of the forgiven\" grate (re-placed every 5s), and pending cures are dropped. Guillotine Slash on me: the group's spare (#6) takes my grate, I joust out, wait out Undying Authority, ask my priests, come back, release #6 - #6's own grate rule waits while it stands in. Solitary Confinement (Y above 15): no movement, destroy/click the guilt sphere. Otherwise, while Undying Authority is down: Crime and Punishment -> mages (6s), Caged Beneficials/Grave Shackles -> priests (10s), Lifeblood -> fighters HO (10s). Guillotine cast start -> interrupt. Set up camps the raid spot.",
+  "named": [
+    {
+      "name": "Raynax S'Vere",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Raynax_StandIn"
+    ]
+  },
+  "routines": {
+    "raxGrate": {
+      "_comment": "Undying Authority: the grates (\"souls of the forgiven\") in order, and the group's players in order - the Nth player stands on the Nth grate. No grate for my place (usually #6, the spare) -> no spot.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "raxUa",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "name": "raxRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "playersOnly": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "raxRank",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Tooltip==\"souls of the forgiven\""
+                        },
+                        "compare": "<",
+                        "value": "{{encounter.raxRank}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "raxRank",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Tooltip==\"souls of the forgiven\""
+                        },
+                        "compare": "<",
+                        "value": "{{encounter.raxRank}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Tooltip==\"souls of the forgiven\"",
+          "nth": "{{encounter.raxRank}}"
+        }
+      ]
+    },
+    "raxGuillotine": {
+      "_comment": "Guillotine Slash on me: my grate is left empty while I am away, so the group's spare (#6) is asked to stand on it. I go to the joust spot, wait for Undying Authority to end, ask my priests for the cure, wait for it to land, come back and release #6. Every wait is bounded.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "raxRun",
+          "set": 240000
+        },
+        {
+          "do": "announce",
+          "message": "*** {{me}} *** GUILLOTINE"
+        },
+        {
+          "do": "setVar",
+          "name": "raxRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "playersOnly": true
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Raynax_StandIn",
+          "args": [
+            "{{encounter.raxRank}}"
+          ],
+          "sendTo": "igw:{{me}}",
+          "includeSelf": false
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            457.225677,
+            8.623208,
+            264.306091
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 923,
+                  "back": 33691,
+                  "actor": "Raynax S'Vere"
+                }
+              }
+            ]
+          },
+          "limitMs": 180000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+priest",
+          "when": [
+            {
+              "hasDet": {
+                "main": 336,
+                "back": 170
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 336,
+                  "back": 170
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "broadcast",
+          "event": "Raynax_StandIn",
+          "args": [
+            "0"
+          ],
+          "sendTo": "igw:{{me}}",
+          "includeSelf": false
+        },
+        {
+          "do": "announce",
+          "message": "*** {{me}} *** GUILLOTINE DONE"
+        },
+        {
+          "do": "timer",
+          "name": "raxRun",
+          "set": 0
+        }
+      ]
+    },
+    "raxBubble": {
+      "_comment": "Solitary Confinement: destroy the guilt sphere, and double-click it if it is still there.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"boss_05_sphere_guilt\" && Distance<15",
+            "nth": "nearest"
+          },
+          "as": "bubble",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"boss_05_sphere_guilt\" && Distance<15"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "id": "{{seq.bubble.id}}",
+          "verb": "Destroy"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"boss_05_sphere_guilt\" && Distance<15"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.bubble.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Everyone camps the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        470.196747,
+        8.584546,
+        267.185547
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_debug_casting",
+      "value": false
+    },
+    {
+      "_comment": "The cast monitor is what lets Guillotine Slash be interrupted - without it the fight falls back to the (much worse) joust-and-cure path.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "_comment": "Rezzes OFF for the whole fight - a rez inside Solitary Confinement pulls the rezzer into the cage.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_res",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_start",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "_comment": "Heroic Surge is turned off for the fight, so HOs are not started on their own; it is restored when the fight ends.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "guilty conscience",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Blades of Captivity",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Raynax S'Vere",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Solitary Confinement is detected by height: the cage is above Y 15, the arena about 8.6. While caged nothing else runs and I do not walk.",
+      "id": "rax.confinedIn",
+      "when": [
+        {
+          "actorCoord": {
+            "of": "me",
+            "axis": "y",
+            "compare": ">",
+            "value": 15
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "raxConfined",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "raxConfined",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "movement",
+          "op": "block",
+          "reason": "raxConfinement"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} IN CONFINEMENT"
+        }
+      ]
+    },
+    {
+      "id": "rax.bubble",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raxConfined",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"boss_05_sphere_guilt\" && Distance<15"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "raxBubble"
+        }
+      ]
+    },
+    {
+      "id": "rax.confinedOut",
+      "when": [
+        {
+          "not": [
+            {
+              "actorCoord": {
+                "of": "me",
+                "axis": "y",
+                "compare": ">",
+                "value": 15
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raxConfined",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "raxConfined"
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "reason": "raxConfinement"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} CONFINEMENT OVER"
+        }
+      ]
+    },
+    {
+      "_comment": "Undying Authority up: a cure now is wasted, so pending cure and curse calls are dropped.",
+      "id": "rax.uaClearCures",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 923,
+            "back": 33691,
+            "actor": "Raynax S'Vere"
+          }
+        },
+        {
+          "cureCalled": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "clearRequests"
+        }
+      ]
+    },
+    {
+      "id": "rax.grate",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxConfined",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorCoord": {
+                    "of": "me",
+                    "axis": "y",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 923,
+            "back": 33691,
+            "actor": "Raynax S'Vere"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "raxRun"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "raxStandIn"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "raxGrate"
+        }
+      ]
+    },
+    {
+      "_comment": "Undying Authority is over: off the grate. Not while running the guillotine - that run owns my spot.",
+      "id": "rax.uaOver",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 923,
+                "back": 33691,
+                "actor": "Raynax S'Vere"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raxUa",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "raxRun"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "raxUa"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "raxStandIn"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rax.guillotine",
+      "when": [
+        {
+          "hasDet": {
+            "main": 336,
+            "back": 170
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxConfined",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorCoord": {
+                    "of": "me",
+                    "axis": "y",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "raxRun"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "raxGuillotine"
+        }
+      ]
+    },
+    {
+      "_comment": "Guillotine Slash cast start on the named -> interrupt it. The detriment rule above is the fallback.",
+      "id": "rax.interrupt",
+      "when": [
+        {
+          "namedCasting": {
+            "named": "Raynax S'Vere",
+            "abilityId": 1068719814
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castInterrupt",
+          "mob": "Raynax S'Vere"
+        }
+      ]
+    },
+    {
+      "_comment": "The rest waits while Undying Authority is up. Crime and Punishment -> my mages, every 6s.",
+      "id": "rax.crime",
+      "everyPulse": true,
+      "throttleMs": 6000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxConfined",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorCoord": {
+                    "of": "me",
+                    "axis": "y",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 923,
+                "back": 33691,
+                "actor": "Raynax S'Vere"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+mage"
+        }
+      ]
+    },
+    {
+      "_comment": "Caged Beneficials or Grave Shackles -> my priests, every 10s.",
+      "id": "rax.curable",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 596
+              }
+            },
+            {
+              "hasDet": {
+                "main": 375,
+                "back": 77
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxConfined",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorCoord": {
+                    "of": "me",
+                    "axis": "y",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 923,
+                "back": 33691,
+                "actor": "Raynax S'Vere"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}+priest"
+        }
+      ]
+    },
+    {
+      "_comment": "Lifeblood of the Overlord on the named -> fighters start an HO on it, every 10s.",
+      "id": "rax.lifeblood",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 882,
+            "back": 33650,
+            "actor": "Raynax S'Vere"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxConfined",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorCoord": {
+                    "of": "me",
+                    "axis": "y",
+                    "compare": ">",
+                    "value": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 923,
+                "back": 33691,
+                "actor": "Raynax S'Vere"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "fighter",
+          "target": "Raynax S'Vere"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A guillotine runner left its grate: the group's spare - the 6th player - stands on that grate until the runner is back. While standing in, its own grate rule waits, so it does not undo the move. The runner never asks itself.",
+      "on": "Raynax_StandIn",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "name": "raxMyRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "playersOnly": true
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raxMyRank",
+                    "value": "6"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "raxStandIn",
+          "set": 0,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Tooltip==\"souls of the forgiven\""
+                },
+                "compare": "<",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "raxStandIn",
+          "set": 240000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Tooltip==\"souls of the forgiven\"",
+          "nth": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Raynax S'Vere": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_res",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "movement",
+        "op": "unblock",
+        "forwho": "all",
+        "reason": "raxConfinement"
+      }
+    ]
+  }
+}

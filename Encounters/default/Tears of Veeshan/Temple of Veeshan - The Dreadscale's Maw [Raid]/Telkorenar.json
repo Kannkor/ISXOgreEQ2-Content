@@ -1,0 +1,425 @@
+{
+  "_status": "Setup (\"Set up for Telkorenar\"): the raid spot. \"Priestly Destructor chooses <me> as his first target of attack!\" or \"<me> sees a weakness in the Priestly Destructor's defenses...\": IRC \"My add alive\", the add spot, and keep the Priestly Destructor targeted until it despawns. Power Bomb on you -> IRC it, joust out, the joust spot; otherwise the add spot while your add lives, else (joust out) the raid spot.",
+  "named": [
+    {
+      "name": "Telkorenar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: The Dreadscale's Maw [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -3.210984,
+        354.488342,
+        3852.84375
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tkAt",
+      "value": "r"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The Priestly Destructor chooses me (priest).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "as his first target of attack!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.token4}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} My add alive - priest -."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAdd",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -13.0,
+            354.488342,
+            3852.84375
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAt",
+          "value": "a"
+        }
+      ]
+    },
+    {
+      "_comment": "I see a weakness in the Priestly Destructor (DPS).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "sees a weakness in the Priestly Destructor's defenses which will allow them to damage it!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "{{me}} sees a weakness"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} My add alive - DPS -."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAdd",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -13.0,
+            354.488342,
+            3852.84375
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAt",
+          "value": "a"
+        }
+      ]
+    },
+    {
+      "_comment": "The Priestly Destructor spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "Priestly Destructor",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAddId",
+          "value": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The Priestly Destructor despawns.",
+      "on": "despawn",
+      "match": {
+        "name": "Priestly Destructor",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.tkAddId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAdd",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAddId",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Power Bomb: the joust spot.",
+      "id": "tk.bomb",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Telkorenar"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 842,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tkAt",
+                "value": "j"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Power Bomb!"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -2.956048,
+            354.488342,
+            3833.222168
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAt",
+          "value": "j"
+        }
+      ]
+    },
+    {
+      "_comment": "...no bomb, no add of mine: the raid spot.",
+      "id": "tk.raid",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Telkorenar"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 842,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tkAdd",
+            "value": ""
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tkAt",
+                "value": "r"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -3.210984,
+            354.488342,
+            3852.84375
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAt",
+          "value": "r"
+        }
+      ]
+    },
+    {
+      "_comment": "...no bomb, my add alive: the add spot.",
+      "id": "tk.add",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Telkorenar"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 842,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tkAdd",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tkAt",
+                "value": "a"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -13.0,
+            354.488342,
+            3852.84375
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkAt",
+          "value": "a"
+        }
+      ]
+    },
+    {
+      "_comment": "Keep my Priestly Destructor targeted.",
+      "id": "tk.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tkAdd",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tkAddId",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.tkAddId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.tkAddId}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.tkAddId}}"
+        }
+      ]
+    }
+  ]
+}

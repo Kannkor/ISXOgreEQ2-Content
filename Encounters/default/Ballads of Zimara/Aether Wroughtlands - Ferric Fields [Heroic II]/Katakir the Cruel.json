@@ -1,0 +1,123 @@
+{
+  "_status": "Nobody opens HOs on their own, everyone helps finish them; every interrupt on. Non-fighters dispel Purify (main 561 / back 33084) off Katakir. Fighters: while an HO is up, hold 2s; otherwise, when Katakir has Iron Will (main 815 / back 33803) or is casting anything, say so on the console and start an HO, then 5s.",
+  "named": [
+    {
+      "name": "Katakir the Cruel",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: Ferric Fields [Heroic II]",
+  "setup": [
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": true,
+      "wheel": true
+    },
+    {
+      "_comment": "Every interrupt in the cast stack on.",
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "IsInterrupt",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Non-fighters: dispel when Purify is on the named.",
+      "id": "kat.dispel",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "main": 561,
+          "back": 33084
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: an HO up -> hold 2s.",
+      "id": "kat.hoOpen",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "open"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "katHo",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: no HO up, Iron Will on the named or the named casting -> start an HO, then 5s.",
+      "id": "kat.hoStart",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "katHo"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "actor": "Katakir the Cruel",
+                "main": 815,
+                "back": 33803
+              }
+            },
+            {
+              "namedCasting": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Getting a HO going!"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start"
+        },
+        {
+          "do": "timer",
+          "name": "katHo",
+          "set": 5000
+        }
+      ]
+    }
+  ]
+}

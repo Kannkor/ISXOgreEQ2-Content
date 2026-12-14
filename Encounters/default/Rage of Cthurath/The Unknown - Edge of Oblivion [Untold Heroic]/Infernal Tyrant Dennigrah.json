@@ -1,0 +1,1121 @@
+{
+  "_status": "Testament (only the named non-fighter; a 6s joust), the seeping window and countdown joust, the re-setup when they come down, the Eternal Pain intercept (a fighter intercepts; it is not a cure), Enthralling Escapade kiting, the Cthurath's Will stack table with a priest curing the lowest stacks, and the Enthraller stun. Consumer's Caress on the named is never dispelled - its stacks only veto a cure. The tunables are set only if unset, so a console retune survives re-zoning.",
+  "named": [
+    {
+      "name": "Infernal Tyrant Dennigrah",
+      "distance": 200
+    }
+  ],
+  "spotTables": {
+    "enthrallFighter": [
+      [
+        167.574448,
+        157.259323,
+        42.345501
+      ],
+      [
+        181.897079,
+        158.270065,
+        30.166677
+      ],
+      [
+        197.442032,
+        158.270065,
+        34.535053
+      ],
+      [
+        203.926178,
+        157.897888,
+        54.301189
+      ],
+      [
+        191.702148,
+        158.270065,
+        66.972542
+      ],
+      [
+        177.312225,
+        156.894089,
+        56.784164
+      ]
+    ],
+    "enthrallOther": [
+      [
+        167.574448,
+        157.259323,
+        42.345501
+      ],
+      [
+        181.897079,
+        158.270065,
+        30.166677
+      ],
+      [
+        197.442032,
+        158.270065,
+        34.535053
+      ],
+      [
+        203.926178,
+        157.897888,
+        54.301189
+      ],
+      [
+        191.702148,
+        158.270065,
+        66.972542
+      ],
+      [
+        185.537827,
+        156.887131,
+        49.284424
+      ]
+    ]
+  },
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Edge of Oblivion [Untold Heroic]",
+  "routines": {
+    "tyrantSetup": {
+      "_comment": "The fight's setup, as a routine because it runs twice: from setup, and again 4s after \"They're coming down!\". The tunable defaults are not in here.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "Priests stop casting Cure Curse from the cast stack - the Cthurath's Will cure is targeted by hand (lowest stacks first).",
+          "do": "ogreBotUIOption",
+          "forwho": "igw:{{me}}+priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "set",
+          "forwho": "all",
+          "radius": 36
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an Ebonlithe Enthraller",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "seeping seduction",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an Ebonlithe Compulsor",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "_comment": "Tyrant_KillAddsToHP is read into these three when the setup runs.",
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an Ebonlithe Dazzler",
+          "hp": "{{global.Tyrant_KillAddsToHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an Ebonlithe Beguiler",
+          "hp": "{{global.Tyrant_KillAddsToHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an Ebonlithe lamia",
+          "hp": "{{global.Tyrant_KillAddsToHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Infernal Tyrant Dennigrah",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true
+        },
+        {
+          "do": "abilities",
+          "op": "setUpForIntercept",
+          "forwho": "all"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "_comment": "The three group-leader lines (2s / 2.5s / 3s). Last, so the waits delay nothing else. Stacks and HP quote the live values.",
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Tyrant_DisableCureCurse}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ],
+          "message": "Dennigrah: Cure Curse is enabled. To disable: oc !c -Set_Variable igw:{{me}} Tyrant_DisableCureCurse TRUE"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{global.Tyrant_DisableCureCurse}}",
+                "value": "TRUE"
+              }
+            }
+          ],
+          "message": "Dennigrah: Cure Curse is disabled. To enable: oc !c -Set_Variable igw:{{me}} Tyrant_DisableCureCurse FALSE"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "message": "Dennigrah: Cure Curse at stacks <= {{global.Tyrant_CureCurseStacks}}. To change: oc !c -Set_Variable igw:{{me}} Tyrant_CureCurseStacks NUMBER"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "message": "Dennigrah: Kill adds to HP <= {{global.Tyrant_KillAddsToHP}}. To change: oc !c -Set_Variable igw:{{me}} Tyrant_KillAddsToHP NUMBER"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Only if unset, so a console retune (`oc !c -Set_Variable igw:<me> <name> N`) survives the next pull and the re-setup when they come down.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Tyrant_DisableCureCurse",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Tyrant_DisableCureCurse",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Tyrant_CureCurseStacks",
+      "value": "2",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Tyrant_CureCurseStacks",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Tyrant_KillAddsToHP",
+      "value": "50",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Tyrant_KillAddsToHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "use": "tyrantSetup"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "CTHURATH'S WILL: every 10s while I carry it, tell the group my stack count. Every toon keeps the table; a priest cures from it (the rule below).",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1184,
+            "back": -1
+          }
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Dennigrah_CthurathsWillTracker",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}",
+            {
+              "detIncrements": {
+                "main": 1184,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Priests: cure the LOWEST-stacks toon in the table who is actually cursed and in my group, when their stacks are at or under the threshold - 1 while an Enthraller is up, otherwise Tyrant_CureCurseStacks. Not when Tyrant_DisableCureCurse is TRUE, not while Consumer's Caress on the named is at 6+, not within 10s of the last cure, and only with Cure Curse ready.",
+      "when": [
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{global.Tyrant_DisableCureCurse}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Infernal Tyrant Dennigrah",
+                "main": 1183,
+                "back": 33082,
+                "compare": ">=",
+                "value": 6
+              }
+            }
+          ]
+        },
+        {
+          "abilityReady": {
+            "ability": "Cure Curse"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "willCure"
+          }
+        }
+      ],
+      "everyPulse": true,
+      "do": [
+        {
+          "_comment": "An Enthraller is up: cure only at 1 stack.",
+          "forEach": {
+            "vars": {
+              "prefix": "will.",
+              "cursed": true,
+              "maxValue": 1
+            },
+            "as": "v",
+            "max": 1
+          },
+          "forwho": "priest",
+          "when": [
+            {
+              "actorPresent": {
+                "name": "an Ebonlithe Enthraller"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "announce",
+              "forwho": "priest",
+              "message": "{{me}} cure curse on {{seq.v.name}} stacks {{seq.v.value}}"
+            },
+            {
+              "do": "castAbility",
+              "forwho": "priest",
+              "ability": "Cure Curse",
+              "target": "{{seq.v.name}}"
+            },
+            {
+              "do": "timer",
+              "name": "willCure",
+              "set": 10000
+            }
+          ]
+        },
+        {
+          "_comment": "No Enthraller: cure at the tunable threshold.",
+          "forEach": {
+            "vars": {
+              "prefix": "will.",
+              "cursed": true,
+              "maxValue": "{{global.Tyrant_CureCurseStacks}}"
+            },
+            "as": "v",
+            "max": 1
+          },
+          "forwho": "priest",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "name": "an Ebonlithe Enthraller"
+                  }
+                }
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "do": "announce",
+              "forwho": "priest",
+              "message": "{{me}} cure curse on {{seq.v.name}} stacks {{seq.v.value}}"
+            },
+            {
+              "do": "castAbility",
+              "forwho": "priest",
+              "ability": "Cure Curse",
+              "target": "{{seq.v.name}}"
+            },
+            {
+              "do": "timer",
+              "name": "willCure",
+              "set": 10000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Targeting an Enthraller within 12 -> stun it with whatever stun I have, at most every 3s.",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{target.name}}",
+            "value": "an Ebonlithe Enthraller"
+          }
+        },
+        {
+          "distance": {
+            "to": "@target",
+            "compare": "<",
+            "value": 12
+          }
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "do": [
+        {
+          "do": "castAbility",
+          "abilityQuery": [
+            "IsStun",
+            "=",
+            "TRUE"
+          ],
+          "target": "@target"
+        }
+      ]
+    },
+    {
+      "_comment": "ENTHRALLING ESCAPADE, once a second while I carry it. An Ebonlithe Enthraller locks onto its target until one of them dies, so the target KITES it round a ring of spots - the same five spots, ending on the tank spot for a fighter and the raid spot for everyone else.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 200,
+            "back": 200
+          }
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "_comment": "My add is gone - stop kiting; the search below picks up a new one.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kiting",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kiting",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "id": "{{encounter.enthrallerId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "enthrallFighter",
+          "index": "next",
+          "indexVar": "enthrallIdx",
+          "relative": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kiting",
+                "value": "1"
+              }
+            },
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": "{{encounter.enthrallerId}}",
+                "compare": "<",
+                "value": 14
+              }
+            }
+          ],
+          "forwho": "fighter",
+          "_comment": "Within 14 of where I am camped - on to the next spot round the ring (wraps)."
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "enthrallOther",
+          "index": "next",
+          "indexVar": "enthrallIdx",
+          "relative": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kiting",
+                "value": "1"
+              }
+            },
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": "{{encounter.enthrallerId}}",
+                "compare": "<",
+                "value": 14
+              }
+            }
+          ],
+          "forwho": "notfighter"
+        },
+        {
+          "_comment": "Exactly one Enthraller within 50: it is mine. Kite it to the spot FARTHEST from it.",
+          "forEach": {
+            "find": {
+              "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50"
+            },
+            "as": "add",
+            "max": 1
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "enthrallerId",
+              "value": "{{seq.add.id}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "kiting",
+              "value": "1"
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "spots": "enthrallFighter",
+              "pick": "farthest",
+              "from": "{{seq.add.id}}",
+              "relative": true,
+              "indexVar": "enthrallIdx",
+              "forwho": "fighter"
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "spots": "enthrallOther",
+              "pick": "farthest",
+              "from": "{{seq.add.id}}",
+              "relative": true,
+              "indexVar": "enthrallIdx",
+              "forwho": "notfighter"
+            }
+          ]
+        },
+        {
+          "_comment": "More than one: mine is the one whose target is me.",
+          "forEach": {
+            "find": {
+              "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50",
+              "targetingMe": true
+            },
+            "as": "mine",
+            "max": 1
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50"
+                },
+                "compare": ">",
+                "value": 1
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "enthrallerId",
+              "value": "{{seq.mine.id}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "kiting",
+              "value": "1"
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "spots": "enthrallFighter",
+              "pick": "farthest",
+              "from": "{{seq.mine.id}}",
+              "relative": true,
+              "indexVar": "enthrallIdx",
+              "forwho": "fighter"
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "spots": "enthrallOther",
+              "pick": "farthest",
+              "from": "{{seq.mine.id}}",
+              "relative": true,
+              "indexVar": "enthrallIdx",
+              "forwho": "notfighter"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "enthrallFighter",
+          "pick": "farthest",
+          "relative": true,
+          "indexVar": "enthrallIdx",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50"
+                },
+                "compare": ">",
+                "value": 1
+              }
+            }
+          ],
+          "forwho": "fighter",
+          "_comment": "More than one and none on me yet: wait at the spot farthest from ME (not kiting yet)."
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "enthrallOther",
+          "pick": "farthest",
+          "relative": true,
+          "indexVar": "enthrallIdx",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"an Ebonlithe Enthraller\" && Distance < 50"
+                },
+                "compare": ">",
+                "value": 1
+              }
+            }
+          ],
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "_comment": "The Enthralling det is gone while kiting - stop, and drop the ring spot.",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 200,
+                "back": 200
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kiting",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kiting",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "enthrallerId",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A NON-fighter with Eternal Pain shouts and asks the group to intercept, every 9s while it lasts. The fighter half is the intercept trigger below. It is not cured.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1127,
+            "back": 1127
+          }
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 9000,
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "notfighter",
+          "message": "{{me}} needs intercept!"
+        },
+        {
+          "do": "broadcast",
+          "forwho": "notfighter",
+          "event": "Dennigrah_EternalPainIntercept",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The Testament joust ends when its 6s timer runs out - drop the joust spot.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "testament",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "testament"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "testament",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"The High Priestess targets <player> as Testament to the Consumer!\" - every toon sees it; only the named toon acts, and fighters stay put. Not kiting an Enthraller: joust to the testament spot for 6s. Kiting an Enthraller: stay on the ring (see the first step).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "as Testament to the Consumer!"
+      },
+      "forwho": "notfighter",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.name5}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "Already kiting: stay on the ring - unless I am on its LAST spot (the raid spot), then go to spot 1. \"6\" is the ring size for non-fighters; a Testament target is never a fighter.",
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "enthrallOther",
+          "index": 1,
+          "indexVar": "enthrallIdx",
+          "relative": true,
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kiting",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "enthrallIdx",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            164.623291,
+            157.023102,
+            50.2276
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The countdown starts first, so the 6s Testament joust is never skipped.",
+          "do": "timer",
+          "name": "testament",
+          "set": 6000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "testament",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "kiting",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"Destroy the seeping seductions\" opens a 65s window for the countdown joust.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Destroy the seeping seductions"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "seepingWindow",
+          "set": 65000
+        }
+      ]
+    },
+    {
+      "_comment": "The seeping countdown, keyed on its colour code DC143C5. Only inside the window: drop the temporary spot and camp at the post-seeping spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "DC143C5"
+      },
+      "when": [
+        {
+          "timerLeft": {
+            "name": "seepingWindow",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            154.778214,
+            157.779907,
+            65.162445
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"They're coming down! Watch out!\" -> run the setup again 4s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "They're coming down! Watch out!"
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "tyrantSetup"
+        }
+      ]
+    },
+    {
+      "_comment": "The fighter half of Eternal Pain: intercept the toon that asked, if Intercept is ready and they are in MY group.",
+      "on": "Dennigrah_EternalPainIntercept",
+      "allowConcurrentRuns": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "abilityReady": {
+            "ability": "Intercept"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "fighter+igw:{{event.arg1}}",
+          "ability": "Intercept",
+          "target": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Every toon keeps the Cthurath's Will table (stacks per toon). It is wiped when the fight ends.",
+      "on": "Dennigrah_CthurathsWillTracker",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "will.{{event.arg1}}",
+          "value": "{{event.arg2}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Infernal Tyrant Dennigrah": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "igw:{{me}}+priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "abilities",
+        "op": "resetForIntercept",
+        "forwho": "all"
+      }
+    ]
+  }
+}

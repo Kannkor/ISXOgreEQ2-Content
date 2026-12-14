@@ -1,0 +1,270 @@
+{
+  "_status": "Setup (behind a vat): camp at the group spot. \"You loot ... a cannonball ... from the corpse of a corsair cannoneer.\": the looter walks to the cannon (\"Cannon 1\") when it is more than 8m off - the ramp spot, 2s, the cannon spot, 5s - then while it holds a cannonball, the cannon is within 8m and The Red Corsair is up: load (double-click the cannon), 2s, fire (again), 2s, target the Corsair, 0.5s, double-click him, 7s. You place the cannon and assign the loot yourself. No cannon = nothing. The loop is capped at 20 passes.",
+  "named": [
+    {
+      "name": "The Red Corsair",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Distill or Be Killed [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -112.666229,
+        -101.076584,
+        192.453369
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "from the corpse of a corsair cannoneer."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Cannon 1\" && Type==\"Special\""
+            },
+            "as": "cn",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "loc": [
+                -117.786949,
+                -101.076538,
+                187.213318
+              ],
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.cn.id}}",
+                    "compare": ">",
+                    "value": 8
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.cn.id}}",
+                    "compare": ">",
+                    "value": 8
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "loc": [
+                -106.202812,
+                -99.206047,
+                172.201889
+              ],
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.cn.id}}",
+                    "compare": ">",
+                    "value": 8
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 5000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.cn.id}}",
+                    "compare": ">",
+                    "value": 8
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "or": [
+                    {
+                      "not": [
+                        {
+                          "hasItem": {
+                            "item": "a cannonball"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "distance": {
+                            "to": "{{seq.cn.id}}",
+                            "compare": "<",
+                            "value": 8
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name==\"The Red Corsair\""
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "repeat": {
+                "max": 20,
+                "until": {
+                  "or": [
+                    {
+                      "not": [
+                        {
+                          "hasItem": {
+                            "item": "a cannonball"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "distance": {
+                            "to": "{{seq.cn.id}}",
+                            "compare": "<",
+                            "value": 8
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name==\"The Red Corsair\""
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.cn.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 2000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.cn.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 2000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"The Red Corsair\""
+                    },
+                    "as": "rc",
+                    "max": 1
+                  },
+                  "steps": [
+                    {
+                      "do": "actorInteract",
+                      "op": "target",
+                      "id": "{{seq.rc.id}}"
+                    },
+                    {
+                      "wait": "ms",
+                      "limitMs": 500,
+                      "onTimeout": "proceed"
+                    },
+                    {
+                      "do": "actorInteract",
+                      "op": "doubleClick",
+                      "id": "{{seq.rc.id}}"
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 7000,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "You loot"
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "a cannonball"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,774 @@
+{
+  "_status": "Set up: the camp spot on and the group camped on the pull spot in the center alcove. While Pain Management is on Surinon, the group leader moves the whole group to an alcove without boss_02_flame (the first unlit one of left, center, right) through the alcove's teleporter button: the group's camp to the button spot, 2s, the group's camp dropped, every member clicks the button, 6s, the camp on again where each landed, the camp to the dark alcove's camp spot, then up to 30s for the detriment to come off. A button that is not up stops the move with a warning and the rules look again in 30s; the group is sent to the far alcove only if the port really happened (more than 20m from the button). After the kill, a detriment is cancelled on the group. Solo and Heroic fight the same way. The text messages 'is not within a dark alcove' / 'takes hold once again' are not used; the detriment is the trigger.",
+  "named": [
+    {
+      "name": "Surinon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "Gerion: Ark of Ascension [Solo]",
+    "Gerion: Ark of Ascension [Heroic]"
+  ],
+  "dets": {
+    "painManagement": {
+      "main": 260,
+      "back": 33028
+    }
+  },
+  "spotTables": {
+    "surRight": [
+      [
+        125.122047,
+        23.67848,
+        -528.543823
+      ]
+    ],
+    "surCenter": [
+      [
+        152.21106,
+        23.67848,
+        -469.049011
+      ]
+    ],
+    "surLeft": [
+      [
+        128.929169,
+        23.67848,
+        -409.376221
+      ]
+    ]
+  },
+  "routines": {
+    "surMove": {
+      "_comment": "One move of the whole group through one alcove button, run by the group leader.",
+      "params": [
+        "button",
+        "bx",
+        "by",
+        "bz",
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "steps": [
+        {
+          "_comment": "Busy for the whole move (up to about 50s), so no other move starts on top of it.",
+          "do": "timer",
+          "name": "surBusy",
+          "set": 90000
+        },
+        {
+          "_comment": "Only a button that is up is clicked; when it is not, nothing moves: a warning, and the rules look again in 30s.",
+          "do": "announce",
+          "message": "{{me}}: WARNING - Surinon alcove button {{button}} not found - the group stays where it is",
+          "noise": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 30000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "{{button}}"
+          },
+          "as": "btn",
+          "onMissing": "skip"
+        },
+        {
+          "_comment": "The whole group's camp to this alcove's button spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{bx}}",
+          "y": "{{by}}",
+          "z": "{{bz}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Up to 5s to reach it.",
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "2s for the group to catch up onto the button.",
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The group's camp is dropped before the click, so nobody is walked back off the port.",
+          "do": "campSpot",
+          "op": "clearAll",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Every member clicks the button, waiting for its cast bar.",
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.btn.id}}",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "_comment": "6s for every member's click and port.",
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The camp on again for the group, where each toon landed.",
+          "do": "campSpot",
+          "op": "enable",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "If I am not more than 20m from the button I clicked, the port did not happen - say so and leave the group camped where it stands. A port is a ~60m jump; the button spot is ~15m from its own camp spot.",
+          "do": "announce",
+          "message": "{{me}}: WARNING - Surinon alcove port through {{button}} did not happen - the group stays where it is",
+          "noise": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The group's camp to the target alcove's camp spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{dx}}",
+          "y": "{{dy}}",
+          "z": "{{dz}}"
+        },
+        {
+          "_comment": "Up to 5s to reach it.",
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Up to 30s for Pain Management to come off.",
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "det": "painManagement",
+                  "actor": "Surinon",
+                  "maxEffects": 10
+                }
+              }
+            ]
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The camp spot on for the group, so the alcove moves below can move it.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The group camps on the pull spot, in the center alcove.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        148.155945,
+        23.67848,
+        -469.307159
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The mechanic: Surinon will continue to induce greater and greater pain until surrounded by unlit braziers, so while he carries Pain Management the group must move to an alcove without boss_02_flame. Only the group leader runs the moves, in combat, never while a move is running. A flame near an alcove = any boss_02_flame within 20m of that alcove's camp spot; I am in an alcove = within 15m of its camp spot. The first unlit alcove in the order left, center, right is the target. With two alcoves lit that is the one dark alcove; with only one lit, a group already standing in a dark alcove can still be moved to an earlier dark one (the flame right, the group center -> left). This rule: no flame near the left alcove and I am in the right one -> through boss_02_teleporter_right_02 to the left camp spot.",
+      "id": "sur.rightToLeft",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surRight",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  128.929169,
+                  23.67848,
+                  -409.376221
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from RIGHT to LEFT alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_right_02",
+            "bx": 114.612061,
+            "by": 24.014069,
+            "bz": -518.09198,
+            "dx": 128.929169,
+            "dy": 23.67848,
+            "dz": -409.376221
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "No flame near the left alcove and I am in the center one -> through boss_02_teleporter_center_02 to the left camp spot.",
+      "id": "sur.centerToLeft",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surCenter",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  128.929169,
+                  23.67848,
+                  -409.376221
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from CENTER to LEFT alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_center_02",
+            "bx": 137.102051,
+            "by": 24.071899,
+            "bz": -469.091309,
+            "dx": 128.929169,
+            "dy": 23.67848,
+            "dz": -409.376221
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The left alcove is lit, no flame near the center one, and I am in the right one -> through boss_02_teleporter_right_01 to the center camp spot.",
+      "id": "sur.rightToCenter",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surRight",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              128.929169,
+              23.67848,
+              -409.376221
+            ]
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  152.21106,
+                  23.67848,
+                  -469.049011
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from RIGHT to CENTER alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_right_01",
+            "bx": 114.612061,
+            "by": 24.014069,
+            "bz": -518.09198,
+            "dx": 152.21106,
+            "dy": 23.67848,
+            "dz": -469.049011
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The left alcove is lit, no flame near the center one, and I am in the left one -> through boss_02_teleporter_left_02 to the center camp spot.",
+      "id": "sur.leftToCenter",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surLeft",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              128.929169,
+              23.67848,
+              -409.376221
+            ]
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  152.21106,
+                  23.67848,
+                  -469.049011
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from LEFT to CENTER alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_left_02",
+            "bx": 116.967072,
+            "by": 24.062263,
+            "bz": -419.472076,
+            "dx": 152.21106,
+            "dy": 23.67848,
+            "dz": -469.049011
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Left and center both lit, no flame near the right alcove, and I am in the center one -> through boss_02_teleporter_center_01 to the right camp spot.",
+      "id": "sur.centerToRight",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surCenter",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              128.929169,
+              23.67848,
+              -409.376221
+            ]
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              152.21106,
+              23.67848,
+              -469.049011
+            ]
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  125.122047,
+                  23.67848,
+                  -528.543823
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from CENTER to RIGHT alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_center_01",
+            "bx": 137.102051,
+            "by": 24.071899,
+            "bz": -469.091309,
+            "dx": 125.122047,
+            "dy": 23.67848,
+            "dz": -528.543823
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Left and center both lit, no flame near the right alcove, and I am in the left one -> through boss_02_teleporter_left_01 to the right camp spot.",
+      "id": "sur.leftToRight",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "surLeft",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "painManagement",
+            "actor": "Surinon",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              128.929169,
+              23.67848,
+              -409.376221
+            ]
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_02_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              152.21106,
+              23.67848,
+              -469.049011
+            ]
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  125.122047,
+                  23.67848,
+                  -528.543823
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from LEFT to RIGHT alcove!"
+        },
+        {
+          "use": "surMove",
+          "with": {
+            "button": "boss_02_teleporter_left_01",
+            "bx": 116.967072,
+            "by": 24.062263,
+            "bz": -419.472076,
+            "dx": 125.122047,
+            "dy": 23.67848,
+            "dz": -528.543823
+          }
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Surinon": [
+      {
+        "_comment": "After the kill, every box cancels a statue detriment; on [Solo] and [Heroic] this probably does nothing.",
+        "do": "cures",
+        "op": "cancelDetrimental",
+        "forwho": "all",
+        "main": 922,
+        "back": 922
+      }
+    ]
+  }
+}

@@ -1,0 +1,2274 @@
+{
+  "_status": "Three named, one tank slot each by raid fighter order (wrapping past 3); priests follow the first fighter of their own raid group. THE JOUST: tanks hold close; any curse landing (Call, Gaze or Hatred, from any of the three named, with a 35s cap re-armed per landing) sends every tank out to its pull-back spot (hold 5s once arrived, 15s cap), then onto its tank spot until every listed curse is gone or the cap ends, then onto the raid spot until the named is on them (me within 3 of the raid spot and the named within 9 of me, the named gone, or 20s), then close again. HOLDING: chase a named more than 7m away and not on me; while settled out, drag a named that drifted in toward the raid back out to the pull-back spot for 5s. GAZE DETS (non-fighters): the destination named is read off the det's examine window - the name that turns up first after \" 5m \" - 3 tries, then \"MOVE ME BY HAND\"; the carrier stands 5m from that named toward the raid spot, cleared when the det goes. Pull-back spots are 16m out along the bearing at the tank spot; priest spots 7m and close spots 10m out. The aggro-critical setup runs first: AEs off, slots, autotarget on each tank's own named, and each group assisting its tank.",
+  "named": [
+    {
+      "name": "Emnitiun",
+      "distance": 200
+    },
+    {
+      "name": "Dovinita",
+      "distance": 200
+    },
+    {
+      "name": "Quandion",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Steppes of Oblivion [Raid]",
+  "spotTables": {
+    "emnRaid": [
+      [
+        -351.166779,
+        135.688293,
+        -217.697479
+      ]
+    ],
+    "emnTank": [
+      [
+        -331.885742,
+        137.204636,
+        -216.217026
+      ],
+      [
+        -366.742859,
+        135.491592,
+        -205.346115
+      ],
+      [
+        -352.698761,
+        133.825165,
+        -237.268814
+      ]
+    ],
+    "emnPull": [
+      [
+        -315.981519,
+        137.204636,
+        -214.995854
+      ],
+      [
+        -379.279023,
+        135.491592,
+        -195.405313
+      ],
+      [
+        -353.941785,
+        133.825165,
+        -253.148664
+      ]
+    ],
+    "emnPriest": [
+      [
+        -344.208682,
+        136.235507,
+        -217.163216
+      ],
+      [
+        -356.651351,
+        135.619032,
+        -213.348378
+      ],
+      [
+        -351.710602,
+        135.02692,
+        -224.644913
+      ]
+    ],
+    "emnClose": [
+      [
+        -341.22664,
+        136.470028,
+        -216.934247
+      ],
+      [
+        -359.001881,
+        135.589348,
+        -211.484478
+      ],
+      [
+        -351.943669,
+        134.743474,
+        -227.622385
+      ]
+    ]
+  },
+  "detTables": {
+    "emnGaze": [
+      {
+        "main": 167,
+        "back": 312
+      },
+      {
+        "main": 170,
+        "back": 312
+      },
+      {
+        "main": 325,
+        "back": 312
+      },
+      {
+        "main": 167,
+        "back": 317
+      },
+      {
+        "main": 170,
+        "back": 317
+      },
+      {
+        "main": 325,
+        "back": 317
+      },
+      {
+        "main": 167,
+        "back": 315
+      },
+      {
+        "main": 170,
+        "back": 315
+      },
+      {
+        "main": 325,
+        "back": 315
+      }
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Emnitiun_NamedNPCKilled_Delayed",
+      "Emnitiun_AssistMe"
+    ]
+  },
+  "routines": {
+    "emnStateSpot": {
+      "_comment": "My camp spot for the joust state.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stateNow",
+          "value": "{{encounter.joust}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emnPull",
+          "index": "{{encounter.slot}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "slot",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stateNow",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emnTank",
+          "index": "{{encounter.slot}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "slot",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stateNow",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -351.166779,
+            135.688293,
+            -217.697479
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "slot",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stateNow",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "default: CLOSE",
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emnClose",
+          "index": "{{encounter.slot}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "slot",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "stateNow",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "stateNow",
+                    "value": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "stateNow",
+                    "value": "3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "emnResetState": {
+      "_comment": "Reset positioning, gaze and joust; each toon clears its own temporary spot.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chasing",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dragging",
+          "value": "0"
+        },
+        {
+          "do": "timer",
+          "name": "emnDrag",
+          "set": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gazeIdx",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goTo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tries",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joust",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arrived",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unsetPrefix",
+          "name": "cursed."
+        },
+        {
+          "do": "timer",
+          "name": "emnJoust",
+          "set": 0
+        },
+        {
+          "do": "timer",
+          "name": "emnCurseCap",
+          "set": 0
+        }
+      ]
+    },
+    "emnStartJoust": {
+      "_comment": "Start the joust: out to the pull-back spot, 15s cap, positioning reset.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "The countdown starts first, so the pull-back is never skipped.",
+          "do": "timer",
+          "name": "emnJoust",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joust",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arrived",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chasing",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dragging",
+          "value": "0"
+        },
+        {
+          "do": "timer",
+          "name": "emnDrag",
+          "set": 0
+        },
+        {
+          "use": "emnStateSpot"
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} jousting {{encounter.named}} out - curse is up. **"
+        }
+      ]
+    },
+    "emnCleanup": {
+      "_comment": "Clean up once nothing is engaged.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "slot",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pslot",
+          "value": "0"
+        },
+        {
+          "use": "emnResetState"
+        },
+        {
+          "do": "template",
+          "use": "removeTankSwap"
+        },
+        {
+          "do": "abilities",
+          "op": "aoes",
+          "forwho": "fighter",
+          "enabled": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disableabilitycollisionchecks",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Fighters' AEs off - the AE-autoattack half is the point: three tanks close together. The aggro-critical steps run first - AEs off, my slot and named, autotarget on MY named, my group's assist - then the spots and the rest; doing them late left fighters and DPS on whatever they defaulted to for the first seconds of the pull.",
+      "do": "abilities",
+      "op": "aoes",
+      "forwho": "fighter",
+      "enabled": false
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "slot",
+      "value": "0"
+    },
+    {
+      "_comment": "Tank slot: fighters in raid order, wrapping past 3 (fighters 1 and 4 share spot 1).",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "slot",
+      "forwho": "fighter",
+      "value": {
+        "rank": {
+          "among": "fighter",
+          "scope": "raid",
+          "wrap": 3
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "named",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "named",
+      "value": "Emnitiun",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "named",
+      "value": "Dovinita",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "named",
+      "value": "Quandion",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Each tank autotargets ONLY their own named (AggroOnGroupOnly TRUE).",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "{{encounter.named}}",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My group assists me (me included).",
+      "do": "broadcast",
+      "event": "Emnitiun_AssistMe",
+      "sendTo": "igw:{{me}}",
+      "args": [
+        "{{me}}"
+      ],
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone to the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -351.166779,
+        135.688293,
+        -217.697479
+      ]
+    },
+    {
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "_comment": "Ability collision checks OFF for everyone, silently.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true,
+      "silent": true
+    },
+    {
+      "use": "emnResetState"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "driftAt",
+      "value": "17.3971",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "driftAt",
+      "value": "17.8799",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "driftAt",
+      "value": "17.7194",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "slot",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The tank spot for the joust state (close, on a fresh setup).",
+      "use": "emnStateSpot",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "message": "** {{me}} is on {{encounter.named}} (tank spot {{encounter.slot}} of 3). **",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "{{me}}",
+      "message": "Tank spot {{encounter.slot}}",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pslot",
+      "value": "0"
+    },
+    {
+      "_comment": "Priest slot: the slot of the first fighter (same order) in MY raid group. Raid only.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pslot",
+      "forwho": "priest",
+      "value": {
+        "rank": {
+          "among": "fighter",
+          "scope": "raid",
+          "of": "myRaidGroup",
+          "wrap": 3
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pnamed",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pnamed",
+      "value": "Emnitiun",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pslot",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pnamed",
+      "value": "Dovinita",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pslot",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "pnamed",
+      "value": "Quandion",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pslot",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The priest spot - a fixed spot, so a gaze det's temporary spot drops back onto it.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "emnPriest",
+      "index": "{{encounter.pslot}}",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "pslot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "message": "** {{me}} is curing for {{encounter.pnamed}} (priest spot {{encounter.pslot}}). **",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "pslot",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Gaze dets (non-fighters, every 1s): the gaze/hatred/call det on me - the one already being handled keeps priority. None: clear the temporary spot once. A new one: forget the old destination. No destination yet: examine the det and take the first named after \" 5m \" (3 tries, then say so). A destination: stand 5m from that named toward the raid spot.",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gNow",
+          "value": {
+            "detIndex": {
+              "dets": "emnGaze",
+              "prefer": "{{encounter.gazeIdx}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goTo",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gNow",
+                "value": "0"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gazeIdx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tries",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gNow",
+                "value": "0"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gazeIdx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gNow",
+                "value": "0"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gazeIdx",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gazeIdx",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gNow",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goTo",
+          "value": "",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gNow",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.gNow}}",
+                    "value": "{{encounter.gazeIdx}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tries",
+          "value": "0",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gNow",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.gNow}}",
+                    "value": "{{encounter.gazeIdx}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gazeIdx",
+          "value": "{{encounter.gNow}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gNow",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gRead",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gRead",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gNow",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goTo",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "tries",
+                    "compare": ">=",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "tries",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "examine",
+          "op": "det",
+          "dets": "emnGaze",
+          "index": "{{encounter.gazeIdx}}",
+          "var": "gazeText",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The examine's text arrives about 1s later, so wait for it (3s cap) before reading it; otherwise nobody moves.",
+          "wait": {
+            "not": [
+              {
+                "varEquals": {
+                  "scope": "encounter",
+                  "name": "gazeText",
+                  "value": ""
+                }
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Matched on \" 5m \" WITH the spaces - a bare 5m also matches inside 25m/35m.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "goTo",
+          "value": {
+            "textAfter": {
+              "text": "{{encounter.gazeText}}",
+              "after": " 5m ",
+              "firstOf": [
+                "Emnitiun",
+                "Dovinita",
+                "Quandion"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} cannot read where this det wants me - MOVE ME BY HAND. **",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "goTo",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "tries",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "forwho": "{{me}}",
+          "message": "{{encounter.goTo}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "goTo",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} has to reach {{encounter.goTo}} before this will cure. **",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gRead",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "goTo",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "towardLoc",
+          "name": "{{encounter.goTo}}",
+          "toward": [
+            -351.166779,
+            135.688293,
+            -217.697479
+          ],
+          "dist": 5,
+          "relative": true,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gNow",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "goTo",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "actorIs": {
+                "id": "{{encounter.goTo}}",
+                "dead": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Start the joust: a curse is listed while close or gathering back.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "cursed.",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "emnStartJoust"
+        }
+      ]
+    },
+    {
+      "_comment": "Out: reached my pull-back spot (within 3) - hold 5s from here.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "joust",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "arrived",
+            "value": "0"
+          }
+        },
+        {
+          "nearSpot": {
+            "spots": "emnPull",
+            "index": "{{encounter.slot}}",
+            "within": 3
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "The 5s hold starts counting before arrival is marked, so it is never skipped.",
+          "do": "timer",
+          "name": "emnJoust",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arrived",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Out: the hold (or the 15s cap) is over - settle on the tank spot. Not on the pass that arrives: that pass starts the hold.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "joust",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "emnJoust"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "arrived",
+                    "value": "0"
+                  }
+                },
+                {
+                  "nearSpot": {
+                    "spots": "emnPull",
+                    "index": "{{encounter.slot}}",
+                    "within": 3
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joust",
+          "value": "2"
+        },
+        {
+          "use": "emnStateSpot"
+        }
+      ]
+    },
+    {
+      "_comment": "Settled out: hold while anyone listed is still cursed and the 35s cap runs; then clear the list and gather back (20s cap).",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "joust",
+            "value": "2"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "cursed.",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "emnCurseCap"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "_comment": "The countdown starts first, so the 20s gather is never skipped.",
+          "do": "timer",
+          "name": "emnJoust",
+          "set": 20000
+        },
+        {
+          "_comment": "The curse list is cleared before gathering back; otherwise a wave that ran out on its cap would start another joust at once.",
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unsetPrefix",
+          "name": "cursed."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joust",
+          "value": "3"
+        },
+        {
+          "use": "emnStateSpot"
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} bringing {{encounter.named}} back in. **"
+        }
+      ]
+    },
+    {
+      "_comment": "Gathering back: close again once the named is on me here (me within 3 of the raid spot, it within 9 of me), or it is gone or dead, or the 20s cap is up.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "joust",
+            "value": "3"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{encounter.named}}",
+                    "dead": false
+                  }
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "nearSpot": {
+                    "spots": "emnRaid",
+                    "within": 3
+                  }
+                },
+                {
+                  "distance": {
+                    "to": "{{encounter.named}}",
+                    "compare": "<=",
+                    "value": 9
+                  }
+                }
+              ]
+            },
+            {
+              "timerExpired": {
+                "name": "emnJoust"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joust",
+          "value": "0"
+        },
+        {
+          "do": "timer",
+          "name": "emnJoust",
+          "set": 0
+        },
+        {
+          "use": "emnStateSpot"
+        }
+      ]
+    },
+    {
+      "_comment": "A drag owns the camp spot until its 5s are up, then back to the state spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "emnDrag"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dragging",
+          "value": "0"
+        },
+        {
+          "use": "emnStateSpot"
+        }
+      ]
+    },
+    {
+      "_comment": "Stop chasing: my named is gone or dead.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "chasing",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{encounter.named}}",
+                "dead": false
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chasing",
+          "value": "0"
+        },
+        {
+          "use": "emnStateSpot"
+        }
+      ]
+    },
+    {
+      "_comment": "GO GET IT: my named is more than 7m away and not on me - follow it (re-issued each second, it is moving).",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.named}}",
+            "dead": false
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "{{encounter.named}}",
+              "targetingMe": true
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "distance": {
+            "to": "{{encounter.named}}",
+            "compare": ">",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "** {{me}} going to get {{encounter.named}} - it is away and not on me. **",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chasing",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chasing",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "name": "{{encounter.named}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Stop chasing: it is on me again - back to the state spot.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "chasing",
+            "value": "1"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.named}}",
+            "dead": false
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "{{encounter.named}}",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chasing",
+          "value": "0"
+        },
+        {
+          "use": "emnStateSpot"
+        }
+      ]
+    },
+    {
+      "_comment": "DRAG IT BACK OUT (settled out only): it is on me but closer to the raid spot than my tank spot is, less 2 - walk to the pull-back spot and hold 5s.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "slot",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dragging",
+            "value": "0"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "joust",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "joust",
+            "value": "2"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "chasing",
+            "value": "0"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.named}}",
+            "dead": false
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "{{encounter.named}}",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "distance": {
+            "to": "{{encounter.named}}",
+            "from": [
+              -351.166779,
+              135.688293,
+              -217.697479
+            ],
+            "compare": "<=",
+            "value": "{{encounter.driftAt}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "The countdown starts first, so the 5s drag hold is never skipped.",
+          "do": "timer",
+          "name": "emnDrag",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dragging",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} dragging {{encounter.named}} back out - it had drifted in toward the raid. **"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emnPull",
+          "index": "{{encounter.slot}}"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"<Named> beckons <Player>!\" (Call). Listed by named and player - two curses in one wave run side by side - and the 35s cap re-armed. The named is whichever of the three the message mentions; the player is everything after the phrase.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "needle": " beckons "
+      },
+      "when": [
+        {
+          "or": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Emnitiun"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dovinita"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Quandion"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": {
+            "concat": [
+              "cursed.",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "firstOf": [
+                    "Emnitiun",
+                    "Dovinita",
+                    "Quandion"
+                  ]
+                }
+              },
+              "_",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "after": " beckons ",
+                  "trimEnd": "!."
+                }
+              }
+            ]
+          },
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "emnCurseCap",
+          "set": 35000
+        }
+      ]
+    },
+    {
+      "_comment": "\"<Named> gazes at <Player>!\" (Gaze). Listed by named and player - two curses in one wave run side by side - and the 35s cap re-armed. The named is whichever of the three the message mentions; the player is everything after the phrase.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "needle": " gazes at "
+      },
+      "when": [
+        {
+          "or": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Emnitiun"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dovinita"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Quandion"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": {
+            "concat": [
+              "cursed.",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "firstOf": [
+                    "Emnitiun",
+                    "Dovinita",
+                    "Quandion"
+                  ]
+                }
+              },
+              "_",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "after": " gazes at ",
+                  "trimEnd": "!."
+                }
+              }
+            ]
+          },
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "emnCurseCap",
+          "set": 35000
+        }
+      ]
+    },
+    {
+      "_comment": "\"<Named> scowls at <Player>!\" (Hatred). Listed by named and player - two curses in one wave run side by side - and the 35s cap re-armed. The named is whichever of the three the message mentions; the player is everything after the phrase.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "needle": " scowls at "
+      },
+      "when": [
+        {
+          "or": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Emnitiun"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dovinita"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Quandion"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": {
+            "concat": [
+              "cursed.",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "firstOf": [
+                    "Emnitiun",
+                    "Dovinita",
+                    "Quandion"
+                  ]
+                }
+              },
+              "_",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "after": " scowls at ",
+                  "trimEnd": "!."
+                }
+              }
+            ]
+          },
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "emnCurseCap",
+          "set": 35000
+        }
+      ]
+    },
+    {
+      "_comment": "'\"<Named>'s <Flavour>\" has been successfully removed from <Player>!' - un-list exactly that pair.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "needle": " successfully removed from "
+      },
+      "when": [
+        {
+          "or": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Emnitiun"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Dovinita"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Quandion"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unset",
+          "name": {
+            "concat": [
+              "cursed.",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "firstOf": [
+                    "Emnitiun",
+                    "Dovinita",
+                    "Quandion"
+                  ]
+                }
+              },
+              "_",
+              {
+                "textAfter": {
+                  "text": "{{chat.message}}",
+                  "after": " successfully removed from ",
+                  "trimEnd": "!."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The tank's assist request, arriving at its group.",
+      "on": "Emnitiun_AssistMe",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "assist",
+          "op": "anchor",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The re-arming kill check: one named dying says nothing about the other two, so while anything is engaged it checks again in 5s; otherwise the fight is over and everything is put back.",
+      "on": "Emnitiun_NamedNPCKilled_Delayed",
+      "do": [
+        {
+          "do": "timer",
+          "event": "Emnitiun_NamedNPCKilled_Delayed",
+          "after": "5s",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "use": "emnCleanup",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Emnitiun": [
+      {
+        "do": "timer",
+        "event": "Emnitiun_NamedNPCKilled_Delayed",
+        "after": "5s"
+      }
+    ],
+    "Dovinita": [
+      {
+        "do": "timer",
+        "event": "Emnitiun_NamedNPCKilled_Delayed",
+        "after": "5s"
+      }
+    ],
+    "Quandion": [
+      {
+        "do": "timer",
+        "event": "Emnitiun_NamedNPCKilled_Delayed",
+        "after": "5s"
+      }
+    ]
+  },
+  "teardown": [
+    {
+      "_comment": "The last named died - the same put-back the kill check does.",
+      "use": "emnCleanup"
+    }
+  ]
+}

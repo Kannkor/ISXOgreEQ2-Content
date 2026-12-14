@@ -1,0 +1,133 @@
+{
+  "_status": "\"Barrel roller\" spawning: everyone targets it and keeps it targeted while it stands (a retarget each second), and HUD slot 1 counts down \"Barrel Roller in: \" from 15s; it despawning ends that. \"You feel something coming your way!...\" (only the called toon sees it): \"<me> -> Called out!\" on my screen and IRC.",
+  "named": [
+    {
+      "name": "Kildiun the Drunkard",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Beggars and Blighters [Raid]",
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Barrel roller",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kdAdd",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 1,
+          "message": "Barrel Roller in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Barrel roller",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kdAdd",
+          "value": "",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{actor.id}}",
+                "value": "{{encounter.kdAdd}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel something coming your way! You may want to look around for what it is!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}} -> Called out!"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Called out!"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Keep my barrel roller targeted.",
+      "id": "kd.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kdAdd",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.kdAdd}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.kdAdd}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.kdAdd}}"
+        }
+      ]
+    }
+  ]
+}

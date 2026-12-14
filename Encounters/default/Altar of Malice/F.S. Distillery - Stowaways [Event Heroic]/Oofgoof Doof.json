@@ -1,0 +1,71 @@
+{
+  "_status": "Setup: near the zone-in. \"You've been targeted by Oofgoof!\": a fighter says \"***** <me> -> Back away from the group! ******\" with a sound, and the camp spot moves 14m along -Z for 20s. Joust on Bulk Breaker is not handled. Both [Event Heroic] and [Challenge]. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Oofgoof Doof",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": [
+    "F.S. Distillery: Stowaways [Event Heroic]",
+    "F.S. Distillery: Stowaways [Challenge]"
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -241.508072,
+        -62.039188,
+        105.492447
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You've been targeted by Oofgoof!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "***** {{me}} -> Back away from the group! ******",
+          "noise": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            -14
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "_status": "Solo. Auto target only.",
+  "named": [
+    {
+      "name": "Tray'Vix Prime",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "The Duchy of the Dead: Inhumed Gardens [Solo]",
+    "The Duchy of the Dead: Inhumed Gardens [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Tray'Vix Prime",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -147.33,
+        222.37,
+        128.67
+      ],
+      "_comment": "Pull spot -147.33/222.37/128.67 - the same spot as the zone file's named2. He can be engaged on the way, so the fight sets it too."
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "trayvix.move",
+      "_comment": "Once on the pull spot and fighting, wait 2 s, then move to the kill spot.",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "runOncePerEncounter": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -136.72,
+            224.55,
+            113.86
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Tray'Vix Prime": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "_comment": "Clean up on the kill, not at fight end: he turns NoKill mid-fight, the fight 'ends without a kill', and a clear at the end stopped the warlock's move."
+      },
+      {
+        "do": "campSpot",
+        "op": "clear"
+      }
+    ]
+  },
+  "teardown": [
+    {
+      "_comment": "The fight turned the camp spot on, so the end turns it off.",
+      "do": "campSpot",
+      "op": "release"
+    }
+  ]
+}

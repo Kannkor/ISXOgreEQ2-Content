@@ -1,0 +1,328 @@
+{
+  "_status": "Both named: Arkatanthis or Xilaxis The Explorer. The curse call: Destruction, or Freeze on a priest, a fighter or anyone already carrying the adds mark - say so and ask your own group's curers for a cure curse. The adds mark also sets targeting: radius 40, height 10, the two benthics plus Xilaxis and arkanthis; it is handed back (list cleared, targeting off) when the mark drops. Xilaxis rooting himself puts a 60s countdown on screen for every group but the first.",
+  "named": [
+    {
+      "name": "Arkatanthis the Destroyer",
+      "distance": 100
+    },
+    {
+      "name": "Xilaxis The Explorer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "Perah'Celsis' Abominable Laboratory",
+  "onPulse": [
+    {
+      "_comment": "The curse call. A priest or a fighter asks on either mark...",
+      "id": "ak.curse",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "forwho": "priest|fighter",
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 852,
+                "back": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 749,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "akCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akCalled",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} needs a cure curse"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and everyone else on Destruction, or on Freeze while they are also carrying the adds mark.",
+      "id": "ak.curseOther",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "forwho": "notpriest+notfighter",
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 852,
+                "back": -1
+              }
+            },
+            {
+              "and": [
+                {
+                  "hasDet": {
+                    "main": 749,
+                    "back": -1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 17,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "akCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akCalled",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} needs a cure curse"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm once both marks are gone.",
+      "id": "ak.clear",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "akCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 852,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 749,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akCalled",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The adds mark takes targeting over.",
+      "id": "ak.adds",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 17,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "akAdds",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akAdds",
+          "value": "1"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 40
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanHeight",
+          "forwho": "all",
+          "height": 10
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a benthic defiler",
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a benthic warlord",
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Xilaxis"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "arkanthis"
+        }
+      ]
+    },
+    {
+      "_comment": "...and hand it back when the mark drops.",
+      "id": "ak.addsEnd",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "akAdds",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 17,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akAdds",
+          "value": ""
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Xilaxis roots himself: the countdown, shown to every group but the first.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Xilaxis seems rooted to the ground, he seems to be channeling energy from the surrounding ocean itself!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Xilaxis AE red text in: ",
+          "minUpdate": 1
+        }
+      ],
+      "forwho": "groups:234"
+    }
+  ]
+}

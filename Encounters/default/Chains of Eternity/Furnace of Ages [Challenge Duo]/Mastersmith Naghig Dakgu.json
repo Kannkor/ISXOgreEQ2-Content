@@ -1,0 +1,394 @@
+{
+  "_status": "An animated flame add appearing: HUD slot 1 \"Add Spawns in: \" 45s and, 35s in, \"Adds\" spoken. A Mastersmith's metal / hammer / anvil appearing: say which one and HUD slot 2 \"Item Spawns in: \" 20s. Each countdown only restarts when the last has under 25s (adds) or 15s (items) left, so the three adds of one wave do not keep resetting it. Any of the three within 7m gets double-clicked.",
+  "named": [
+    {
+      "name": "Mastersmith Naghig Dakgu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Furnace of Ages [Challenge Duo]",
+  "triggers": [
+    {
+      "_comment": "An add whose name contains 'an animated flame' appears.",
+      "on": "spawn",
+      "match": {
+        "name": "an animated flame",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Add Spawns in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foAdd",
+                "compare": "<",
+                "value": 25000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "foAdd",
+          "set": 45000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foAdd",
+                "compare": "<",
+                "value": 25000
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 35000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Adds"
+        }
+      ]
+    },
+    {
+      "_comment": "Mastersmith's metal appears.",
+      "on": "spawn",
+      "match": {
+        "name": "Mastersmith's metal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "foItem",
+                    "compare": "<",
+                    "value": 15000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "metal"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 2,
+          "message": "Item Spawns in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "foItem",
+          "set": 20000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Mastersmith's hammer appears.",
+      "on": "spawn",
+      "match": {
+        "name": "Mastersmith's hammer",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "foItem",
+                    "compare": "<",
+                    "value": 15000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "hammer"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 2,
+          "message": "Item Spawns in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "foItem",
+          "set": 20000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Mastersmith's anvil appears.",
+      "on": "spawn",
+      "match": {
+        "name": "Mastersmith's anvil",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "foItem",
+                    "compare": "<",
+                    "value": 15000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "anvil"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 2,
+          "message": "Item Spawns in: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "foItem",
+          "set": 20000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "foItem",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Click the metal, the hammer and the anvil when one is within 7m.",
+      "id": "fo.click",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Mastersmith Naghig Dakgu"
+          }
+        },
+        {
+          "or": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's metal\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's hammer\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's anvil\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Mastersmith's metal",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's metal\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's metal\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Mastersmith's hammer",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's hammer\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's hammer\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Mastersmith's anvil",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's anvil\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"Mastersmith's anvil\""
+                },
+                "of": "me",
+                "within": 7
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

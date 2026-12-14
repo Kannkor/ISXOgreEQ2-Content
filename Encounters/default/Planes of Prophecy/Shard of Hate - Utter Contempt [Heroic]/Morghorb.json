@@ -1,0 +1,398 @@
+{
+  "_status": "Set up: each player camps at the circle of its place in the group (6 circles), and crouches 3s later. Primal Hatred on me: jump, run to the named, and once there (or once my trauma is gone) crouch and ask the priests to Cure me every 2s until the trauma is gone, then jump and go back to my circle. \"prepares a frontal assault!\" (not while I carry Primal Hatred): jump, 2s later everyone 3m behind the named, and 5s after that back to the circles; \"prepares a rear assault!\" the same, 3m in front. Utter Contempt [Heroic] and its Udder Contempt [Herd Mode] reskin share this fight.",
+  "named": [
+    {
+      "name": "Morghorb",
+      "aliases": [
+        "Top Sirloin"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Shard of Hate: Utter Contempt [Heroic]",
+    "Shard of Hate: Udder Contempt [Herd Mode]"
+  ],
+  "spotTables": {
+    "morghorb": [
+      [
+        25.485161,
+        30.58979,
+        -209.924393
+      ],
+      [
+        25.468519,
+        30.471821,
+        -197.925095
+      ],
+      [
+        37.501369,
+        30.18874,
+        -191.960297
+      ],
+      [
+        49.504559,
+        30.303749,
+        -197.934692
+      ],
+      [
+        49.480621,
+        30.559429,
+        -209.924896
+      ],
+      [
+        37.498959,
+        30.62191,
+        -215.990494
+      ]
+    ]
+  },
+  "routines": {
+    "mhCircle": {
+      "_comment": "My circle, then crouch 3s later.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mhRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group",
+              "playersOnly": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "morghorb",
+          "index": "{{encounter.mhRank}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "crouch"
+        }
+      ]
+    },
+    "mhCure": {
+      "_comment": "Crouch and ask the priests for a Cure until the trauma is gone.",
+      "params": [],
+      "steps": [
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "crouch"
+        },
+        {
+          "repeat": {
+            "until": {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "trauma"
+                  }
+                }
+              ]
+            },
+            "max": 150
+          },
+          "steps": [
+            {
+              "do": "castAbility",
+              "forwho": "all",
+              "ability": "Cure",
+              "target": "{{me}}",
+              "sendTo": "priest"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "mhCircle"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Primal Hatred - out of the circle to the named, get cured, back.",
+      "on": "detAdded",
+      "match": {
+        "main": 157,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "jump"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "query": "Name == \"Morghorb\" || Name == \"Top Sirloin\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"Morghorb\" || Name == \"Top Sirloin\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "not": [
+                  {
+                    "afflicted": {
+                      "kind": "trauma"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "mhCure",
+          "when": [
+            {
+              "afflicted": {
+                "kind": "trauma"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "jump"
+        },
+        {
+          "use": "mhCircle"
+        }
+      ],
+      "allowConcurrentRuns": false
+    },
+    {
+      "_comment": "Frontal assault: behind the named.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares a frontal assault!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 157,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Morghorb",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Morghorb"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Top Sirloin",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Morghorb"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Top Sirloin"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "mhCircle"
+        }
+      ]
+    },
+    {
+      "_comment": "Rear assault: in front of the named.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares a rear assault!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 157,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "forwho": "all",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Morghorb",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Morghorb"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Top Sirloin",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Morghorb"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Top Sirloin"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "mhCircle"
+        }
+      ]
+    }
+  ]
+}

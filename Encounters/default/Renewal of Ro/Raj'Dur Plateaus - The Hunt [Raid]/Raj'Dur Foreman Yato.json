@@ -1,0 +1,100 @@
+{
+  "_status": "Setup: camp at the first joust spot. \"targets those nearby...\": everyone but the fighters goes to the away spot; \"ends his targeted nearby attack.\": back. A \"sizzling metal pool\" spawning while Yato is engaged: my camp spot to the joust spot farther from the pool.",
+  "named": [
+    {
+      "name": "Raj'Dur Foreman Yato",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Raj'Dur Plateaus: The Hunt [Raid]",
+  "spotTables": {
+    "yatoJS": [
+      [
+        35.79591,
+        87.331985,
+        -429.745453
+      ],
+      [
+        49.976677,
+        87.248993,
+        -415.537994
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        35.79591,
+        87.331985,
+        -429.745453
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "targets those nearby..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter",
+          "loc": [
+            53.228466,
+            87.144279,
+            -432.267914
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "ends his targeted nearby attack."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A \"sizzling metal pool\" spawned: my own camp spot to the joust spot farther from it (only me).",
+      "on": "spawn",
+      "match": {
+        "name": "sizzling metal pool",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Raj'Dur Foreman Yato"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "yatoJS",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        }
+      ]
+    }
+  ]
+}

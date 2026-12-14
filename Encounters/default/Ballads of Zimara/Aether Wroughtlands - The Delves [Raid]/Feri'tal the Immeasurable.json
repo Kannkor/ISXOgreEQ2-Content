@@ -1,0 +1,1035 @@
+{
+  "_status": "Cure Curse off the cast stack for the fight. LIQUIDMETAL SUPPLICATION (gold main 1129 / silver 1130 / iron 1128, all back 212): say which one on IRC, and once the matching Radiating Cluster is up, tell the raid it is cluster time, camp where I stand (2/500) and stand on my cluster. CLUSTER TIME (anyone's call): whoever has no Liquidmetal goes to their raid group's cluster - group 1 gold, group 2 silver, group 3 iron, anyone else the middle of the room - and is held there for 10s. When the Liquidmetal drops, say so and come off the relative spot. A new Radiating Cluster spawning rearms the run. INCONCEIVABLE INEVITABILITY (main 489 / back 199) with no Liquidmetal: step 20 sideways until it goes. Cursed with Liquidmetal -> ask the raid for a curse cure; Flash of Arcana (main 744 / back 317) -> ask the raid's mages for an Arcane cure; both 8s apart. Three \"Cluster up?\" HUD entries.",
+  "named": [
+    {
+      "name": "Feri'tal the Immeasurable",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: The Delves [Raid]",
+  "initialize": {
+    "events": [
+      "Feri_ClusterTime"
+    ]
+  },
+  "routines": {
+    "frMetal": {
+      "_comment": "One of the three colour blocks: announce once, and when my cluster is up, run the raid to the clusters.",
+      "params": [
+        "colour",
+        "tip"
+      ],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{colour}}. Cluster up? YES -> {{tip}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frGotDet",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{colour}}. Cluster up? NO -> {{tip}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "frGotDet",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "tooltip": "{{tip}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frGotDet",
+          "value": "1"
+        },
+        {
+          "use": "frInconOff",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setHere",
+          "howClose": 2,
+          "howFar": 500,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Feri_ClusterTime",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> {{colour}} -> Moving to cluster",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> {{colour}} -> Moving to cluster",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Tooltip==\"{{tip}}\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frJousted",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "{{tip}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "frInconOff": {
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frIncon",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "hasDet": {
+                        "main": 1129,
+                        "back": 212
+                      }
+                    },
+                    {
+                      "hasDet": {
+                        "main": 1130,
+                        "back": 212
+                      }
+                    },
+                    {
+                      "hasDet": {
+                        "main": 1128,
+                        "back": 212
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frIncon",
+          "value": ""
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "frJousted",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A new Radiating Cluster -> the colour blocks may run again.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "or": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tooltip": "Radiating Gold Cluster"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tooltip": "Radiating Silver Cluster"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tooltip": "Radiating Iron Cluster"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frJousted",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Cluster time: my raid group's cluster, or the middle of the room; held there 10s.",
+      "on": "Feri_ClusterTime",
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "frClusterCall"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 1129,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1130,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1128,
+                    "back": 212
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "frClusterCall",
+          "set": 1000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCx",
+          "value": "19.465708"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCy",
+          "value": "651.064514"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frCz",
+          "value": "-17.951397"
+        },
+        {
+          "forEach": {
+            "find": {
+              "tooltip": "Radiating Gold Cluster"
+            },
+            "as": "c1",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCx",
+              "value": "{{seq.c1.x}}",
+              "forwho": "groups:1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCy",
+              "value": "{{seq.c1.y}}",
+              "forwho": "groups:1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCz",
+              "value": "{{seq.c1.z}}",
+              "forwho": "groups:1"
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "tooltip": "Radiating Silver Cluster"
+            },
+            "as": "c2",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCx",
+              "value": "{{seq.c2.x}}",
+              "forwho": "groups:2"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCy",
+              "value": "{{seq.c2.y}}",
+              "forwho": "groups:2"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCz",
+              "value": "{{seq.c2.z}}",
+              "forwho": "groups:2"
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "tooltip": "Radiating Iron Cluster"
+            },
+            "as": "c3",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCx",
+              "value": "{{seq.c3.x}}",
+              "forwho": "groups:3"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCy",
+              "value": "{{seq.c3.y}}",
+              "forwho": "groups:3"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "frCz",
+              "value": "{{seq.c3.z}}",
+              "forwho": "groups:3"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{encounter.frCx}}",
+          "y": "{{encounter.frCy}}",
+          "z": "{{encounter.frCz}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{encounter.frCx}}",
+          "y": "{{encounter.frCy}}",
+          "z": "{{encounter.frCz}}"
+        },
+        {
+          "do": "timer",
+          "name": "frHold",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frHolding",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The 10s hold is over - keep the camp spot, drop the relative one unless I still have Liquidmetal.",
+      "id": "fr.holdOver",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frHolding",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "frHold"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frHolding",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{encounter.frCx}}",
+          "y": "{{encounter.frCy}}",
+          "z": "{{encounter.frCz}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "hasDet": {
+                        "main": 1129,
+                        "back": 212
+                      }
+                    },
+                    {
+                      "hasDet": {
+                        "main": 1130,
+                        "back": 212
+                      }
+                    },
+                    {
+                      "hasDet": {
+                        "main": 1128,
+                        "back": 212
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.gold",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 1129,
+            "back": 212
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "frMetal",
+          "with": {
+            "colour": "GOLD",
+            "tip": "Radiating Gold Cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.silver",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 1130,
+            "back": 212
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "frMetal",
+          "with": {
+            "colour": "SILVER",
+            "tip": "Radiating Silver Cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.iron",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 1128,
+            "back": 212
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "frMetal",
+          "with": {
+            "colour": "IRON",
+            "tip": "Radiating Iron Cluster"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The Liquidmetal is gone.",
+      "id": "fr.detFree",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frJousted",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frGotDet",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 1129,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1130,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1128,
+                    "back": 212
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frJousted",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frGotDet",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - det free!"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed while carrying Liquidmetal -> ask the raid.",
+      "id": "fr.curse",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 1129,
+                "back": 212
+              }
+            },
+            {
+              "hasDet": {
+                "main": 1130,
+                "back": 212
+              }
+            },
+            {
+              "hasDet": {
+                "main": 1128,
+                "back": 212
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Flash of Arcana -> the raid's mages.",
+      "id": "fr.arcana",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 744,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "irw:{{me}}+mage",
+          "kinds": [
+            "Arcane"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Inconceivable Inevitability with no Liquidmetal -> 20 sideways.",
+      "id": "fr.incon",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "frIncon",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 1129,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1130,
+                    "back": 212
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 1128,
+                    "back": 212
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 489,
+            "back": 199
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "frIncon",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "by": [
+            20,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.inconOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "frIncon",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 489,
+                "back": 199
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "frInconOff"
+        }
+      ]
+    },
+    {
+      "_comment": "One HUD entry per cluster.",
+      "id": "fr.hud",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 1,
+          "message": "GOLD Cluster up? YES",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "Radiating Gold Cluster"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 1,
+          "message": "GOLD Cluster up? NO",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "tooltip": "Radiating Gold Cluster"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 2,
+          "message": "IRON Cluster up? YES",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "Radiating Iron Cluster"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 2,
+          "message": "IRON Cluster up? NO",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "tooltip": "Radiating Iron Cluster"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 3,
+          "message": "SILVER Cluster up? YES",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "tooltip": "Radiating Silver Cluster"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 30,
+          "slot": 3,
+          "message": "SILVER Cluster up? NO",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "tooltip": "Radiating Silver Cluster"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

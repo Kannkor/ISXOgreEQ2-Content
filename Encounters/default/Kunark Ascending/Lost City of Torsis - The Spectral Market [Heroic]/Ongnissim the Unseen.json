@@ -1,0 +1,113 @@
+{
+  "_status": "Set up: fighters at tank spot 1, everyone else at raid spot 1. \"prepares to unleash a massive crashing fist on the ground near him!\": everyone to the pair (raid / tank) whose raid spot is farther from him (when he is not there to measure, nobody moves).",
+  "named": [
+    {
+      "name": "Ongnissim the Unseen",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: The Spectral Market [Heroic]",
+    "Lost City of Torsis: The Spectral Market [Expert]"
+  ],
+  "spotTables": {
+    "ongRaid": [
+      [
+        33.320744,
+        17.163187,
+        -287.219788
+      ],
+      [
+        7.673055,
+        17.160063,
+        -287.605408
+      ]
+    ],
+    "ongTank": [
+      [
+        44.17115,
+        16.378719,
+        -287.529266
+      ],
+      [
+        -2.653778,
+        16.381645,
+        -287.586273
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        44.17115,
+        16.378719,
+        -287.529266
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        33.320744,
+        17.163187,
+        -287.219788
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Crashing fist: pair 2 when he is nearer raid spot 1, else pair 1.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ongnissim the Unseen prepares to unleash a massive crashing fist on the ground near him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ongNear",
+          "value": {
+            "spotIndex": {
+              "spots": "ongRaid",
+              "nearestTo": "Ongnissim the Unseen"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ongFar",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.ongNear}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "ongTank",
+          "index": "{{encounter.ongFar}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "ongRaid",
+          "index": "{{encounter.ongFar}}",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

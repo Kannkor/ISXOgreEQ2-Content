@@ -1,0 +1,260 @@
+{
+  "_status": "No set up. \"<mob> is protected from harm by their ally!\": inside a 5s window the protected mobs are remembered (the window starts again when it has run out); on the second message of a window the one that was not named is the one to kill - on-screen \"Kill <mob>\" 20s, and with auto-target on, or while I am in control of my own targeting, target it. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "Ancient Clockwork Prototype",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Masks of the Marvelous [Solo]",
+    "Plane of Innovation: Masks of the Marvelous [Heroic]",
+    "Plane of Innovation: Masks of the Marvelous [Expert]"
+  ],
+  "triggers": [
+    {
+      "_comment": "A 5s window; the second message names the killable one.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is protected from harm by their ally!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anCount",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "anWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anXXIV",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "anWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anXXVII",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "anWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anAnc",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "anWindow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "anWindow",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "anCount"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anXXIV",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Clockwork Prototype XXIV"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anXXVII",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Clockwork Prototype XXVII"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anAnc",
+          "value": "1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Ancient Clockwork Prototype"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anCount",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anKill",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anKill",
+          "value": "Clockwork Prototype XXIV",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anXXIV",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anKill",
+          "value": "Clockwork Prototype XXVII",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anKill",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anXXVII",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anKill",
+          "value": "Ancient Clockwork Prototype",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anKill",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anAnc",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 1,
+          "message": "Kill {{encounter.anKill}}",
+          "minUpdate": 5
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.anKill}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "anKill",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "option": {
+                    "id": "checkbox_autotarget_enabled",
+                    "value": true
+                  }
+                },
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

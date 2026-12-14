@@ -1,0 +1,386 @@
+{
+  "_status": "Setup (\"Set up for Vaclaz\"): the priests in front, the mages behind them, everyone else behind that. The energymaster add: carrying the adds mark while one is up and untargeted, say so, camp on the add and target it alone (20m); when the mark goes, the add goes, or somebody else has it, the camp spot and the target list are handed back. His two AEs each keep their own countdown: Poisonous Wave on slot 1, Caustic Cloud on slot 2, neither restarting until the last has under 5s left.",
+  "named": [
+    {
+      "name": "Vaclaz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "Underfoot Depths",
+  "triggers": [
+    {
+      "_comment": "The setup line.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for Vaclaz"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -304.439911,
+            26.412422,
+            282.000366
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            -296.495972,
+            26.407389,
+            282.043304
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest",
+          "loc": [
+            -298.72995,
+            27.30415,
+            274.394196
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The setup line.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for Vaclaz"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -304.439911,
+            26.412422,
+            282.000366
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            -296.495972,
+            26.407389,
+            282.043304
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest",
+          "loc": [
+            -298.72995,
+            27.30415,
+            274.394196
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The setup line.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for Vaclaz"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -304.439911,
+            26.412422,
+            282.000366
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            -296.495972,
+            26.407389,
+            282.043304
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest",
+          "loc": [
+            -298.72995,
+            27.30415,
+            274.394196
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Poisonous Wave.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Vaclaz Released's Poisonous Wave"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "vcWave",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vcWave",
+          "set": 40000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 1,
+          "message": "Poisonous Wave hit: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Caustic Cloud.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Vaclaz Released's Caustic Cloud"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "vcCloud",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vcCloud",
+          "set": 40000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 2,
+          "message": "Caustic Cloud hit: ",
+          "minUpdate": 1
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "An untargeted energymaster while I carry the adds mark: go and get it.",
+      "id": "vc.add",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 755,
+            "back": -1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a roekillik energymaster\" && Target.ID==0"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vcAdd",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vcAdd",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "*** {{me}} *** energy master ADD! Going to get him"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "a roekillik energymaster"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "all",
+          "radius": 20
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanHeight",
+          "forwho": "all",
+          "height": 5
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a roekillik energymaster",
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "...and hand it all back when the mark goes, the add goes, or somebody else has it.",
+      "id": "vc.addEnd",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vcAdd",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 755,
+                    "back": -1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a roekillik energymaster\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a roekillik energymaster\" && Target.ID==0"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vcAdd",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

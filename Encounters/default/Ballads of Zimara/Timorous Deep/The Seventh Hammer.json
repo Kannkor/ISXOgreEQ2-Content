@@ -1,0 +1,214 @@
+{
+  "_status": "The contested Tribunal, in Timorous Deep. Everyone camps where they stand; anyone more than 100m from the neutral spot walks to it. The autotarget list is the Seventh Hammer, the Judicators and the Bailiffs, with a 35m scan and 5m height. A guilty verdict (784) stands on the guilty spot until it is gone; an innocent verdict (780) on the innocent one.",
+  "named": [
+    {
+      "name": "The Seventh Hammer",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Timorous Deep",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        217.853287,
+        144.695374,
+        -467.88385
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    217.853287,
+                    144.695374,
+                    -467.88385
+                  ]
+                ],
+                "within": 100
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanHeight",
+      "forwho": "all",
+      "height": 5
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "The Seventh Hammer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Judicator of Justice",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Bailiff of Justice",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A guilty verdict - the guilty spot until it lifts.",
+      "id": "tb.guilty",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 784,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            174.661087,
+            136.31749,
+            -433.560028
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 784,
+                  "back": 317
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...and an innocent one.",
+      "id": "tb.innocent",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 780,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 784,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            242.148254,
+            145.966309,
+            -506.603516
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 780,
+                  "back": 317
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

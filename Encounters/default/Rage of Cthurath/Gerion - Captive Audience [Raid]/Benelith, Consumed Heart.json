@@ -1,0 +1,359 @@
+{
+  "_status": "Consume Will (three versions, 45s): drop aggro first (no offensive casting, Subtle Strikes for fighters, guardians Recapture, off the threat race, autotarget held, target myself), wait until Benelith is off me, run to the crystal the version names, click it, and put everything back. While the curse is still on me afterwards the whole run starts over. A countdown started by hand shows 90s. The crystal clicked is the nearest match - the west and centre crystals look alike.",
+  "named": [
+    {
+      "name": "Benelith, Consumed Heart",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Captive Audience [Raid]",
+  "initialize": {
+    "events": [
+      "Benelith_ConsumeWill"
+    ]
+  },
+  "dets": {
+    "consumeWillEast": {
+      "_comment": "Consume Will - click the crystal: East.",
+      "main": 1188,
+      "back": 317
+    },
+    "consumeWillWest": {
+      "_comment": "Consume Will - click the crystal: West.",
+      "main": 1191,
+      "back": 317
+    },
+    "consumeWillCenter": {
+      "_comment": "Consume Will - click the crystal: Center.",
+      "main": 1192,
+      "back": 313
+    }
+  },
+  "routines": {
+    "bnWill": {
+      "_comment": "The whole run, for the version I carry.",
+      "params": [
+        "main",
+        "back",
+        "text",
+        "x",
+        "y",
+        "z"
+      ],
+      "steps": [
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "BenelithConsumeWill",
+          "_comment": "The aggro dump comes first - no offensive casting, Subtle Strikes, Recapture, off the threat race - then autotarget, target myself and the call-outs."
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "Recapture"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "_comment": "Drop aggro: autotarget held, target myself, off the threat race, no offensive casting.",
+          "do": "autotarget",
+          "op": "suppress",
+          "reason": "INTERNAL_RAIDCODE"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} ** Consume Will *{{text}}*"
+        },
+        {
+          "do": "announce",
+          "forwho": "all",
+          "message": "{{me}} Consume Will *{{text}}*",
+          "noise": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} *** HAS AGGRO!",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Benelith, Consumed Heart",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Wait for Benelith to be off me; the curse lasts 45s.",
+          "wait": {
+            "not": [
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "name": "Benelith, Consumed Heart",
+                    "targetingMe": true
+                  },
+                  "compare": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 45000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{x}}",
+          "y": "{{y}}",
+          "z": "{{z}}"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 45000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "bnClick",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"\" && Type==\"Special\" && TintFlags==46491"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "A moment for the curse to come off before unwinding, so a click that worked does not start a second run.",
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": "{{main}}",
+                  "back": "{{back}}"
+                }
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "BenelithConsumeWill"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget"
+        },
+        {
+          "do": "autotarget",
+          "op": "release",
+          "reason": "INTERNAL_RAIDCODE"
+        }
+      ]
+    },
+    "bnClick": {
+      "_comment": "The crystal, clicked through the cast bar.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "The nearest crystal: the west and centre crystals look alike, so a farther one across the room could be clicked and the curse never come off.",
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"\" && Type==\"Special\" && TintFlags==46491",
+            "nth": "nearest"
+          },
+          "as": "crystal",
+          "onMissing": "fail"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.crystal.id}}",
+          "awaitCastBar": true
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The raid spot for everyone else, the fighter spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        0.190814,
+        0.605458,
+        -422.136932
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        0.341156,
+        -1.210099,
+        -434.677094
+      ]
+    },
+    {
+      "_comment": "The camp spot's range is set to 400 - the gates are a long run from the camp spot.",
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 400
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "_comment": "Releases any joust left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Consume Will east. Every pulse while it is on me; a run in progress is not restarted.",
+      "id": "bn.consumeWillEast",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "consumeWillEast"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "bnWill",
+          "with": {
+            "main": "1188",
+            "back": "317",
+            "text": "EAST",
+            "x": "-138.6",
+            "y": "0.16",
+            "z": "-300.26"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Consume Will west. Every pulse while it is on me; a run in progress is not restarted.",
+      "id": "bn.consumeWillWest",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "consumeWillWest"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "bnWill",
+          "with": {
+            "main": "1191",
+            "back": "317",
+            "text": "West",
+            "x": "138.182251",
+            "y": "0.612981",
+            "z": "-301.219208"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Consume Will center. Every pulse while it is on me; a run in progress is not restarted.",
+      "id": "bn.consumeWillCenter",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "consumeWillCenter"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "bnWill",
+          "with": {
+            "main": "1192",
+            "back": "313",
+            "text": "Center",
+            "x": "0.094892",
+            "y": "-1.160544",
+            "z": "-443.174103"
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A countdown started by hand; the slot takes no new timer for 40s.",
+      "on": "Benelith_ConsumeWill",
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 90,
+          "slot": 1,
+          "message": "Consume Will In: ",
+          "minUpdate": 40
+        }
+      ]
+    }
+  ]
+}

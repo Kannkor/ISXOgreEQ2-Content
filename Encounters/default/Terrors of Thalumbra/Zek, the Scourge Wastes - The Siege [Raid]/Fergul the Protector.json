@@ -1,0 +1,234 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else on raid spot 1. While engaged: whenever I am standing on my camp spot, it moves to the other spot of my pair (fighters the tank pair, everyone else the raid pair) - auto jousting, keeping Dust Build-up off; at most once a second. Casting while moving is turned on while Fergul is engaged and restored after.",
+  "named": [
+    {
+      "name": "Fergul the Protector",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Zek, the Scourge Wastes: The Siege [Raid]",
+  "spotTables": {
+    "fgTank": [
+      [
+        201.054016,
+        12.002508,
+        -120.97937
+      ],
+      [
+        191.054016,
+        12.002508,
+        -95.97937
+      ]
+    ],
+    "fgRaid": [
+      [
+        196.054016,
+        12.002508,
+        -114.97937
+      ],
+      [
+        196.054016,
+        12.002508,
+        -101.97937
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        201.054016,
+        12.002508,
+        -120.97937
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        196.054016,
+        12.002508,
+        -114.97937
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The other spot of my pair, once I am standing on mine.",
+      "id": "fg.swap",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Fergul the Protector"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fgNear",
+          "value": {
+            "spotIndex": {
+              "spots": "fgTank",
+              "nearestTo": "{{me}}"
+            }
+          },
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "fgTank",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.fgNear}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "fgNear",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fgNear",
+          "value": {
+            "spotIndex": {
+              "spots": "fgRaid",
+              "nearestTo": "{{me}}"
+            }
+          },
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "fgRaid",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.fgNear}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "fgNear",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Cast while moving while Fergul the Protector is in combat.",
+      "id": "fg.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Fergul the Protector"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fgCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fgCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "fg.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fgCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Fergul the Protector"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fgCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

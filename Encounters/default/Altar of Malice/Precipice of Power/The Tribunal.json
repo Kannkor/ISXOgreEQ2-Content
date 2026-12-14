@@ -1,0 +1,380 @@
+{
+  "_status": "\"You feel something is watching you!\" (only the watched toon sees it): joust out, and tell IRC \"<me> ---> Find the Silent Executioner!\"; from then on, while \"a Silent Executioner\" is up within 30m and not my target, target it (a retarget each second). \"a Silent Executioner\" spawning: fighters say \"** Executioner up!\" with a sound; despawning: the watch ends. \"You have entered your plea, now to await your verdict!\": camp on the raid spot (a fighter says \"** <me> ** Plea done.\"). While he (the Avatar of Justice) is in combat: Guilty Verdict (784/317) -> the GUILTY (east, red) spot, Innocent Verdict (780/317) -> the INNOCENT (west, blue) spot, a fighter speaking the colour, saying it with a sound and counting 30s in HUD slot 1; the verdict gone -> the raid spot.",
+  "named": [
+    {
+      "name": "The Tribunal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Precipice of Power",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel something is watching you!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trWatch",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ---> Find the Silent Executioner!"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have entered your plea, now to await your verdict!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "** {{me}} ** Plea done.",
+          "noise": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            597.63208,
+            265.842255,
+            -883.023499
+          ]
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Silent Executioner",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "** Executioner up!",
+          "noise": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSilent",
+          "value": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a Silent Executioner",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSilent",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trWatch",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Guilty: to the east spot (a fighter says so).",
+      "id": "tr.guilty",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Tribunal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trguilty",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 784,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Red"
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "** {{me}} ** GUILTY! --> Red * East",
+          "noise": true
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 30,
+          "slot": 1,
+          "message": "GUILTY! --> Red * East: ",
+          "minUpdate": 31
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trguilty",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            565.641724,
+            265.785126,
+            -893.394714
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...its verdict gone: back to the raid spot.",
+      "id": "tr.guiltyGone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trguilty",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 784,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trguilty",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            597.63208,
+            265.842255,
+            -883.023499
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Innocent: to the west spot (a fighter says so).",
+      "id": "tr.innocent",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Tribunal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trinnocent",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 780,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trguilty",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Blue"
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "** {{me}} ** INNOCENT! --> Blue * West",
+          "noise": true
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "fighter",
+          "time": 30,
+          "slot": 1,
+          "message": "INNOCENT! --> Blue * West: ",
+          "minUpdate": 31
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trinnocent",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            636.940247,
+            265.763641,
+            -893.488525
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...its verdict gone: back to the raid spot.",
+      "id": "tr.innocentGone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trinnocent",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 780,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trinnocent",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            597.63208,
+            265.842255,
+            -883.023499
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Watched: keep the Executioner targeted while it is within 30m.",
+      "id": "tr.silent",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trWatch",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSilent",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "{{encounter.trSilent}}",
+            "compare": "<",
+            "value": 30
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.trSilent}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.trSilent}}"
+        }
+      ]
+    }
+  ]
+}

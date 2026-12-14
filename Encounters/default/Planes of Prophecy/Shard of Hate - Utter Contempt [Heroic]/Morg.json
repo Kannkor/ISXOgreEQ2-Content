@@ -1,0 +1,96 @@
+{
+  "_status": "No set up. Spite Plague on me: double-click the nearest \"rotting meat\" every 0.5s until it is gone. The aliases are the four names this runs for (Morg / Horb, and the Herd Mode Topsir / Loin). Utter Contempt [Heroic] and its Udder Contempt [Herd Mode] reskin share this fight.",
+  "named": [
+    {
+      "name": "Morg",
+      "aliases": [
+        "Horb",
+        "Topsir",
+        "Loin"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Shard of Hate: Utter Contempt [Heroic]",
+    "Shard of Hate: Udder Contempt [Herd Mode]"
+  ],
+  "routines": {
+    "mgMeat": {
+      "_comment": "Double-click the rotting meat, nearest first.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "name": "rotting meat",
+            "nth": "nearest"
+          },
+          "as": "m",
+          "onMissing": "skip"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.m.id}}"
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Spite Plague on me - get rid of the meat.",
+      "on": "detAdded",
+      "match": {
+        "main": 803,
+        "back": 313
+      },
+      "do": [
+        {
+          "repeat": {
+            "times": 600
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 803,
+                        "back": 313
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "use": "mgMeat",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "rotting meat"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ],
+      "allowConcurrentRuns": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "_status": "Solo, Heroic I and Heroic II. (A) Heroic II only, move down: he is pulled from the platform and fought below it, 35m down - a straight camp-spot move there is a drop off the platform. At the engage, every player walks itself down to the kill spot, waits for its own trip to end, and sets the camp spot where it stands. (B) Every tier, Intercept: whenever I carry Insatiable Hunger (it lasts 20s) I say so and ask my group to cast Intercept on me, again no sooner than 5s later if it is still on me. Every player reads its own detriment. Knockback is not handled; the camp spot at the kill spot walks a knocked-back player home. Not known yet: whether he follows the group down from the platform, and whether the detriment is Insatiable Hunger on every tier.",
+  "named": [
+    {
+      "name": "Valahal Den",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": [
+    "Sodden Archipelago: The Forsaken Isle [Solo]",
+    "Sodden Archipelago: The Forsaken Isle [Heroic I]",
+    "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+  ],
+  "setup": [
+    {
+      "_comment": "Heroic II only. He is pulled on the platform and fought below it. Every player moves itself - a straight camp-spot drag from the platform is a 35m drop. The camp spot goes off first, so nothing pulls against the trip.",
+      "do": "campSpot",
+      "op": "clear",
+      "when": [
+        {
+          "zone": {
+            "is": "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The Heroic II kill spot - 62.9m from where he is pulled, 35m lower.",
+      "do": "movement",
+      "op": "navTo",
+      "loc": [
+        -696.526917,
+        160.539032,
+        -288.877747
+      ],
+      "when": [
+        {
+          "zone": {
+            "is": "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The trip down has ended.",
+      "stepId": "valahalDen.killLoc",
+      "wait": "moveFinished",
+      "limitMs": 45000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "zone": {
+            "is": "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Camp spot on where I stand - a player whose trip failed stays put instead of being pulled in a straight line.",
+      "do": "campSpot",
+      "op": "enable",
+      "when": [
+        {
+          "zone": {
+            "is": "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Insatiable Hunger on me: say \"Fighter intercept my det!\" and ask my group's fighters to cast Intercept on me, then wait 5s before asking again.",
+      "id": "val.intercept",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 909,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Fighter intercept my Insatiable Hunger!"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

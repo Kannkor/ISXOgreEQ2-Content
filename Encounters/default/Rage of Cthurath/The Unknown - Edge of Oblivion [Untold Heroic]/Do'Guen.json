@@ -1,0 +1,235 @@
+{
+  "_status": "Eleven camp spots in a ring. \"Do'Guen ... summons a Void-Bound Aura\" opens a 10s window and puts the raid on ring spot 1; every crystal (boss_02_crystal) that lands is avoided - 2s later, if one is within 5 of where I am camped, walk forward round the ring to the first spot with no crystal within 5; once the window is over AND the named no longer carries Void-Bound Aura, drop the ring spot. The crystals are read live, so a crystal still standing when the next aura is summoned is still avoided.",
+  "named": [
+    {
+      "name": "Do'Guen",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Edge of Oblivion [Untold Heroic]",
+  "spotTables": {
+    "doguenRing": [
+      [
+        -57.716492,
+        157.504364,
+        158.922165
+      ],
+      [
+        -58.864136,
+        156.801193,
+        170.492264
+      ],
+      [
+        -55.813236,
+        154.52536,
+        182.060349
+      ],
+      [
+        -45.432827,
+        154.659729,
+        193.437714
+      ],
+      [
+        -31.797358,
+        156.383759,
+        198.054718
+      ],
+      [
+        -18.289486,
+        156.84024,
+        195.439758
+      ],
+      [
+        -7.424667,
+        157.3349,
+        187.81218
+      ],
+      [
+        -1.015312,
+        157.334915,
+        176.851685
+      ],
+      [
+        -0.147176,
+        157.425537,
+        162.4478
+      ],
+      [
+        -7.334025,
+        156.614044,
+        148.895981
+      ],
+      [
+        -18.774418,
+        158.716309,
+        141.107651
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a darkened slasher",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Do'Guen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'... summons a Void-Bound Aura!' (two phrasings share the tail): the 10s window starts and the raid goes to ring spot 1.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "summons a Void-Bound Aura"
+      },
+      "do": [
+        {
+          "_comment": "The countdown starts first, so the 10s window is never skipped.",
+          "do": "timer",
+          "name": "graspsWindow",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grasps",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "doguenRing",
+          "index": 1,
+          "indexVar": "doguenIdx",
+          "relative": true,
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A crystal landed - 2s later (several land at once): if one is within 5 of my camp spot, move to the first clear ring spot, starting from where I am and wrapping. None clear -> stay.",
+      "on": "spawn",
+      "match": {
+        "name": "boss_02_crystal"
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "doguenRing",
+          "index": "clear",
+          "indexVar": "doguenIdx",
+          "relative": true,
+          "forwho": "all",
+          "avoid": {
+            "find": {
+              "name": "boss_02_crystal"
+            },
+            "within": 5
+          },
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_02_crystal"
+                },
+                "within": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The window is over AND the named no longer carries Void-Bound Aura -> drop the ring spot. The aura can drop before the window ends, and then the release waits for the window.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "grasps",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "graspsWindow"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Do'Guen",
+                "main": 799,
+                "back": 33607
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grasps",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Do'Guen": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

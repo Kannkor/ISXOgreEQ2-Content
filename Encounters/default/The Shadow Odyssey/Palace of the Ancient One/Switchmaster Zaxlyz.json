@@ -1,0 +1,108 @@
+{
+  "_status": "Chaotic Infusion is an uncurable arcane you clear by running into a portal: say so, joust out, and take the cure cube as a relative camp spot; when it clears, the relative spot goes with it. This is said once per infusion.",
+  "named": [
+    {
+      "name": "Switchmaster Zaxlyz",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Palace of the Ancient One",
+  "onPulse": [
+    {
+      "_comment": "The infusion: to the cure cube.",
+      "id": "sw.cube",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 811,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "swAt",
+                "value": "cube"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swAt",
+          "value": "cube"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} ** needs to go to portal **"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ** needs to go to portal **"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            320.152863,
+            9.722759,
+            -757.545349
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and back when it clears.",
+      "id": "sw.back",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "swAt",
+            "value": "cube"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 811,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "swAt",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

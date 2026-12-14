@@ -1,0 +1,640 @@
+{
+  "_status": "Setup, and \"Terris-Thule the Enraged/Berserk prepares to lock groups down! Be warned!\": into my portal - Azure Recognition (309/313) the blue spot, else Crimson (309/315) the red, else Golden (309/317) the yellow, else the raid spot - and on-screen \"Get into portals within:\" 12s (slot 3). \"Let's limit the playing field, shall we?\": a fighter gets \"Frontal!\" with a sound, and \"Frontal:\" 45s (slot 1). \"The air around you crackles with planar magic!\": cancel my cast, say \"<me> -> Not allowed to cast!\", target myself; up to 8s for a curse - cursed, target myself again - and once it is gone say \"<me> -> Casting again.\". \"Terris-Thule the Berserk's Hemorrhage\": \"Hemorrhage incoming in:\" 60s (slot 2, kept 45s). \"Some groups are now confined to specific areas!\": \"Stay in portals for:\" 30s (slot 3); \"Groups are no longer confined...\": \"Portals done!\" (slot 3). \"A Waking Dream\" or \"A Waking Nightmare\" spawning: \"Add spawned! Next one in:\" 45s (slot 4). The HUDs remove themselves 5s after they end.",
+  "named": [
+    {
+      "name": "Saryrn",
+      "distance": 100
+    },
+    {
+      "name": "Terris-Thule the Enraged",
+      "aliases": [
+        "Terris-Thule the Berserk"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": "Vaedenmoor, Heart of Nightmares [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        37.679695,
+        -3.599313,
+        -26.455078
+      ],
+      "when": [
+        {
+          "hasDet": {
+            "main": 309,
+            "back": 313
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.222806,
+        -5.806548,
+        47.888477
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 309,
+            "back": 315
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -35.983418,
+        -3.602391,
+        -28.261221
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 309,
+            "back": 317
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        1.229787,
+        -8.594042,
+        0.885244
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "onScreenTimer",
+      "forwho": "all",
+      "time": 12,
+      "slot": 3,
+      "message": "Get into portals within:",
+      "minUpdate": 1
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Let's limit the playing field, shall we?"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "Frontal!",
+          "noise": true
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Frontal:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The air around you crackles with planar magic!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Not allowed to cast!"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "wait": {
+            "myStat": {
+              "stat": "cursed",
+              "compare": "!=",
+              "value": 0
+            }
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "!=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "cursed",
+                  "compare": "!=",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Casting again."
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Terris-Thule the Enraged prepares to lock groups down! Be warned!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            37.679695,
+            -3.599313,
+            -26.455078
+          ],
+          "when": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.222806,
+            -5.806548,
+            47.888477
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -35.983418,
+            -3.602391,
+            -28.261221
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1.229787,
+            -8.594042,
+            0.885244
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 3,
+          "message": "Get into portals within:",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Terris-Thule the Berserk prepares to lock groups down! Be warned!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            37.679695,
+            -3.599313,
+            -26.455078
+          ],
+          "when": [
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.222806,
+            -5.806548,
+            47.888477
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -35.983418,
+            -3.602391,
+            -28.261221
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 309,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1.229787,
+            -8.594042,
+            0.885244
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 313
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 309,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 3,
+          "message": "Get into portals within:",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Terris-Thule the Berserk's Hemorrhage"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Hemorrhage incoming in:",
+          "minUpdate": 45
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Some groups are now confined to specific areas!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 3,
+          "message": "Stay in portals for:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Groups are no longer confined to specific areas!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Portals done!",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "A Waking Dream",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 4,
+          "message": "Add spawned! Next one in:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "A Waking Nightmare",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 4,
+          "message": "Add spawned! Next one in:",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}

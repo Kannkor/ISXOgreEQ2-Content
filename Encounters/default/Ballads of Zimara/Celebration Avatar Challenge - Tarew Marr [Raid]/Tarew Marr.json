@@ -1,0 +1,153 @@
+{
+  "_status": "Everyone camps where they stand with a 200 leash, and then the fighters take one spot and everyone else the one 20 higher on Z. The seaweed is the whole mechanic: every \"slow growing seaweed stalk\" that despawns counts, and the third one inside a two-second window moves the raid 20 west a second later - once, however many are counted together.",
+  "named": [
+    {
+      "name": "Tarew Marr",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Tarew Marr [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -611.169373,
+        -63.957188,
+        67.67997
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -611.169373,
+        -63.957188,
+        87.67997
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A stalk is gone - start the two-second window if there is not one running, count it, and mark the third.",
+      "on": "despawn",
+      "match": {
+        "name": "slow growing seaweed stalk",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "taN",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "taWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "taWin",
+          "set": 2000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "taWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "taN",
+          "value": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "taGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "taN",
+                "value": "3"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The third stalk moves the raid 20 west, a second later - once.",
+      "id": "ta.move",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "taGo",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "taGo"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            -20,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

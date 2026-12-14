@@ -1,0 +1,272 @@
+{
+  "_status": "Six spots walked backwards: the fighter in raid slot 1 tanks the adds and named from spot 1, everyone else starts on spot 2 (other fighters target themselves and use Subtle Strikes). Each ring add (nameless, red ring, engaged) moves everyone one spot on; raid slot 1 calls a double joust when the ring landed within 10m, which moves the raid one more spot (at most once per 5s).",
+  "named": [
+    {
+      "name": "Monuseru, Titan of the Depths",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "initialize": {
+    "events": [
+      "Monuseru_DoubleJoust"
+    ]
+  },
+  "spotTables": {
+    "monuseruSpots": [
+      [
+        379.117065,
+        4.674765,
+        822.328247
+      ],
+      [
+        357.909882,
+        4.38483,
+        818.994629
+      ],
+      [
+        355.490662,
+        4.13717,
+        797.493347
+      ],
+      [
+        374.425018,
+        5.097847,
+        787.724548
+      ],
+      [
+        396.533478,
+        5.002238,
+        790.712097
+      ],
+      [
+        396.539154,
+        4.999771,
+        810.588318
+      ]
+    ]
+  },
+  "routines": {
+    "monuseruStep": {
+      "_comment": "One spot on round the six, and camp there.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "monuseruSpots",
+          "index": "next",
+          "indexVar": "monuseruPos"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Setup: allow camp spot.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "_comment": "Fighters: clear targets. The fighter in raid slot 1 tanks: the adds, then the named, and starts on spot 1.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "animated droplet",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Monuseru, Titan of the Depths",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Every other fighter stays off the tank: it targets itself and uses Subtle Strikes; it starts on spot 2.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "{{me}}",
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "not": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter",
+      "ability": "Subtle Strikes",
+      "when": [
+        {
+          "not": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The tank on spot 1, everyone else on spot 2.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "monuseruSpots",
+      "index": 6,
+      "indexVar": "monuseruPos",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          },
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "monuseruSpots",
+      "index": 5,
+      "indexVar": "monuseruPos",
+      "when": [
+        {
+          "not": [
+            {
+              "raidSlot": {
+                "slot": 1
+              },
+              "forwho": "fighter"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless spawn, looked at after a short delay, while engaged, wearing the red ring: everyone moves one spot on. Whoever is in raid slot 1 also calls a double joust when the ring landed within 10m of it.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "aura": "cast_bright_ring_red_10"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "monuseruStep"
+        },
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "Monuseru_DoubleJoust",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            },
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The double joust (everyone in the raid, the caller included): one more spot, at most once per 5s.",
+      "on": "Monuseru_DoubleJoust",
+      "when": [
+        {
+          "timerExpired": {
+            "name": "monuseruDouble"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "monuseruDouble",
+          "set": 5000
+        },
+        {
+          "use": "monuseruStep"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Monuseru, Titan of the Depths": [
+      {
+        "_comment": "Named killed, fighters: Subtle Strikes off, targets cleared, no target.",
+        "do": "cancelMaintained",
+        "forwho": "fighter",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "actorInteract",
+        "op": "clearTarget",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

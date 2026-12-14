@@ -1,0 +1,320 @@
+{
+  "_status": "Setup: cures off the cast stack; a fighter or bard turns NPC cast monitoring on and takes Provoke off the cast stack. Crimson / Cobalt Sense of Impending Doom on me with its cube up (red_charm_cube / blue_charm_cube): camp at that cube, once; both gone - come back. Light as a Feather, Dead as a Doornail on me: a ready Forlorn Cure Elemental (then 1s), otherwise ask my group to cure my elemental (then 6s). Draw Life on me: ask my group to cure my arcane, every 6s. Klok killed: cures back on.",
+  "named": [
+    {
+      "name": "Haggle Baron Klok",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower [x2 Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter|bard",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "fighter|bard",
+      "ability": "Provoke",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The red doom - to the red cube.",
+      "id": "klok.red",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "klokJousted",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 836,
+            "back": 315
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "red_charm_cube"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "red_charm_cube"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klokJousted",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The blue doom - to the blue cube.",
+      "id": "klok.blue",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "klokJousted",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 831,
+            "back": 313
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "blue_charm_cube"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "blue_charm_cube"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klokJousted",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...both gone: back.",
+      "id": "klok.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "klokJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 836,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 831,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klokJousted",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Dead as a Doornail - a potion, or ask for an elemental cure.",
+      "id": "klok.doornail",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 509,
+            "back": 313
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "klokCure"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klokPot",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klokPot",
+          "value": "1",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Forlorn Cure Elemental"
+              }
+            },
+            {
+              "itemReady": {
+                "item": "Forlorn Cure Elemental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "Forlorn Cure Elemental",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "klokPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "klokCure",
+          "set": 1000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "klokPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "klokPot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "klokCure",
+          "set": 6000
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}",
+          "kinds": [
+            "elemental"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Draw Life - ask for an arcane cure.",
+      "id": "klok.draw",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 25,
+            "back": 313
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "klokDraw"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "klokDraw",
+          "set": 6000
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}",
+          "kinds": [
+            "arcane"
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Haggle Baron Klok": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      }
+    ]
+  }
+}

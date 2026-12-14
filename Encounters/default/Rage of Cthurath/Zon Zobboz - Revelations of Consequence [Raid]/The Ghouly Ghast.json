@@ -1,0 +1,1063 @@
+{
+  "_status": "Setup: raid spot for all, tank spot for fighters, looting off, enchanters autotarget the named and turn PowerDrain on, joust out, GhoulyGhast_Movement FALSE unless already set, and 2s later each box prints how to turn the movement off. REVERBERATING BOOM: every box that sees a hit message puts a 75s countdown on the HUD and starts its own boom clock (30s throttle). TORCHBEARER: fighters say \"torchbearer\" (5s throttle). BURNING AFFLICTION: on landing, say Curse; while the named targets me, stop attacking and tell the raid's fighters \"<me> has aggro\" (released when it stops, or the curse goes); otherwise run to the nearest torch, again if the torch at my spot is gone and another is up; within 10 of a torch, click it until the curse drops; curse gone, leave the torch spot. Aggro only stops a torch run from starting; a run already started keeps walking. SCOUT/MAGE MOVEMENT (only with GhoulyGhast_Movement TRUE, never while carrying the curse): base is the joust-in spot, or back to the raid spot while a boom is due within 5s; while my add (scout: a ghouly bladegaze, mage: a ghouly mindwracker) is under 50% and within 20 of me, step out to the short then the long spot, outward only; when it dies hold the spot 5s for the blast, then back to base. KILL: HUD cleared, enchanter autotarget cleared and off, PowerDrain off; looting comes back on and scouts/mages leave their joust spot.",
+  "named": [
+    {
+      "name": "The Ghouly Ghast",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: Revelations of Consequence [Raid]",
+  "dets": {
+    "burningAffliction": {
+      "main": 445,
+      "back": 276
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot, camped for everyone.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        37.927559,
+        49.793262,
+        3.94269
+      ]
+    },
+    {
+      "_comment": "Tank spot, camped for fighters after the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        55.305149,
+        50.466881,
+        17.760399
+      ]
+    },
+    {
+      "_comment": "My exploding add: a scout takes the ghouly bladegaze, a mage the mindwracker. Everyone else has none.",
+      "do": "setVar",
+      "forwho": "scout",
+      "name": "ggAdd",
+      "value": "a ghouly bladegaze"
+    },
+    {
+      "do": "setVar",
+      "forwho": "mage",
+      "name": "ggAdd",
+      "value": "a ghouly mindwracker"
+    },
+    {
+      "_comment": "GhoulyGhast_Movement turns all the scout/mage movement on or off. It starts FALSE and is set only when unset, so a TRUE survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "GhoulyGhast_Movement",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "GhoulyGhast_Movement",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Loot corpses and chests off, and in combat.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_loot",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_loot_incombat",
+      "value": false
+    },
+    {
+      "_comment": "Enchanters autotarget the named and turn the PowerDrain tag on.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "The Ghouly Ghast",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "PowerDrain",
+      "match": "tag",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "After 2s each box prints the message on its own console.",
+      "wait": "ms",
+      "limitMs": 2000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "message": "To disable extra movement: irc !c -Set_Variable irw:{{me}} GhoulyGhast_Movement FALSE"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"The Ghouly Ghast's Reverberating Boom hits <name> for <x> slashing damage.\" Every box raises its own 75s HUD countdown and its own boom clock, which the joust rules read. One volley hits many players, so a 30s throttle.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Reverberating Boom hits"
+      },
+      "throttleMs": 30000,
+      "do": [
+        {
+          "do": "timer",
+          "name": "ggBoomNext",
+          "set": 75000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "Reverberating Boom:"
+        }
+      ]
+    },
+    {
+      "_comment": "A ghouly torchbearer spawned: each fighter says it; a 5s throttle makes several together one call.",
+      "on": "spawn",
+      "match": {
+        "name": "A ghouly torchbearer"
+      },
+      "throttleMs": 5000,
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "torchbearer"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Burning Affliction on me: say Curse. Curse gone: leave the torch spot only if the torch run set it; the joust rules wait until this has run.",
+      "id": "gg.curse",
+      "activeWhile": [
+        {
+          "hasDet": {
+            "det": "burningAffliction"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "tts",
+          "forwho": "{{me}}",
+          "message": "Curse"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Curse"
+        }
+      ],
+      "onExit": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ggTorchRun",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ggTorchRun"
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed and the named is on me: stand still and stop building threat (NoOffensive on), and tell my raid's fighters. Released when the named looks away or the curse drops, and at the kill.",
+      "id": "gg.aggro",
+      "activeWhile": [
+        {
+          "hasDet": {
+            "det": "burningAffliction"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "The Ghouly Ghast",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "GhoulyGhast"
+        },
+        {
+          "do": "tts",
+          "sendTo": "irw:{{me}}+fighter",
+          "message": "{{me}} has aggro"
+        }
+      ],
+      "onExit": [
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "GhoulyGhast"
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed, not holding aggro, a torch is up and none is at my camp spot: run to the nearest torch. Fires again when the torch I was running to is gone and another is up.",
+      "id": "gg.torchGo",
+      "when": [
+        {
+          "hasDet": {
+            "det": "burningAffliction"
+          }
+        },
+        {
+          "ruleState": {
+            "id": "gg.aggro",
+            "is": "inactive"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\""
+                },
+                "of": "campSpot",
+                "within": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\"",
+            "nth": "nearest"
+          },
+          "as": "torch",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "name": "ggTorchRun",
+          "value": "1"
+        },
+        {
+          "_comment": "Only while still cursed: if the curse drops while this runs (the click cures it as a second torch comes up), the camp spot must not be left on the torch for the rest of the fight.",
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.torch.id}}",
+          "when": [
+            {
+              "hasDet": {
+                "det": "burningAffliction"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed, not holding aggro, and a torch within 10 of me: click it. Repeats until the curse drops.",
+      "id": "gg.torchClick",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "burningAffliction"
+          }
+        },
+        {
+          "ruleState": {
+            "id": "gg.aggro",
+            "is": "inactive"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\""
+            },
+            "of": "me",
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\"",
+            "nth": "nearest"
+          },
+          "as": "torch",
+          "onMissing": "skip"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.torch.id}}",
+          "awaitCastBar": true,
+          "await": true
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed, not holding aggro, no torch up: nothing to do but wait it out. Said once per wait.",
+      "id": "gg.noTorch",
+      "when": [
+        {
+          "hasDet": {
+            "det": "burningAffliction"
+          }
+        },
+        {
+          "ruleState": {
+            "id": "gg.aggro",
+            "is": "inactive"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==18960 && Aura==\"result_corruption_aura\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Burning Affliction but no torch is up. **"
+        }
+      ]
+    },
+    {
+      "_comment": "Joust out to the SHORT spot: scouts/mages only, GhoulyGhast_Movement TRUE, and not cursed. My add alive and under 50% within 20 of the joust-in spot but not of the short spot: step out to the short spot, outward only.",
+      "id": "gg.tier1",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggTier",
+            "value": ""
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead && Health<50"
+            },
+            "ofLoc": [
+              50.123287,
+              49.632599,
+              12.0704
+            ],
+            "within": 20
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead && Health<50"
+                },
+                "ofLoc": [
+                  31.684813,
+                  50.086304,
+                  0.887272
+                ],
+                "within": 20
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "ggTier",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Joust out to the LONG spot: the add is within 20 of both the joust-in and the short spot. Outward only.",
+      "id": "gg.tier2",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ggTier",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead && Health<50"
+            },
+            "ofLoc": [
+              50.123287,
+              49.632599,
+              12.0704
+            ],
+            "within": 20
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead && Health<50"
+            },
+            "ofLoc": [
+              31.684813,
+              50.086304,
+              0.887272
+            ],
+            "within": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "ggTier",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "_comment": "My add is dead while I am jousted out: the blast lands a moment after the death, so hold the spot 5s before going back.",
+      "id": "gg.holdStart",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ggTier",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ggHold",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ggAddDeath",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "name": "ggHold",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The 5s hold is over and the add is still gone: back to the base spot.",
+      "id": "gg.holdEnd",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggHold",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ggAddDeath"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ggTier"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ggHold"
+        }
+      ]
+    },
+    {
+      "_comment": "A live add again during the hold: the hold no longer applies, and I stay where I am.",
+      "id": "gg.holdCancel",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggHold",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"{{encounter.ggAdd}}\" && !IsDead"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ggHold"
+        }
+      ]
+    },
+    {
+      "_comment": "Base spot with a boom due: a Reverberating Boom within 5s (once one has been seen) sends me back to the raid spot.",
+      "id": "gg.spotRaid",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggTier",
+            "value": ""
+          }
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "ggBoomNext"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "ggBoomNext",
+            "compare": "<=",
+            "value": 5000
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Base spot, no boom due: the joust-in spot.",
+      "id": "gg.spotIn",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggTier",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "ggBoomNext"
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "ggBoomNext",
+                "compare": ">",
+                "value": 5000
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            50.123287,
+            49.632599,
+            12.0704
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The short joust spot. Held through the add's death until the 5s hold ends.",
+      "id": "gg.spotShort",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggTier",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            31.684813,
+            50.086304,
+            0.887272
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The long joust spot.",
+      "id": "gg.spotLong",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "TRUE"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "true"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "GhoulyGhast_Movement",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "gg.curse",
+            "is": "inactive"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ggTier",
+            "value": "2"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            23.124662,
+            50.93222,
+            -4.146454
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Ghouly Ghast": [
+      {
+        "_comment": "The HUD countdown is cleared so it does not tick toward nothing.",
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": 1
+      },
+      {
+        "_comment": "Enchanter autotarget cleared and off, PowerDrain tag off.",
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "enchanter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "enchanter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "enchanter",
+        "ability": "PowerDrain",
+        "match": "tag",
+        "value": false
+      }
+    ]
+  }
+}

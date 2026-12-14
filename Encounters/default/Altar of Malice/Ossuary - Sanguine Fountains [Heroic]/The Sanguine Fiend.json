@@ -1,0 +1,118 @@
+{
+  "_status": "The four \"The Sanguine Fiend aims his splinters (close to / in front of / far from / behind) him! WATCHOUT!\" announcements: everyone jousts out. While he is in combat: mages dispel Harden Bones (196/33085) off him when their dispel is ready, at most once a second. The \"Absorb magic\" cast-stack entry is switched off in set up for the zone and not turned back on.",
+  "named": [
+    {
+      "name": "The Sanguine Fiend",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Sanguine Fountains [Heroic]",
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb magic",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The Sanguine Fiend aims his splinters close to him! WATCHOUT!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The Sanguine Fiend aims his splinters in front of him! WATCHOUT!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The Sanguine Fiend aims his splinters far from him! WATCHOUT!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The Sanguine Fiend aims his splinters behind him! WATCHOUT!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mages: he carries Harden Bones -> dispel it; not again for a second.",
+      "id": "sf.dispel",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Sanguine Fiend"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "The Sanguine Fiend",
+            "main": 196,
+            "back": 33085
+          }
+        },
+        {
+          "dispelReady": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "The Sanguine Fiend",
+          "main": 196,
+          "back": 33085
+        }
+      ]
+    }
+  ]
+}

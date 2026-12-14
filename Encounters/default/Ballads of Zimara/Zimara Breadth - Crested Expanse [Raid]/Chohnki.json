@@ -1,0 +1,136 @@
+{
+  "_status": "Camp: the challenge-mode spot when Chohnkanon is engaged, else joust spot 1. A nameless earthquake (TintFlags 2306, Overlay design_earthquake_area) spawns: with Chohnkanon engaged, if it is within 30 of me, go to whichever of the two challenge-mode spots is farther from it; otherwise to the joust spot farther from Chohnki.",
+  "named": [
+    {
+      "name": "Chohnki",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Zimara Breadth: Crested Expanse [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "when": [
+        {
+          "engaged": {
+            "named": "Chohnkanon"
+          }
+        }
+      ],
+      "loc": [
+        799.938232,
+        188.691498,
+        405.344452
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "when": [
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Chohnkanon"
+              }
+            }
+          ]
+        }
+      ],
+      "loc": [
+        131.162308,
+        362.202606,
+        652.440857
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "tintFlags": "2306",
+            "overlay": "design_earthquake_area"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              799.938232,
+              188.691498,
+              405.344452
+            ],
+            [
+              808.377319,
+              188.815933,
+              436.993164
+            ]
+          ],
+          "pick": "farthest",
+          "from": "{{actor.id}}",
+          "when": [
+            {
+              "engaged": {
+                "named": "Chohnkanon"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "compare": "<=",
+                "value": 30
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              131.162308,
+              362.202606,
+              652.440857
+            ],
+            [
+              158.783585,
+              363.21756,
+              690.459351
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Chohnki",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Chohnkanon"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

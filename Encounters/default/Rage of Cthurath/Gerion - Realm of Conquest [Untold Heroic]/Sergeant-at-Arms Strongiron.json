@@ -1,0 +1,708 @@
+{
+  "_status": "Fighters: Bulwark of Order on SHIELD BARRAGE (or within 3s when it comes ready) and on Bone-Bound Armor increments (every 8s), an HO every 4s while Bulwark is on cooldown, and the farther of two joust spots at Leveraged Strike stacks (re-picked every 3s). Non-fighters: the joust spot at the stacks. Everyone: Grave Error - read its description and ask for a curse cure only when it names me, my subclass and my race; curing a wrong description kills. Leveraged Strike is a stacking det with a tunable joust threshold (Strongiron_LeverageStacks, default 5); `oc !c -Set_Variable igw:<me> Strongiron_LeverageStacks N` retunes it, but a change needs another setup to apply. The HO must follow the add.",
+  "named": [
+    {
+      "name": "Sergeant-at-Arms Strongiron",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Realm of Conquest [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Everyone to the raid spot (no tank spot in this fight).",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -387.491821,
+        0.887094,
+        324.760162
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_change_target",
+      "value": true
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 25
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Risen Royal Antonican Guard",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Sergeant-at-Arms Strongiron",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "The Leveraged Strike threshold is set to 5 for everyone at every setup; retune it after setup.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Strongiron_LeverageStacks",
+      "value": "5"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The group leader, 2s later: how to retune it.",
+      "wait": "ms",
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "forwho": "groupleader",
+      "message": "Strongiron: Jousting at Leveraged Strike stacks >= 5. To change: oc !c -Set_Variable igw:{{me}} Strongiron_LeverageStacks NUMBER"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Inside the 3s after SHIELD BARRAGE, Bulwark of Order becomes ready -> cast it and stop watching.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "strShieldBarrage"
+              }
+            }
+          ]
+        },
+        {
+          "abilityReady": {
+            "abilityId": 1618257987
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "castBulwark",
+          "when": [
+            {
+              "abilityReady": {
+                "abilityId": 1618257987
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "strShieldBarrage",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "_comment": "Bone-Bound Armor on the named has increments -> Bulwark of Order if ready, then again in 8s.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "strBoneBound"
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 1618257987
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1089,
+            "back": 33082,
+            "actor": "Sergeant-at-Arms Strongiron",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "castBulwark",
+          "when": [
+            {
+              "abilityReady": {
+                "abilityId": 1618257987
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "strBoneBound",
+          "set": 8000
+        }
+      ]
+    },
+    {
+      "_comment": "Bulwark of Order not ready -> start an HO on the named, every 4s.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "strHO"
+          }
+        },
+        {
+          "not": [
+            {
+              "abilityReady": {
+                "abilityId": 1618257987
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "target": "Sergeant-at-Arms Strongiron"
+        },
+        {
+          "do": "timer",
+          "name": "strHO",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "Non-fighters: Leveraged Strike at the threshold or more -> the joust spot (relative), once.",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "strJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 904,
+            "back": 315,
+            "compare": ">=",
+            "value": "{{global.Strongiron_LeverageStacks}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -394.737854,
+            0.663016,
+            313.256256
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strJousted",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Leveraged Strike fell off -> back.",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "strJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 904,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strJousted",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters (the named is up): Leveraged Strike at the threshold -> whichever fighter joust spot is farther from the named (relative; a tie takes spot 1).",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "actorPresent": {
+            "name": "Sergeant-at-Arms Strongiron"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "strFighterJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 904,
+            "back": 315,
+            "compare": ">=",
+            "value": "{{global.Strongiron_LeverageStacks}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              -387.20993,
+              0.661434,
+              333.603149
+            ],
+            [
+              -378.144806,
+              0.661138,
+              326.445251
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Sergeant-at-Arms Strongiron",
+          "relative": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strFighterJousted",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters still carrying Leveraged Strike: the named may have moved onto us, so pick again every 3s.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "actorPresent": {
+            "name": "Sergeant-at-Arms Strongiron"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "strFighterJousted",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 904,
+            "back": 315
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "strFighterRecheck"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              -387.20993,
+              0.661434,
+              333.603149
+            ],
+            [
+              -378.144806,
+              0.661138,
+              326.445251
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Sergeant-at-Arms Strongiron",
+          "relative": true
+        },
+        {
+          "do": "timer",
+          "name": "strFighterRecheck",
+          "set": 3000
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: Leveraged Strike is gone -> back.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "actorPresent": {
+            "name": "Sergeant-at-Arms Strongiron"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "strFighterJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 904,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strFighterJousted",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Grave Error was decided and is now gone -> re-arm.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "strGraveChecked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 452,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strGraveChecked",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Grave Error on me: read its description (not available yet: again in 1s). Then decide once: it names me, my subclass and my race -> ask my group for a curse cure; anything else -> leave it (curing a wrong description kills).",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "strGraveChecked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 452,
+            "back": 315
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "strGraveRetry"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "graveDesc",
+          "value": {
+            "detDescription": {
+              "main": 452,
+              "back": 315
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "strGraveRetry",
+          "set": 1000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "graveDesc",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "strGraveChecked",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "graveDesc",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "graveDesc",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "textContains": {
+                "text": "{{encounter.graveDesc}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{encounter.graveDesc}}",
+                "value": "{{me.SubClass}}"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{encounter.graveDesc}}",
+                "value": "{{me.race}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "SHIELD BARRAGE! (engaged, fighters): Bulwark of Order now if it is ready, otherwise watch for it for 3s.",
+      "on": "text",
+      "forwho": "fighter",
+      "match": {
+        "mode": "substring",
+        "needle": "SHIELD BARRAGE!"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "castBulwark",
+          "when": [
+            {
+              "abilityReady": {
+                "abilityId": 1618257987
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "strShieldBarrage",
+          "set": 3000,
+          "when": [
+            {
+              "not": [
+                {
+                  "abilityReady": {
+                    "abilityId": 1618257987
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Knocked down -> stand up, and again 1s later. The message comes only to the toon that fell, so only that toon stands.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Sergeant-at-Arms Strongiron": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "setVar",
+        "scope": "encounter",
+        "name": "strFighterJousted",
+        "value": "0"
+      }
+    ]
+  }
+}

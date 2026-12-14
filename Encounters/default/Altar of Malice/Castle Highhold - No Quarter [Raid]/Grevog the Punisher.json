@@ -1,0 +1,480 @@
+{
+  "_status": "Setup: the \"sever hate\" cast-stack entry off; fighters on the tank spot, everyone else on the raid spot. \"Grevog the Punisher goes berserk!\" (he can kill a fighter with one touch): a fighter casts Subtle Strikes when it is ready, else holds all offence (and when it is not in the export, says so to everyone - \"do an 'ogre export'\"); an enchanter casts Sever Hate on his target when that target is a fighter. \"...is no longer berserk!\" or he despawns: stand up if feigned, offence back, Subtle Strikes cancelled. While he is in combat, an uncurable elemental -> into the pool: camp in the water, jump once at the jump spot (within 2m), until the elemental is gone or I die; then the setup spots, jumping out once at the edge (within 2m, 10s at most).",
+  "named": [
+    {
+      "name": "Grevog the Punisher",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold: No Quarter [Raid]",
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "sever hate",
+      "value": false
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        179.395279,
+        -109.514954,
+        -41.522335
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        188.792877,
+        -109.514969,
+        -35.670307
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grevog the Punisher goes berserk!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Subtle Strikes"
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "Grevog",
+          "when": [
+            {
+              "not": [
+                {
+                  "abilityReady": {
+                    "name": "Subtle Strikes"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Grevog_NoSubtle",
+          "sendTo": "all",
+          "args": [
+            "{{me}} does not have Subtle Strikes in their export. Do an 'ogre export' when you can. Then it can be used instead."
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasAbility": {
+                    "ability": "Subtle Strikes"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gvTgt",
+          "value": {
+            "actorField": {
+              "id": "Grevog the Punisher",
+              "field": "targetName"
+            }
+          },
+          "forwho": "enchanter",
+          "when": [
+            {
+              "actorTarget": {
+                "id": "Grevog the Punisher",
+                "archetype": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "enchanter",
+          "ability": "Sever Hate",
+          "target": "{{encounter.gvTgt}}",
+          "when": [
+            {
+              "actorTarget": {
+                "id": "Grevog the Punisher",
+                "archetype": "fighter"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gvTgt",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grevog the Punisher is no longer berserk!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "gameCommand",
+          "command": "stand",
+          "when": [
+            {
+              "myStat": {
+                "stat": "IsFD",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Grevog"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "fighter",
+          "args": [
+            "Subtle Strikes"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Subtle Strikes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Grevog the Punisher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "gameCommand",
+          "command": "stand",
+          "when": [
+            {
+              "myStat": {
+                "stat": "IsFD",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Grevog"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "fighter",
+          "args": [
+            "Subtle Strikes"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Subtle Strikes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The message, with a sound, on every box.",
+      "on": "Grevog_NoSubtle",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Grevog_NoSubtle"
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "An uncurable elemental: into the pool and out again.",
+      "id": "gv.pool",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grevog the Punisher"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "elemental",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            216.803268,
+            -109.046875,
+            -18.208193
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gvJumped",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 3000,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "myStat": {
+                        "stat": "elemental",
+                        "compare": "==",
+                        "value": -1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "movement",
+              "op": "jump",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gvJumped",
+                    "value": ""
+                  }
+                },
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        207.178802,
+                        -109.515015,
+                        -24.003647
+                      ]
+                    ],
+                    "within": 2
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gvJumped",
+              "value": "1",
+              "when": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        207.178802,
+                        -109.515015,
+                        -24.003647
+                      ]
+                    ],
+                    "within": 2
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gvJumped",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            179.395279,
+            -109.514954,
+            -41.522335
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            188.792877,
+            -109.514969,
+            -35.670307
+          ]
+        },
+        {
+          "repeat": {
+            "max": 50,
+            "until": {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gvJumped",
+                    "value": "1"
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "movement",
+              "op": "jump",
+              "when": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        211.411087,
+                        -109.046875,
+                        -21.232197
+                      ]
+                    ],
+                    "within": 2
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gvJumped",
+              "value": "1",
+              "when": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        211.411087,
+                        -109.046875,
+                        -21.232197
+                      ]
+                    ],
+                    "within": 2
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

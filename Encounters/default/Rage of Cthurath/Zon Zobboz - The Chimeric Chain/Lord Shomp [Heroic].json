@@ -1,0 +1,860 @@
+{
+  "_status": "While Lord Shomp carries Flight of the Nullite, from 4s after it appears: every group player but @Healer1 holds a number 1-5, and a numbered box with a dispel ready (its class dispel or an Energy Inverter) goes to the hand-placed ground spot for cloud N (its own cloud; if that one is not up, a random one that is), dispels it up to 6 times over about 9s while the cloud lives and the flight holds, comes home and waits 4s. No cloud in sight: the secondary spot first. Nobody stands under a cloud: walking straight onto the clouds ran players into the house walls and wiped the group. Mages keep Absorb Magic out of their rotation, and the leader autotargets the cloud before Lord Shomp. Home is the kill spot. The knockback is not handled.",
+  "named": [
+    {
+      "name": "Lord Shomp",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Heroic]",
+  "dets": {
+    "flight": {
+      "_comment": "Flight of the Nullite, on the named.",
+      "main": 300,
+      "back": 33350
+    }
+  },
+  "spotTables": {
+    "shompDispel": [
+      [
+        -221.660141,
+        14.259673,
+        930.880615
+      ],
+      [
+        -203.759979,
+        14.756846,
+        898.786865
+      ],
+      [
+        -236.695633,
+        14.906903,
+        883.089294
+      ],
+      [
+        -275.02594,
+        12.795824,
+        934.838867
+      ],
+      [
+        -277.90744,
+        14.672396,
+        912.524292
+      ]
+    ]
+  },
+  "routines": {
+    "shRun": {
+      "_comment": "Find my cloud, stand on its ground dispel spot (never under the cloud), dispel it, come home, wait 4s.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "No cloud in sight from here: look again from the secondary spot (they can't always be seen on radar from the centre).",
+          "use": "shSecondary",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Shomp's Stormcloud"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Still none: nothing this time. The box stays at the secondary spot and looks again from there; the end of the flight brings it home.",
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Shomp's Stormcloud"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompCloud"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompSpot"
+        },
+        {
+          "_comment": "My cloud is the live one within 5m of cloud place N, N = my number.",
+          "forEach": {
+            "find": {
+              "name": "Shomp's Stormcloud"
+            },
+            "as": "cloud",
+            "max": 10
+          },
+          "steps": [
+            {
+              "use": "shSlotOf",
+              "with": {
+                "cloud": "{{seq.cloud.id}}"
+              }
+            },
+            {
+              "do": "setVar",
+              "name": "shompCloud",
+              "value": "{{seq.cloud.id}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "shompCloud",
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "shompCIdx",
+                    "value": "{{encounter.shompIdx}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompSpot",
+          "value": "{{encounter.shompIdx}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "shompCloud",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Mine is not up: help with a random one that is.",
+          "use": "shRandom",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "shompCloud",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The cloud picked stands at none of the five places: nothing this pulse.",
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "shompSpot",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "My own camp spot on the hand-placed ground spot N. Never under the cloud.",
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "shompDispel",
+          "index": "{{encounter.shompSpot}}",
+          "relative": true
+        },
+        {
+          "_comment": "Wait to arrive, up to 20s.",
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "While the cloud lives and the flight holds: dispel (the class dispel first, the Energy Inverter after) every 1.5s, 6 tries, about 9s. Each wait ends early when the cloud goes or the flight ends. Urgent: the rotation yields to it.",
+          "repeat": {
+            "until": [
+              {
+                "or": [
+                  {
+                    "not": [
+                      {
+                        "count": {
+                          "of": "actors",
+                          "find": {
+                            "query": "ID=={{encounter.shompCloud}}"
+                          },
+                          "compare": ">=",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": [
+                      {
+                        "hasDet": {
+                          "det": "flight",
+                          "actor": "Lord Shomp"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "max": 6
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.shompCloud}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "hasDet": {
+                "det": "flight",
+                "actor": "Lord Shomp"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "dispel",
+              "mob": "{{encounter.shompCloud}}",
+              "op": "any",
+              "priority": 110
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "not": [
+                      {
+                        "count": {
+                          "of": "actors",
+                          "find": {
+                            "query": "ID=={{encounter.shompCloud}}"
+                          },
+                          "compare": ">=",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": [
+                      {
+                        "hasDet": {
+                          "det": "flight",
+                          "actor": "Lord Shomp"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "limitMs": 1500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "_comment": "Back to the group's camp spot, straight back the way it came out.",
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "_comment": "4s before the next trip.",
+          "do": "timer",
+          "name": "shompDelay",
+          "set": 4000
+        }
+      ]
+    },
+    "shSecondary": {
+      "_comment": "The secondary spot.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -260.3591,
+            14.850317,
+            920.360535
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    "shSlotOf": {
+      "_comment": "Which of the five cloud places this cloud stands within 5m of. The cloud places and the dispel spots must stay in the same order.",
+      "params": [
+        "cloud"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -213.800003,
+                  18.0,
+                  946.890015
+                ],
+                "to": "{{cloud}}",
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "2",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -187.380005,
+                  18.0,
+                  890.530029
+                ],
+                "to": "{{cloud}}",
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "3",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -235.839996,
+                  18.0,
+                  864.969971
+                ],
+                "to": "{{cloud}}",
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "4",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -277.609985,
+                  18.0,
+                  948.599976
+                ],
+                "to": "{{cloud}}",
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompCIdx",
+          "value": "5",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -297.880005,
+                  18.0,
+                  903.599976
+                ],
+                "to": "{{cloud}}",
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "shRandom": {
+      "_comment": "A random cloud that is up, and the place it stands at.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "name": "Shomp's Stormcloud",
+            "nth": "random"
+          },
+          "as": "any",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Shomp's Stormcloud"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "shSlotOf",
+          "with": {
+            "cloud": "{{seq.any.id}}"
+          }
+        },
+        {
+          "do": "setVar",
+          "name": "shompCloud",
+          "value": "{{seq.any.id}}"
+        },
+        {
+          "do": "setVar",
+          "name": "shompSpot",
+          "value": "{{encounter.shompCIdx}}"
+        },
+        {
+          "_comment": "A cloud at none of the five places means nobody can be sent to it - said on my own console, at most every 10s, so it is never silent.",
+          "do": "announce",
+          "message": "Lord Shomp: a stormcloud at {{seq.any.loc}} is not within 5 m of any of the five known cloud places - nobody is sent to it.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shompCIdx",
+                "value": "0"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "shompUnknownSaid"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "shompUnknownSaid",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shompCIdx",
+                "value": "0"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "shompUnknownSaid"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The mages keep Absorb Magic for the clouds instead of spending it in their rotation.",
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": false
+    },
+    {
+      "_comment": "The leader's autotarget scan radius is 20: with a cloud on the list, this keeps the tank on Shomp unless it stands within 20m of a cloud.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "groupleader",
+      "radius": 20
+    },
+    {
+      "_comment": "Cleared, then the stormcloud first and Lord Shomp after it; entries are tried in order.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "Shomp's Stormcloud",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "Lord Shomp",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Every group player but @Healer1 gets a number 1-5, the cloud it owns; @Healer1 gets none and never goes. Every box works out the same order.",
+      "do": "setVar",
+      "name": "shompIdx",
+      "value": {
+        "rank": {
+          "among": "-@Healer1",
+          "scope": "group",
+          "playersOnly": true
+        }
+      }
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The flight began: 4s before anyone goes out. Every box.",
+      "id": "sh.flight",
+      "when": [
+        {
+          "hasDet": {
+            "det": "flight",
+            "actor": "Lord Shomp"
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "The stall clock: a flight's clouds come and go in about 12s.",
+          "do": "timer",
+          "name": "shompStall",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "name": "shompFlight",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "shompDelay",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "The flight is over: everyone home.",
+      "id": "sh.flightOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompFlight",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "flight",
+                "actor": "Lord Shomp"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompFlight"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "_comment": "A stall this box reported is over; the log records when.",
+          "do": "announce",
+          "forwho": "{{me}}",
+          "message": "Lord Shomp: the flight is over, after the stall reported above ({{me}}).",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shompStalled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompStalled"
+        }
+      ]
+    },
+    {
+      "_comment": "THE STORMCLOUDS: Lord Shomp in flight, a number (not @Healer1), a dispel ready - the class dispel (Mage Absorb Magic, Swashbuckler Tease, Brigand Cuss, Druid Serene Symbol) or an Energy Inverter - and the 4s over. Each box decides for itself. No in-combat check: Shomp cannot be fought while he flies.",
+      "id": "sh.run",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "flight",
+            "actor": "Lord Shomp"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompFlight",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "shompIdx",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "shompDelay",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "shRun"
+        }
+      ]
+    },
+    {
+      "_comment": "THE SECOND-FLIGHT STALL, seen once: the flight detriment back on Shomp and never off, no 'Shomp's Stormcloud' in sight from the centre or the secondary spot, so nobody goes out and nothing ends the flight (Shomp immune, 26% for 10+ min). 20s in flight with no cloud in sight is the stall. Every 30s while it lasts the leader plays a chat ding and every box prints what it sees to its own console, so each log holds it.",
+      "id": "sh.stall",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "flight",
+            "actor": "Lord Shomp"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompFlight",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "shompStall"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "shompStallSaid"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Shomp's Stormcloud"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "shompStallSaid",
+          "set": 30000
+        },
+        {
+          "do": "setVar",
+          "name": "shompStalled",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "name": "shompDbgDispel",
+          "value": "not ready"
+        },
+        {
+          "do": "setVar",
+          "name": "shompDbgDispel",
+          "value": "ready",
+          "when": [
+            {
+              "or": [
+                {
+                  "dispelReady": {}
+                },
+                {
+                  "dispelItemReady": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "Lord Shomp"
+          },
+          "as": "shomp",
+          "onMissing": "skip"
+        },
+        {
+          "do": "announce",
+          "forwho": "groupleader",
+          "noise": true,
+          "message": "LORD SHOMP STALL: he has been in flight 20 s+ and no 'Shomp's Stormcloud' is in sight, so nobody can dispel and the flight never ends. Each box's view follows on its own console. Please report the lines from every session log."
+        },
+        {
+          "do": "announce",
+          "forwho": "{{me}}",
+          "message": {
+            "concat": [
+              "LORD SHOMP STALL ({{me}}, cloud number {{encounter.shompIdx}}): Shomp id {{seq.shomp.id}} at {{seq.shomp.loc}}, {{seq.shomp.distance}} m from me, health ",
+              {
+                "mobHealthPct": {
+                  "named": "Lord Shomp"
+                }
+              },
+              "%; me at {{me.x}},{{me.y}},{{me.z}}; my dispel {{encounter.shompDbgDispel}}; my last cloud run: cloud {{encounter.shompCloud}}, spot {{encounter.shompSpot}}; in my actor index: ",
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Name=-\"Stormcloud\""
+                  }
+                }
+              },
+              " named like 'Stormcloud', ",
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Name=-\"Shomp\""
+                  }
+                }
+              },
+              " named like 'Shomp', ",
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Type==\"NamedNPC\" && Distance<120"
+                  }
+                }
+              },
+              " NamedNPC within 120 m."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Lord Shomp": [
+      {
+        "_comment": "The cloud comes off the leader's autotarget list; Shomp is taken off at the kill.",
+        "do": "autotarget",
+        "op": "removeActor",
+        "forwho": "groupleader",
+        "name": "Shomp's Stormcloud"
+      },
+      {
+        "_comment": "A cloud run still under way is let go.",
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

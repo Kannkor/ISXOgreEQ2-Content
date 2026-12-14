@@ -1,0 +1,203 @@
+{
+  "_status": "Setup: fighters take the tank spot, everyone else the raid spot. SUGAR: when he opens his maw for sugary treats - two wordings of the same warning - cancel Magic Sugar, and hold off re-taking it for 7s. THE CANE: the marked player (flag 24) keeps Magic Sugar up between those calls - with the buff gone, a concentration slot spare and the 7s hold over, it walks to an interactable \"colossal cane\", clicks it, comes back and uses the cane it picked up. The pulse runs in [Heroic] and [Expert], not [Solo].",
+  "named": [
+    {
+      "name": "Scyphodon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": [
+    "Echo Caverns: Quarry Quandary [Expert]",
+    "Echo Caverns: Quarry Quandary [Heroic]",
+    "Echo Caverns: Quarry Quandary [Solo]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -402.823486,
+        176.579559,
+        322.811981
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -385.862152,
+        176.071594,
+        327.452087
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "He eats the sugar off whoever is carrying it. Two wordings, same warning.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Those with a bit of sugar in their veins may soon be devoured"
+      },
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Magic Sugar"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "scySugar",
+          "set": 7000
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "opens its maw, ready to devour sugary treats!"
+      },
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Magic Sugar"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "scySugar",
+          "set": 7000
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The marked player goes and gets another cane once the hold is over, the buff is gone and there is a slot free to hold it in.",
+      "id": "scy.cane",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "scySugar"
+          }
+        },
+        {
+          "not": [
+            {
+              "maintained": {
+                "ability": "Magic Sugar"
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "concFree",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "Already holding one? Then there is nothing to fetch - the next rule eats it.",
+          "do": "stop",
+          "when": [
+            {
+              "hasItem": {
+                "item": "colossal cane"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Walk to the cane, wait to arrive, double-click it, come back. The cast bar is held over the click - a double-click that lands mid-cast is eaten by the client.",
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "query": "Name = \"colossal cane\" && Interactable"
+          },
+          "as": "cane",
+          "mode": "relativeCampSpot",
+          "limitMs": 10000,
+          "interact": "doubleClick"
+        }
+      ]
+    },
+    {
+      "_comment": "...and once it is in the bags, eat it. Hold off 2s so the buff can land.",
+      "id": "scy.eatCane",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "scySugar"
+          }
+        },
+        {
+          "not": [
+            {
+              "maintained": {
+                "ability": "Magic Sugar"
+              }
+            }
+          ]
+        },
+        {
+          "hasItem": {
+            "item": "colossal cane"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "colossal cane"
+        },
+        {
+          "do": "timer",
+          "name": "scySugar",
+          "set": 2000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1198 @@
+{
+  "_status": "No set up. CRYSTALS: while Rhag'Sekez is engaged, a nameless actor with collision radius and scale 1 is a crystal - 1s later, while its TintFlags read 0, face it and look again each second; TintFlags 33327 is the blue crystal, anything else the red; its position is remembered for 20s. \"summons crystals nearby...\": \"Crystals being cast... Self target!\" on screen, in control of assisting target myself; 5s later a crystal not remembered is looked for by TintFlags (33781 red, 33327 blue), and with both known everyone camps at the middle of the two (at my own height). While engaged: RED (390/33083) on Rhag'Sekez - \"RED buff! Move Named towards Blue\" on screen, in control of assisting target myself, and a fighter (both crystals known) camps at the middle moved 5m along X toward the blue side; BLUE (244/33081) - the same toward red; neither, and 8s since the crystals were called - \"KILL KILL KILL\", in control of assisting target Rhag'Sekez, and the first time camp in front of him (fighters) / behind him (the rest) at 1m, again 5s later. Balanced (757/33082) is handled like no buff. The lines stay on screen 5s after the last write.",
+  "named": [
+    {
+      "name": "Rhag'Sekez",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Venom of Ssraeshza [Event Heroic]",
+    "The Venom of Ssraeshza [Solo]"
+  ],
+  "routines": {
+    "seFindRed": {
+      "_comment": "The red crystal by TintFlags.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "TintFlags==33781"
+          },
+          "as": "c",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seRedX",
+          "value": "{{seq.c.x}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seRedY",
+          "value": "{{seq.c.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seRedZ",
+          "value": "{{seq.c.z}}"
+        },
+        {
+          "do": "timer",
+          "name": "seRed",
+          "set": 20000
+        }
+      ]
+    },
+    "seFindBlue": {
+      "_comment": "The blue crystal by TintFlags.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "TintFlags==33327"
+          },
+          "as": "c",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seBlueX",
+          "value": "{{seq.c.x}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seBlueY",
+          "value": "{{seq.c.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seBlueZ",
+          "value": "{{seq.c.z}}"
+        },
+        {
+          "do": "timer",
+          "name": "seBlue",
+          "set": 20000
+        }
+      ]
+    },
+    "seLookAgain": {
+      "_comment": "TintFlags 0 - face it and look again in 1s.",
+      "params": [],
+      "steps": [
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{actor.id}}",
+                    "tintFlags": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "movement",
+              "op": "faceLock",
+              "actor": "{{actor.id}}",
+              "seconds": 1
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "A crystal spawning: 1s later, read its colour.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Rhag'Sekez"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{actor.id}} && CollisionRadius==1 && CollisionScale==1"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "seLookAgain",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tintFlags": "0"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{actor.id}}"
+            },
+            "as": "c",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seTint",
+              "value": {
+                "actorField": {
+                  "id": "{{actor.id}}",
+                  "field": "TintFlags"
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "seTint",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seBlueX",
+              "value": "{{seq.c.x}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "seTint",
+                    "value": "33327"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seBlueY",
+              "value": "{{seq.c.y}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "seTint",
+                    "value": "33327"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seBlueZ",
+              "value": "{{seq.c.z}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "seTint",
+                    "value": "33327"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "timer",
+              "name": "seBlue",
+              "set": 20000,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "seTint",
+                    "value": "33327"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seRedX",
+              "value": "{{seq.c.x}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "seTint",
+                        "value": "33327"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seRedY",
+              "value": "{{seq.c.y}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "seTint",
+                        "value": "33327"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "seRedZ",
+              "value": "{{seq.c.z}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "seTint",
+                        "value": "33327"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "timer",
+              "name": "seRed",
+              "set": 20000,
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "seTint",
+                        "value": "33327"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"summons crystals nearby...\": 5s later, to the middle of the crystals.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "summons crystals nearby..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seKill",
+          "value": ""
+        },
+        {
+          "do": "timer",
+          "name": "seCast",
+          "set": 8000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Crystals being cast... Self target!",
+          "minUpdate": 0
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "seFindRed",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "seRed"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "TintFlags==33781"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "seFindBlue",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "seBlue"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "TintFlags==33327"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                },
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seMx",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedX}}",
+                      "{{encounter.seBlueX}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seMz",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedZ}}",
+                      "{{encounter.seBlueZ}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{encounter.seMx}}",
+          "y": "{{me.y}}",
+          "z": "{{encounter.seMz}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Red buff.",
+      "id": "sekez.red",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Rhag'Sekez",
+            "main": 390,
+            "back": 33083
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "RED buff! Move Named towards Blue",
+          "minUpdate": 0
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedX}}",
+                      "{{encounter.seBlueX}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCz",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedZ}}",
+                      "{{encounter.seBlueZ}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seDx",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.seRedX}}",
+                "{{encounter.seBlueX}}"
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.seCx}}",
+                5
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "seDx",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.seCx}}",
+                5
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "seDx",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "x": "{{encounter.seCx}}",
+          "y": "{{me.y}}",
+          "z": "{{encounter.seCz}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blue buff.",
+      "id": "sekez.blue",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Sekez",
+                "main": 390,
+                "back": 33083
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Rhag'Sekez",
+            "main": 244,
+            "back": 33081
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "BLUE buff! Move Named towards Red",
+          "minUpdate": 0
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedX}}",
+                      "{{encounter.seBlueX}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCz",
+          "value": {
+            "calc": {
+              "div": [
+                {
+                  "calc": {
+                    "add": [
+                      "{{encounter.seRedZ}}",
+                      "{{encounter.seBlueZ}}"
+                    ],
+                    "round": "none"
+                  }
+                },
+                2
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seDx",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.seBlueX}}",
+                "{{encounter.seRedX}}"
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.seCx}}",
+                5
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "seDx",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seCx",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.seCx}}",
+                5
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "seDx",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "x": "{{encounter.seCx}}",
+          "y": "{{me.y}}",
+          "z": "{{encounter.seCz}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seRed"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "seBlue"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Balanced or no buff.",
+      "id": "sekez.kill",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Sekez",
+                "main": 390,
+                "back": 33083
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Sekez",
+                "main": 244,
+                "back": 33081
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "seCast"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "KILL KILL KILL",
+          "minUpdate": 0
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rhag'Sekez",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "Rhag'Sekez"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "seKill",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "seKill",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Rhag'Sekez",
+          "angle": 180,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Rhag'Sekez",
+          "angle": 0,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Rhag'Sekez",
+          "angle": 180,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Rhag'Sekez",
+          "angle": 0,
+          "dist": 1,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

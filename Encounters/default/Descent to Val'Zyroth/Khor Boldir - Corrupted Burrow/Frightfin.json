@@ -1,0 +1,251 @@
+{
+  "_status": "Solo + Heroic. Fin Finale (629/645, 15 s, 'Kills target on expiration unless crouching or sitting... to avoid the fin!'), 0.4 s after 'Frightfin's fin will soon destroy you! Prepare to duck under it!'; dodged = 'You survive, dodging Frightfin's fin!'. Crouch ~3.5 s before it expires; get up when it is gone. Crouch is a toggle, so getting up is a second crouch press, only if this crouched. Not handled: the stare ('stares down those in front of it!' every ~35 s -> Fear of Oblivion 804/313 on whoever is in front - the tank takes it). Heroic's leap: the group swaps between two camp spots.",
+  "named": [
+    {
+      "name": "Frightfin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: Corrupted Burrow [Solo]",
+    "Khor Boldir: Corrupted Burrow [Heroic]"
+  ],
+  "dets": {
+    "finFinale": {
+      "main": 629,
+      "back": 645
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Auto target scan radius 25 m for Frightfin.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 25
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Frightfin",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "_comment": "Fight at spot A; the Pilbippi Pounce dodge swaps between A and B.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        246.81,
+        43.32,
+        186.43
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "ffSpot",
+      "value": "A"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "ff.finCrouch",
+      "_comment": "Fin Finale on me (15 s): keep fighting, then crouch with ~3.5 s left - the game checks crouch/sit when it expires.",
+      "on": "detAdded",
+      "match": {
+        "det": "finFinale"
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 11500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "crouch",
+          "when": [
+            {
+              "hasDet": {
+                "det": "finFinale"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "name": "ffCrouched",
+                    "scope": "encounter",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "ffCrouched",
+          "value": "1",
+          "when": [
+            {
+              "hasDet": {
+                "det": "finFinale"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ff.finStand",
+      "_comment": "Fin Finale gone (dodged, or he died): press crouch again to get up - only if this crouched.",
+      "on": "detRemoved",
+      "match": {
+        "det": "finFinale"
+      },
+      "when": [
+        {
+          "varEquals": {
+            "name": "ffCrouched",
+            "scope": "encounter",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "crouch"
+        },
+        {
+          "do": "setVar",
+          "name": "ffCrouched",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "ff.leap",
+      "_comment": "Heroic: '\\#FE9A37The Hoardhollow Guardian readies itself to leap at <Toon>'s location! Move away!' (Frightfin is the Hoardhollow Guardian, no separate actor). ~6 s later Pilbippi Pounce hits around that spot (8-12B crushing). Every ~50 s. The whole group swaps camp spot A <-> B (25 m apart), so wherever it aimed, nobody is still standing there.",
+      "on": "text",
+      "match": {
+        "chatType": 12,
+        "mode": "substring",
+        "needle": "readies itself to leap at"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            221.57,
+            43.75,
+            204.86
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ffSpot",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            246.81,
+            43.32,
+            186.43
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ffSpot",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ffNext",
+          "value": "B",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ffSpot",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ffNext",
+          "value": "A",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ffSpot",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ffSpot",
+          "value": "{{encounter.ffNext}}"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "Fight over while still crouched: get up.",
+      "do": "movement",
+      "op": "crouch",
+      "when": [
+        {
+          "varEquals": {
+            "name": "ffCrouched",
+            "scope": "encounter",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The fight turned the camp spot on, so the end turns it off.",
+      "do": "campSpot",
+      "op": "release"
+    }
+  ]
+}

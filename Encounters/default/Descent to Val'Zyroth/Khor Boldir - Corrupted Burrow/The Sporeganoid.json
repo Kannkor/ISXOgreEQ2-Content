@@ -1,0 +1,335 @@
+{
+  "_status": "Heroic. One With the Weeping (cast 3494897485, 3 s, ~every 20 s): whoever interrupts it is sent under the Weeping Canopy (far spot ~285.4/42.3/100.4 or near ~265.5/42.3/90); if nobody does, the boss goes home with a random player (healers too) and leaves the tank 5-10 s. Under the canopy the toon gets Fungal Drip (709/644): -50% run, 20% max hp hit + growing ticks, kills in 8-20 s, cannot be cured - it ends only by walking out. Plan: only the scouts interrupt (everyone else: interrupts + stuns off, so Cataclysm etc. do not send a caster/healer); the sent toon walks out along the boss's own path (a straight path sticks at 280.4/44.6/95.6) back to the camp. Healers should focus the sent toon.",
+  "named": [
+    {
+      "name": "The Sporeganoid",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: Corrupted Burrow [Solo]",
+    "Khor Boldir: Corrupted Burrow [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Only the scout interrupts: everyone else's interrupt and stun abilities are off for this fight, so the one sent is a DPS, never a healer or the tank.",
+      "do": "abilities",
+      "op": "interrupts",
+      "forwho": "notscout",
+      "enabled": false
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "notscout",
+      "enabled": false
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "sp.interrupt",
+      "_comment": "The scout interrupts One With the Weeping as soon as it starts (its cast stack may already do it; this makes sure).",
+      "forwho": "scout",
+      "when": [
+        {
+          "namedCasting": {
+            "named": "The Sporeganoid",
+            "abilityId": 3494897485
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castInterrupt",
+          "mob": "The Sporeganoid",
+          "await": true
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "sp.sentInterrupt",
+      "_comment": "I interrupted and was sent under the canopy: walk out along the path the boss walks (never straight - toons stuck at 280.4/44.6/95.6). From the far spot the whole path (~28 m at the slowed ~1.7 m/s, ~16 s); from the near spot join at 265.0/42.3/93.8.",
+      "on": "text",
+      "match": {
+        "chatType": 12,
+        "mode": "substring",
+        "needle": "You interrupt One With the Weeping"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: sent under the Weeping Canopy - walking out"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 400,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Every port lands on one of two spots - near ~266.1/42.3/90.3 (x 264.8-267.1) or far ~285.8/42.3/99.9 (x 284.8-287.0). First, straight out of the goo to the get-out spot for that landing.",
+          "do": "move",
+          "loc": [
+            255.77,
+            43.28,
+            82.22
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  266.1,
+                  42.3,
+                  90.3
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            291.59,
+            43.31,
+            109.05
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  285.8,
+                  42.3,
+                  99.9
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Pathing from the far get-out spot runs straight through the goo, so a dry path round it, then the camp spot.",
+          "do": "move",
+          "loc": [
+            278.59,
+            43.4,
+            112.84
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  291.59,
+                  43.31,
+                  109.05
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            246.93,
+            42.93,
+            109.49
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  278.59,
+                  43.4,
+                  112.84
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Then straight back to the camp spot (pathing would run through the goo).",
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "id": "sp.brought",
+      "_comment": "Nobody interrupted: 'The Sporeganoid returns home, and brings <toon> with it!' - that toon walks out the same way (it lands at his home ~288.4/42.3/99.3, the far end).",
+      "on": "text",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "returns home, and brings"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "brings {{me}} with it"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: taken home by the Sporeganoid - walking out"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 400,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Every port lands on one of two spots - near ~266.1/42.3/90.3 (x 264.8-267.1) or far ~285.8/42.3/99.9 (x 284.8-287.0). First, straight out of the goo to the get-out spot for that landing.",
+          "do": "move",
+          "loc": [
+            255.77,
+            43.28,
+            82.22
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  266.1,
+                  42.3,
+                  90.3
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            291.59,
+            43.31,
+            109.05
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  285.8,
+                  42.3,
+                  99.9
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Pathing from the far get-out spot runs straight through the goo, so a dry path round it, then the camp spot.",
+          "do": "move",
+          "loc": [
+            278.59,
+            43.4,
+            112.84
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  291.59,
+                  43.31,
+                  109.05
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            246.93,
+            42.93,
+            109.49
+          ],
+          "precision": 2.0,
+          "await": true,
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  278.59,
+                  43.4,
+                  112.84
+                ],
+                "to": "me",
+                "2d": true,
+                "compare": "<",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Then straight back to the camp spot (pathing would run through the goo).",
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "abilities",
+      "op": "interrupts",
+      "forwho": "notscout",
+      "enabled": true
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "notscout",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "_status": "Setup (\"Set up for Klandicar\"): raid group 1 - priests and rogues on their spot, the rest of the group on theirs; every other group on the raid spot. Klandicar (NPC say) \"creates chaos around him!\": on-screen timer \"Curse: \" 60s. \"Klandicar's Chaos Bolt I\" (Chaos Bolt II/III also match): 60s / 90s. \"Klandicar's Chaos Storm II \": 60s / 90s, and 85s later everyone with Tortoise Shell casts it. \"Klandicar's Chaos Storm III\": a druid still keeping Tortoise Shell up from the last one cancels it; 60s / 90s.",
+  "named": [
+    {
+      "name": "Klandicar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest|rogue",
+      "loc": [
+        -1934.85376,
+        300.984924,
+        659.748596
+      ],
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "-priest+-rogue",
+      "loc": [
+        -1928.091187,
+        300.984924,
+        664.264832
+      ],
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1921.402222,
+        300.984924,
+        669.154297
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{me.RaidGroupNum}}",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Klandicar 'creates chaos around him!': the curse timer.",
+      "on": "chat",
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "creates chaos around him!"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{chat.speaker}}",
+            "value": "Klandicar"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 4,
+          "message": "Curse: ",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "Chaos Bolt.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Klandicar's Chaos Bolt I"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Chaos Bolt I non-swiped (swiped 30s later) in: ",
+          "minUpdate": 55
+        }
+      ]
+    },
+    {
+      "_comment": "Chaos Storm II (and Tortoise Shell 85s later).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Klandicar's Chaos Storm II "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Chaos Storm II non-swiped (swiped 30s later) in: ",
+          "minUpdate": 55
+        },
+        {
+          "wait": "ms",
+          "limitMs": 85000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Tortoise Shell",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tortoise Shell"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Chaos Storm III.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Klandicar's Chaos Storm III"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "druid",
+          "args": [
+            "Tortoise Shell"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "kl3"
+                  }
+                }
+              ]
+            },
+            {
+              "maintained": {
+                "ability": "Tortoise Shell"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 3,
+          "message": "Chaos Storm III non-swiped (swiped 30s later) in: ",
+          "minUpdate": 55
+        },
+        {
+          "do": "timer",
+          "name": "kl3",
+          "set": 60000
+        }
+      ]
+    }
+  ]
+}

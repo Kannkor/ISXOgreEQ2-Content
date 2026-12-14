@@ -1,0 +1,454 @@
+{
+  "_status": "Two named. Priests keep Cure Curse off the cast stack; autotarget scan radius 20; the group leader has the group assist it and autotargets the one of the pair without Second Life (main 267 / back 33035), re-picking when that changes. Twice Bitten on me (main 340 / back 75): \"You have been bitten twice over\" names which of the two did it - stop offensive casting, autotarget that one, and once it is my target ask the group for a curse cure (5s apart); when the det goes, offensive back on, and the group leader turns autotarget back on and re-picks.",
+  "named": [
+    {
+      "name": "Akharys",
+      "distance": 100
+    },
+    {
+      "name": "Sansobog",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani: Argent Sanctuary [Heroic II]",
+  "routines": {
+    "akSecondLife": {
+      "_comment": "Group leader: Akharys has Second Life -> target Sansobog; else Sansobog has it -> target Akharys. Only on a change.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akPass",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Akharys\" && Type==\"NamedNPC\""
+            },
+            "as": "ak",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "akPass",
+              "value": "1",
+              "when": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.ak.id}}",
+                    "main": 267,
+                    "back": 33035
+                  }
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "clear",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "akSL",
+                        "value": "{{seq.ak.id}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "name": "Sansobog",
+              "hp": 0,
+              "checkCollision": false,
+              "aggroOnGroupOnly": true,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "1"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "akSL",
+                        "value": "{{seq.ak.id}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "akSL",
+              "value": "{{seq.ak.id}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Sansobog\" && Type==\"NamedNPC\""
+            },
+            "as": "sa",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "akPass",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": ""
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.sa.id}}",
+                    "main": 267,
+                    "back": 33035
+                  }
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "clear",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "2"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "akSL",
+                        "value": "{{seq.sa.id}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "name": "Akharys",
+              "hp": 0,
+              "checkCollision": false,
+              "aggroOnGroupOnly": true,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "2"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "akSL",
+                        "value": "{{seq.sa.id}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "akSL",
+              "value": "{{seq.sa.id}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "akPass",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 20
+    },
+    {
+      "do": "assist",
+      "op": "anchor",
+      "forwho": "groupleader",
+      "who": "{{me}}",
+      "sendTo": "igw:{{me}}"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "groupleader",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Which of the two bit me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have been bitten twice over"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "Akharys"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akTB",
+          "value": "Akharys"
+        }
+      ]
+    },
+    {
+      "_comment": "Which of the two bit me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have been bitten twice over"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "Sansobog"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akTB",
+          "value": "Sansobog"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Twice Bitten arrives: offensive off, autotarget the one that bit me.",
+      "id": "ak.tbOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 340,
+            "back": 75
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "akTBAuto",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Twice Bitten"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akTBAuto",
+          "value": "1"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{encounter.akTB}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "Twice Bitten and that one is my target: ask for a curse cure, 5s apart.",
+      "id": "ak.tbCure",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 340,
+            "back": 75
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "akTBAuto",
+            "value": "1"
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{target.name}}",
+            "value": "{{encounter.akTB}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request"
+        }
+      ]
+    },
+    {
+      "_comment": "Twice Bitten gone: offensive back on; the leader re-picks its Second Life target, everyone else stops autotargeting.",
+      "id": "ak.tbOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 340,
+                "back": 75
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "akTBAuto",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akTBAuto",
+          "value": "0"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Twice Bitten"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "-groupleader",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "akSL",
+          "value": "0",
+          "forwho": "groupleader"
+        }
+      ]
+    },
+    {
+      "id": "ak.secondLife",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "use": "akSecondLife"
+        }
+      ]
+    }
+  ]
+}

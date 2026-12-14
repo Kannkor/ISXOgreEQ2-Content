@@ -1,0 +1,155 @@
+{
+  "_status": "No set up. \"Amohn begins to stare through you with his fiery gaze!\": on-screen \"Next Fiery Gaze in:\" 50s; a priest that is not a shaman, 4s later, turns on \"do not cancel group cures\", casts its group cure (the pre-cure - the gaze lands after it), and 4s after that puts the option back as it was. \"is trapped in a fiery cage! You must free them or pay the price!\": on-screen \"Next Trap in:\" 65s. The group cure is the first class group cure I have that is ready. Any fight: \" Armor Buster hits \" - on-screen \"Next Armor Buster in:\" 55s. The zone's brazier puzzle is on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Amohn",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Solusek Ro's Tower: Citadel of the Sun [Raid]",
+  "triggers": [
+    {
+      "_comment": "Fiery Gaze: the timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Amohn begins to stare through you with his fiery gaze!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Next Fiery Gaze in:",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "Fiery Gaze: a priest that is not a shaman pre-casts its group cure.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Amohn begins to stare through you with his fiery gaze!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amKeep",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "amKeep",
+          "value": "1",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_other_donotcancelgroupcures",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_other_donotcancelgroupcures",
+          "value": true
+        },
+        {
+          "do": "cures",
+          "op": "castGroup",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_other_donotcancelgroupcures",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "amKeep",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "priest+notshaman"
+    },
+    {
+      "_comment": "Fiery cage: the timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is trapped in a fiery cage! You must free them or pay the price!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 2,
+          "message": "Next Trap in:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 2
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 10
+    }
+  ]
+}

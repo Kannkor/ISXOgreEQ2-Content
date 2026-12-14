@@ -1,0 +1,107 @@
+{
+  "_status": "Delay-cure fight: Overloading Destruction is a curse (30s) that buffs the named if it expires and spreads with a refreshed duration when cured, so the cure is asked for only once 15s or less remain, again every 5s until cured. Fighters autotarget the adds and the named.",
+  "named": [
+    {
+      "name": "The Summoned Swarmguard",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Outer Swarmyard [Raid]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Swarming Monstrous Elemental"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Swarming Deliquescent"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Swarming Goo"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "The Summoned Swarmguard"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Overloading Destruction (curse, 30s). Ask for the cure only once 15s or less remain: letting it expire buffs the named, and curing it spreads it to a new target with a full duration. Asked again every 5s until it is cured.",
+      "everyPulse": true,
+      "when": [
+        {
+          "detTimeLeft": {
+            "main": 919,
+            "back": 314,
+            "value": 15,
+            "compare": "<="
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "swarmguardCure"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "swarmguardCure",
+          "set": 5000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Summoned Swarmguard": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,1937 @@
+{
+  "_status": "Do a setup. Handles the entire fight. Setup: Absorb Magic off the cast stack; ability collision checks off; flag 1 dropped, and taken again 1s later by druids, bards, enchanters and fighters. A fighter turns AutoTarget on with only Yynzik on its list and sets Yynzik_NoMovement TRUE. The group leader prints, 2s later, how to turn movement off for one toon or the group. The riddances, on flag 1, once every 2s at most: Physical Riddance on him for a fighter, Arcane for a priest, Noxious for a scout, Elemental for a mage, and my dispel ready - already in the illusion (Greater Chaos of Theer on me with more than 5s left) dispel him with anything; otherwise, unless Yynzik_NoMovement is TRUE and while an orb is up within 50m: camp 6m in front of the orb, jump, 2s, again until I am in the illusion (or dead, out of combat, or the orb is gone; at most 15 tries), come back, and in the illusion wait 0.5s and dispel him. Killed: collision checks back on, AutoTarget list cleared, flag 1 dropped.",
+  "named": [
+    {
+      "name": "Yynzik the Scornridden",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower: Breaching the Void [Heroic II]",
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "druid|bard|enchanter|fighter",
+      "flag": 1
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Yynzik the Scornridden",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Yynzik_NoMovement",
+      "value": "TRUE",
+      "forwho": "fighter"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "To disable movement for one character:",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "OgreBotAPI.Vars:Set[\"all\",\"Yynzik_NoMovement\",\"TRUE\"]",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "To disable movement for the group:",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "oc !c -Set_Variable \"igw:{{me}}\" \"Yynzik_NoMovement\" \"TRUE\"",
+      "forwho": "groupleader"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The fighter's riddance.",
+      "id": "yyn.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Yynzik the Scornridden",
+            "main": 799,
+            "back": 33083
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "yynRidd"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33083
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000,
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Yynzik_NoMovement",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 15,
+            "until": {
+              "or": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "inCombat": {}
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                },
+                "as": "orb",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "atAngleFromActor",
+                  "forwho": "all",
+                  "id": "{{seq.orb.id}}",
+                  "angle": 180,
+                  "dist": 6,
+                  "includeNpcSize": false,
+                  "relative": true,
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "or": [
+                            {
+                              "detTimeLeft": {
+                                "main": 25,
+                                "back": -1,
+                                "compare": ">",
+                                "value": 5
+                              }
+                            },
+                            {
+                              "myStat": {
+                                "stat": "health",
+                                "compare": "<=",
+                                "value": 0
+                              }
+                            },
+                            {
+                              "not": [
+                                {
+                                  "inCombat": {}
+                                }
+                              ]
+                            },
+                            {
+                              "not": [
+                                {
+                                  "count": {
+                                    "of": "actors",
+                                    "find": {
+                                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                    },
+                                    "compare": ">=",
+                                    "value": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33083
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "The priest's riddance.",
+      "id": "yyn.priest",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Yynzik the Scornridden",
+            "main": 799,
+            "back": 33082
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "yynRidd"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33082
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000,
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Yynzik_NoMovement",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 15,
+            "until": {
+              "or": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "inCombat": {}
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                },
+                "as": "orb",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "atAngleFromActor",
+                  "forwho": "all",
+                  "id": "{{seq.orb.id}}",
+                  "angle": 180,
+                  "dist": 6,
+                  "includeNpcSize": false,
+                  "relative": true,
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "or": [
+                            {
+                              "detTimeLeft": {
+                                "main": 25,
+                                "back": -1,
+                                "compare": ">",
+                                "value": 5
+                              }
+                            },
+                            {
+                              "myStat": {
+                                "stat": "health",
+                                "compare": "<=",
+                                "value": 0
+                              }
+                            },
+                            {
+                              "not": [
+                                {
+                                  "inCombat": {}
+                                }
+                              ]
+                            },
+                            {
+                              "not": [
+                                {
+                                  "count": {
+                                    "of": "actors",
+                                    "find": {
+                                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                    },
+                                    "compare": ">=",
+                                    "value": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33082
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "The scout's riddance.",
+      "id": "yyn.scout",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Yynzik the Scornridden",
+            "main": 799,
+            "back": 33080
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "yynRidd"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33080
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000,
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Yynzik_NoMovement",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 15,
+            "until": {
+              "or": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "inCombat": {}
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                },
+                "as": "orb",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "atAngleFromActor",
+                  "forwho": "all",
+                  "id": "{{seq.orb.id}}",
+                  "angle": 180,
+                  "dist": 6,
+                  "includeNpcSize": false,
+                  "relative": true,
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "or": [
+                            {
+                              "detTimeLeft": {
+                                "main": 25,
+                                "back": -1,
+                                "compare": ">",
+                                "value": 5
+                              }
+                            },
+                            {
+                              "myStat": {
+                                "stat": "health",
+                                "compare": "<=",
+                                "value": 0
+                              }
+                            },
+                            {
+                              "not": [
+                                {
+                                  "inCombat": {}
+                                }
+                              ]
+                            },
+                            {
+                              "not": [
+                                {
+                                  "count": {
+                                    "of": "actors",
+                                    "find": {
+                                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                    },
+                                    "compare": ">=",
+                                    "value": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33080
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "The mage's riddance.",
+      "id": "yyn.mage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Yynzik the Scornridden",
+            "main": 799,
+            "back": 33084
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "yynRidd"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33084
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000,
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Yynzik_NoMovement",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 15,
+            "until": {
+              "or": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "health",
+                    "compare": "<=",
+                    "value": 0
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "inCombat": {}
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                },
+                "as": "orb",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "atAngleFromActor",
+                  "forwho": "all",
+                  "id": "{{seq.orb.id}}",
+                  "angle": 180,
+                  "dist": 6,
+                  "includeNpcSize": false,
+                  "relative": true,
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "or": [
+                            {
+                              "detTimeLeft": {
+                                "main": 25,
+                                "back": -1,
+                                "compare": ">",
+                                "value": 5
+                              }
+                            },
+                            {
+                              "myStat": {
+                                "stat": "health",
+                                "compare": "<=",
+                                "value": 0
+                              }
+                            },
+                            {
+                              "not": [
+                                {
+                                  "inCombat": {}
+                                }
+                              ]
+                            },
+                            {
+                              "not": [
+                                {
+                                  "count": {
+                                    "of": "actors",
+                                    "find": {
+                                      "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                    },
+                                    "compare": ">=",
+                                    "value": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "detTimeLeft": {
+                            "main": 25,
+                            "back": -1,
+                            "compare": ">",
+                            "value": 5
+                          }
+                        },
+                        {
+                          "myStat": {
+                            "stat": "health",
+                            "compare": "<=",
+                            "value": 0
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "inCombat": {}
+                            }
+                          ]
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Aura==\"design_blue_sun_small_sub\" && TintFlags==23282 && Overlay==\"cast_dragon_tae_lightning\" && Distance<50"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 25,
+                "back": -1,
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "detTimeLeft": {
+                    "main": 25,
+                    "back": -1,
+                    "compare": ">",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Yynzik the Scornridden",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Yynzik the Scornridden",
+                "main": 799,
+                "back": 33084
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yynRidd",
+          "set": 2000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Yynzik the Scornridden": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disableabilitycollisionchecks",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "flagToon",
+        "op": "set",
+        "forwho": "all",
+        "flag": 1,
+        "value": false
+      }
+    ]
+  }
+}

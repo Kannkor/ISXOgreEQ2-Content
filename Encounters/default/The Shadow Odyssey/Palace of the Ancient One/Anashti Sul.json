@@ -1,0 +1,160 @@
+{
+  "_status": "The Ancient's Curse - and only that one, not Void Interdiction, which is the curse not to cure: ask for a cure curse once, and stop attacking and defending until it is gone. Curse cures from the cast stack are switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Anashti Sul",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Palace of the Ancient One",
+  "onPulse": [
+    {
+      "_comment": "The curse lands: ask for a cure, once.",
+      "id": "an.call",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 853,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...and while it is still on me after that, attack and defend nothing.",
+      "id": "an.hold",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "anCalled",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 853,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "anQuiet",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anQuiet",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...until it goes.",
+      "id": "an.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "anCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 853,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anCalled",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "anQuiet",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure during this fight; it is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ]
+}

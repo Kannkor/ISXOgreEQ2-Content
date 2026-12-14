@@ -1,0 +1,838 @@
+{
+  "_status": "No set up. A \"Golden Defender\" spawning: 4s later its type (scout, mage, priest or fighter) is read off its buffs and remembered as the last add of that type. While I am in control of my own targeting: if it is my archetype's add, target it and 0.5s later tag it (fighter skull, priest shield, scout sword, mage flame); a scout whose own add is not up targets the fighter add, else the priest add. A Golden Defender despawning, while I am in control: a fighter / mage / priest whose own add it was targets Rizlona; a scout, when it was its add or its add is gone, targets the fighter add, else the priest add, else Rizlona. Any fight: \" Armor Buster hits \" - on-screen \"Next Armor Buster in:\" 55s. The zone's brazier puzzle is on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Rizlona",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Solusek Ro's Tower: Citadel of the Sun [Raid]",
+  "routines": {
+    "rzMine": {
+      "_comment": "My archetype's Golden Defender: target and tag it.",
+      "params": [
+        "tag"
+      ],
+      "steps": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "tagtarget",
+          "args": [
+            "{{tag}}"
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Golden Defender spawned: read its type 4s later.",
+      "on": "spawn",
+      "match": {
+        "name": "Golden Defender",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzType",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzScout",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 449,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzType",
+          "value": "scout",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 449,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzMage",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 440,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzType",
+          "value": "mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 440,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzPriest",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 432,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzType",
+          "value": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 432,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzFighter",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 506,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rzType",
+          "value": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "{{actor.id}}",
+                "main": 506,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "rzMine",
+          "with": {
+            "tag": "sword"
+          },
+          "forwho": "scout",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "use": "rzMine",
+          "with": {
+            "tag": "flame"
+          },
+          "forwho": "mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": "mage"
+              }
+            }
+          ]
+        },
+        {
+          "use": "rzMine",
+          "with": {
+            "tag": "shield"
+          },
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": "priest"
+              }
+            }
+          ]
+        },
+        {
+          "use": "rzMine",
+          "with": {
+            "tag": "skull"
+          },
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzType",
+                "value": "scout"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "rzScout",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.rzScout}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.rzFighter}}",
+          "forwho": "scout",
+          "when": [
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "rzFighter",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.rzFighter}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.rzPriest}}",
+          "forwho": "scout",
+          "when": [
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "rzFighter",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.rzFighter}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "rzPriest",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.rzPriest}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Golden Defender despawned.",
+      "on": "despawn",
+      "match": {
+        "name": "Golden Defender",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rizlona",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzFighter",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rizlona",
+          "forwho": "mage",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzMage",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rizlona",
+          "forwho": "priest",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "rzPriest",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.rzFighter}}",
+          "forwho": "scout",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "rzScout",
+                    "value": "{{actor.id}}"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "and": [
+                        {
+                          "not": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "rzScout",
+                                "value": ""
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "ID=={{encounter.rzScout}}"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "rzFighter",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.rzFighter}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.rzPriest}}",
+          "forwho": "scout",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "rzScout",
+                    "value": "{{actor.id}}"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "and": [
+                        {
+                          "not": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "rzScout",
+                                "value": ""
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "ID=={{encounter.rzScout}}"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "rzFighter",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.rzFighter}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "rzPriest",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.rzPriest}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rizlona",
+          "forwho": "scout",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "rzScout",
+                    "value": "{{actor.id}}"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "and": [
+                        {
+                          "not": [
+                            {
+                              "varEquals": {
+                                "scope": "encounter",
+                                "name": "rzScout",
+                                "value": ""
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "ID=={{encounter.rzScout}}"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "rzFighter",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.rzFighter}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "rzPriest",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{encounter.rzPriest}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Armor Buster - a zone mechanic that belongs to no one fight.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": " Armor Buster hits "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 10,
+          "message": "Next Armor Buster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 10
+    }
+  ]
+}

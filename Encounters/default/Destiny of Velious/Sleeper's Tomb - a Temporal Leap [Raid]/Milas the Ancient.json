@@ -1,0 +1,491 @@
+{
+  "_status": "Setup: the group 1 fighter tanks, everyone else together. His Fiery Breath keeps a 32s drake countdown on slot 2. The Chronorift call puts a 65s countdown on slot 1 and jousts everyone out, and walks the group 1 fighter through its two-step dance - which of the two depends on which of its spots it is standing on. A Chronorift Entity named after me is my add: the target-health check goes on, named combat arts go off, and I look at it; a group 2 fighter looks at anyone's; everyone else turns named combat arts back on. The zone's crystalline warriors - a 50s countdown on slot 4 and Eternal Damnation when the call comes - run in every fight of the zone.",
+  "named": [
+    {
+      "name": "Milas the Ancient",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Sleeper's Tomb: a Temporal Leap [Raid]",
+    "Sleeper's Tomb: Unearthed [Raid]",
+    "Sleeper's Tomb"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1311.602173,
+        -185.037552,
+        -102.462334
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:1",
+      "loc": [
+        -1296.900024,
+        -185.036835,
+        -114.252472
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Milas the Ancient's Fiery Breath"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "miDrake",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "miDrake",
+          "set": 32000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 32,
+          "slot": 2,
+          "message": "Drake AE: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The Chronorift call: the countdown and the joust, which are everyone's.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Milas channels energies from the Chronorift into himself, preparing to unleash them with explosive force!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "miRed",
+          "set": 65000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Red text: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "...and the group 1 fighter's own dance.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Milas channels energies from the Chronorift into himself, preparing to unleash them with explosive force!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "miB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "miB",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -1296.900024,
+                    -185.036835,
+                    -114.252472
+                  ]
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "miB",
+          "value": "2",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -1299.245972,
+                    -185.05368,
+                    -88.01532
+                  ]
+                ],
+                "within": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1299.245972,
+            -185.05368,
+            -88.01532
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1296.900024,
+            -185.036835,
+            -114.252472
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1283.40271,
+            -185.040741,
+            -68.091644
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1278.109375,
+            -184.863708,
+            -134.26619
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1299.245972,
+            -185.05368,
+            -88.01532
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1296.900024,
+            -185.036835,
+            -114.252472
+          ]
+        }
+      ],
+      "forwho": "fighter+groups:1"
+    },
+    {
+      "_comment": "A Chronorift Entity appearing - anything in the Chronorift Entity guild, whatever it is called.",
+      "on": "spawn",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}} && Guild==\"Chronorift Entity\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "miMine",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "miMine",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{actor.name}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_ignoretargettoattackhealthcheck",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_namedcombatarts",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "fighter+groups:2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter|fighter+groups:134",
+          "id": "checkbox_settings_namedcombatarts",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "miMine",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own adds countdown, not this named's.",
+      "on": "spawn",
+      "match": {
+        "name": "a crystalline warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stAdds",
+                    "compare": "<",
+                    "value": 35000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stAdds",
+          "set": 50000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 4,
+          "message": "Adds: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The zone's own answer to the adds.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Crystalline warriors appear and attack your raiding party!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Eternal Damnation"
+        }
+      ]
+    }
+  ]
+}

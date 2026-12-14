@@ -1,0 +1,519 @@
+{
+  "_status": "Of the four rooms, the one I am in decides my spot - its curse spot while an uncurable curse is on me, its clean spot otherwise. When the curse lands, joust out, take the room's curse spot, and go back to the clean one when it has gone. Each room is a spot with a 45m radius (they are ~80m apart). Room 4's clean spot is not its room centre.",
+  "named": [
+    {
+      "name": "Fitzpitzle",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": [
+    "Harrow's End",
+    "Harrow's End [Raid]"
+  ],
+  "spotTables": {
+    "fzClean": [
+      [
+        0.571612,
+        110.164124,
+        -270.019775
+      ],
+      [
+        78.05806,
+        110.076721,
+        -299.013885
+      ],
+      [
+        1.078416,
+        110.076714,
+        -378.534119
+      ],
+      [
+        -81.84,
+        110.64,
+        -294.72
+      ]
+    ],
+    "fzCursed": [
+      [
+        0.893645,
+        110.813416,
+        -250.209595
+      ],
+      [
+        58.644814,
+        110.076721,
+        -299.202057
+      ],
+      [
+        0.992039,
+        110.076714,
+        -358.782776
+      ],
+      [
+        -41.57,
+        110.81,
+        -299.13
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "fzRoom",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "fzRoom",
+      "value": "1",
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                0.571612,
+                110.164124,
+                -270.019775
+              ]
+            ],
+            "within": 45
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "fzRoom",
+      "value": "2",
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                78.05806,
+                110.076721,
+                -299.013885
+              ]
+            ],
+            "within": 45
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "fzRoom",
+      "value": "3",
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                1.078416,
+                110.076714,
+                -378.534119
+              ]
+            ],
+            "within": 45
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "fzRoom",
+      "value": "4",
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                -83.121712,
+                110.076721,
+                -299.738922
+              ]
+            ],
+            "within": 45
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fzRoom",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "fzCursed",
+      "index": "{{encounter.fzRoom}}",
+      "forwho": "all",
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "<",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "fzClean",
+      "index": "{{encounter.fzRoom}}",
+      "forwho": "all",
+      "when": [
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "<",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The uncurable curse: the room's curse spot until it goes.",
+      "id": "fz.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Fitzpitzle"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "<",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    0.571612,
+                    110.164124,
+                    -270.019775
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "2",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    78.05806,
+                    110.076721,
+                    -299.013885
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "3",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    1.078416,
+                    110.076714,
+                    -378.534119
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "4",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    -83.121712,
+                    110.076721,
+                    -299.738922
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzRoom",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "fzCursed",
+          "index": "{{encounter.fzRoom}}",
+          "forwho": "all",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "<",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "fzClean",
+          "index": "{{encounter.fzRoom}}",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "Cursed",
+                    "compare": "<",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": "<",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    0.571612,
+                    110.164124,
+                    -270.019775
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "2",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    78.05806,
+                    110.076721,
+                    -299.013885
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "3",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    1.078416,
+                    110.076714,
+                    -378.534119
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzRoom",
+          "value": "4",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    -83.121712,
+                    110.076721,
+                    -299.738922
+                  ]
+                ],
+                "within": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzRoom",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "fzCursed",
+          "index": "{{encounter.fzRoom}}",
+          "forwho": "all",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "<",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "fzClean",
+          "index": "{{encounter.fzRoom}}",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "Cursed",
+                    "compare": "<",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

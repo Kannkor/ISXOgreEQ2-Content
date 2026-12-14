@@ -1,0 +1,865 @@
+{
+  "_status": "Challenge mode = Gelda carries the challenge detriment. Setup: camp at the raid spot; curse cures off; no dispels; no dazes; bards and fighters turn NPC cast monitoring on and take Provoke and Mock off the cast stack; an enchanter takes flags 1 (bubbles) and 2 (the adds), anyone else drops both; the group leader explains the flags and says when Gelda is in challenge mode. Gelda killed: curse cures, dispels and dazes back to their defaults. \"you should be cured\": \"<me> needs to be cured via chat event!\" and I need the cure. Trade Secrets on me: back to my camp spot once; with under 12s left, when not in challenge mode or when I was told I need it, ask my group's healer 1 for a curse cure on me, and 3s later healer 2 - once per Trade Secrets. Flag 2 (not within 2s of a dispel, with a dispel ability or item ready): dispel \"a lycan thug\" within 20m. Everyone (not within 2s of a dispel, with a dispel ready, when the add step is not due): dispel Gelda when my Bubble Popping Power stacks equal her Bubble Wrap stacks, or - outside challenge mode - when she is wrapped and no bubble is left to click. Flag 1 (every 1s, not during Trade Secrets, not within 2s of a dispel, when the add step is not due): with Gelda wrapped - and in challenge mode only while my stacks are below hers - a random \"bubble\": camp on it, up to 10s until I am there (or dead, or it is gone), double-click it twice, come back. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Gelda Glintswift",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -244.832047,
+        0.111009,
+        -47.475395
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodazes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "bard|fighter",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "bard|fighter",
+      "ability": "Provoke",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "bard|fighter",
+      "ability": "Mock",
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "enchanter",
+      "flag": 1
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "enchanter",
+      "flag": 2
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "notenchanter",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "notenchanter",
+      "flag": 2,
+      "value": false
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "FlagToon 1 is for bubbles.",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Flagtoon 2 is for dispelling adds",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Gelda Glintswift is in challenge mode!",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "and": [
+            {
+              "hasDet": {
+                "actor": "Gelda Glintswift",
+                "main": 263,
+                "back": 33859
+              }
+            },
+            {
+              "not": [
+                {
+                  "zone": {
+                    "is": "The Merchant's Den [Heroic I]"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gelRequested",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gelNeedCure",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gelPrepared",
+      "value": ""
+    }
+  ],
+  "onKilled": {
+    "Gelda Glintswift": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodispels",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodazes",
+        "value": false
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Told to be cured: I need the cure.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "you should be cured"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} needs to be cured via chat event!"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelNeedCure",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Trade Secrets - back to the camp spot once.",
+      "id": "gel.trade",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 567,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gelPrepared",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelPrepared",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Trade Secrets under 12s - healer 1, then healer 2.",
+      "id": "gel.tradeCure",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 567,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gelRequested",
+            "value": ""
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 567,
+            "back": -1,
+            "compare": "<",
+            "value": 12
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "hasDet": {
+                        "actor": "Gelda Glintswift",
+                        "main": 263,
+                        "back": 33859
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "zone": {
+                            "is": "The Merchant's Den [Heroic I]"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gelNeedCure",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelRequested",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+@healer1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}+@healer2"
+        }
+      ]
+    },
+    {
+      "_comment": "Trade Secrets gone.",
+      "id": "gel.tradeGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gelPrepared",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 567,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelRequested",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelNeedCure",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelPrepared",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Dispel the adds (flag 2).",
+      "id": "gel.thug",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 2
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gelDispelled"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a lycan thug\" && Type==\"NPC\" && Distance<20"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a lycan thug\" && Type==\"NPC\" && Distance<20"
+            },
+            "as": "thug",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "dispel",
+              "op": "any",
+              "forwho": "all",
+              "mob": "{{seq.thug.id}}"
+            },
+            {
+              "do": "timer",
+              "name": "gelDispelled",
+              "set": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Dispel Gelda at matching stacks, or outside challenge mode when no bubble is left.",
+      "id": "gel.named",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gelDispelled"
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gelDispelled"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a lycan thug\" && Type==\"NPC\" && Distance<20"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "or": [
+                {
+                  "dispelReady": {}
+                },
+                {
+                  "dispelItemReady": {}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelMine",
+          "value": {
+            "detIncrements": {
+              "main": 239,
+              "back": 576
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelWrap",
+          "value": {
+            "detIncrements": {
+              "main": 239,
+              "back": 33395,
+              "actor": "Gelda Glintswift"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelGo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelGo",
+          "value": "1",
+          "when": [
+            {
+              "hasDet": {
+                "main": 239,
+                "back": 576
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gelMine",
+                "compare": "==",
+                "value": "{{encounter.gelWrap}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelGo",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "and": [
+                    {
+                      "hasDet": {
+                        "actor": "Gelda Glintswift",
+                        "main": 263,
+                        "back": 33859
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "zone": {
+                            "is": "The Merchant's Den [Heroic I]"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"bubble\" && Type==\"Special\" && Interactable"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Gelda Glintswift",
+                "main": 239,
+                "back": 33395
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gelGo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "forwho": "all",
+          "mob": "Gelda Glintswift"
+        },
+        {
+          "do": "timer",
+          "name": "gelDispelled",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "The bubbles (flag 1).",
+      "id": "gel.bubbles",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gelPrepared",
+            "value": ""
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gelScan"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gelDispelled"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gelDispelled"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a lycan thug\" && Type==\"NPC\" && Distance<20"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "or": [
+                {
+                  "dispelReady": {}
+                },
+                {
+                  "dispelItemReady": {}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "gelScan",
+          "set": 1000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "Gelda Glintswift",
+                    "main": 239,
+                    "back": 33395
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelMine",
+          "value": {
+            "detIncrements": {
+              "main": 239,
+              "back": 576
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gelWrap",
+          "value": {
+            "detIncrements": {
+              "main": 239,
+              "back": 33395,
+              "actor": "Gelda Glintswift"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "and": [
+                {
+                  "hasDet": {
+                    "actor": "Gelda Glintswift",
+                    "main": 263,
+                    "back": 33859
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "zone": {
+                        "is": "The Merchant's Den [Heroic I]"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "gelMine",
+                "compare": ">=",
+                "value": "{{encounter.gelWrap}}"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"bubble\" && Type==\"Special\" && Interactable"
+            },
+            "as": "anyBubble",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "resolve",
+              "find": {
+                "query": "Name==\"bubble\" && Type==\"Special\" && Interactable",
+                "nth": "random"
+              },
+              "as": "bub",
+              "onMissing": "fail"
+            },
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "forwho": "all",
+              "id": "{{seq.bub.id}}"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "atCampSpot": {}
+                  },
+                  {
+                    "myStat": {
+                      "stat": "health",
+                      "compare": "<=",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "not": [
+                      {
+                        "actorPresent": {
+                          "id": "{{seq.bub.id}}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.bub.id}}",
+              "when": [
+                {
+                  "actorPresent": {
+                    "id": "{{seq.bub.id}}"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "actorPresent": {
+                    "id": "{{seq.bub.id}}"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.bub.id}}",
+              "when": [
+                {
+                  "actorPresent": {
+                    "id": "{{seq.bub.id}}"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "gelScan",
+          "set": 1000
+        }
+      ]
+    }
+  ]
+}

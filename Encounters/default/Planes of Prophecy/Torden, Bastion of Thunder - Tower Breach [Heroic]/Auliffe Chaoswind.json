@@ -1,0 +1,107 @@
+{
+  "_status": "Set up: everyone camps at spot 1. The white ring (\"ring_of_fire2\") spawning: back to spot 1. A nameless actor spawning (the red ring) while Auliffe is in combat: everyone to spot 2 (the joust). The same fight runs in [Heroic] and [Expert].",
+  "named": [
+    {
+      "name": "Auliffe Chaoswind",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Torden, Bastion of Thunder: Tower Breach [Heroic]",
+    "Torden, Bastion of Thunder: Tower Breach [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        683.320435,
+        309.283508,
+        -653.139099
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "White ring spawned: back to spot 1.",
+      "on": "spawn",
+      "match": {
+        "name": "ring_of_fire2",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            683.320435,
+            309.283508,
+            -653.139099
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Red ring (no name) spawned: to spot 2.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "auName",
+          "value": "{{actor.name}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "auName",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name =- \"Auliffe Chaoswind\" && InCombatMode"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            689.879517,
+            309.283508,
+            -660.111511
+          ]
+        }
+      ]
+    }
+  ]
+}

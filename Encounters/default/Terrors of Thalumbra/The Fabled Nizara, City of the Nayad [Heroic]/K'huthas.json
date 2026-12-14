@@ -1,0 +1,282 @@
+{
+  "_status": "Setup: assist on, AutoTarget off, fighters say they are ready, fighters camp on the tank spot and everyone else on the group spot. While engaged, a fighter with Freezing Storm joins the group spot and goes back to the tank spot 11s later, at most once every 12s. \"As K'huthas' watery form spills to the floor\": Singular Focus off, the PBAE and encounter-nuke ignores off. Whenever a K'huthas spawns or despawns, a fighter takes the smallest K'huthas within 30m and holds its target on it while the fight is engaged.",
+  "named": [
+    {
+      "name": "K'huthas",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "The Fabled Nizara, City of the Nayad [Heroic]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_assist",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": false
+    },
+    {
+      "do": "announce",
+      "irc": true,
+      "message": "{{me}} ready for K'huthas targeting!",
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -57.747196,
+        15.123938,
+        -34.331169
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -70.117172,
+        15.394588,
+        -48.895584
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "As K'huthas' watery form spills to the floor"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Singular Focus"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignoreencounternukes",
+          "value": false
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "K'huthas",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kuTarget",
+          "value": "",
+          "forwho": "fighter"
+        },
+        {
+          "do": "resolve",
+          "forwho": "fighter",
+          "find": {
+            "query": "Name==\"K'huthas\" && Distance<=30",
+            "nth": {
+              "least": "collisionScale"
+            }
+          },
+          "as": "k",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"K'huthas\" && Distance<=30"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kuTarget",
+          "value": "{{seq.k.id}}",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "_comment": "A K'huthas despawns: the same pick of the smallest one.",
+      "on": "despawn",
+      "match": {
+        "name": "K'huthas",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kuTarget",
+          "value": "",
+          "forwho": "fighter"
+        },
+        {
+          "do": "resolve",
+          "forwho": "fighter",
+          "find": {
+            "query": "Name==\"K'huthas\" && Distance<=30",
+            "nth": {
+              "least": "collisionScale"
+            }
+          },
+          "as": "k",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"K'huthas\" && Distance<=30"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kuTarget",
+          "value": "{{seq.k.id}}",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Freezing Storm: the group spot, the tank spot again 11s later; not again for 12s.",
+      "id": "ku.freeze",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "K'huthas"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 20,
+            "back": 316
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kuMoved"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -70.117172,
+            15.394588,
+            -48.895584
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kuMoved",
+          "set": 12000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 11000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -57.747196,
+            15.123938,
+            -34.331169
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Keep the smallest K'huthas targeted while it lives.",
+      "id": "ku.hold",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "K'huthas"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kuTarget",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.kuTarget}}",
+            "dead": false
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.kuTarget}}"
+        }
+      ]
+    }
+  ]
+}

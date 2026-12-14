@@ -1,0 +1,155 @@
+{
+  "_status": "The purple vision: with under seven seconds left on it, joust out, take Gynok himself as a relative camp spot (run to the named before it goes off), stop attacking and target myself so the reflect has nothing to bounce off. When it is gone: the relative spot, the attack hold and the self-target all come back off.",
+  "named": [
+    {
+      "name": "Gynok Moltor",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Tomb of the Mad Crusader",
+  "onPulse": [
+    {
+      "_comment": "The vision, with under 7s left: in to the named, and target myself.",
+      "id": "gy.vision",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 793,
+            "back": -1
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 793,
+            "back": -1,
+            "compare": "<",
+            "value": 7
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gyIn",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gyIn",
+          "value": "1"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Gynok Moltor"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and keep looking at myself while it is on.",
+      "id": "gy.self",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gyIn",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 793,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{me.ID}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...until it goes.",
+      "id": "gy.done",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gyIn",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 793,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gyIn",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1119 @@
+{
+  "_status": "The heart dodge: a heart spawns as an actor with an empty name; two seconds later, if it is still there and is a heart, camp on the farther of the joust and raid spots. The rose gathering is per archetype, each with its own rose and buff: scouts black, mages purple, fighters red, priests yellow. Gather random roses until the buff reaches 10 stacks, restart whenever it falls to 3 or fewer, skip entirely while Broken Heart is up because it hides the roses, and only click while parked. Priests wait longer between clicks (4-8s) than everyone else (2-4s), so the healer is off-spot less often.",
+  "named": [
+    {
+      "name": "Scaladia Yen",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Edge of Oblivion [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Raid spot for all, tank spot (the same point) for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        16.738153,
+        157.39801,
+        336.828278
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        16.738153,
+        157.39801,
+        336.828278
+      ]
+    },
+    {
+      "_comment": "Absorb Magic off for mages - it eats the rose buff.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "mage",
+      "ability": "Absorb Magic",
+      "value": false
+    },
+    {
+      "_comment": "Dispels off for everyone EXCEPT mages, so a stray dispel does not strip a gathered rose.",
+      "do": "abilities",
+      "op": "dispels",
+      "forwho": "notmage",
+      "enabled": false
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "SCOUTS (the boss_03_rose_black rose): Broken Heart up -> nothing at all. 3 stacks or fewer -> start gathering.",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_scout",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1020,
+                "back": 1020,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_scout",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "SCOUTS: gathering and at 10 stacks -> stop.",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "scaGather_scout",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1020,
+            "back": 1020,
+            "compare": ">=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_scout",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "SCOUTS: gathering (or about to), under 10, the click delay over and parked: no rose within 30m stops gathering; otherwise a RANDOM one - walk to it, click it unless Broken Heart came up, 0.5s, come back, and wait 2-4s before the next.",
+      "forwho": "scout",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_scout",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 1020,
+                    "back": 1020,
+                    "compare": ">",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1020,
+                "back": 1020,
+                "compare": ">=",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "scaClick_scout"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_scout",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_scout",
+          "value": "0",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"boss_03_rose_black\" && Distance < 30"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"boss_03_rose_black\" && Distance < 30",
+            "nth": "random"
+          },
+          "as": "rose",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.rose.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the rose.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.rose.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.rose.id}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 808,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "scaClick_scout",
+          "set": {
+            "concat": [
+              {
+                "random": [
+                  2,
+                  4
+                ]
+              },
+              "000"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "MAGES (the boss_03_rose_purple rose): Broken Heart up -> nothing at all. 3 stacks or fewer -> start gathering.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_mage",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 710,
+                "back": 795,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_mage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "MAGES: gathering and at 10 stacks -> stop.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "scaGather_mage",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 710,
+            "back": 795,
+            "compare": ">=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_mage",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "MAGES: gathering (or about to), under 10, the click delay over and parked: no rose within 30m stops gathering; otherwise a RANDOM one - walk to it, click it unless Broken Heart came up, 0.5s, come back, and wait 2-4s before the next.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_mage",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 710,
+                    "back": 795,
+                    "compare": ">",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 710,
+                "back": 795,
+                "compare": ">=",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "scaClick_mage"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_mage",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_mage",
+          "value": "0",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"boss_03_rose_purple\" && Distance < 30"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"boss_03_rose_purple\" && Distance < 30",
+            "nth": "random"
+          },
+          "as": "rose",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.rose.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the rose.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.rose.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.rose.id}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 808,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "scaClick_mage",
+          "set": {
+            "concat": [
+              {
+                "random": [
+                  2,
+                  4
+                ]
+              },
+              "000"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "FIGHTERS (the boss_03_rose_red rose): Broken Heart up -> nothing at all. 3 stacks or fewer -> start gathering.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_fighter",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 856,
+                "back": 703,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_fighter",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "FIGHTERS: gathering and at 10 stacks -> stop.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "scaGather_fighter",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 856,
+            "back": 703,
+            "compare": ">=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_fighter",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "FIGHTERS: gathering (or about to), under 10, the click delay over and parked: no rose within 30m stops gathering; otherwise a RANDOM one - walk to it, click it unless Broken Heart came up, 0.5s, come back, and wait 2-4s before the next.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_fighter",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 856,
+                    "back": 703,
+                    "compare": ">",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 856,
+                "back": 703,
+                "compare": ">=",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "scaClick_fighter"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_fighter",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_fighter",
+          "value": "0",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"boss_03_rose_red\" && Distance < 30"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"boss_03_rose_red\" && Distance < 30",
+            "nth": "random"
+          },
+          "as": "rose",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.rose.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the rose.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.rose.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.rose.id}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 808,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "scaClick_fighter",
+          "set": {
+            "concat": [
+              {
+                "random": [
+                  2,
+                  4
+                ]
+              },
+              "000"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "PRIESTS (the boss_03_rose_yellow rose): Broken Heart up -> nothing at all. 3 stacks or fewer -> start gathering.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_priest",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 488,
+                "back": 317,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_priest",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "PRIESTS: gathering and at 10 stacks -> stop.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "scaGather_priest",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 488,
+            "back": 317,
+            "compare": ">=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_priest",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "PRIESTS: gathering (or about to), under 10, the click delay over and parked: no rose within 30m stops gathering; otherwise a RANDOM one - walk to it, click it unless Broken Heart came up, 0.5s, come back, and wait 4-8s before the next.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 808,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "scaGather_priest",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 488,
+                    "back": 317,
+                    "compare": ">",
+                    "value": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 488,
+                "back": 317,
+                "compare": ">=",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "scaClick_priest"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_priest",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "scaGather_priest",
+          "value": "0",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"boss_03_rose_yellow\" && Distance < 30"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"boss_03_rose_yellow\" && Distance < 30",
+            "nth": "random"
+          },
+          "as": "rose",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.rose.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Wait up to 30s to reach the rose.",
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.rose.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.rose.id}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 808,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "scaClick_priest",
+          "set": {
+            "concat": [
+              {
+                "random": [
+                  4,
+                  8
+                ]
+              },
+              "000"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "An actor with NO NAME spawns (the hearts have no name yet at spawn) -> 2s later, if it is still there and is a Shriveled / Alluring / Repulsion heart, camp on whichever of the joust spot and the raid spot is FARTHER from it (the raid spot on a tie). Each spawn is handled on its own, so two hearts close together are both handled.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "ID == {{actor.id}} && TintFlags == 23282"
+          },
+          "as": "heart",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              16.738153,
+              157.39801,
+              336.828278
+            ],
+            [
+              29.682043,
+              157.185028,
+              346.403381
+            ]
+          ],
+          "pick": "farthest",
+          "from": "{{seq.heart.id}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Scaladia Yen": [
+      {
+        "do": "abilities",
+        "op": "dispels",
+        "forwho": "notmage",
+        "enabled": true
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "setVar",
+        "scope": "encounter",
+        "name": "scaGather_scout",
+        "value": "0"
+      },
+      {
+        "do": "setVar",
+        "scope": "encounter",
+        "name": "scaGather_mage",
+        "value": "0"
+      },
+      {
+        "do": "setVar",
+        "scope": "encounter",
+        "name": "scaGather_fighter",
+        "value": "0"
+      },
+      {
+        "do": "setVar",
+        "scope": "encounter",
+        "name": "scaGather_priest",
+        "value": "0"
+      }
+    ]
+  }
+}

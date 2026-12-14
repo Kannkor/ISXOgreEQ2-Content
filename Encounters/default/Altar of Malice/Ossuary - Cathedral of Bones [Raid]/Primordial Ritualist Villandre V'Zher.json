@@ -1,0 +1,240 @@
+{
+  "_status": "\"...Villandre V'Zher's Touch of the Malign\": HUD slot 5 \"Touch of Malign in: \" from 45s. \"...with Malicious Pulse\" from Villandre: slot 4 \"Malicious Pulse (Stun) in: \" from 53s. \"Bone Breaker\" spawning: named CAs back on, slot 1 \"Spawn: Bone Breaker in: \" from 147s, and a toon whose pet is \"<me>'s mound of broken bones\" targets it, 0.5s, sends the pet (/pet attack), and keeps the pet from being sent elsewhere until it despawns (\"do not send pet to attack\" on, restored when it goes). \"Bloody Corpse\" / \"Marrow Sapper\": slots 2 / 3 from 147s. While she is in combat: mages dispel Blood Lust (233/33085) off her when Absorb Magic is off cooldown. Targeting and killing the adds stays yours.",
+  "named": [
+    {
+      "name": "Primordial Ritualist Villandre V'Zher",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Cathedral of Bones [Raid]",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Primordial Ritualist Villandre V'Zher's Touch of the Malign"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 5,
+          "message": "Touch of Malign in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "with Malicious Pulse"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "Primordial Ritualist Villandre V'Zher"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 53,
+          "slot": 4,
+          "message": "Malicious Pulse (Stun) in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Bone Breaker",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 147,
+          "slot": 1,
+          "message": "Spawn: Bone Breaker in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Guild==\"{{me}}'s mound of broken bones\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vlPet",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "gameCommand",
+          "command": "pet",
+          "args": [
+            "attack"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_donotsendpettoattack",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Bone Breaker",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "vlPet",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vlPet",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_donotsendpettoattack",
+          "silent": true
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Bloody Corpse",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 147,
+          "slot": 2,
+          "message": "Spawn: Bloody Corpse in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Marrow Sapper",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 147,
+          "slot": 3,
+          "message": "Spawn: Marrow Sapper in: ",
+          "minUpdate": 10
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mages: Absorb Magic off cooldown and the mob carrying 233/33085 -> dispel it.",
+      "id": "vl.dispel",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Primordial Ritualist Villandre V'Zher"
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Absorb Magic"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Primordial Ritualist Villandre V'Zher",
+            "main": 233,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Primordial Ritualist Villandre V'Zher",
+          "main": 233,
+          "back": 33085
+        }
+      ]
+    }
+  ]
+}

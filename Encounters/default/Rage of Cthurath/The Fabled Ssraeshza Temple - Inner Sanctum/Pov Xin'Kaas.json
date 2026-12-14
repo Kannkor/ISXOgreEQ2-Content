@@ -1,0 +1,738 @@
+{
+  "_status": "(1) Setup: remember my pull height, camp spots on, AutoTarget radius 30 plus 'a Senshali Shadow', the group leader (the tank) in front of Pov and, once he stands there, the rest of the group behind. (2) Departure: the announcement 'prepares for your departure', or the Shadow Meditation cast as a backup, drops every camp spot before the port. (3) The port: more than 50 below my pull height = in the shadow realm, where the group kills the shadows. (4) Back up with '<Name>'s listless body' on the ground: stop casting and click bodies, then cast again. (5) Back up, not clicking: the formation again, tank first. The re-form waits out a pending departure, and every toon places itself rather than being sent a spot while still 102 m below. Unverified: if AutoTarget will not take 'a Senshali Shadow', that is the first thing to look at.",
+  "named": [
+    {
+      "name": "Pov Xin'Kaas",
+      "distance": 150,
+      "_comment": "150, not 100: the port drops everyone about 102 straight down. At 100 the group fell out of range and the fight set up again on coming back up - twice a fight."
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Fabled Ssraeshza Temple: Inner Sanctum [Heroic]",
+  "initialize": {
+    "events": [
+      "PovXinKaas_TankPlaced"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "The knockback joust's flag starts clear every fight: Pov usually dies around his 25% knockback, and a fight that ended mid-joust must not block the formation for the next one.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povJousting",
+      "value": "0"
+    },
+    {
+      "_comment": "My pull height, read at engage; every port check is relative to it.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povPullY",
+      "value": "{{me.Y}}"
+    },
+    {
+      "_comment": "The pull height less 50: below this, the toon is in the shadow realm.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povPortY",
+      "value": {
+        "calc": {
+          "sub": [
+            "{{encounter.povPullY}}",
+            50
+          ],
+          "round": "none"
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povPullY",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Each toon turns its camp spot on where it stands - without it nothing moves.",
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "_comment": "AutoTarget radius 30, on every toon.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 30
+    },
+    {
+      "_comment": "AutoTarget enabled.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "Out-of-combat scanning off for the fight; it is restored after the kill.",
+      "do": "autotarget",
+      "op": "setOutOfCombatScanning",
+      "value": false
+    },
+    {
+      "_comment": "'a Senshali Shadow' - the shadows the group kills in the shadow realm.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Senshali Shadow",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The rest of the group has no fight spot until the tank stands on his; this marks it so each toon places itself once he is there.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povCleared",
+      "value": "1",
+      "forwho": "-groupleader"
+    },
+    {
+      "_comment": "The group leader (the tank) in front of Pov at 2.",
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "groupleader",
+      "name": "Pov Xin'Kaas",
+      "angle": "front",
+      "dist": 2,
+      "includeNpcSize": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 500,
+      "onTimeout": "proceed",
+      "forwho": "groupleader"
+    },
+    {
+      "_comment": "Wait for the tank to be on his spot, 10 s at most, then the group goes anyway.",
+      "wait": "atCampSpot",
+      "limitMs": 10000,
+      "onTimeout": "proceed",
+      "forwho": "groupleader"
+    },
+    {
+      "_comment": "Now tell the rest of the group to take the behind spot; each places itself.",
+      "do": "broadcast",
+      "forwho": "groupleader",
+      "event": "PovXinKaas_TankPlaced",
+      "sendTo": "igw:{{me}}",
+      "includeSelf": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "About 6 s before the port: drop my camp spot so nobody runs back to a spot about to be 102 above them.",
+      "on": "announcement",
+      "match": {
+        "needle": "prepares for your departure"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povDeparting",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "clear"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The tank is on his front spot. A toon still below when this lands places itself once it is back up.",
+      "on": "PovXinKaas_TankPlaced",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povTankPlaced",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "pov.departureCast",
+      "_comment": "Backup: if the announcement was missed, catch the Shadow Meditation cast itself - only when no departure is pending and I am not already below. Drops the camp spot.",
+      "when": [
+        {
+          "namedCasting": {
+            "abilityId": 986224503
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povDeparting",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "povPortY",
+                "compare": ">",
+                "value": "{{me.Y}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povDeparting",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "clear",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "povCleared",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "pov.shadowRealm",
+      "_comment": "More than 50 below my pull height = ported. On the way down the camp spot is dropped if the departure did not already. Nothing to do down here - the group kills the shadows.",
+      "activeWhile": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "povPortY",
+            "compare": ">",
+            "value": "{{me.Y}}"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povDeparting",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povClickDone",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povTankPlaced",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clear",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "povCleared",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "pov.click",
+      "_comment": "Click every listless body in range (8 m), one at a time every 0.5s; once done, wait 1s and repeat if any listless body is up. Any toon back up at pull height, in combat, with bodies on the ground clicks; nobody walks. Clicking a random body and walking to it was too slow: clickers piled onto the same body, and the tank's lay unclicked past the ~20 s the shadows allow. Ported mid-pass = stop and cast again.",
+      "activeWhile": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "povPortY",
+                "compare": ">",
+                "value": "{{me.Y}}"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"listless body\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povClickDone",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "abortWhen": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "povPortY",
+            "compare": ">",
+            "value": "{{me.Y}}"
+          }
+        }
+      ],
+      "runOnExitAfterwards": true,
+      "onEnter": [
+        {
+          "_comment": "Stop CASTING only, never pause the bot.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true,
+          "silent": true
+        },
+        {
+          "repeat": {
+            "until": {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"listless body\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            "max": 40
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name=-\"listless body\" && Distance < 8"
+                },
+                "as": "body",
+                "max": 10
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.body.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povClickDone",
+          "value": "1"
+        }
+      ],
+      "onExit": [
+        {
+          "_comment": "Off the body, back to my own camp spot.",
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "_comment": "Casting back on, as it was before this fight changed it.",
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_disablecaststack",
+          "silent": true
+        }
+      ]
+    },
+    {
+      "id": "pov.formTank",
+      "_comment": "The tank's half: back at pull height, in combat, camp spot dropped, no departure pending, not clicking - camp spot on in front of Pov, 1 s to get moving, then tell the group. Never while jousting: a formation spot placed while the group is out on the ramp is a straight path back to Pov, off the edge. The tank and the group stand close together (front 1 / behind 1.5) so a body at the tank's spot stays in the 8 m click range.",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "povPortY",
+                "compare": ">",
+                "value": "{{me.Y}}"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "povCleared",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povDeparting",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "pov.click",
+            "is": "inactive"
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povClickDone",
+                "value": "1"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"listless body\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povJousting",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Pov Xin'Kaas",
+          "angle": "front",
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "PovXinKaas_TankPlaced",
+          "sendTo": "igw:{{me}}",
+          "includeSelf": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "pov.formGroup",
+      "_comment": "The group's half: the same conditions plus the tank's call; each toon places itself behind Pov once it is back up. Never while jousting: a formation spot placed while the group is out on the ramp is a straight path back to Pov, off the edge. Front 1 / behind 1.5 keeps a body left at the tank's spot inside the 8 m click range.",
+      "forwho": "-groupleader",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "povPortY",
+                "compare": ">",
+                "value": "{{me.Y}}"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "povCleared",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "povTankPlaced",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povDeparting",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "ruleState": {
+            "id": "pov.click",
+            "is": "inactive"
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povClickDone",
+                "value": "1"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"listless body\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povJousting",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Pov Xin'Kaas",
+          "angle": "behind",
+          "dist": 1.5,
+          "includeNpcSize": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "pov.knockbackJoust",
+      "_comment": "Pov casts a knockback (6.00 s cast) and everyone, tank included, gets out of it: walk to 404.259003, -92.313629, 57.530167 and wait there; once the cast is done, wait 2 seconds and walk back up. The camp spot is cleared for the whole joust. Pov usually dies during it, so every step after the cast needs him still engaged. The way back is a safe point on the top (where the group stood for the buff-up and the pull), never each toon's exact old spot: one of those sat at the platform's edge and a toon walked off the cliff, and Pov had moved 20 m anyway. From the safe point the formation places the tank in front of Pov and the rest behind him where he stands now.",
+      "when": [
+        {
+          "namedCasting": {
+            "abilityId": 3462914049
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povJousting",
+          "value": "1"
+        },
+        {
+          "_comment": "No camp spot while jousting: nothing can drag anyone off the ramp's edge.",
+          "do": "campSpot",
+          "op": "clear"
+        },
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            404.259003,
+            -92.313629,
+            57.530167
+          ]
+        },
+        {
+          "stepId": "pov.joust.castEnd",
+          "wait": {
+            "not": [
+              {
+                "namedCasting": {
+                  "abilityId": 3462914049
+                }
+              }
+            ]
+          },
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "pov.joust.settle",
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Only while Pov is still up. A safe point, never the old spot (it can sit on the platform's edge).",
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            392.54303,
+            -88.350327,
+            72.219467
+          ],
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "_comment": "The walk back (or, if Pov died, the trip out) has ended.",
+          "_why": "MOVEWAIT-OK(ungated on purpose: with Pov dead the nav back is skipped and this waits on the joust trip out from this same list, already over)",
+          "stepId": "pov.joust.back",
+          "wait": "moveFinished",
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Back up: a camp spot again, here at the safe point ...",
+          "do": "campSpot",
+          "op": "enable",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "_comment": "... and the formation rules re-form everyone around Pov where he stands now (tank in front, the rest behind)",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povCleared",
+          "value": "1",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "povJousting",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}

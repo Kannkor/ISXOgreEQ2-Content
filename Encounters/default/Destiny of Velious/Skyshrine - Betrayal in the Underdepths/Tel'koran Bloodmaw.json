@@ -1,0 +1,67 @@
+{
+  "_status": "One mechanic: he calls out who he is about to slay (the fifth word of the announcement), and if it is me - Recapture, Feign Death, attack nothing, and twelve seconds later stand back up and attack again.",
+  "named": [
+    {
+      "name": "Tel'koran Bloodmaw",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine: Betrayal in the Underdepths",
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Tel'koran will soon slay"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.name5}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Recapture"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Feign Death"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        },
+        {
+          "do": "gameCommand",
+          "command": "stand"
+        }
+      ]
+    }
+  ]
+}

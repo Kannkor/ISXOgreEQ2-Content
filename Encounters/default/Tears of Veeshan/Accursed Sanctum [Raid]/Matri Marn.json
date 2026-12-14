@@ -1,0 +1,360 @@
+{
+  "_status": "Casting while moving is allowed while Matri Marn is engaged, and put back after. Setup (\"Set up for Matri\"): non-fighters on spot 1; fighters get no spot. A Noxious Sludge appearing, when one is within 12m of you: move to the first of the four spots with no sludge within 12m of it (none free: stay). A Healing Totem appearing: with an uncurable trauma on you, no defensive casts for 5s; and unless a player is your target, target the totem.",
+  "named": [
+    {
+      "name": "Matri Marn",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Accursed Sanctum [Raid]",
+  "spotTables": {
+    "mmSpots": [
+      [
+        17.58107,
+        -149.996918,
+        -10.860248
+      ],
+      [
+        -2.35383,
+        -149.997498,
+        -21.622625
+      ],
+      [
+        -16.716183,
+        -149.843674,
+        -5.309142
+      ],
+      [
+        6.956604,
+        -149.85202,
+        17.264597
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        17.58107,
+        -149.996918,
+        -10.860248
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Noxious Sludge spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "Noxious Sludge",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "find": {
+                      "query": "Name==\"Noxious Sludge\""
+                    },
+                    "within": 12,
+                    "of": "me"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmGo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmGo",
+          "value": "4",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "find": {
+                      "query": "Name==\"Noxious Sludge\""
+                    },
+                    "ofLoc": [
+                      6.956604,
+                      -149.85202,
+                      17.264597
+                    ],
+                    "within": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmGo",
+          "value": "3",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "find": {
+                      "query": "Name==\"Noxious Sludge\""
+                    },
+                    "ofLoc": [
+                      -16.716183,
+                      -149.843674,
+                      -5.309142
+                    ],
+                    "within": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmGo",
+          "value": "2",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "find": {
+                      "query": "Name==\"Noxious Sludge\""
+                    },
+                    "ofLoc": [
+                      -2.35383,
+                      -149.997498,
+                      -21.622625
+                    ],
+                    "within": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmGo",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "find": {
+                      "query": "Name==\"Noxious Sludge\""
+                    },
+                    "ofLoc": [
+                      17.58107,
+                      -149.996918,
+                      -10.860248
+                    ],
+                    "within": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mmGo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "mmSpots",
+          "index": "{{encounter.mmGo}}",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "A Healing Totem spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "A Healing Totem",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmTotem",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{target.id}}",
+                    "type": "PC"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "{{me}}",
+          "value": true,
+          "reason": "HealingTotem",
+          "when": [
+            {
+              "myStat": {
+                "stat": "trauma",
+                "compare": "==",
+                "value": -1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "myStat": {
+                "stat": "trauma",
+                "compare": "==",
+                "value": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "{{me}}",
+          "value": false,
+          "reason": "HealingTotem",
+          "when": [
+            {
+              "myStat": {
+                "stat": "trauma",
+                "compare": "==",
+                "value": -1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while Matri Marn is in combat.",
+      "id": "mm.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Matri Marn"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mmCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "mm.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mmCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Matri Marn"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mmCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

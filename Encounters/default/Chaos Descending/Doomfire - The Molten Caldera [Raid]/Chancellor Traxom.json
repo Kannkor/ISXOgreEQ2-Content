@@ -1,0 +1,302 @@
+{
+  "_status": "Setup: raid group 1 camps on Chancellor Traxom and everyone else on Chancellor Kirtra; 1.5s later raid group 1 goes to the Traxom side and everyone else to the Kirtra side - fighters its tank spot, bards its bard spot, the rest its raid spot. While a Chancellor is engaged, with an uncurable curse on me: Crystal Aura (907/316) sends me to Chancellor Kirtra, Fiery Aura (903/316) to Chancellor Traxom - camp on them, jumping every 0.5s, until the curse can be cured. If that Chancellor is not up: \"<me> has <aura> and needs to go to <chancellor> - But they don't exist...\".",
+  "named": [
+    {
+      "name": "Chancellor Traxom",
+      "distance": 100
+    },
+    {
+      "name": "Chancellor Kirtra",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Doomfire: The Molten Caldera [Raid]",
+    "Doomfire: The Molten Caldera [Mythic Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "forwho": "groups:1",
+      "name": "Chancellor Traxom"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "forwho": "-groups:1",
+      "name": "Chancellor Kirtra"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1500,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:1",
+      "loc": [
+        -89.313217,
+        78.704712,
+        414.588348
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+-groups:1",
+      "loc": [
+        -229.92244,
+        88.127319,
+        404.319427
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "bard+groups:1",
+      "loc": [
+        -82.390144,
+        78.704704,
+        417.855347
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "bard+-groups:1",
+      "loc": [
+        -237.870544,
+        88.127319,
+        405.645172
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter+-bard+groups:1",
+      "loc": [
+        -84.447388,
+        78.704712,
+        416.807129
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter+-bard+-groups:1",
+      "loc": [
+        -235.891922,
+        88.127319,
+        405.107269
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "An uncurable curse on me.",
+      "id": "chancellor.aura",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 907,
+                "back": 316
+              }
+            },
+            {
+              "hasDet": {
+                "main": 903,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chTo",
+          "value": "Chancellor Kirtra",
+          "when": [
+            {
+              "hasDet": {
+                "main": 907,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chAura",
+          "value": "Crystal Aura",
+          "when": [
+            {
+              "hasDet": {
+                "main": 907,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chTo",
+          "value": "Chancellor Traxom",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 907,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chAura",
+          "value": "Fiery Aura",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 907,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has {{encounter.chAura}} and needs to go to {{encounter.chTo}} - But they don't exist... FALSE",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.chTo}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.chTo}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "{{encounter.chTo}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "cursed",
+                    "compare": "==",
+                    "value": -1
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "forwho": "all",
+              "name": "{{encounter.chTo}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "movement",
+              "op": "jump"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

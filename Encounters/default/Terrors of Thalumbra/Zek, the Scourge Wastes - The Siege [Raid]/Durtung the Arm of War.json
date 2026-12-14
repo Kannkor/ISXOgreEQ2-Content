@@ -1,0 +1,827 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else on raid spot 1. A nameless actor spawns (the portal): joust out, remember where it is and which raid spot it is nearer, and a \"Coloured turd in: \" timer (45s). \"Set up for Durtung <colour>\" in group/raid chat (the leader calls the colour): the archetype of that colour (yellow scout, green priest, blue mage, red fighter; black nobody) camps on the portal, everyone else on the pair of spots farther from it; \"Set up for Durtung\" alone = spot pair 1. \"Imbue me with the speed of TACTICS!\": the raid leader asks \"Last one - remove Singular focus?\".",
+  "named": [
+    {
+      "name": "Durtung the Arm of War",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Zek, the Scourge Wastes: The Siege [Raid]",
+  "spotTables": {
+    "duTank": [
+      [
+        43.521873,
+        12.002508,
+        -190.658798
+      ],
+      [
+        62.750465,
+        12.108591,
+        -189.147263
+      ]
+    ],
+    "duRaid": [
+      [
+        50.027195,
+        12.530777,
+        -206.163971
+      ],
+      [
+        65.70295,
+        13.321627,
+        -206.353592
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        43.521873,
+        12.002508,
+        -190.658798
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        50.027195,
+        12.530777,
+        -206.163971
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The portal (a nameless actor) spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}} && CollisionRadius==1.1875 && CollisionScale==2"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "ID=={{actor.id}}"
+          },
+          "as": "p",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duPx",
+          "value": "{{seq.p.x}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duPy",
+          "value": "{{seq.p.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duPz",
+          "value": "{{seq.p.z}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duSide",
+          "value": {
+            "spotIndex": {
+              "spots": "duRaid",
+              "nearestTo": "{{actor.id}}"
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Coloured turd in: ",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Durtung <colour>\": the colour is the 5th word.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for Durtung"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duColour",
+          "value": "{{chat.token5}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "scout",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "yellow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "priest",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "mage",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            43.521873,
+            12.002508,
+            -190.658798
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            50.027195,
+            12.530777,
+            -206.163971
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{encounter.duPx}}",
+          "y": "{{encounter.duPy}}",
+          "z": "{{encounter.duPz}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "duTank",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "duRaid",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Durtung <colour>\": the colour is the 5th word.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for Durtung"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duColour",
+          "value": "{{chat.token5}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "scout",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "yellow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "priest",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "mage",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            43.521873,
+            12.002508,
+            -190.658798
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            50.027195,
+            12.530777,
+            -206.163971
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{encounter.duPx}}",
+          "y": "{{encounter.duPy}}",
+          "z": "{{encounter.duPz}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "duTank",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "duRaid",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Durtung <colour>\": the colour is the 5th word.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for Durtung"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duColour",
+          "value": "{{chat.token5}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "scout",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "yellow"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "priest",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "mage",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "blue"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "duIn",
+          "value": "1",
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.duColour}}",
+                "value": "red"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            43.521873,
+            12.002508,
+            -190.658798
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            50.027195,
+            12.530777,
+            -206.163971
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "duColour",
+                    "value": ""
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{encounter.duColour}}",
+                    "value": "defaultposition"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "x": "{{encounter.duPx}}",
+          "y": "{{encounter.duPy}}",
+          "z": "{{encounter.duPz}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "duIn",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "duTank",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "duRaid",
+          "index": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.duSide}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "\"Imbue me with the speed of tactics\": the raid leader's last call.",
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "Imbue me with the speed of tactics"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Last one - remove Singular focus?",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

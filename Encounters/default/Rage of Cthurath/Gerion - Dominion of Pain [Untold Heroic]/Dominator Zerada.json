@@ -1,0 +1,184 @@
+{
+  "_status": "A frontal or rear cone called out in chat: 2s wind-up, then everyone stands on the opposite side of the mob, releasing after 5s. Set up camps the raid spot, and the tank spot for fighters. Fighters answer High Horse with Bulwark of Order at 40+ stacks, re-cast every 7s while the stacks stay up.",
+  "named": [
+    {
+      "name": "Dominator Zerada",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Zerada_FrontalAssault",
+      "Zerada_BehindAssault",
+      "Zerada_AssaultCompleted"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "The raid spot for everyone, the tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        397.509705,
+        0.797605,
+        215.134415
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        397.352325,
+        1.267864,
+        205.423615
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Lucanic Enforcer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Dominator Zerada",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters: High Horse on the named at 40+ stacks -> Bulwark of Order, then not again for 7s - it keeps re-casting while the stacks stay up.",
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 558,
+            "back": 65535,
+            "actor": "Dominator Zerada",
+            "compare": ">=",
+            "value": 40
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Bulwark of Order"
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 7000
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'<name> attacks everyone in front of her!' -> 2s wind-up, then get BEHIND her.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "attacks everyone in front of her!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Zerada_FrontalAssault",
+          "after": "2s"
+        }
+      ]
+    },
+    {
+      "_comment": "'<name> attacks everyone behind her!' -> 2s wind-up, then get IN FRONT.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "attacks everyone behind her!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Zerada_BehindAssault",
+          "after": "2s"
+        }
+      ]
+    },
+    {
+      "_comment": "Frontal assault: the 5s release timer, then everyone behind her.",
+      "on": "Zerada_FrontalAssault",
+      "do": [
+        {
+          "do": "timer",
+          "event": "Zerada_AssaultCompleted",
+          "after": "5s"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Dominator Zerada",
+          "angle": 0,
+          "dist": 3,
+          "relative": true
+        }
+      ]
+    },
+    {
+      "on": "Zerada_BehindAssault",
+      "do": [
+        {
+          "do": "timer",
+          "event": "Zerada_AssaultCompleted",
+          "after": "5s"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Dominator Zerada",
+          "angle": 180,
+          "dist": 3,
+          "relative": true
+        }
+      ],
+      "_comment": "Rear assault: the 5s release timer, then everyone in front of her."
+    },
+    {
+      "on": "Zerada_AssaultCompleted",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Dominator Zerada": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

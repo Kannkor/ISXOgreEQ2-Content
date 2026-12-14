@@ -1,0 +1,778 @@
+{
+  "_status": "A fighter that a summoned presence or a Void-borne Emergence turns on takes that one add (off the threat race, that add on autotarget, on the tank spot); the other fighters stand on the joust spot while any add lives, and come back when none does. Monumental Misstep stops beneficial casting; 'I see YOU!' has enchanters cast Channeled Focus. The add's name is matched as 'summoned presence'. Guardians use Focus Offensive, other fighters Singular Focus.",
+  "named": [
+    {
+      "name": "the Unseen",
+      "distance": 150
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Unseen Horrors [Raid]",
+  "dets": {
+    "monumentalMisstep": {
+      "_comment": "Monumental Misstep - no beneficial spells or abilities while it is on.",
+      "main": 75,
+      "back": 260
+    }
+  },
+  "routines": {
+    "usTankSP": {
+      "_comment": "A summoned presence first: that one add goes on autotarget.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+            "targetingMe": true
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{seq.add.id}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    "usTankVBE": {
+      "_comment": "No presence on me - the Void-borne Emergence.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+            "targetingMe": true
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{seq.add.id}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Fighters on the tank spot, everyone else on the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -629.717529,
+        282.372223,
+        -390.271393
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -641.801208,
+        282.722076,
+        -388.402344
+      ]
+    },
+    {
+      "_comment": "Tank swapping prepared for fighters - also 'no force targets' on and the threat ignore list cleared.",
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_forcenamedcatab",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "warlock",
+      "id": "checkbox_warlock_donotforce_nomythondarksiphoning",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "PowerRestore",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "castAbility",
+      "forwho": "guardian",
+      "ability": "Focus Offensive"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Champion's Interception",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter+-guardian",
+      "ability": "Singular Focus"
+    },
+    {
+      "_comment": "Fighters in raid groups 3 and 4 hold toon flag 1. Nothing in this fight reads it yet.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "fighter+groups:3,4",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "the Unseen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Releases any joust movement block left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Enchanters: autotarget on the named only, power drains on, the power-giving entries off.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "set",
+      "forwho": "enchanter",
+      "radius": 35,
+      "height": 15
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "the Unseen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "PowerDrain",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Channeled Focus",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Absorb Magic",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Mana Flow",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Cannibalize Thoughts",
+      "value": true,
+      "match": "entry"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Monumental Misstep on: no defensive casting.",
+      "id": "us.misstep",
+      "when": [
+        {
+          "hasDet": {
+            "det": "monumentalMisstep"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "usMisstep",
+          "value": "1"
+        },
+        {
+          "do": "noDefensive",
+          "value": true,
+          "reason": "MonumentalMisstep"
+        }
+      ]
+    },
+    {
+      "_comment": "Monumental Misstep off.",
+      "id": "us.misstepOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "usMisstep",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "monumentalMisstep"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "usMisstep"
+        },
+        {
+          "do": "noDefensive",
+          "value": false,
+          "reason": "MonumentalMisstep"
+        }
+      ]
+    },
+    {
+      "_comment": "An add turned on me: off the threat race, that add on autotarget, onto my tank spot.",
+      "id": "us.tankOn",
+      "forwho": "fighter",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "usTanking",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "usTanking",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "use": "usTankSP",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "usTankVBE",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "No add on me any more: back to the named.",
+      "id": "us.tankOff",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "usTanking",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "usTanking"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "the Unseen",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "Not tanking an add while one lives: the joust spot. Read from the adds themselves, so a fighter who has just picked up a new add is not parked on the joust spot.",
+      "id": "us.joust",
+      "forwho": "fighter",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"summoned presence\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -610.284668,
+            283.171539,
+            -392.392853
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No add left: back to the tank spot.",
+      "id": "us.home",
+      "forwho": "fighter",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"summoned presence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\"",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"summoned presence\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Void-borne Emergence\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'I see YOU!': enchanters cast Channeled Focus. Leg bite stays on.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I see YOU!"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "enchanter",
+          "ability": "Channeled Focus"
+        }
+      ]
+    },
+    {
+      "_comment": "Low power: only the toon it names sees the line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "fallen below 5 percent power"
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "botPaused": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} low power"
+        }
+      ]
+    },
+    {
+      "_comment": "A Void-borne Emergence spawns: the raid leader says the named's health.",
+      "on": "spawn",
+      "match": {
+        "name": "Void-borne Emergence"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "VBE spawned: ",
+              {
+                "mobHealthPct": {}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "the Unseen": [
+      {
+        "_comment": "On the kill: the tank swap is removed, which also clears the threat ignore list.",
+        "do": "template",
+        "use": "removeTankSwap"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_no_threatincreases",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_forcenamedcatab",
+        "value": false
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Focus Offensive"
+        ]
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Singular Focus"
+        ]
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "noDefensive",
+        "value": false,
+        "reason": "MonumentalMisstep"
+      }
+    ]
+  }
+}

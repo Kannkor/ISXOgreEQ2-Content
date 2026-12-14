@@ -1,0 +1,125 @@
+{
+  "_status": "While Bristlebane is engaged: The Urge to Move (112/317) on me - examine it; if its text says \"You feel the urge to move by (<command>)\", tell everyone \"<me> --> <command>\" and perform that game command, then look again. The command must be one plain word (anything else is refused). The dance: \"Hahaha! Dance, my little play things!\" - 18s later everyone camps at whichever of the two dance spots is farther away (each box measures from itself).",
+  "named": [
+    {
+      "name": "Fizzlethorpe Bristlebane",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": "Castle Mischief [Raid]",
+  "detTables": {
+    "bristlebaneUrge": [
+      {
+        "main": 112,
+        "back": 317
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "Examine The Urge to Move, read the command and perform it.",
+      "id": "bristlebane.urge",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 112,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "examine",
+          "op": "det",
+          "dets": "bristlebaneUrge",
+          "index": 1,
+          "var": "fbText"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{encounter.fbText}}",
+                    "value": "You feel the urge to move by"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fbCommand",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.fbText}}",
+              "index": 2,
+              "sep": "(",
+              "dropEnd": 1
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} --> {{encounter.fbCommand}}"
+        },
+        {
+          "do": "gameCommand",
+          "command": "{{encounter.fbCommand}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ],
+  "spotTables": {
+    "bristlebaneDance": [
+      [
+        197.370117,
+        -10.09228,
+        79.176208
+      ],
+      [
+        199.331573,
+        -10.147146,
+        105.448547
+      ]
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "18s later: the farther dance spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Hahaha! Dance, my little play things!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 18000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "bristlebaneDance",
+          "pick": "farthest"
+        }
+      ]
+    }
+  ]
+}

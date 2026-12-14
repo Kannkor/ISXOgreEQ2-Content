@@ -1,0 +1,854 @@
+{
+  "_status": "Set up: the camp spot on and the group camped on the pull spot in the center alcove. While Withering Way is on Nazkun, the group leader moves the whole group to the alcove holding boss_03_flame through that alcove's teleporter button: the group's camp to the button spot, 2s, the group's camp dropped, every member clicks the button, 6s, the camp on again where each landed, the camp to the flame alcove's camp spot, then up to 30s for the detriment to come off. A button that is not up stops the move with a warning and the rules look again in 30s; the group is sent to the far alcove only if the port really happened (more than 20m from the button). After the kill, a detriment is cancelled on the group. Solo and Heroic fight the same way.",
+  "named": [
+    {
+      "name": "Nazkun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "Gerion: Ark of Ascension [Solo]",
+    "Gerion: Ark of Ascension [Heroic]"
+  ],
+  "dets": {
+    "witheringWay": {
+      "main": 370,
+      "back": 317
+    }
+  },
+  "spotTables": {
+    "nazRight": [
+      [
+        -126.823395,
+        23.67848,
+        -410.708435
+      ]
+    ],
+    "nazCenter": [
+      [
+        -152.159027,
+        23.678478,
+        -469.097687
+      ]
+    ],
+    "nazLeft": [
+      [
+        -124.639145,
+        23.67848,
+        -528.37146
+      ]
+    ]
+  },
+  "routines": {
+    "nazMove": {
+      "_comment": "One move of the whole group through one alcove button, run by the group leader.",
+      "params": [
+        "button",
+        "bx",
+        "by",
+        "bz",
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "steps": [
+        {
+          "_comment": "Busy for the whole move (up to about 50s), so no other move starts on top of it.",
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 90000
+        },
+        {
+          "_comment": "Only a button that is up is clicked; when it is not, nothing moves: a warning, and the rules look again in 30s.",
+          "do": "announce",
+          "message": "{{me}}: WARNING - Nazkun alcove button {{button}} not found - the group stays where it is",
+          "noise": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 30000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "{{button}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "{{button}}"
+          },
+          "as": "btn",
+          "onMissing": "skip"
+        },
+        {
+          "_comment": "The whole group's camp to this alcove's button spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{bx}}",
+          "y": "{{by}}",
+          "z": "{{bz}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Up to 5s to reach it.",
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "2s for the group to catch up onto the button.",
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The group's camp is dropped before the click, so nobody is walked back off the port.",
+          "do": "campSpot",
+          "op": "clearAll",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Every member clicks the button, waiting for its cast bar.",
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.btn.id}}",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "_comment": "6s for every member's click and port.",
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The camp on again for the group, where each toon landed.",
+          "do": "campSpot",
+          "op": "enable",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "If I am not more than 20m from the button I clicked, the port did not happen - say so and leave the group camped where it stands. A port is a ~60m jump; the button spot is ~15m from its own camp spot.",
+          "do": "announce",
+          "message": "{{me}}: WARNING - Nazkun alcove port through {{button}} did not happen - the group stays where it is",
+          "noise": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{seq.btn.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The group's camp to the target alcove's camp spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{dx}}",
+          "y": "{{dy}}",
+          "z": "{{dz}}"
+        },
+        {
+          "_comment": "Up to 5s to reach it.",
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Up to 30s for Withering Way to come off.",
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "det": "witheringWay",
+                  "actor": "Nazkun",
+                  "maxEffects": 10
+                }
+              }
+            ]
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "nazBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The camp spot on for the group, so the alcove moves below can move it.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The group camps on the pull spot, in the center alcove.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -149.379593,
+        23.67848,
+        -469.063049
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The mechanic: while Nazkun carries Withering Way, the group must move to the alcove that holds boss_03_flame to burn the detriment away. Only the group leader runs the moves, in combat, never while a move is running. The flame is in an alcove when any boss_03_flame is within 20m of that alcove's camp spot; I am in an alcove when within 15m of its camp spot. This rule: the flame is in the left alcove and I am in the right one -> through boss_03_teleporter_right_02 to the left camp spot.",
+      "id": "naz.rightToLeft",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazRight",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -124.639145,
+              23.67848,
+              -528.37146
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from RIGHT to LEFT alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_right_02",
+            "bx": -116.026825,
+            "by": 24.003275,
+            "bz": -419.154633,
+            "dx": -124.639145,
+            "dy": 23.67848,
+            "dz": -528.37146
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The flame is in the left alcove and I am in the center one -> through boss_03_teleporter_center_02 to the left camp spot.",
+      "id": "naz.centerToLeft",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazCenter",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -124.639145,
+              23.67848,
+              -528.37146
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from CENTER to LEFT alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_center_02",
+            "bx": -135.929398,
+            "by": 24.07452,
+            "bz": -469.112152,
+            "dx": -124.639145,
+            "dy": 23.67848,
+            "dz": -528.37146
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The flame is in the center alcove (not the left) and I am in the right one -> through boss_03_teleporter_right_01 to the center camp spot.",
+      "id": "naz.rightToCenter",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazRight",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -124.639145,
+                  23.67848,
+                  -528.37146
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -152.159027,
+              23.678478,
+              -469.097687
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from RIGHT to CENTER alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_right_01",
+            "bx": -116.026825,
+            "by": 24.003275,
+            "bz": -419.154633,
+            "dx": -152.159027,
+            "dy": 23.678478,
+            "dz": -469.097687
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The flame is in the center alcove and I am in the left one -> through boss_03_teleporter_left_02 to the center camp spot.",
+      "id": "naz.leftToCenter",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazLeft",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -124.639145,
+                  23.67848,
+                  -528.37146
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -152.159027,
+              23.678478,
+              -469.097687
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from LEFT to CENTER alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_left_02",
+            "bx": -113.601135,
+            "by": 24.212587,
+            "bz": -517.956665,
+            "dx": -152.159027,
+            "dy": 23.678478,
+            "dz": -469.097687
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The flame is in the right alcove (neither left nor center) and I am in the center one -> through boss_03_teleporter_center_01 to the right camp spot.",
+      "id": "naz.centerToRight",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazCenter",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -124.639145,
+                  23.67848,
+                  -528.37146
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -152.159027,
+                  23.678478,
+                  -469.097687
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -126.823395,
+              23.67848,
+              -410.708435
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from CENTER to RIGHT alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_center_01",
+            "bx": -135.929398,
+            "by": 24.07452,
+            "bz": -469.112152,
+            "dx": -126.823395,
+            "dy": 23.67848,
+            "dz": -410.708435
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The flame is in the right alcove and I am in the left one -> through boss_03_teleporter_left_01 to the right camp spot.",
+      "id": "naz.leftToRight",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "spots": "nazLeft",
+            "within": 15
+          }
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -124.639145,
+                  23.67848,
+                  -528.37146
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -152.159027,
+                  23.678478,
+                  -469.097687
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "boss_03_flame"
+            },
+            "within": 20,
+            "ofLoc": [
+              -126.823395,
+              23.67848,
+              -410.708435
+            ]
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Moving from LEFT to RIGHT alcove!"
+        },
+        {
+          "use": "nazMove",
+          "with": {
+            "button": "boss_03_teleporter_left_01",
+            "bx": -113.601135,
+            "by": 24.212587,
+            "bz": -517.956665,
+            "dx": -126.823395,
+            "dy": 23.67848,
+            "dz": -410.708435
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Withering Way is up and the flame is near none of the three alcoves: a warning, once each time this becomes true.",
+      "id": "naz.noAlcove",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nazBusy"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "det": "witheringWay",
+            "actor": "Nazkun",
+            "maxEffects": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -124.639145,
+                  23.67848,
+                  -528.37146
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -152.159027,
+                  23.678478,
+                  -469.097687
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "boss_03_flame"
+                },
+                "within": 20,
+                "ofLoc": [
+                  -126.823395,
+                  23.67848,
+                  -410.708435
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: UNABLE TO FIND ALCOVE! ABORT! ABORT!"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Nazkun": [
+      {
+        "_comment": "After the kill, every box cancels a statue detriment; on [Solo] and [Heroic] this probably does nothing.",
+        "do": "cures",
+        "op": "cancelDetrimental",
+        "forwho": "all",
+        "main": 859,
+        "back": 859
+      }
+    ]
+  }
+}

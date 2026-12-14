@@ -1,0 +1,142 @@
+{
+  "_status": "Setup: fighters camp at the tank spot, everyone else at the raid spot. A marked toon, every 16s while the Colossus carries more than 1 prismatic shield stack (911/33085): if a live prismatic shield is up (aura cast_cyclone_stones), camp on it (relative), wait until there (up to 10s), jump, and 0.8s later drop the relative spot; the next check is 16s after that. This fight is untested.",
+  "named": [
+    {
+      "name": "The Stonegrabber Colossus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Aurelian Coast: The Emergent Eclipse [Raid]",
+    "Aurelian Coast: The Emergent Eclipse [Challenge Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -310.956238,
+        4.981779,
+        -221.801682
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -316.994934,
+        4.981779,
+        -230.207657
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A marked toon: the prismatic shield run.",
+      "id": "colossus.shield",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "colShield"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "colShield",
+          "set": 16000
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "The Stonegrabber Colossus",
+                    "compare": ">",
+                    "value": 1,
+                    "main": 911,
+                    "back": 33085
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a prismatic shield\" && Aura==\"cast_cyclone_stones\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "query": "Name==\"a prismatic shield\" && Aura==\"cast_cyclone_stones\""
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 800,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "timer",
+          "name": "colShield",
+          "set": 16000
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

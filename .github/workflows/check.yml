@@ -1,0 +1,34 @@
+# The check every proposed change gets. It runs on `pull_request` only: a change from a fork gets a read-only token and
+# no secrets, and a first-time contributor's run waits for a team member to let it run. Never `pull_request_target`.
+# The checker and the schemas are read from the BASE branch (the merge commit's first parent), never from the change.
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the change (the pull request's merge commit and its base)
+        uses: actions/checkout@v7
+        with:
+          path: pr
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Take the checker from the base branch
+        run: git -C pr show HEAD^1:.github/check/check_pr.py > check_pr.py
+
+      - name: Install the schema validator
+        run: |
+          python3 -m venv venv
+          venv/bin/python -m pip install --disable-pip-version-check --quiet "jsonschema==4.26.0"
+
+      - name: Check the changed files
+        run: venv/bin/python check_pr.py pr

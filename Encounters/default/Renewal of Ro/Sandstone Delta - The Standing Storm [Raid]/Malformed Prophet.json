@@ -1,0 +1,534 @@
+{
+  "_status": "Four known fight areas, each with a raid spot and a joust spot; mine is the first whose area I am within 50m of (none = \"<me> is unable to determine iIndex. This spot may not be coded yet.\"). Setup: a fighter targets itself; camp at the area's raid spot. \"Feel the sting of the flames on your skin!\": my group is told to joust - everyone but the player the Prophet is on, and that player's group's priests, goes to the area's joust spot for 9s.",
+  "named": [
+    {
+      "name": "Malformed Prophet",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Sandstone Delta: The Standing Storm [Raid]",
+  "spotTables": {
+    "mpArea": [
+      [
+        51.985432,
+        41.985218,
+        -457.735931
+      ],
+      [
+        3.390018,
+        15.351234,
+        -187.48642
+      ],
+      [
+        -80.855949,
+        12.636071,
+        -414.781433
+      ],
+      [
+        -292.536469,
+        11.175338,
+        -385.57901
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Prophet_JoustAwayCalled"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mpIdx",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mpIdx",
+      "value": "1",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": ""
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "mpArea",
+            "index": 1,
+            "within": 50
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mpIdx",
+      "value": "2",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": ""
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "mpArea",
+            "index": 2,
+            "within": 50
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mpIdx",
+      "value": "3",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": ""
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "mpArea",
+            "index": 3,
+            "within": 50
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mpIdx",
+      "value": "4",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": ""
+          }
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "mpArea",
+            "index": 4,
+            "within": 50
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} is unable to determine iIndex. This spot may not be coded yet.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "actorInteract",
+      "op": "target",
+      "forwho": "fighter",
+      "id": "{{me}}",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        51.985432,
+        41.985218,
+        -457.735931
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        3.390018,
+        15.351234,
+        -187.48642
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -80.855949,
+        12.636071,
+        -414.781433
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -309.940796,
+        5.880597,
+        -393.183472
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mpIdx",
+            "value": "4"
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Feel the sting of the flames on your skin!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Prophet_JoustAwayCalled",
+          "sendTo": "igw:{{me}}",
+          "args": []
+        }
+      ]
+    },
+    {
+      "on": "Prophet_JoustAwayCalled",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpStay",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpStay",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Malformed Prophet",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpStay",
+          "value": "1",
+          "forwho": "priest",
+          "when": [
+            {
+              "actorTarget": {
+                "id": "Malformed Prophet",
+                "inMyGroup": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpStay",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpIdx",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpIdx",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "mpArea",
+                "index": 1,
+                "within": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpIdx",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "mpArea",
+                "index": 2,
+                "within": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpIdx",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "mpArea",
+                "index": 3,
+                "within": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mpIdx",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "mpArea",
+                "index": 4,
+                "within": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} is unable to determine iIndex. This spot may not be coded yet.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            33.455971,
+            39.930565,
+            -450.907013
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            27.3109,
+            14.490995,
+            -190.291656
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -57.738724,
+            9.98095,
+            -410.418701
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -329.920319,
+            0.654827,
+            -402.678864
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mpIdx",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

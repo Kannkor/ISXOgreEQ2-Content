@@ -1,0 +1,163 @@
+{
+  "_status": "Start the fight crouched - dying undoes your crouch. \"The noxious gas cloud dissipates and charanda begins looking around the room...\": one press of the crouch key (stands you up), and 20s later another (crouched again). \"an Undead Despoiler\" spawning: her buff names the add not to kill - 838/33085 Focuser, 898/33085 Ruiner, 835/33085 Despoiler - in HUD slot 1 for 100s.",
+  "named": [
+    {
+      "name": "Charanda",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Beggars and Blighters [Raid]",
+  "triggers": [
+    {
+      "_comment": "Stand up, and crouch again 20s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The noxious gas cloud dissipates and charanda begins looking around the room to see who is left!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "movement",
+          "op": "crouch"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "crouch"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "an Undead Despoiler",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chWho",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chWho",
+          "value": "Do NOT kill Despoiler",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Charanda",
+                "main": 835,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chWho",
+          "value": "Do NOT kill Ruiner",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Charanda",
+                "main": 898,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chWho",
+          "value": "Do NOT kill Focuser",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Charanda",
+                "main": 838,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "{{encounter.chWho}}",
+          "minUpdate": 5
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 100000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

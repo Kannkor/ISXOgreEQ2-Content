@@ -1,0 +1,436 @@
+{
+  "_status": "Setup: everyone at the clear-detrimental spot. While Xegony is engaged, the stage is read off three zone actors found by position - the \"goto_me\" fan (X -356.27, Z 747.55), the north-east wall and the north-east claw; if any is missing, an error goes to every console, at most every 10s. Fan stage (the fan above Y -485): camp at the kill spot (NE, SE, SW, NW) nearest Xegony. Otherwise (gust, and the pull stage too): camp at the clear-detrimental spot. A camp spot already within 1m of the target is left alone.",
+  "named": [
+    {
+      "name": "Xegony",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: The Aether Vale [Raid]",
+    "Eryslai: The Aether Vale [Mythic Raid]"
+  ],
+  "spotTables": {
+    "xegonyKill": [
+      [
+        -343.504608,
+        -490.705994,
+        756.795654
+      ],
+      [
+        -335.84317,
+        -490.705994,
+        807.012207
+      ],
+      [
+        -286.107666,
+        -490.705994,
+        797.597168
+      ],
+      [
+        -292.503479,
+        -490.705994,
+        745.667847
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -319.198669,
+        -490.865906,
+        752.23877
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Read the stage: fan or gust (pull is handled as gust).",
+      "id": "xegony.stage",
+      "forwho": "all",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgOk",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgOk",
+          "value": "",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "X = -356.274689 && Z = 747.549927"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "X = -347.790009 && Z = 754.030029"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "X = -347.756287 && Z = 753.309570"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - Problem with Xegony script! Unable to determine things! Report to Kannkor. Error DS",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgOk",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "xgErr"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - Problem with Xegony script! Unable to determine things! Report to Kannkor. Error ZP-U",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgOk",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "xgErr"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "xgErr",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgOk",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "xgErr"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgOk",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "X = -356.274689 && Z = 747.549927"
+          },
+          "as": "fan",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgFanY",
+          "value": "{{seq.fan.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgFan",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgFan",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "xgFanY",
+                "compare": ">",
+                "value": -485
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgIdx",
+          "value": {
+            "spotIndex": {
+              "spots": "xegonyKill",
+              "nearestTo": "Xegony"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "xegonyKill",
+          "index": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgIdx",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": [
+                      -343.504608,
+                      -490.705994,
+                      756.795654
+                    ],
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "xegonyKill",
+          "index": 2,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgIdx",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": [
+                      -335.84317,
+                      -490.705994,
+                      807.012207
+                    ],
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "xegonyKill",
+          "index": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgIdx",
+                "value": "3"
+              }
+            },
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": [
+                      -286.107666,
+                      -490.705994,
+                      797.597168
+                    ],
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "xegonyKill",
+          "index": 4,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgIdx",
+                "value": "4"
+              }
+            },
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": [
+                      -292.503479,
+                      -490.705994,
+                      745.667847
+                    ],
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -319.198669,
+            -490.865906,
+            752.23877
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgFan",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": [
+                      -319.198669,
+                      -490.865906,
+                      752.23877
+                    ],
+                    "compare": "<=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

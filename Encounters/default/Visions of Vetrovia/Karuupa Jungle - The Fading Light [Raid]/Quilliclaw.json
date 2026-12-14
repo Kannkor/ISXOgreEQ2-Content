@@ -1,0 +1,172 @@
+{
+  "_status": "No setup. \"burns his target's face into his memory...\": if Quilliclaw is targeting me - Subtle Strikes, and a guardian also Recapture; otherwise cancel Subtle Strikes. Quilliclaw despawns: cancel Subtle Strikes. Ghastly on me: ask the raid for a curse cure, once per landing.",
+  "named": [
+    {
+      "name": "Quilliclaw",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Karuupa Jungle: The Fading Light [Raid]",
+  "triggers": [
+    {
+      "_comment": "Face burned into memory: Subtle Strikes if I am his target.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "burns his target's face into his memory..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Quilliclaw",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "Recapture",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Quilliclaw",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Subtle Strikes"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Quilliclaw",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Quilliclaw despawns: cancel Subtle Strikes.",
+      "on": "despawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "Quilliclaw",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Subtle Strikes"
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Ghastly: ask the raid for a curse cure, once.",
+      "id": "qui.ghastly",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "quiAsked",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 867,
+            "back": 3
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quiAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and it re-arms once it is gone.",
+      "id": "qui.ghastlyGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "quiAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 867,
+                "back": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quiAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "_status": "Void Shackled roots a player and spreads to anyone within 8m when cured. The carrier tells the raid when it lands and when it goes; every box counts the landings in a 40s round: the first sends the raid to spot 2, later ones to spot 3, and a carrier does not move. When the last one clears, the setup runs again (spot 1). The carrier asks for a curse cure only while cursed and with no more than 2 players within 10m, at most every 5s.",
+  "named": [
+    {
+      "name": "Cuko the Watcher",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Outer Swarmyard [Raid]",
+  "spotTables": {
+    "cuko": [
+      [
+        -731.224121,
+        11.069746,
+        247.444244
+      ],
+      [
+        -723.778809,
+        10.90905,
+        265.812531
+      ],
+      [
+        -743.126709,
+        12.280399,
+        262.640045
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Cuko_GotVoidShackled",
+      "Cuko_LostVoidShackled"
+    ]
+  },
+  "routines": {
+    "cukoSetup": {
+      "_comment": "The setup - also run again when the last Void Shackled clears.",
+      "params": [],
+      "steps": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "cuko",
+          "index": 1
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "cukoSetup"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Void Shackled landed on me - tell my raid once.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 124
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shackled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shackled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Cuko_GotVoidShackled",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "It is gone from me - tell my raid once.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shackled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 472,
+                "back": 124
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shackled",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "event": "Cuko_LostVoidShackled",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed, isolated (no more than 2 players within 10m, me included), not asked in the last 5s -> ask for a curse cure.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 124
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "cukoCure"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type = \"PC\" && Distance < 10"
+            },
+            "compare": "<=",
+            "value": 2
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}",
+          "target": "{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "cukoCure",
+          "set": 5000
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Someone got Void Shackled: a new 40s round resets both counts; count the landing; a carrier stays put; otherwise the first landing of the round goes to spot 2 and any later one to spot 3.",
+      "on": "Cuko_GotVoidShackled",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "round",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "cukoRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cursedCount",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "cukoRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "cukoRound",
+          "set": 40000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "cukoRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "cursedCount"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "round"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "cuko",
+          "index": 2,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 472,
+                    "back": 124
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "round",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "cuko",
+          "index": 3,
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 472,
+                    "back": 124
+                  }
+                }
+              ]
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "round",
+                "compare": ">=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Someone's Void Shackled cleared: one fewer; the last one clearing runs the setup again.",
+      "on": "Cuko_LostVoidShackled",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "cursedCount",
+          "value": -1
+        },
+        {
+          "use": "cukoSetup",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cursedCount",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Cuko the Watcher": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "_comment": "Pov Xin'Kaas, [Solo]. Pov ports the toon about 102 m down into a shadow realm, where the shadows have to be killed. This fight puts the shadows on AutoTarget, drops the camp spot before and during the port, and camps the toon in front of Pov at melee range while it is up top. The [Heroic] fight also clicks the listless bodies, runs out of the knockback and forms the group around Pov; this one does none of those.",
+  "named": [
+    {
+      "_comment": "150, not 100: the port drops the toon about 102 m straight down, and at 100 the fight would go dormant and set up again.",
+      "name": "Pov Xin'Kaas",
+      "distance": 150
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Fabled Ssraeshza Temple: Inner Sanctum [Solo]",
+  "setup": [
+    {
+      "_comment": "The pull height. Every 'am I ported' check is relative to it.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povPullY",
+      "value": "{{me.Y}}"
+    },
+    {
+      "_comment": "The pull height less 50: below this, the toon is in the shadow realm.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "povPortY",
+      "value": {
+        "calc": {
+          "sub": [
+            "{{encounter.povPullY}}",
+            50
+          ],
+          "round": "none"
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "povPullY",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The shadows, killed in the shadow realm. They go on the list ahead of Pov.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Senshali Shadow",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Radius 30, as in the [Heroic] fight.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 30
+    },
+    {
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "Melee range: the zone file's kill spot is about 14 m from Pov, out of reach for melee. The camp goes in front of him at 2 m.",
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "name": "Pov Xin'Kaas",
+      "angle": "front",
+      "dist": 2,
+      "includeNpcSize": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "About 6 s before the port: drop the camp spot, so the toon does not try to run back to a spot 102 m above it.",
+      "on": "announcement",
+      "match": {
+        "needle": "prepares for your departure"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clear"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "povSolo.shadowRealm",
+      "_comment": "While ported down: no camp spot, AutoTarget takes the shadows. Back up and still fighting: the camp spot in front of Pov at melee range again.",
+      "activeWhile": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "povPortY",
+            "compare": ">",
+            "value": "{{me.Y}}"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "campSpot",
+          "op": "clear"
+        }
+      ],
+      "onExit": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Pov Xin'Kaas",
+          "angle": "front",
+          "dist": 2,
+          "includeNpcSize": false,
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

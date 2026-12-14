@@ -1,0 +1,79 @@
+{
+  "_status": "Set up: the group at spot 1. Droz'kar's totem spawning within 35m of me: joust out and camp at whichever of the two spots is farther from the totem (a tie keeps spot 1).",
+  "named": [
+    {
+      "name": "Rector Droz'Kzar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Ritual Chamber [Heroic]",
+    "Crypt of Dalnir: Ritual Chamber [Expert]"
+  ],
+  "spotTables": {
+    "rdSpots": [
+      [
+        -11.564942,
+        -38.723545,
+        -323.741913
+      ],
+      [
+        12.521898,
+        -38.723545,
+        -325.546021
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -11.564942,
+        -38.723545,
+        -323.741913
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Droz'kar's totem",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{actor.id}}",
+                    "compare": "<",
+                    "value": 35
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "rdSpots",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1455 @@
+{
+  "_status": "The biggest fight in the zone. Setup: ability collision checks off, DoHO off, cure-curses off the cast stack, Absorb Magic and Maelstrom of Sound off it (and Maelstrom cancelled if it is already up), autotarget the Crawler Queen then the named, camp 1.5/100 at the group spot. MORTAL TEST COIL: while the named carries it, dispel the named - every 4s, and only with a dispel ready. ENCHANTED: a mage strips Absorb Magic off anything called \"Enchanted\" that is carrying the enchantment, no more than once every 6s per actor. LIMB BREAKER: whoever has it walks the three legs to the Center of Pain, and once there waits it out - an uncurable elemental means jump, a curable one means ask for a cure and drink the potion - leaving when the Center of Pain itself is nearly out. Non-fighters point autotarget at themselves for the walk so nothing drags them off it. DIFFUSING: the bards read the damage type off the end of the message, walk to that panel, release the specimen (up to three tries while it is still interactable), move to the aggro spot, and hold the Crawler Queen with strike of consistency. THE MATH: everybody reports the increments on their own Wrath of the Math; the fighters then look for the pair whose numbers add up to the named's, and send the two healers at those two players. A pair that does not exist is said out loud rather than guessed at. INCUBATOR: the message that says it can be removed by an HO arms the fighters' HO - with the named targeted, no Osseous buff on it and no HO already open, they start Fighting Chance. CONTROOOOL: interrupt mode on for 12s, using the cast-stack tag set in the InterruptTagName variable. Crouching on the walk to the Center of Pain is not done.",
+  "named": [
+    {
+      "name": "The Abandoned Labomination",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vasty Deep: Toil and Trouble [Heroic II]",
+  "initialize": {
+    "events": [
+      "Labomination_MathNumber"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_doho",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Maelstrom of Sound",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "all",
+      "args": [
+        "Maelstrom of Sound"
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Crawler Queen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "The Abandoned Labomination",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnNotMe": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 1.5,
+      "howFar": 100
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        82.040894,
+        -14.892214,
+        -37.536831
+      ]
+    }
+  ],
+  "routines": {
+    "labAtAdds": {
+      "_comment": "The Queen first, then the named.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Crawler Queen",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Abandoned Labomination",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnNotMe": true
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "_comment": "While the named carries Mortal Test Coil II, dispel it. Every 4s, and only with a dispel actually ready - the 4s is spent whether or not it fires.",
+      "id": "lab.coil",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "The Abandoned Labomination",
+            "main": 448,
+            "back": 32973,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "The Abandoned Labomination"
+        }
+      ]
+    },
+    {
+      "id": "lab.disenchant",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name =- \"Enchanted\""
+            },
+            "as": "a"
+          },
+          "steps": [
+            {
+              "_comment": "Each actor is left alone for 6s after it is stripped.",
+              "do": "castAbility",
+              "forwho": "all",
+              "ability": "Absorb Magic",
+              "target": "{{seq.a.id}}",
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "labDis.{{seq.a.id}}"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 218,
+                    "back": 33693
+                  }
+                }
+              ]
+            },
+            {
+              "do": "timer",
+              "name": "labDis.{{seq.a.id}}",
+              "set": 6000,
+              "when": [
+                {
+                  "timerExpired": {
+                    "name": "labDis.{{seq.a.id}}"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 218,
+                    "back": 33693
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Walk the three legs to the Center of Pain and wait it out there.",
+      "id": "lab.limb",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 689,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "labLimb",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labLimb",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: I have Limb Breaker... moving to Center of Pain!"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Maelstrom of Sound"
+          ]
+        },
+        {
+          "_comment": "a non-fighter points auto-target at ITSELF for the walk, so nothing drags it off the route.",
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "notfighter",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            89.747925,
+            -14.997499,
+            -56.535572
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            105.651993,
+            -11.316775,
+            -53.202999
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            97.446907,
+            -11.190173,
+            -38.821918
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        },
+        {
+          "_comment": "Wait it out: leave when Limb Breaker has gone, or when the Center of Pain itself is nearly out.",
+          "repeat": {
+            "max": 40,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 689,
+                        "back": -1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "hasDet": {
+                        "main": 922,
+                        "back": 899
+                      }
+                    },
+                    {
+                      "detTimeLeft": {
+                        "main": 922,
+                        "back": 899,
+                        "compare": "<",
+                        "value": 6
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "_comment": "an UNCURABLE elemental is the one a jump shakes off.",
+              "do": "movement",
+              "op": "jump",
+              "forwho": "all",
+              "when": [
+                {
+                  "myStat": {
+                    "stat": "elemental",
+                    "compare": "==",
+                    "value": -1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "cures",
+              "op": "request",
+              "target": "{{me}}",
+              "responders": "igw:{{me}}",
+              "when": [
+                {
+                  "myStat": {
+                    "stat": "elemental",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "useItem",
+              "op": "use",
+              "item": "Shadowscream Cure Elemental",
+              "when": [
+                {
+                  "myStat": {
+                    "stat": "elemental",
+                    "compare": "==",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasItem": {
+                    "item": "Shadowscream Cure Elemental"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labLimb",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: the Incubator message armed it, the named is clean of Osseous, nothing is already open and Fighting Chance is up - start it on the named.",
+      "id": "lab.incubatorHo",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "labDamage",
+            "value": "CLEAR"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "actor": "The Abandoned Labomination",
+                    "main": 471,
+                    "back": 33084
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Abandoned Labomination",
+                    "main": 471,
+                    "back": 33080
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Abandoned Labomination",
+                    "main": 471,
+                    "back": 33082
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "The Abandoned Labomination",
+                    "main": 471,
+                    "back": 33083
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "abilityReady": {
+            "name": "fighting chance"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "The Abandoned Labomination",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnNotMe": true
+        },
+        {
+          "wait": {
+            "textEquals": {
+              "text": "{{target.name}}",
+              "value": "The Abandoned Labomination"
+            }
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "The Abandoned Labomination"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "fighting chance"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The damage type is the last word of the line. The bards do the panel run; everybody else only remembers what it was.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is diffusing all damage except"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "-bard"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Spawning HEAT add!",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            58.448311,
+            -14.997499,
+            -28.073353
+          ],
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPanel",
+          "value": "boss 6 panel 1",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroX",
+          "value": "62.724308",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroY",
+          "value": "-14.9975",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroZ",
+          "value": "-29.367779",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except heat"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Spawning POISON add!",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            77.693535,
+            -14.997499,
+            -27.637598
+          ],
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPanel",
+          "value": "boss 6 panel 2",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroX",
+          "value": "72.688652",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroY",
+          "value": "-14.9975",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroZ",
+          "value": "-30.176165",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except poison"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Spawning MENTAL add!",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            77.651863,
+            -14.997499,
+            -47.431293
+          ],
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPanel",
+          "value": "boss 6 panel 3",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroX",
+          "value": "74.296692",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroY",
+          "value": "-14.9975",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroZ",
+          "value": "-45.2048",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except mental"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Spawning SLASHING add!",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            58.391098,
+            -14.9975,
+            -47.447346
+          ],
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPanel",
+          "value": "boss 6 panel 4",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroX",
+          "value": "62.365414",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroY",
+          "value": "-14.9975",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labAggroZ",
+          "value": "-45.03561",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "except slashing"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a type none of the four panels answers to: say so rather than walk somewhere wrong.",
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} unable to determine damage type: {{chat.message}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labPanel",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labPanel",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Click the panel up to three times, while it is still interactable.",
+          "repeat": {
+            "max": 3,
+            "until": {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name = \"{{encounter.labPanel}}\" && Interactable"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "name": "{{encounter.labPanel}}",
+              "verb": "Release specimen"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "x": "{{encounter.labAggroX}}",
+          "y": "{{encounter.labAggroY}}",
+          "z": "{{encounter.labAggroZ}}"
+        },
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "name": "Crawler Queen"
+              },
+              "compare": ">=",
+              "value": 1
+            }
+          },
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "_comment": "hold her with strike of consistency until she has somebody to chew on.",
+          "repeat": {
+            "max": 10,
+            "until": {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Crawler Queen"
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                },
+                {
+                  "actorTarget": {
+                    "id": "Crawler Queen",
+                    "archetype": "fighter"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "name": "Crawler Queen"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "castAbility",
+              "forwho": "all",
+              "ability": "strike of consistency"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPanel",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The Incubator can be taken off by an HO now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Incubator can safely be removed through a Heroic Opportunity"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labDamage",
+          "value": "CLEAR"
+        }
+      ]
+    },
+    {
+      "_comment": "The HO landed - back to the adds, and the arming goes.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "completion of Reversseous Osmosis"
+      },
+      "do": [
+        {
+          "use": "labAtAdds"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labDamage",
+          "value": "NONE"
+        }
+      ]
+    },
+    {
+      "_comment": "Wrath of the Math: everybody reports their own number after 2s; the fighters solve it 3s after that.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The combined increments of the first two removals of wrath of the math must equal"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labMine",
+          "value": {
+            "detIncrements": {
+              "main": 270,
+              "back": -1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Labomination_MathNumber",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}",
+            "{{encounter.labMine}}"
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-fighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labNpc",
+          "value": {
+            "detIncrements": {
+              "main": 270,
+              "back": 65535,
+              "actor": "The Abandoned Labomination"
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} NPC increments coming up as 0... ?!?! Do the math youself!",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labNpc",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labNpc",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPairA",
+          "value": ""
+        },
+        {
+          "_comment": "For each player, is there another whose number makes up the difference?",
+          "forEach": {
+            "vars": {
+              "prefix": "labMath."
+            },
+            "as": "a"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "labWant",
+              "value": {
+                "calc": {
+                  "sub": [
+                    "{{encounter.labNpc}}",
+                    "{{seq.a.value}}"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "labPairA",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "vars": {
+                  "prefix": "labMath."
+                },
+                "as": "b"
+              },
+              "steps": [
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "labPairA",
+                  "value": "{{seq.a.name}}",
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "labPairA",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "textEquals": {
+                            "text": "{{seq.a.name}}",
+                            "value": "{{seq.b.name}}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "textEquals": {
+                        "text": "{{seq.b.value}}",
+                        "value": "{{encounter.labWant}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "labPairB",
+                  "value": "{{seq.b.name}}",
+                  "when": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.labPairA}}",
+                        "value": "{{seq.a.name}}"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "labPairB",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "textEquals": {
+                            "text": "{{seq.a.name}}",
+                            "value": "{{seq.b.name}}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "textEquals": {
+                        "text": "{{seq.b.value}}",
+                        "value": "{{encounter.labWant}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Unable to determine math...",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labPairA",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "labPairA",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Curse",
+          "target": "{{encounter.labPairA}}",
+          "sendTo": "igw:{{me}}+@healer1"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Curse",
+          "target": "{{encounter.labPairB}}",
+          "sendTo": "igw:{{me}}+@healer2"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.labPairA}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.labPairB}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPairA",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labPairB",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "...and everybody writes the number down.",
+      "on": "Labomination_MathNumber",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "labMath.{{event.arg1}}",
+          "value": "{{event.arg2}}"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Wrath of the Math has been successfully removed from everyone."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "labMath."
+            },
+            "as": "m"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "labMath.{{seq.m.name}}",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The interrupt stack goes on for 12s. The tag is your own.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Controoool youuuuuu"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "tag",
+          "forwho": "all",
+          "ability": "{{global.InterruptTagName}}",
+          "value": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "tag",
+          "forwho": "all",
+          "ability": "{{global.InterruptTagName}}",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

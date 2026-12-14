@@ -1,0 +1,140 @@
+{
+  "_status": "A fighter autotarget block and a frontal-assault dodge: a 2s wind-up after the chat message, then everyone stands behind the named at 5m.",
+  "named": [
+    {
+      "name": "The Arm of Lucan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Realm of Conquest [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "ArmOfLucan_FrontalAssault"
+    ]
+  },
+  "setup": [
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 25
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Siege Breaker",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "The Arm of Lucan",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "'<name> prepares for a frontal assault' -> 2s wind-up. That is a real cast time.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares for a frontal assault"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "ArmOfLucan_FrontalAssault",
+          "after": "2s"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone behind the named at 5m.",
+      "on": "ArmOfLucan_FrontalAssault",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "angle": 0,
+          "name": "The Arm of Lucan",
+          "dist": 5,
+          "includeNpcSize": false,
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Knocked down -> stand up, and again 1s later. The message comes only to the toon that fell, so only that toon stands.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Arm of Lucan": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "The Reckoning Cometh off the named - mages only. It fires only while the named carries it.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "forwho": "mage",
+          "mob": "The Arm of Lucan",
+          "main": 852,
+          "back": 33620
+        }
+      ]
+    }
+  ]
+}

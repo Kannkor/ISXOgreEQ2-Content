@@ -1,0 +1,207 @@
+{
+  "_status": "Setup: fighters camp at tank spot 1, everyone else at raid spot 1. \"drops a nasty grime all around the largest grouping of players\": the next of the four spot pairs (1, 2, 3, 4, then 1 again; the first grime is pair 1): fighters to its tank spot, the rest to its raid spot, and 7.5s later fighters to its delayed tank spot unless another grime came first (pairs 3 and 4 differ). Each pull starts at pair 1. A Mutagenic Reishi spawning: on-screen timer \"Next adds in: \" 30s (slot 1). The challenge-only named, The Sambata Mutant, is not in this [Raid] file.",
+  "named": [
+    {
+      "name": "The Sambata Champion",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Aurelian Coast: The Emergent Eclipse [Raid]",
+    "Aurelian Coast: The Emergent Eclipse [Challenge Raid]"
+  ],
+  "spotTables": {
+    "sambataTank": [
+      [
+        -605.812988,
+        34.671581,
+        784.531921
+      ],
+      [
+        -638.311401,
+        32.66922,
+        812.896606
+      ],
+      [
+        -658.759338,
+        30.68721,
+        842.227356
+      ],
+      [
+        -581.054199,
+        38.809116,
+        830.55658
+      ]
+    ],
+    "sambataTankDelay": [
+      [
+        -605.812988,
+        34.671581,
+        784.531921
+      ],
+      [
+        -638.311401,
+        32.66922,
+        812.896606
+      ],
+      [
+        -650.262268,
+        30.418463,
+        845.277832
+      ],
+      [
+        -587.996887,
+        35.773151,
+        832.225342
+      ]
+    ],
+    "sambataRaid": [
+      [
+        -621.16272,
+        34.398643,
+        797.208496
+      ],
+      [
+        -631.206055,
+        31.293556,
+        830.809814
+      ],
+      [
+        -630.978271,
+        29.989866,
+        850.926331
+      ],
+      [
+        -605.5802,
+        30.342024,
+        835.711121
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -605.812988,
+        34.671581,
+        784.531921
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -621.16272,
+        34.398643,
+        797.208496
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "drops a nasty grime all around the largest grouping of players"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sbSpot",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.sbSpot}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sbSpot",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbSpot",
+                "value": "5"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "sbDelay",
+          "set": 7500
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "sambataTank",
+          "index": "{{encounter.sbSpot}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "sambataRaid",
+          "index": "{{encounter.sbSpot}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 7500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "sambataTankDelay",
+          "index": "{{encounter.sbSpot}}",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "sbDelay"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Mutagenic Reishi",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Next adds in: ",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

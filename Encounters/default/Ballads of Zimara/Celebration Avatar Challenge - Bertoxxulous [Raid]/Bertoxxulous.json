@@ -1,0 +1,356 @@
+{
+  "_status": "The contested version in Antonica has its own file. Everyone camps where they stand and takes the first joust spot. Blood Plague (1128) cannot be cured next to him, so whoever gets it tells the raid and the whole raid window moves to whichever of the two joust spots is farther from them - at most once every twenty seconds. The raid leader also builds the add order: the four posts each carry a slot number in their tooltip and an aura, the four Plagued Bubonians carry the matching auras, so the autotarget list is set to those four actors by id, in the order the posts ask for.",
+  "named": [
+    {
+      "name": "Bertoxxulous",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Bertoxxulous [Raid]",
+  "initialize": {
+    "events": [
+      "Bert_FarCurse"
+    ]
+  },
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        2.012508,
+        -483.180176,
+        -166.012268
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The whole raid window takes the joust spot farther from the toon that has Blood Plague.",
+      "on": "Bert_FarCurse",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": [
+            [
+              2.012508,
+              -483.180176,
+              -166.012268
+            ],
+            [
+              -6.783891,
+              -482.834412,
+              -7.347174
+            ]
+          ],
+          "pick": "farthest",
+          "from": "me"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Blood Plague on me - tell the raid window, once every 20s.",
+      "id": "be.far",
+      "everyPulse": true,
+      "throttleMs": 20000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1128,
+            "back": 212
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Bert_FarCurse",
+          "sendTo": "irw:{{me}}",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "The add order, which only the raid leader builds.",
+      "id": "be.adds",
+      "everyPulse": true,
+      "throttleMs": 20000,
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"A Plagued Bubonian\""
+            },
+            "compare": ">=",
+            "value": 4
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"dpo_invisible_cube\""
+            },
+            "compare": ">=",
+            "value": 4
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"dpo_invisible_cube\" && Tooltip =- \"[ 1 ]\""
+            },
+            "as": "bPost1",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "bAura1",
+              "value": {
+                "actorField": {
+                  "id": "{{seq.bPost1.id}}",
+                  "field": "aura"
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.bAura1}}",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"A Plagued Bubonian\" && Aura==\"{{encounter.bAura1}}\""
+                },
+                "as": "bAdd1",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "autotarget",
+                  "op": "addActor",
+                  "forwho": "all",
+                  "id": "{{seq.bAdd1.id}}",
+                  "byId": true,
+                  "hp": 0,
+                  "checkCollision": false,
+                  "aggroOnGroupOnly": true
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"dpo_invisible_cube\" && Tooltip =- \"[ 2 ]\""
+                },
+                "as": "bPost2",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "setVar",
+                  "scope": "encounter",
+                  "name": "bAura2",
+                  "value": {
+                    "actorField": {
+                      "id": "{{seq.bPost2.id}}",
+                      "field": "aura"
+                    }
+                  }
+                },
+                {
+                  "do": "stop",
+                  "when": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.bAura2}}",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"A Plagued Bubonian\" && Aura==\"{{encounter.bAura2}}\""
+                    },
+                    "as": "bAdd2",
+                    "max": 1
+                  },
+                  "steps": [
+                    {
+                      "do": "autotarget",
+                      "op": "addActor",
+                      "forwho": "all",
+                      "id": "{{seq.bAdd2.id}}",
+                      "byId": true,
+                      "hp": 0,
+                      "checkCollision": false,
+                      "aggroOnGroupOnly": true
+                    }
+                  ]
+                },
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"dpo_invisible_cube\" && Tooltip =- \"[ 3 ]\""
+                    },
+                    "as": "bPost3",
+                    "max": 1
+                  },
+                  "steps": [
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "bAura3",
+                      "value": {
+                        "actorField": {
+                          "id": "{{seq.bPost3.id}}",
+                          "field": "aura"
+                        }
+                      }
+                    },
+                    {
+                      "do": "stop",
+                      "when": [
+                        {
+                          "textEquals": {
+                            "text": "{{encounter.bAura3}}",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "forEach": {
+                        "find": {
+                          "query": "Name==\"A Plagued Bubonian\" && Aura==\"{{encounter.bAura3}}\""
+                        },
+                        "as": "bAdd3",
+                        "max": 1
+                      },
+                      "steps": [
+                        {
+                          "do": "autotarget",
+                          "op": "addActor",
+                          "forwho": "all",
+                          "id": "{{seq.bAdd3.id}}",
+                          "byId": true,
+                          "hp": 0,
+                          "checkCollision": false,
+                          "aggroOnGroupOnly": true
+                        }
+                      ]
+                    },
+                    {
+                      "forEach": {
+                        "find": {
+                          "query": "Name==\"dpo_invisible_cube\" && Tooltip =- \"[ 4 ]\""
+                        },
+                        "as": "bPost4",
+                        "max": 1
+                      },
+                      "steps": [
+                        {
+                          "do": "setVar",
+                          "scope": "encounter",
+                          "name": "bAura4",
+                          "value": {
+                            "actorField": {
+                              "id": "{{seq.bPost4.id}}",
+                              "field": "aura"
+                            }
+                          }
+                        },
+                        {
+                          "do": "stop",
+                          "when": [
+                            {
+                              "textEquals": {
+                                "text": "{{encounter.bAura4}}",
+                                "value": ""
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "forEach": {
+                            "find": {
+                              "query": "Name==\"A Plagued Bubonian\" && Aura==\"{{encounter.bAura4}}\""
+                            },
+                            "as": "bAdd4",
+                            "max": 1
+                          },
+                          "steps": [
+                            {
+                              "do": "autotarget",
+                              "op": "addActor",
+                              "forwho": "all",
+                              "id": "{{seq.bAdd4.id}}",
+                              "byId": true,
+                              "hp": 0,
+                              "checkCollision": false,
+                              "aggroOnGroupOnly": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

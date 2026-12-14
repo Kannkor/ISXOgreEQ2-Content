@@ -1,0 +1,183 @@
+{
+  "_status": "Casting while moving is allowed while you are within 250m of his spot, and put back after. \"Zlandicar's powerful necromantic aura causes several bone spirits to arise!\": on-screen timer \"Adds spawn in: \" 70s. \"Zlandicar begins to eagerly devour the bones...\": off him (target yourself) and \"Eating done in: \" 60s. \"...Zlandicar turns to you and emits a bone-shattering roar!\": back on him if you are your own target.",
+  "named": [
+    {
+      "name": "Zlandicar",
+      "distance": 250
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while this close.",
+      "id": "zl.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                -2352.709961,
+                213.954651,
+                21.280001
+              ]
+            ],
+            "within": 250
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zlCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zlCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once I am not.",
+      "id": "zl.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "zlCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    -2352.709961,
+                    213.954651,
+                    21.280001
+                  ]
+                ],
+                "within": 250
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zlCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Bone spirits arise: the adds timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Zlandicar's powerful necromantic aura causes several bone spirits to arise!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 70,
+          "slot": 1,
+          "message": "Adds spawn in: ",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "He devours the bones: off him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Zlandicar begins to eagerly devour the bones at the center of the room!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "Zlandicar"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Eating done in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "The bone-shattering roar: back on him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Zlandicar turns to you and emits a bone-shattering roar!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Zlandicar",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{me.ID}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "_status": "Auto joust. \"You have been marked by Kluzen the Protector!\": joust out +20 x and +20 z from where I stand, and stay out at least 10s. Mental Protectorate on me (the uncurable that follows): the same joust if I am not already out; I come back once it is gone and the 10s are up. \"You have escaped the wrath of Kluzen the Protector\": back at once, unless the Protectorate is on me. No setup.",
+  "named": [
+    {
+      "name": "Kluzen the Protector",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "triggers": [
+    {
+      "_comment": "Marked: joust out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have been marked by Kluzen the Protector!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            20,
+            0,
+            20
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kluOut",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kluOut",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Escaped: back, unless the Protectorate is on me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have escaped the wrath of Kluzen the Protector"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kluOut",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Protectorate lands while I am in - out.",
+      "id": "klu.out",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kluOut",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 170,
+            "back": 25
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kluOut",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            20,
+            0,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Out, the 10s up and the Protectorate gone - back.",
+      "id": "klu.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kluOut",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kluOut"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 170,
+                "back": 25
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kluOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

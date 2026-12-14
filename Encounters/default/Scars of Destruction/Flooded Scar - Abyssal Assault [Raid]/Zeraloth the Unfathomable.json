@@ -1,0 +1,484 @@
+{
+  "_status": "Ravenous Hunger: raid slot 1 calls it, and the archetype named for that Arm interrupts. Curse of Cure Curse: one ask at 10s or less left or with Venomous Arm, and while it is carried nothing else asks. Venomous Arm: an ask every 10s. Perils of Pruul: said every 5s while another group member is cursed, otherwise said and the priests asked every 10s; a priest with Curse of Cure Curse at 15s or more answers, the Perils holder asks, and every player without Curse of Cure Curse takes the request.",
+  "named": [
+    {
+      "name": "Zeraloth the Unfathomable",
+      "distance": 350
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Flooded Scar: Abyssal Assault [Raid]",
+  "initialize": {
+    "events": [
+      "Zeraloth_NeedCureCurse",
+      "Zeraloth_Pruul_CheckCurseofCureCurse",
+      "Zeraloth_Pruul_CheckCurseofCureCurse_Response"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: priests stop curing curses from the cast stack (a cure is only ever asked for, below), and interrupts off for everyone - the Ravenous Hunger interrupts are called by archetype.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "abilities",
+      "op": "interrupts",
+      "forwho": "all",
+      "enabled": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"The Arm of Senzu ... attempts to sate its Ravenous Hunger\": raid slot 1 says who must interrupt it, and the scouts interrupt the Arm of Senzu.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Arm of Senzu"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "attempts to sate its Ravenous Hunger"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** scout needs to interrupt Arm of Senzu",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castInterrupt",
+          "forwho": "scout",
+          "mob": "Arm of Senzu"
+        }
+      ]
+    },
+    {
+      "_comment": "\"The Arm of Pruul ... attempts to sate its Ravenous Hunger\": raid slot 1 says who must interrupt it, and the priests interrupt the Arm of Pruul.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Arm of Pruul"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "attempts to sate its Ravenous Hunger"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** priest needs to interrupt Arm of Pruul",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castInterrupt",
+          "forwho": "priest",
+          "mob": "Arm of Pruul"
+        }
+      ]
+    },
+    {
+      "_comment": "\"The Arm of Mozal ... attempts to sate its Ravenous Hunger\": raid slot 1 says who must interrupt it, and the mages interrupt the Arm of Mozal.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Arm of Mozal"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "attempts to sate its Ravenous Hunger"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** mage needs to interrupt Arm of Mozal",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castInterrupt",
+          "forwho": "mage",
+          "mob": "Arm of Mozal"
+        }
+      ]
+    },
+    {
+      "_comment": "\"The Arm of Fydoon ... attempts to sate its Ravenous Hunger\": raid slot 1 says who must interrupt it, and the fighters interrupt the Arm of Fydoon.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Arm of Fydoon"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "attempts to sate its Ravenous Hunger"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** fighter needs to interrupt Arm of Fydoon",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castInterrupt",
+          "forwho": "fighter",
+          "mob": "Arm of Fydoon"
+        }
+      ]
+    },
+    {
+      "_comment": "A Perils holder asks the priests: one carrying Curse of Cure Curse answers - but only when its own curse has 15s or more left.",
+      "on": "Zeraloth_Pruul_CheckCurseofCureCurse",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 785
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1138,
+            "back": 785,
+            "compare": ">=",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Zeraloth_Pruul_CheckCurseofCureCurse_Response",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            {
+              "detTimeLeft": {
+                "main": 1138,
+                "back": 785
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The answer reaches everyone: whoever has Perils of Pruul asks for the cure.",
+      "on": "Zeraloth_Pruul_CheckCurseofCureCurse_Response",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1084,
+            "back": 717
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Zeraloth_NeedCureCurse",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}",
+            "PerilsofPruul"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A cure-curse request: every player that does NOT carry Curse of Cure Curse takes it.",
+      "on": "Zeraloth_NeedCureCurse",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 785
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{event.arg1}}",
+          "responders": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Curse of Cure Curse on me: ask for its cure once, when it has 10s or less left or I also carry Venomous Arm. While I carry it nothing below runs.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 785
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zeraAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "detTimeLeft": {
+                "main": 1138,
+                "back": 785,
+                "compare": "<=",
+                "value": 10
+              }
+            },
+            {
+              "hasDet": {
+                "main": 247,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zeraAsked",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Zeraloth_NeedCureCurse",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}",
+            "Curse of the Cure Curse"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Carrying Curse of Cure Curse: nothing below this rule runs this pass.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 785
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "stopEvaluating"
+        }
+      ]
+    },
+    {
+      "_comment": "It is gone: may ask again next time.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "zeraAsked",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zeraAsked",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Venomous Arm on me: ask for a cure every 10s while I carry it.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 247,
+            "back": 315
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "zeraVenom"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "zeraVenom",
+          "set": 10000
+        },
+        {
+          "do": "broadcast",
+          "event": "Zeraloth_NeedCureCurse",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}",
+            "Venomous Arm"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Perils of Pruul on me and someone else in my group is cursed too (curing now kills us): say so, look again in 5s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1084,
+            "back": 717
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "zeraPerils"
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "group",
+            "compare": "!=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "zeraPerils",
+          "set": 5000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} has Perils of Pruul ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Perils of Pruul and I am the only curse in my group: say so, and ask my priests whether one can cure it; again in 10s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1084,
+            "back": 717
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "zeraPerils"
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "group",
+            "compare": "==",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "zeraPerils",
+          "set": 10000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} has Perils of Pruul ***"
+        },
+        {
+          "do": "broadcast",
+          "event": "Zeraloth_Pruul_CheckCurseofCureCurse",
+          "sendTo": "irw:{{me}}+priest"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Zeraloth the Unfathomable": [
+      {
+        "_comment": "Named killed: curse cures from the cast stack again, interrupts on.",
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "abilities",
+        "op": "interrupts",
+        "forwho": "all",
+        "enabled": true
+      }
+    ]
+  }
+}

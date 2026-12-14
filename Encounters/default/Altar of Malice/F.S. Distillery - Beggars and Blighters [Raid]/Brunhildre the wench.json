@@ -1,0 +1,106 @@
+{
+  "_status": "The named is spelled \"Brunhildre the Wench\". Cure curse is off for her. While she is in combat: cursed with Scabies (879/315) under 10s left -> ask the raid for a curse cure, once; clean re-arms. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Brunhildre the Wench",
+      "distance": 100,
+      "_comment": "The file spells her \"Brunhildre the wench\"; the named is \"Brunhildre the Wench\"."
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "F.S. Distillery: Beggars and Blighters [Raid]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Scabies under 10s: ask everyone once.",
+      "id": "bw.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Brunhildre the Wench"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bwCalled",
+            "value": ""
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 879,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 879,
+            "back": 315,
+            "compare": "<",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bwCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...clean: re-armed.",
+      "id": "bw.clean",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bwCalled",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bwCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

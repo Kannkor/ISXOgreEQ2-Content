@@ -1,0 +1,137 @@
+{
+  "_status": "Set up: everyone camps at spot 1 of four. While it is engaged, every 10s everyone camps at the next spot (1-2-3-4-1: \"Keep moving\"). \"You feel the hand of maestro somehow staring at you\": I stop casting (offensive and defensive), wait up to 30s for a curse to land on me, then wait while I am cursed, and cast again. A curse that is still on me after 5 minutes releases the hold anyway.",
+  "named": [
+    {
+      "name": "Hand of Maestro",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "spotTables": {
+    "maestro": [
+      [
+        -52.032894,
+        9.753807,
+        -35.924618
+      ],
+      [
+        -52.4062,
+        9.604159,
+        -41.786835
+      ],
+      [
+        -47.16288,
+        9.303254,
+        -41.747292
+      ],
+      [
+        -47.208519,
+        9.601591,
+        -35.69593
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "maestro",
+      "index": 1,
+      "indexVar": "hmSpot"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Every 10s - the next of the four spots.",
+      "id": "maestro.move",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "maestro",
+          "index": "next",
+          "indexVar": "hmSpot"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Staring at you: stop casting until the curse is gone.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel the hand of maestro somehow staring at you, as if he was contemplating you as a potential target"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Hand of Maestro"
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Hand of Maestro"
+        },
+        {
+          "wait": {
+            "myStat": {
+              "stat": "cursed",
+              "compare": "!=",
+              "value": 0
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "myStat": {
+              "stat": "cursed",
+              "compare": "==",
+              "value": 0
+            }
+          },
+          "limitMs": 300000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Hand of Maestro"
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Hand of Maestro"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "noOffensive",
+      "forwho": "all",
+      "value": false,
+      "reason": "Hand of Maestro"
+    },
+    {
+      "do": "noDefensive",
+      "forwho": "all",
+      "value": false,
+      "reason": "Hand of Maestro"
+    }
+  ]
+}

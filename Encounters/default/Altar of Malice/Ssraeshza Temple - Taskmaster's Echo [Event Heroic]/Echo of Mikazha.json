@@ -1,0 +1,263 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"You are targeted by the taskmaster! The portals may offer protection!\": a non-fighter camps in its portal - spot N, N = its place in the group by actor id (a mercenary counts). \"The portal's magic disperses the moon's energy!\" / \"Taskmaster's Reprimand is now curable!\": once Taskmaster's Reprimand (289/315) is off me (checked every second), back to the setup spots. \"Mikazha pauses to send forth a request from the surrounding portals...\": non-fighters into their portal, and 16s later onto the raid spot.",
+  "named": [
+    {
+      "name": "Echo of Mikazha",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Taskmaster's Echo [Event Heroic]",
+  "spotTables": {
+    "emTubes": [
+      [
+        129.437134,
+        -49.435825,
+        64.332199
+      ],
+      [
+        119.778152,
+        -49.435825,
+        75.647987
+      ],
+      [
+        99.721779,
+        -49.435822,
+        75.729774
+      ],
+      [
+        129.655777,
+        -49.435825,
+        46.201923
+      ],
+      [
+        119.56459,
+        -49.435825,
+        34.639492
+      ],
+      [
+        99.559578,
+        -49.435825,
+        34.526646
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        105.783905,
+        -48.839573,
+        55.15229
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        113.071472,
+        -48.839573,
+        54.388706
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You are targeted by the taskmaster! The portals may offer protection!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emMe",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          },
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emTubes",
+          "index": "{{encounter.emMe}}",
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The portal's magic disperses the moon's energy!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 289,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "hasDet": {
+                    "main": 289,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            105.783905,
+            -48.839573,
+            55.15229
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            113.071472,
+            -48.839573,
+            54.388706
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Taskmaster's Reprimand is now curable!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 289,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "hasDet": {
+                    "main": 289,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            105.783905,
+            -48.839573,
+            55.15229
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            113.071472,
+            -48.839573,
+            54.388706
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Mikazha pauses to send forth a request from the surrounding portals..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emMe",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          },
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emTubes",
+          "index": "{{encounter.emMe}}",
+          "forwho": "notfighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 16000,
+          "onTimeout": "proceed",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            113.071472,
+            -48.839573,
+            54.388706
+          ]
+        }
+      ]
+    }
+  ]
+}

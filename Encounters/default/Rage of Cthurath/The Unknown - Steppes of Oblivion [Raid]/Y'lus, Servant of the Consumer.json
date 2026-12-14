@@ -1,0 +1,462 @@
+{
+  "_status": "Every toon decides for itself. A warning names an archetype, but EVERYONE but fighters jousts - 5s after the warning, out to the joust spot, back when the attack message lands or 15s after moving. Tortured Animosity sends its holder to the animosity spot - but a joust outranks it (the animosity spot is inside the 30m kill radius). The trigger phrases are the parts common to every variant seen - do not tighten them.",
+  "named": [
+    {
+      "name": "Y'lus, Servant of the Consumer",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Steppes of Oblivion [Raid]",
+  "dets": {
+    "torturedAnimosity": {
+      "main": 165,
+      "back": 317
+    }
+  },
+  "routines": {
+    "ylusJoustIn": {
+      "_comment": "Joust in: out of the joust, any joust still counting down called off, and - still carrying Tortured Animosity - back to the animosity spot rather than the raid (inside 8m of everyone the cure never lands).",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ylusJousted"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ylusJoustArmed"
+        },
+        {
+          "do": "timer",
+          "name": "ylusFailsafe",
+          "set": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -258.998047,
+            25.275732,
+            -4.115169
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ylusTortured",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ylusTortured",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ylusWarning": {
+      "_comment": "The warning: fighters hold the named; a flat 5s throttle (a second archetype named in the same second is a duplicate, since everyone goes); the 44s countdown; say who was called; the 5s joust delay starts.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "ylusThrottle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "ylusLastArchetype",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "[",
+              "firstOf": [
+                "Fighters",
+                "Priests",
+                "Mages",
+                "Scouts"
+              ]
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "ylusThrottle",
+          "set": 5000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 44,
+          "slot": 1,
+          "message": "Y'lus targets an archetype: "
+        },
+        {
+          "do": "announce",
+          "message": {
+            "concat": [
+              "Y'lus called ",
+              "{{encounter.ylusLastArchetype}}",
+              " - jousting in 5s."
+            ]
+          }
+        },
+        {
+          "do": "timer",
+          "name": "ylusJoustDelay",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "name": "ylusJoustArmed",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The raid spot for all, the tank spot for fighters, the priest spot for priests.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -274.071381,
+        25.395061,
+        2.841059
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -270.3461,
+        26.24382,
+        11.193785
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        -277.618347,
+        25.27046,
+        -7.088146
+      ]
+    },
+    {
+      "_comment": "Start clean - the Tortured Animosity flag first, or the joust-in would put an old animosity spot back.",
+      "do": "setVar",
+      "op": "unset",
+      "name": "ylusTortured"
+    },
+    {
+      "use": "ylusJoustIn"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "5s after an accepted warning: out to the joust spot, and the 15s failsafe from the move.",
+      "id": "ylus.joustOut",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ylusJoustArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ylusJoustDelay"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ylusJoustArmed"
+        },
+        {
+          "_comment": "The countdown starts first, so the 15s failsafe is never skipped.",
+          "do": "timer",
+          "name": "ylusFailsafe",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "name": "ylusJousted",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -287.179871,
+            25.120892,
+            -29.166576
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The attack message never came - back in anyway.",
+      "id": "ylus.failsafe",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ylusJousted",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "ylusFailsafe"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "Y'lus: never saw the attack line - coming back in."
+        },
+        {
+          "use": "ylusJoustIn"
+        }
+      ]
+    },
+    {
+      "_comment": "Tortured Animosity landed - say so and go to the animosity spot, unless jousted out (the joust spot is what keeps me alive; the joust-in brings me here).",
+      "id": "ylus.animosity",
+      "when": [
+        {
+          "hasDet": {
+            "det": "torturedAnimosity"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ylusTortured",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "ylusTortured",
+          "value": "1"
+        },
+        {
+          "do": "tts",
+          "message": "Animosity"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Tortured Animosity - moving clear. **"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -258.998047,
+            25.275732,
+            -4.115169
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ylusJousted",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Gone: back to the raid, unless jousted out (the joust-in clears it).",
+      "id": "ylus.animosityCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "torturedAnimosity"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ylusTortured",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "ylusTortured"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ylusJousted",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Matched on \"takes note of your party\" and NOTHING more - the distance, the direction and the attack name have each changed once already, and a trigger that stops matching fails silently. Only while engaged. The bracketed word is read for the callout only; a message with no bracket at all jousts nobody.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "takes note of your party"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "Y'lus: could not read the archetype out of the warning - nobody jousted.",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "["
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "ylusWarning",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "["
+              }
+            },
+            {
+              "engaged": {}
+            }
+          ],
+          "forwho": "notfighter"
+        }
+      ]
+    },
+    {
+      "_comment": "\"are destroyed outright\", the only part common to both attack messages: back in, and a joust still counting down is called off.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "are destroyed outright"
+      },
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ylusJousted",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ylusJoustArmed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "ylusJoustIn"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Y'lus, Servant of the Consumer": [
+      {
+        "_comment": "On the kill: the Tortured Animosity flag is cleared before the joust-in, or it would put the animosity spot back.",
+        "do": "setVar",
+        "op": "unset",
+        "name": "ylusTortured"
+      },
+      {
+        "use": "ylusJoustIn"
+      }
+    ]
+  }
+}

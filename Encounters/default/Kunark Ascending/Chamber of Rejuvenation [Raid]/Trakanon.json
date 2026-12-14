@@ -1,0 +1,1725 @@
+{
+  "_status": "Setup: everyone at the raid spot, fighters at the tank spot, enchanters of raid groups 2/3/4 at their own spots; an enchanter also dismisses its pet and sets auto-attack mode 3. The clouds (a raid chat message exactly \"Set up for\"): each bard walks to one noxious cloud - raid group 1 takes the 2nd, group 2 the 1st, groups 3/4 their own number - applies Reverse Intent and comes back. The face off: \"<toon> is chosen to face off against the ...\": raid slot 1 says Trakanon's health, HUD 2 \"Port!\" for 10s; the named toon stops moving and camping, a fighter drops Armored and casts forward charge, and it keeps its archetype's add targeted (fighter Knight of Putrescence, mage Invoker of Spirits, priest Deliverer of Retribution, scout Sower of Solace). When that add goes: camp and movement back, and with power over 60 a sprint (cancelled 5s later), a fighter forward charge off and Armored back. Bursting spores on me (not an enchanter of groups 2-4): off to the side (by -21/-21), a warning when that is not a valid camp spot, back 5s later once the spores are gone. The bite: HUD 1 45s. The next victim: HUD 3 60s naming him; the victim casts Subtle Strikes at 45s, Recapture at 50s and cancels Subtle Strikes at 65s; at 51s a fighter shouts if Trakanon is on him. Toxic Life: from the reet Ritualist line, the group's Thaumaturgists take turns every 50s while I or Trakanon fight. Detonators: raid slot 1 says his health; everyone gets a waypoint; the marked toon holds offence and defence, waits for it within 55m and casts Detect Weakness. Armed: skull tag and a raid callout; inert: tag 1. Massive jawing: HUD 4 35s, a fighter casts Tower of Stone 2.9s later. Attuned: HUD 5 90s, gone when unattuned.",
+  "named": [
+    {
+      "name": "Trakanon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": "Chamber of Rejuvenation [Raid]",
+  "initialize": {
+    "events": [
+      "Trak_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "pet",
+      "op": "getLost",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "gameCommand",
+      "command": "setautoattackmode",
+      "args": [
+        "3"
+      ],
+      "forwho": "enchanter"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -0.54404,
+        2.866209,
+        20.346571
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        6.820558,
+        2.728689,
+        5.236695
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "enchanter+groups:2",
+      "loc": [
+        -23.362335,
+        2.728689,
+        27.993801
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "enchanter+groups:3",
+      "loc": [
+        1.044245,
+        2.728689,
+        44.491585
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "enchanter+groups:4",
+      "loc": [
+        24.215342,
+        2.728689,
+        23.996078
+      ]
+    }
+  ],
+  "routines": {
+    "cloud": {
+      "params": [
+        "n"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "name": "noxious cloud",
+            "type": "NoKill NPC",
+            "nth": "{{n}}"
+          },
+          "as": "c",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "noxious cloud",
+                  "type": "NoKill NPC"
+                },
+                "compare": "<",
+                "value": "{{n}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.c.id}}"
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "atCampSpot": {}
+              },
+              {
+                "actorIs": {
+                  "id": "{{me}}",
+                  "dead": true
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "id": "{{seq.c.id}}",
+          "verb": "Reverse Intent",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{me}}",
+                    "dead": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    "clouds": {
+      "params": [],
+      "steps": [
+        {
+          "use": "cloud",
+          "with": {
+            "n": "2"
+          },
+          "forwho": "bard+groups:1"
+        },
+        {
+          "use": "cloud",
+          "with": {
+            "n": "1"
+          },
+          "forwho": "bard+groups:2"
+        },
+        {
+          "use": "cloud",
+          "with": {
+            "n": "3"
+          },
+          "forwho": "bard+groups:3"
+        },
+        {
+          "use": "cloud",
+          "with": {
+            "n": "4"
+          },
+          "forwho": "bard+groups:4"
+        }
+      ]
+    },
+    "toxic": {
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trTRank",
+                    "value": "{{encounter.trRot}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trOk",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trOk",
+          "value": "1",
+          "when": [
+            {
+              "hasAbility": {
+                "abilityId": 2396735437
+              }
+            },
+            {
+              "abilityReady": {
+                "abilityId": 2396735437,
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 2396735437,
+          "await": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trOk",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} failed to cast toxic life..",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trOk",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "The face off: the named toon keeps its archetype's add targeted.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is chosen to face off against the"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "Face Off message: ",
+              {
+                "mobHealthPct": {
+                  "named": "Trakanon"
+                }
+              },
+              "%"
+            ]
+          },
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 10,
+          "slot": 2,
+          "message": "Port!",
+          "minUpdate": 5
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.name1}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "block",
+          "reason": "TrakAdd"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Armored"
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "castAbility",
+          "ability": "forward charge",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": "Knight of Putrescence",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": "Invoker of Spirits",
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": "Deliverer of Retribution",
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": "Sower of Solace",
+          "forwho": "scout"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{encounter.trAdd}}",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My archetype's add (Knight of Putrescence) is gone.",
+      "on": "despawn",
+      "match": {
+        "name": "Knight of Putrescence",
+        "mode": "substring"
+      },
+      "forwho": "fighter",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "reason": "TrakAdd"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "myStat": {
+                "stat": "power",
+                "compare": ">",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "sprint",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "forward charge"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Armored",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trSprint",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "sprint"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My archetype's add (Invoker of Spirits) is gone.",
+      "on": "despawn",
+      "match": {
+        "name": "Invoker of Spirits",
+        "mode": "substring"
+      },
+      "forwho": "mage",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "reason": "TrakAdd"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "myStat": {
+                "stat": "power",
+                "compare": ">",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "sprint",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "forward charge"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Armored",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trSprint",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "sprint"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My archetype's add (Deliverer of Retribution) is gone.",
+      "on": "despawn",
+      "match": {
+        "name": "Deliverer of Retribution",
+        "mode": "substring"
+      },
+      "forwho": "priest",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "reason": "TrakAdd"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "myStat": {
+                "stat": "power",
+                "compare": ">",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "sprint",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "forward charge"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Armored",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trSprint",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "sprint"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My archetype's add (Sower of Solace) is gone.",
+      "on": "despawn",
+      "match": {
+        "name": "Sower of Solace",
+        "mode": "substring"
+      },
+      "forwho": "scout",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "reason": "TrakAdd"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trSprint",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trAdd",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "myStat": {
+                "stat": "power",
+                "compare": ">",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "sprint",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "forward charge"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Armored",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trSprint",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trAdd",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "trSprint",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "sprint"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "YOU have contracted Bursting Spores..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "enchanter+groups:234"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            -21.54404,
+            0,
+            -0.653429
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "notfighter",
+          "by": [
+            -21,
+            0,
+            -21
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Spores! Move manually away from everyone!",
+          "when": [
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Trak_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} has Spores! Move move move"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 197,
+                  "back": 316
+                }
+              }
+            ]
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Trakanon prepares himself to unleash a dangerously poisonous bite to all who are unprotected!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 45,
+          "slot": 1,
+          "message": "Bite! Next bite warning in:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "_comment": "The next victim: the fifth word is the victim.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "will be my next victim...  Consider this ample warning!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 60,
+          "slot": 3,
+          "message": "{{chat.name5}} can't be tanking in:",
+          "minUpdate": 5
+        },
+        {
+          "wait": "ms",
+          "limitMs": 45000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name5}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name5}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Trak_Relay",
+          "sendTo": "all",
+          "args": [
+            "**** {{chat.name5}} is tanking when they shouldn't be! ******"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Trakanon",
+                "targetName": "{{chat.name5}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "{{chat.name5}} tanking",
+          "forwho": "fighter",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Trakanon",
+                "targetName": "{{chat.name5}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 14000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "subtle strikes"
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.name5}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Toxic Life rotation start (once a fight).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The reet Ritualist spawns to assist his master!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trToxic",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trRot",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trTRank",
+          "value": {
+            "rank": {
+              "among": "thaumaturgist",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "trToxicT",
+          "set": 50000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trToxic",
+          "value": "1"
+        },
+        {
+          "use": "toxic"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Summoned Detonator is ARMED and will explode if allowed to linger..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "gameCommand",
+          "command": "tagtarget",
+          "args": [
+            "skull"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Trak_Relay",
+          "sendTo": "all",
+          "args": [
+            "Summoned Detonator is ARMED and needs to be murdered!"
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Summoned Detonator is ARMED and needs to be murdered!"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Summoned Detonator is INERT but will explode if slain..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "gameCommand",
+          "command": "tagtarget",
+          "args": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Trakanon's Massive Jawing hits"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 35,
+          "slot": 4,
+          "message": "Next Massive Jawing In:",
+          "minUpdate": 10
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2900,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Tower of Stone",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have become attuned to Trakanon's noxious aura, allowing you to damage him for a brief time!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 90,
+          "slot": 5,
+          "message": "Attuned drops in:",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are no longer attuned to Trakanon's noxious aura!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 5
+        }
+      ]
+    },
+    {
+      "_comment": "A summoned detonator (and Detect Weakness for the marked toon).",
+      "on": "spawn",
+      "match": {
+        "name": "Summoned Detonator",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "Summoned Detonator spawned: ",
+              {
+                "mobHealthPct": {
+                  "named": "Trakanon"
+                }
+              },
+              "%"
+            ]
+          },
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "Summoned Detonator spawned!"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{actor.id}}"
+            },
+            "as": "m",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "waypoint",
+              "x": "{{seq.m.x}}",
+              "y": "{{seq.m.y}}",
+              "z": "{{seq.m.z}}"
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 24
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Trakanon detonator"
+        },
+        {
+          "do": "noDefensive",
+          "value": true,
+          "reason": "Trakanon detonator"
+        },
+        {
+          "do": "gameCommand",
+          "command": "setautoattackmode",
+          "args": [
+            "3"
+          ]
+        },
+        {
+          "do": "gameCommand",
+          "command": "auto",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "movement",
+          "op": "faceLock",
+          "actor": "{{actor.id}}",
+          "seconds": 1
+        },
+        {
+          "do": "announce",
+          "message": "Waiting for Summoned Detonator to come into range.."
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "not": [
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "query": "ID=={{actor.id}}"
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "distance": {
+                  "to": "{{actor.id}}",
+                  "compare": "<",
+                  "value": 55
+                }
+              },
+              {
+                "actorIs": {
+                  "id": "{{me}}",
+                  "dead": true
+                }
+              }
+            ]
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trDw",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trDw",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "distance": {
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 55
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Detect Weakness",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trDw",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trDw",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trDw",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Trakanon detonator"
+        },
+        {
+          "do": "noDefensive",
+          "value": false,
+          "reason": "Trakanon detonator"
+        }
+      ]
+    },
+    {
+      "_comment": "Trakanon despawned: the Toxic Life rotation ends.",
+      "on": "despawn",
+      "match": {
+        "name": "Trakanon",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trToxic",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Trak_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "A raid chat message exactly \"Set up for\": the bards do the clouds.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "exact",
+        "needle": "Set up for"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "clouds"
+        }
+      ]
+    },
+    {
+      "_comment": "A raid chat message exactly \"Set up for\": the bards do the clouds.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "exact",
+        "needle": "Set up for"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "clouds"
+        }
+      ]
+    },
+    {
+      "_comment": "A raid chat message exactly \"Set up for\": the bards do the clouds.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "exact",
+        "needle": "Set up for"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "clouds"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Keep the face-off add targeted while it stands.",
+      "id": "tr.assist",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trAdd",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "{{encounter.trAdd}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.trAdd}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Every 50s while I fight or Trakanon has a target: the next Thaumaturgist's turn (1-4).",
+      "id": "tr.toxic",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trToxic",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "trToxicT"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "trToxicT",
+          "set": 50000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trTgt",
+          "value": {
+            "actorField": {
+              "id": "Trakanon",
+              "field": "targetName"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "inCombat": {}
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "trTgt",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trRot",
+          "op": "add"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trRot",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "trRot",
+                "compare": ">",
+                "value": 4
+              }
+            }
+          ]
+        },
+        {
+          "use": "toxic"
+        }
+      ]
+    }
+  ]
+}

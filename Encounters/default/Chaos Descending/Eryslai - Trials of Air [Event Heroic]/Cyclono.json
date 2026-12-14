@@ -1,0 +1,158 @@
+{
+  "_status": "Setup (and when Cyclono spawns): non-fighters at raid spot 1. \"might wanna duck!\": jump, and 0.5s later crouch. \"Cyclono dispenses with the pleas\": non-fighters to the raid spot farther from Cyclono. Fighters stay put.",
+  "named": [
+    {
+      "name": "Cyclono",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: Trials of Air [Expert Event]",
+    "Eryslai: Trials of Air [Event Heroic]",
+    "Eryslai: Trials of Air [Solo]"
+  ],
+  "spotTables": {
+    "cyclonoRaid": [
+      [
+        -327.501495,
+        -490.705994,
+        768.611938
+      ],
+      [
+        -305.377899,
+        -490.705994,
+        785.915466
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -327.501495,
+        -490.705994,
+        768.611938
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Cyclono spawns: the setup spots.",
+      "on": "spawn",
+      "match": {
+        "name": "Cyclono",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -327.501495,
+            -490.705994,
+            768.611938
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Jump, and 0.5s later crouch.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "might wanna duck!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "crouch"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Cyclono dispenses with the pleas"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cyNear",
+          "value": {
+            "spotIndex": {
+              "spots": "cyclonoRaid",
+              "nearestTo": "Cyclono"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cyNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cyGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cyNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cyGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cyNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "cyclonoRaid",
+          "index": "{{encounter.cyGo}}"
+        }
+      ]
+    }
+  ]
+}

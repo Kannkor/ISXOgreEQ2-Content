@@ -1,0 +1,184 @@
+{
+  "_status": "No setup. \"...changes the polarity ... to REPEL each other ...\": the player in raid slot 1 puts \"*** ADDS together ***\" on IRC and the fighters hear \"together\"; \"... to ATTRACT each other ...\": \"apart\". Takish'Hiz Corrosion on you: without a Vial of Bilibin Extract, go to the glowing vase (up to 60s to get there) and double-click it; with a vial off its cooldown, wait 1s, say \"<me> using Vial of Bilibin Extract\" on IRC, use it, wait 2s.",
+  "named": [
+    {
+      "name": "Veagth the Unnatural",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Sultan's Mahallah: Daggers Drawn [Raid]",
+  "triggers": [
+    {
+      "_comment": "REPEL line: the adds go together.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "changes the polarity of the manifestations of resonance to REPEL each other in an attempt to catch you off guard."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** ADDS together ***",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "together"
+        }
+      ]
+    },
+    {
+      "_comment": "ATTRACT line: the adds go apart.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "changes the polarity of the manifestations of resonance to ATTRACT each other in an attempt to catch you off guard."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** ADDS apart ***",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "apart"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Corrosion: fetch a vial from the vase.",
+      "id": "veagth.vase",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 651,
+            "back": 14
+          }
+        },
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "Vial of Bilibin Extract"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"\" && Type==\"Special\" && Overlay==\"cast_pfx_glow_prism_r\""
+            },
+            "as": "vase",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "forwho": "all",
+              "id": "{{seq.vase.id}}"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.vase.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative",
+              "forwho": "all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Corrosion: use the vial.",
+      "id": "veagth.vial",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 651,
+            "back": 14
+          }
+        },
+        {
+          "hasItem": {
+            "item": "Vial of Bilibin Extract"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Vial of Bilibin Extract"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} using Vial of Bilibin Extract"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Vial of Bilibin Extract"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

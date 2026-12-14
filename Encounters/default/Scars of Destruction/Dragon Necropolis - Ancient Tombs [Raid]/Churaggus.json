@@ -1,0 +1,495 @@
+{
+  "_status": "Setup: raid spot / tank spot, guardians drop Recapture. Fated Gaze (on Churaggus' target; a second one kills): the tank stops attacking, casts Subtle Strikes, a bruiser drops its threat abilities, and the raid stops forcing threat onto it; all reversed when it goes. Scratched by Churaggus: said once; a chaotic bonestorm at full health up -> onto it, wait to arrive, strip its protection, come back; otherwise at 1-15s left walk to the cure-curse spot; back when it is gone.",
+  "named": [
+    {
+      "name": "Churaggus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Ancient Tombs [Raid]",
+  "setup": [
+    {
+      "_comment": "Setup: raid spot for everyone, tank spot for fighters; guardians drop Recapture.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        155.023163,
+        159.500244,
+        -394.237488
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        143.533981,
+        159.658173,
+        -409.347198
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Fated Gaze on me (on Churaggus' target; a second one kills): stop attacking, Subtle Strikes, a bruiser drops Hostility and Alternate: Shiftiness from the cast stack and cancels them, and the raid stops forcing threat onto me.",
+      "on": "detAdded",
+      "match": {
+        "main": 239,
+        "back": 577
+      },
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "ChuraggusFatedGaze"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Fated Gaze gone: attack again, Subtle Strikes off, the bruiser threat abilities back on, and the raid may force threat onto me again.",
+      "on": "detRemoved",
+      "match": {
+        "main": 239,
+        "back": 577
+      },
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "ChuraggusFatedGaze"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Scratched by Churaggus on me: say so, once.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 335,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churScratched",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churScratched",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} has Scratched ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Scratched lets me act \"as if by Churaggus' own hand\": a chaotic bonestorm at full health is up -> onto it (relative), wait until I am there, and if it is still up strip its protection (Remove Protection of Churaggus) and come back. Checked again on later pulses.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 335,
+            "back": 317
+          }
+        },
+        {
+          "mobHealthPct": {
+            "named": "a chaotic bonestorm",
+            "compare": "==",
+            "value": 100
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churBusy",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churBusy",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> a chaotic bonestorm is up!"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churCureJoust",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "a chaotic bonestorm"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 28000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churStripped",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churStripped",
+          "value": "1",
+          "when": [
+            {
+              "actorPresent": {
+                "name": "a chaotic bonestorm"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} removing protection from add ***",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churStripped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "id": "a chaotic bonestorm",
+          "verb": "Remove Protection of Churaggus",
+          "awaitCastBar": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churStripped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churStripped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churStripped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churBusy",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "No fresh bonestorm and Scratched has 1-15s left: walk to the cure-curse spot (relative), once - it cannot be cured near Churaggus.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 335,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churCureJoust",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "churBusy",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "mobHealthPct": {
+                "named": "a chaotic bonestorm",
+                "compare": "==",
+                "value": 100
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 335,
+            "back": 317,
+            "compare": "<=",
+            "value": 15
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 335,
+            "back": 317,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} going for a cure curse ***"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churCureJoust",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            166.708496,
+            160.14975,
+            -378.870544
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Scratched gone: back.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "churScratched",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 335,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churCureJoust",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "churScratched",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Churaggus": [
+      {
+        "_comment": "Named killed: Recapture back on, threat handling back to normal, the tank attacks again.",
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "guardian",
+        "ability": "Recapture",
+        "value": true
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "ChuraggusFatedGaze"
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "bruiser",
+        "ability": "Hostility",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "bruiser",
+        "ability": "Alternate: Shiftiness",
+        "value": true
+      }
+    ]
+  }
+}

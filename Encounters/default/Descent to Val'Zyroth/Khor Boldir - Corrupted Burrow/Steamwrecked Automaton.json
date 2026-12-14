@@ -1,0 +1,144 @@
+{
+  "_status": "Solo + Heroic. The oil: from ~82% an oil puddle (nameless NoKill NPC, overlay result_object_sparkles_black, TintFlags 2306) drops under him every ~27 s and lasts ~25 s. If he is still in it ~5 s later he gets 'Leaking Oil' (icons 1063/33831: fervor + 10% reflect); moved off it inside those 5 s, he does not. Players standing in it are disarmed. So on each new puddle the fighters move to the next joust spot and he follows. The buff drops at ~3.5-5 m from the puddle centre; the 4 joust spots are 20-25 m apart. No attacks on him while he has Leaking Oil (a reflected 990T Hateful Slam caused a wipe). Not handled yet: 'rattling parts' adds (NoKill NPC -> NPC at ~61/49/37/26/12%, AE Nuts-n-Bolts) and the Indigoo Intoxication det. Whoever runs the move moves, so a solo player with a merc tank moves too; the tank dragging him is what makes him leave the oil.",
+  "named": [
+    {
+      "name": "Steamwrecked Automaton",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: Corrupted Burrow [Solo]",
+    "Khor Boldir: Corrupted Burrow [Heroic]"
+  ],
+  "dets": {
+    "leakingOil": {
+      "main": 1063,
+      "back": 33831
+    }
+  },
+  "spotTables": {
+    "oil": [
+      [
+        134.68,
+        43.0,
+        76.62
+      ],
+      [
+        119.85,
+        43.62,
+        90.41
+      ],
+      [
+        130.97,
+        43.6,
+        70.74
+      ],
+      [
+        136.98,
+        43.31,
+        51.27
+      ]
+    ]
+  },
+  "triggers": [
+    {
+      "id": "oilMove",
+      "_comment": "A new oil puddle (read ~1 s after the spawn, so its overlay/tint are set) within 4 m of him: move to the next joust spot (loops 4 -> 1); each move is 20-25 m. A puddle from before never spawns again, so it cannot fire this.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "overlay": "result_object_sparkles_black",
+            "tintFlags": "2306"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "overlay": "result_object_sparkles_black",
+              "tintFlags": "2306"
+            },
+            "ofActor": "Steamwrecked Automaton",
+            "within": 4
+          }
+        }
+      ],
+      "throttleMs": 10000,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "oil",
+          "index": "next",
+          "indexVar": "oilSpot"
+        }
+      ],
+      "allowConcurrentRuns": false
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "sw.noAttackWhileReflecting",
+      "_comment": "Safety net: while he has Leaking Oil (10% reflect of hostile abilities - a reflected 990T Hateful Slam caused a wipe), stop attacking him; attack again when it is gone.",
+      "activeWhile": [
+        {
+          "hasDet": {
+            "actor": "Steamwrecked Automaton",
+            "det": "leakingOil",
+            "maxEffects": 30
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "noOffensive",
+          "mob": "Steamwrecked Automaton",
+          "value": true
+        }
+      ],
+      "onExit": [
+        {
+          "do": "noOffensive",
+          "mob": "Steamwrecked Automaton",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Steamwrecked Automaton",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clear",
+      "_comment": "Never leave the fight's camp spot behind."
+    }
+  ]
+}

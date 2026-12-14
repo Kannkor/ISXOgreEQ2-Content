@@ -1,0 +1,265 @@
+{
+  "_status": "Setup: everyone on the raid spot. \"The Polliwog's Bring About a Pox / a Plague / Affliction hits YOU\": a fighter asks everyone to cure its curse (at most every 8s), and I joust out to the joust spot; while engaged, once I am no longer cursed, back to the raid spot. \"The Polliwog's Indisposition\": \"Next Indisposition: \" (13s) and \"Two Indispositions: \" (28s) timers.",
+  "named": [
+    {
+      "name": "The Polliwog",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Hive Mind [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -126.148911,
+        18.492506,
+        219.882446
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Polliwog's Bring About a Pox hits YOU"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pwCursed",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "fighter",
+          "responders": "all",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pwBA",
+          "set": 8000,
+          "forwho": "fighter",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -124.579369,
+            18.492506,
+            236.098953
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Polliwog's Bring About a Plague hits YOU"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pwCursed",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "fighter",
+          "responders": "all",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pwBA",
+          "set": 8000,
+          "forwho": "fighter",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -124.579369,
+            18.492506,
+            236.098953
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Polliwog's Bring About Affliction hits YOU"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pwCursed",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "fighter",
+          "responders": "all",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pwBA",
+          "set": 8000,
+          "forwho": "fighter",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "pwBA"
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -124.579369,
+            18.492506,
+            236.098953
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Polliwog's Indisposition"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 13,
+          "slot": 1,
+          "message": "Next Indisposition: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 28,
+          "slot": 2,
+          "message": "Two Indispositions: ",
+          "minUpdate": 10
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The curse is gone: my spot.",
+      "id": "pw.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Polliwog"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pwCursed",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pwCursed",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -126.148911,
+            18.492506,
+            219.882446
+          ]
+        }
+      ]
+    }
+  ]
+}

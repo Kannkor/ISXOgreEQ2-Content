@@ -1,0 +1,160 @@
+{
+  "_status": "Set up: a fighter moves 7m back along Z (nobody else moves). Every pulse: Deadly Pustules on me moves my spot 20m along Z, and once it is gone the set up runs again. \"A clockwork assassin spawns seeking a new target!\": on-screen \"Next clock work spawns in:\" 60s. The \"has taken control of the deactivated clockwork!\" message is not handled.",
+  "named": [
+    {
+      "name": "Meldrath the Malignant",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Innovation: The Wasteyards [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "setRelativeBy",
+      "forwho": "fighter",
+      "by": [
+        0,
+        0,
+        -7
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Deadly Pustules - off the spot.",
+      "id": "pustules.out",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "puOut",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 632,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            20
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puOut",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "It is gone - back to the set up.",
+      "id": "pustules.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "puOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 632,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "puOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "fighter",
+          "by": [
+            0,
+            0,
+            -7
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Clockwork assassin spawned.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A clockwork assassin spawns seeking a new target!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Next clock work spawns in:",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1679 @@
+{
+  "_status": "Flags: 1 = the toon tanking the named (the first priest), 5 = the second priest, 2-4 = everyone else, 6 = the tank. Setup: priests get Cure Curse back, NPC cast monitoring on, non-fighters ignore PBAE, interrupts/roots/snares/stuns off, fighters stop forcing targets and threat positions, move-to-area on, the two Channeler escapes off the cast stack, and everyone camps the fight spot (2/500). The tank points the group at the named-tank priest, takes the celestial materia by health band, and gives flag 1 its own list (the named and the priest it is tanking for). CHANGING THEORY: the named carries a stack count (main 400 / back 65535) that says how many bodies belong inside the circle. Each toon works out its own place from the same two numbers: bodies = stacks - 1 (flag 1 is always in); the tank (flag 6) goes in when the adds plus itself fit, taking the adds with it; then flags 2-5 fill the rest in order. In means the named's spot 5 out for fighters and 10 for everyone else; out means 35 and 25. HELIOCENTRIC (main 423 / back -1): the stack count IS the range you must stand at - with 5s or less left, camp exactly that far from the named (model sizes included); the range is what matters, the direction is free. CELESTIAL DISCONNECT: flag 1 keeps a solo HO going on the named, 5s apart, while it is not carrying the disconnect, and reports on and off whether it has it. HALT DPS: the group leader calls it on \"I am the center!\" and calls it off when the named heals, drops under 10%, or 30s pass. POSITIONING is one ladder, and nobody moves until flag 1 reports the disconnect - moving without it only causes more problems. The rungs, highest first: inside the jousting window (the \"reconsiders his current theory\" 20s timer, entered 8s before the blast) the theory spot, or the Heliocentric spot for someone who is jousting out and has one; then the Heliocentric spot; then, while DPS is halted, everyone in unless the theory is 10 or more and there are 4 or more adds, when flag 5 alone goes out - except that a theory already on the clock sends people to the theory spot instead; then the theory spot. The spot changes only when the answer changes, and a new theory number re-places everyone.",
+  "named": [
+    {
+      "name": "Coppernicus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: Native Mettle [Heroic III]",
+  "initialize": {
+    "events": [
+      "Coppernicus_HaltDPSChange",
+      "Coppernicus_CelestialDisconnect"
+    ]
+  },
+  "routines": {
+    "cpWorkOutMySpot": {
+      "_comment": "Bodies = the named's Changing Theory stacks - 1 (flag 1 is always in); the tank joins when the adds plus itself fit, and takes the adds with it; flags 2-5 fill what is left in order.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpBodies",
+          "value": {
+            "calc": {
+              "sub": [
+                {
+                  "detIncrements": {
+                    "main": 400,
+                    "back": 65535,
+                    "actor": "Coppernicus"
+                  }
+                },
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpAdds",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "name": "celestial materia"
+              }
+            }
+          }
+        },
+        {
+          "_comment": "1 when the adds plus the tank fit inside: bodies - adds >= 1.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpTankIn",
+          "value": {
+            "calc": {
+              "min": [
+                {
+                  "calc": {
+                    "max": [
+                      {
+                        "calc": {
+                          "sub": [
+                            "{{encounter.cpBodies}}",
+                            "{{encounter.cpAdds}}"
+                          ]
+                        }
+                      },
+                      0
+                    ]
+                  }
+                },
+                1
+              ]
+            }
+          }
+        },
+        {
+          "_comment": "What is left for flags 2-5 once the tank (and its adds) have taken their share.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpLeft",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.cpBodies}}",
+                {
+                  "calc": {
+                    "mul": [
+                      "{{encounter.cpTankIn}}",
+                      {
+                        "calc": {
+                          "add": [
+                            "{{encounter.cpAdds}}",
+                            1
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_comment": "Flag k (2-5) is in while k - 1 <= what is left.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpDpsIn",
+          "value": {
+            "calc": {
+              "min": [
+                {
+                  "calc": {
+                    "max": [
+                      {
+                        "calc": {
+                          "add": [
+                            {
+                              "calc": {
+                                "sub": [
+                                  "{{encounter.cpLeft}}",
+                                  "{{encounter.cpMyFlag}}"
+                                ]
+                              }
+                            },
+                            2
+                          ]
+                        }
+                      },
+                      0
+                    ]
+                  }
+                },
+                1
+              ]
+            }
+          }
+        },
+        {
+          "_comment": "Flag 1 is always in - the arithmetic above is built on it (bodies = stacks - 1). Flag 1 itself never positions.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpIn",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMyFlag}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpIn",
+          "value": "{{encounter.cpTankIn}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMyFlag}}",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpIn",
+          "value": "{{encounter.cpDpsIn}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.cpMyFlag}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.cpMyFlag}}",
+                    "value": "6"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "While DPS is halted everyone is in, unless the theory is 10 or more and there are 4 or more adds - then flag 5 alone is out. (Bodies is the theory minus 1, so a theory of 10 or more is bodies 9 or more.)",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHaltOut",
+          "value": {
+            "calc": {
+              "mul": [
+                {
+                  "calc": {
+                    "min": [
+                      {
+                        "calc": {
+                          "max": [
+                            {
+                              "calc": {
+                                "sub": [
+                                  "{{encounter.cpBodies}}",
+                                  8
+                                ]
+                              }
+                            },
+                            0
+                          ]
+                        }
+                      },
+                      1
+                    ]
+                  }
+                },
+                {
+                  "calc": {
+                    "min": [
+                      {
+                        "calc": {
+                          "max": [
+                            {
+                              "calc": {
+                                "sub": [
+                                  "{{encounter.cpAdds}}",
+                                  3
+                                ]
+                              }
+                            },
+                            0
+                          ]
+                        }
+                      },
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHaltIn",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHaltIn",
+          "value": {
+            "calc": {
+              "sub": [
+                1,
+                "{{encounter.cpHaltOut}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMyFlag}}",
+                "value": "5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "cpCampInOut": {
+      "_comment": "The named's spot, 5 out for fighters and 10 for the rest when in; 35 and 25 when out.",
+      "params": [],
+      "steps": [
+        {
+          "forEach": {
+            "find": {
+              "name": "Coppernicus"
+            },
+            "as": "n",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpX",
+              "value": {
+                "calc": {
+                  "sub": [
+                    "{{seq.n.x}}",
+                    5
+                  ],
+                  "round": "none"
+                }
+              },
+              "forwho": "fighter",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cpSpotIn",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpX",
+              "value": {
+                "calc": {
+                  "sub": [
+                    "{{seq.n.x}}",
+                    10
+                  ],
+                  "round": "none"
+                }
+              },
+              "forwho": "notfighter",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cpSpotIn",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpX",
+              "value": {
+                "calc": {
+                  "sub": [
+                    "{{seq.n.x}}",
+                    35
+                  ],
+                  "round": "none"
+                }
+              },
+              "forwho": "fighter",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "cpSpotIn",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpX",
+              "value": {
+                "calc": {
+                  "sub": [
+                    "{{seq.n.x}}",
+                    25
+                  ],
+                  "round": "none"
+                }
+              },
+              "forwho": "notfighter",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "cpSpotIn",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpY",
+              "value": "{{seq.n.y}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cpZ",
+              "value": "{{seq.n.z}}"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 2
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{encounter.cpX}}",
+          "y": "{{encounter.cpY}}",
+          "z": "{{encounter.cpZ}}"
+        }
+      ]
+    },
+    "cpHelioSpot": {
+      "_comment": "The stack count is the range - stand exactly that far out, model sizes included.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Coppernicus",
+          "angle": "behind",
+          "dist": {
+            "detIncrements": {
+              "main": 423,
+              "back": -1
+            }
+          },
+          "includeNpcSize": true
+        }
+      ]
+    },
+    "cpPosition": {
+      "_comment": "The ladder: the jousting window wins, then Heliocentric, then the halt-DPS spots, and the theory spots when none of those apply.",
+      "params": [],
+      "steps": [
+        {
+          "use": "cpWorkOutMySpot"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "ct"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "halt",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpHalted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Halted, but the theory is already on the clock - take the theory spot instead.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "ct",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpHalted",
+                "value": "1"
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "cpTheoryOut",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "helio",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpHelio",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "ct",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "cpTheoryOut",
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "cpTheoryCheck"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The one exception inside the window: someone jousting out who has Heliocentric goes to the Heliocentric spot, since both ask them to leave.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpMode",
+          "value": "helio",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "cpTheoryOut",
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "cpTheoryCheck"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpHelio",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cpIn",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpSpotIn",
+          "value": "{{encounter.cpIn}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMode}}",
+                "value": "ct"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpSpotIn",
+          "value": "{{encounter.cpHaltIn}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMode}}",
+                "value": "halt"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The spot changes only when the answer changes; a new theory number re-places people.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpKey",
+          "value": {
+            "concat": [
+              "{{encounter.cpMode}}",
+              ":",
+              "{{encounter.cpSpotIn}}"
+            ]
+          }
+        },
+        {
+          "use": "cpCampInOut",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.cpKey}}",
+                    "value": "{{encounter.cpLastKey}}"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.cpMode}}",
+                    "value": "helio"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "cpHelioSpot",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.cpKey}}",
+                    "value": "{{encounter.cpLastKey}}"
+                  }
+                }
+              ]
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.cpMode}}",
+                "value": "helio"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpLastKey",
+          "value": "{{encounter.cpKey}}"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "notfighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nointerrupts",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_noroots",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nosnares",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nostuns",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Shadow Escape",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Sanctuary of Darkness",
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        891.998718,
+        328.495636,
+        87.175667
+      ]
+    },
+    {
+      "_comment": "The flags, each toon taking its own.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Priest1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cpMyFlag",
+      "value": "1",
+      "forwho": "@Priest1"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Priest2",
+      "flag": 5,
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cpMyFlag",
+      "value": "5",
+      "forwho": "@Priest2"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "fighter",
+      "flag": 6,
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cpMyFlag",
+      "value": "6",
+      "forwho": "fighter"
+    },
+    {
+      "_comment": "Everyone else is 2 upward, in roster order.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "-priest+-fighter",
+      "value": true,
+      "flag": {
+        "calc": {
+          "add": [
+            {
+              "rank": {
+                "among": "-priest+-fighter",
+                "playersOnly": true
+              }
+            },
+            1
+          ]
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "cpMyFlag",
+      "value": {
+        "calc": {
+          "add": [
+            {
+              "rank": {
+                "among": "-priest+-fighter",
+                "playersOnly": true
+              }
+            },
+            1
+          ]
+        }
+      },
+      "forwho": "-priest+-fighter"
+    },
+    {
+      "_comment": "The group assists the priest that tanks the named.",
+      "do": "assist",
+      "op": "anchor",
+      "forwho": "fighter",
+      "who": {
+        "preferredMember": {
+          "pool": "priest",
+          "rank": 1
+        }
+      },
+      "sendTo": "igw:{{me}}"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 0,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false,
+      "aggroOnNotMe": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 90,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 80,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 70,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 60,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 50,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 40,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 30,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 20,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 10,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "celestial materia",
+      "hp": 0,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "{{me}}",
+      "hp": 0,
+      "checkCollision": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1200,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Flag 1 gets its own list once the flags have landed.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "ToonFlagged:1"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "ToonFlagged:1",
+      "name": "Coppernicus",
+      "hp": 0,
+      "checkCollision": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "ToonFlagged:1",
+      "name": {
+        "preferredMember": {
+          "pool": "priest",
+          "rank": 1
+        }
+      },
+      "hp": 0,
+      "checkCollision": false
+    }
+  ],
+  "onKilled": {
+    "Coppernicus": [
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "notfighter",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "all",
+        "id": "checkbox_settings_nointerrupts",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "all",
+        "id": "checkbox_settings_noroots",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "all",
+        "id": "checkbox_settings_nosnares",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "all",
+        "id": "checkbox_settings_nostuns",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "silent": true
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "ToonFlagged:1"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "ToonFlagged:1",
+        "id": "checkbox_autotarget_enabled",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Shadow Escape",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Sanctuary of Darkness",
+        "value": true
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "A fresh Heliocentric round, and the leader calls the DPS halt.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I am the center!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "cpHalt",
+          "set": 30000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHalted",
+          "value": "1",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "broadcast",
+          "event": "Coppernicus_HaltDPSChange",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "1"
+          ],
+          "forwho": "groupleader"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "thinks of himself as the center, yet again!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "cpHalt",
+          "set": 30000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHalted",
+          "value": "1",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "broadcast",
+          "event": "Coppernicus_HaltDPSChange",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "1"
+          ],
+          "forwho": "groupleader"
+        }
+      ]
+    },
+    {
+      "_comment": "The theory changes in 15s - deal with it with 8s left.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "reconsiders his current theory."
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "cpTheoryOut",
+          "set": 20000
+        },
+        {
+          "do": "timer",
+          "name": "cpTheoryCheck",
+          "set": 7000
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1 tells everyone whether it is carrying the disconnect. Nobody moves to a fight spot until it is - moving without it only causes more problems.",
+      "on": "Coppernicus_CelestialDisconnect",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpCD",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpCD",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Coppernicus_HaltDPSChange",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHalted",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHalted",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The group leader: the halt ends when the named heals, drops under 10, or 30s pass.",
+      "id": "cp.haltOff",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cpHalted",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "timerExpired": {
+                "name": "cpHalt"
+              }
+            },
+            {
+              "mobHealthPct": {
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHalted",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Coppernicus_HaltDPSChange",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: tell the group the disconnect is on me.",
+      "id": "cp.disconnectOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 24
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpCD",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Coppernicus",
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Coppernicus_CelestialDisconnect",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and the second half: it has gone.",
+      "id": "cp.disconnectOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 24
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cpCD",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Coppernicus",
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Coppernicus_CelestialDisconnect",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: keep a solo HO going while I am not carrying the disconnect.",
+      "id": "cp.disconnectHo",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 24
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Coppernicus",
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} doing a solo HO on: Coppernicus"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Coppernicus"
+        }
+      ]
+    },
+    {
+      "_comment": "The stack count is the range. With 5s or less left, stand exactly that far out.",
+      "id": "cp.helio",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 423,
+            "back": -1
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 423,
+            "back": -1,
+            "compare": "<=",
+            "value": 5
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Coppernicus",
+                "main": 400,
+                "back": 65535
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cpHelio",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHelio",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": {
+            "concat": [
+              "{{me}}: Heliocentric update ",
+              {
+                "detIncrements": {
+                  "main": 423,
+                  "back": -1
+                }
+              },
+              " meters!"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "It has gone, so go back to the theory spot.",
+      "id": "cp.helioOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cpHelio",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 423,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpHelio",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cpLastKey",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Where I belong, re-asked every second. Flag 1 tanks and is left out of it, and nobody moves at all until flag 1 reports the Celestial Disconnect.",
+      "id": "cp.position",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cpCD",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Coppernicus"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "cpPosition"
+        }
+      ]
+    }
+  ]
+}

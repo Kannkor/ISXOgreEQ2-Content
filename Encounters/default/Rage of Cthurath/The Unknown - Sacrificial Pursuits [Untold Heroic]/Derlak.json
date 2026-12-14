@@ -1,0 +1,282 @@
+{
+  "_status": "Treat this fight as provisional. The dais rotation: 5 centres + 5 tank spots, every 30s, a monkey-in-middle formation at radius 7 with the tank on its own spot. The tank steps its tank spot to the next dais and tells everyone which one; every toon forms up around that dais centre. Steleslag Link is dispelled each second while needed and I am at my camp spot, until the \"dispels Derlak's Steleslag Link!\" message (anyone's).",
+  "named": [
+    {
+      "name": "Derlak",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Sacrificial Pursuits [Untold Heroic]",
+  "spotTables": {
+    "derlakCenters": [
+      [
+        -887.739929,
+        15.1732,
+        1014.751526
+      ],
+      [
+        -862.892029,
+        14.52446,
+        1027.355713
+      ],
+      [
+        -839.037964,
+        13.233338,
+        1016.252747
+      ],
+      [
+        -844.378174,
+        12.509731,
+        986.718628
+      ],
+      [
+        -883.619446,
+        14.334144,
+        975.359192
+      ]
+    ],
+    "derlakTanks": [
+      [
+        -889.879211,
+        15.366821,
+        1018.849609
+      ],
+      [
+        -858.021301,
+        14.366207,
+        1030.602905
+      ],
+      [
+        -833.905518,
+        12.844497,
+        1013.679077
+      ],
+      [
+        -844.561646,
+        12.277187,
+        982.52655
+      ],
+      [
+        -888.091003,
+        14.496276,
+        972.775696
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Derlak_MovingToNewLocation"
+    ]
+  },
+  "routines": {
+    "derlakMove": {
+      "_comment": "Fighters only: next dais, wrapping 5 -> 1. My own tank spot now, and one call carrying the dais and my name - every toon (me included) forms up from it.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "derlakTanks",
+          "index": "next",
+          "indexVar": "derlakIdx",
+          "forwho": "fighter"
+        },
+        {
+          "do": "broadcast",
+          "event": "Derlak_MovingToNewLocation",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.derlakIdx}}",
+            "{{me}}"
+          ],
+          "forwho": "fighter"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Dispels OFF by default: dispelling Steleslag Link RESETS Derlak's steleslag type, so a stray dispel undoes the rotation. Only the intentional rotation dispel is wanted.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": true,
+      "silent": true
+    },
+    {
+      "_comment": "Fighters: three adds on sight, then the named.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Frostwrought Titan",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Flamewrought Titan",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a shadow-venom umbrith",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Derlak",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The rotation restarts at dais 1 (fighters only).",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "derlakIdx",
+      "value": "0",
+      "forwho": "fighter"
+    },
+    {
+      "use": "derlakMove"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Moving to a new dais: every toon forms the monkey-in-middle ring (radius 7) round that dais centre with the mover in the middle, the mover then takes its tank spot, a dispel is now needed, and the 30s to the next move starts.",
+      "on": "Derlak_MovingToNewLocation",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "formation",
+          "kind": "monkey",
+          "dist": 7,
+          "spots": "derlakCenters",
+          "index": "{{event.arg1}}",
+          "middle": "{{event.arg2}}"
+        },
+        {
+          "_comment": "The mover: its tank spot wins over the centre.",
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "derlakTanks",
+          "index": "{{event.arg1}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg2}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "needsDispel",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "event": "Derlak_MoveDue",
+          "after": "30s"
+        }
+      ]
+    },
+    {
+      "_comment": "30s elapsed -> next dais. Fighters only.",
+      "on": "Derlak_MoveDue",
+      "do": [
+        {
+          "use": "derlakMove"
+        }
+      ]
+    },
+    {
+      "_comment": "'<name> dispels Derlak's Steleslag Link!' -> the link is down for this rotation: no dispel needed.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "dispels Derlak's Steleslag Link!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "needsDispel",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "While a dispel is needed and I am at my camp spot, dispel the named with anything, until it lands. Both conditions matter - dispelling before parking wastes the recast, and a second dispel RESETS Derlak's steleslag type (why setup turns dispels off). Retried once a second.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "needsDispel",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "do": "dispel",
+          "mob": "Derlak"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Derlak": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodispels",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

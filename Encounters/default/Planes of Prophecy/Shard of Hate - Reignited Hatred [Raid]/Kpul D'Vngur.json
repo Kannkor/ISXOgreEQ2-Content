@@ -1,0 +1,163 @@
+{
+  "_status": "No set up. An uncurable curse on me (once per curse): every session is told I need the emote cure. The curer - the first player of the raid other than me, the same pick on every box - if it carries no uncurable curse itself, targets me and emotes /scream, /meditate and /notice 0.5s apart. A curer that is itself uncurably cursed does nothing; there is no fallback to the next member.",
+  "named": [
+    {
+      "name": "Kpul D'Vngur",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "initialize": {
+    "events": [
+      "Kpul_CureMe"
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "Uncurable curse on me - ask for the emote cure once (again after the curse is gone).",
+      "id": "kpul.ask",
+      "forwho": "all",
+      "when": [
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": "<",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Kpul_CureMe",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The curer emotes the cure on the named toon.",
+      "on": "Kpul_CureMe",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpCurer",
+          "value": {
+            "rosterPick": {
+              "among": "-{{event.arg1}}",
+              "scope": "raid",
+              "playersOnly": true,
+              "nth": 1
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.kpCurer}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "<",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{event.arg1}}"
+        },
+        {
+          "wait": {
+            "textEquals": {
+              "text": "{{target.name}}",
+              "value": "{{event.arg1}}"
+            }
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{event.arg1}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} emoting: scream on {{event.arg1}}"
+        },
+        {
+          "do": "gameCommand",
+          "command": "scream"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} emoting: meditate on {{event.arg1}}"
+        },
+        {
+          "do": "gameCommand",
+          "command": "meditate"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} emoting: notice on {{event.arg1}}"
+        },
+        {
+          "do": "gameCommand",
+          "command": "notice"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

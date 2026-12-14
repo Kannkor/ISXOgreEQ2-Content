@@ -1,0 +1,238 @@
+{
+  "_status": "Two 'essence attuned' buffs on the NAMED make it immune until it is dragged to the opposite area; the job here is to CALL THEM, from the fighter only so six toons do not all speak at once.",
+  "named": [
+    {
+      "name": "Kryterion, Beholden Ancient",
+      "distance": 400
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Abyssal Behest [Raid]",
+  "setup": [
+    {
+      "_comment": "Priests stop auto-curing the curse - the encounter manages it.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "mage"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "_comment": "NAMED FIRST, then the adds - the reverse of the usual order, and deliberate: mages stay on the boss and only drift to a Channeler when the boss is untargetable.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "Kryterion, Beholden Ancient",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "an ebonlithe essence Channeler",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "mage",
+      "match": "tag",
+      "ability": "PowerDrain",
+      "value": true
+    },
+    {
+      "_comment": "'Mansoul' is spelt that way to match the cast stack entry text.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "mage",
+      "ability": "Mansoul",
+      "value": false
+    },
+    {
+      "_comment": "Mana Flow off for everyone - power is a problem on this fight.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "all",
+      "ability": "Mana Flow",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "ELEMENTAL ESSENCE ATTUNED on the named -> it is immune until dragged to the opposite area. Fighter-only callout so one voice speaks, not six.",
+      "id": "kry.elementalOn",
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1138,
+            "back": 32985,
+            "actor": "Kryterion, Beholden Ancient"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "kryElemental",
+          "value": "1"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "immune"
+        }
+      ]
+    },
+    {
+      "_comment": "The attunement I called has dropped off the named -> 'gone'.",
+      "id": "kry.elementalGone",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kryElemental",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1138,
+                "back": 32985,
+                "actor": "Kryterion, Beholden Ancient"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "kryElemental"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "gone"
+        }
+      ]
+    },
+    {
+      "_comment": "NOXIOUS ESSENCE ATTUNED - same mechanic, other element.",
+      "id": "kry.noxiousOn",
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1139,
+            "back": 33047,
+            "actor": "Kryterion, Beholden Ancient"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "kryNoxious",
+          "value": "1"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "immune"
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious attunement gone.",
+      "id": "kry.noxiousGone",
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kryNoxious",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1139,
+                "back": 33047,
+                "actor": "Kryterion, Beholden Ancient"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "kryNoxious"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "gone"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Kryterion, Beholden Ancient": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "mage"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "mage",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "mage",
+        "match": "tag",
+        "ability": "PowerDrain",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "all",
+        "ability": "Mana Flow",
+        "value": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "_status": "Setup: the first joust spot. A visible poison area sends the raid a joust call: those Orgain is not on camp on the joust spot farthest from him and pull their pets off; the one he is on waits 2s and takes the second-set joust spot farthest from him. Pets go back in once the poison is out of view.",
+  "named": [
+    {
+      "name": "Orgain the Frenzied",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Frenzied Breach [Raid]",
+  "initialize": {
+    "events": [
+      "Orgain_Joust"
+    ]
+  },
+  "spotTables": {
+    "orgainJS": [
+      [
+        259.06015,
+        177.046616,
+        -503.773193
+      ],
+      [
+        281.026215,
+        177.092484,
+        -519.296692
+      ]
+    ],
+    "orgainJS2": [
+      [
+        263.748657,
+        176.816193,
+        -506.628876
+      ],
+      [
+        276.629669,
+        176.816193,
+        -515.26532
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: the first joust spot.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "orgainJS",
+      "index": 1
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A poison area is up and I have not jousted: tell the raid, me included - a player who never saw the puddle still has to move.",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Overlay==\"design_poison_area\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "orgJousted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Orgain_Joust",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The same, and Orgain is on me: pet off, and 2s later take the second-set joust spot farthest from him. The tank does not go to the outer joust spots first, and ignores the raid call.",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Overlay==\"design_poison_area\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "orgJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Orgain the Frenzied",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "orgJousted",
+          "value": "1"
+        },
+        {
+          "do": "pet",
+          "op": "off"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "orgainJS2",
+          "pick": "farthest",
+          "from": "Orgain the Frenzied"
+        }
+      ]
+    },
+    {
+      "_comment": "Jousted and no poison area in view: pet back in. The camp spot stays where the joust put it. A player that cannot see the puddle does this right after it jousts.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "orgJousted",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Overlay==\"design_poison_area\""
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "orgJousted",
+          "value": "0"
+        },
+        {
+          "do": "pet",
+          "op": "attack"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The raid call, on a player Orgain is not targeting that has not jousted: camp on the joust spot farthest from him, pet off.",
+      "on": "Orgain_Joust",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Orgain the Frenzied",
+              "targetingMe": true
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "orgJousted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "orgainJS",
+          "pick": "farthest",
+          "from": "Orgain the Frenzied"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "orgJousted",
+          "value": "1"
+        },
+        {
+          "do": "pet",
+          "op": "off"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "_status": "Set up: everyone camps at the Thought Bleed spot. \"The Phantom Wraith's Thought Bleed\": on-screen \"Bleed hit. Spike in:\" 15s and 5s later everyone camps at the Thought Spike spot. \"The Phantom Wraith's Thought Spike\": on-screen \"Spike hit. Bleed in:\" 15s and 5s later everyone camps at the Thought Bleed spot. The same message again within 5s is ignored (a raid-wide hit prints one message per toon).",
+  "named": [
+    {
+      "name": "The Phantom Wraith",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        78.978775,
+        1.499039,
+        207.348984
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Bleed hit: to the Thought Spike spot 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Phantom Wraith's Thought Bleed"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "pwBleed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pwBleed",
+          "set": 5000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 1,
+          "message": "Bleed hit. Spike in:",
+          "minUpdate": 5
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            66.371201,
+            1.218082,
+            189.119522
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Spike hit: to the Thought Bleed spot 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Phantom Wraith's Thought Spike"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "pwSpike"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "pwSpike",
+          "set": 5000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 2,
+          "message": "Spike hit. Bleed in:",
+          "minUpdate": 5
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            78.978775,
+            1.499039,
+            207.348984
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 2
+    }
+  ]
+}

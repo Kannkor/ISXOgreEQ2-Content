@@ -1,0 +1,1531 @@
+{
+  "_status": "Setup: stuns off (no stuns, paladins drop Blessed Weapon), enchanters take Possess Essence out of the cast stack and dismiss their pet, fighters on the tank spot and everyone else on the raid spot; out of combat the song count goes back to 0. \"The Djinn Master's Rage of the Djinn\": a 36s \"KB (or 36s after) in: \" timer. A melodic fury appearing: its title picks stuns - Spinner of Mayhem no stuns, Spinner of Malice stun, Spinner of Fury no stuns - and a 50s \"Current Add: <that>. Next add spawns in: \" timer; the last fury gone: stuns off again. An Earth / Water / Ice / Fire Portal appearing: a 50s \"Portal spawns in: \" timer. \"...a cresendo is reached...\": \"Successful songs: N\" shown for 240s, N counting up. A sigil on me (Earth, Water, Fire, Ice): if the opposite portal (Earth/Water, Fire/Ice) appeared in the last 30s, camp on it until the sigil is gone; otherwise wait 2s; then back to my setup spot. The instruments are played from the centre in a given order (letters A-G), stopping if \"The song has missed a beat\".",
+  "named": [
+    {
+      "name": "The Djinn Master",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Djinn Master's Prism",
+  "initialize": {
+    "events": [
+      "DjinnMaster_PlayInstruments"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nostuns",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "paladin",
+      "ability": "Blessed Weapon",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "paladin",
+      "args": [
+        "Blessed Weapon"
+      ],
+      "when": [
+        {
+          "maintained": {
+            "ability": "Blessed Weapon"
+          }
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "enchanter",
+      "ability": "Possess Essence",
+      "value": false
+    },
+    {
+      "do": "gameCommand",
+      "forwho": "enchanter",
+      "command": "pet",
+      "args": [
+        "getlost"
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "djAvoid",
+      "value": "1"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "djSongs",
+      "value": "0",
+      "when": [
+        {
+          "not": [
+            {
+              "inCombat": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 4,
+      "when": [
+        {
+          "not": [
+            {
+              "inCombat": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "hud4On",
+      "value": "",
+      "when": [
+        {
+          "not": [
+            {
+              "inCombat": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -203.083221,
+        -4.560631,
+        -129.3134
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -207.645126,
+        -5.622218,
+        -110.812332
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Djinn Master's Rage of the Djinn"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 36,
+          "slot": 5,
+          "message": "KB (or 36s after) in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The song has missed a beat and must be restarted"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djFail",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "a cresendo is reached and the instruments harmonize into bonechilling chorus"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djSongs",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.djSongs}}",
+                1
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hud4On",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djSongs",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hud4On",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 4,
+          "message": "Successful songs: {{encounter.djSongs}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 240000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Music Box begins to play a twangy tune which entices your spirit"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Music for Ballad of Temptation. *T*"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Music Box begins to play an upbeat tune of muse-like inspiration"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Music for Song of the Muse. *M*"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Music Box begins to play a sad song that invokes pictures of the darkest night"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "aria of midnight. *A*"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a melodic fury",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djInfo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djAvoid",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Spinner of Mayhem"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djInfo",
+          "value": "NO STUNS",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Spinner of Mayhem"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djAvoid",
+          "value": "0",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Spinner of Malice"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djInfo",
+          "value": "STUN",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Spinner of Malice"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djAvoid",
+          "value": "1",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "guild": "Spinner of Fury"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostuns",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djAvoid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "paladin",
+          "ability": "Blessed Weapon",
+          "value": false,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djAvoid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "paladin",
+          "args": [
+            "Blessed Weapon"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Blessed Weapon"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djAvoid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostuns",
+          "value": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "djAvoid",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Blessed Weapon",
+          "value": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "djAvoid",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 2,
+          "message": "Current Add: {{encounter.djInfo}}. Next add spawns in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a melodic fury",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a melodic fury\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djAvoid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djAvoid",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_nostuns",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "paladin",
+          "ability": "Blessed Weapon",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "paladin",
+          "args": [
+            "Blessed Weapon"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "Blessed Weapon"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Disallowing stuns..."
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Earth Portal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Portal spawns in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "timer",
+          "name": "djPEarth",
+          "set": 30000
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Water Portal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Portal spawns in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "timer",
+          "name": "djPWater",
+          "set": 30000
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Ice Portal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Portal spawns in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "timer",
+          "name": "djPIce",
+          "set": 30000
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Fire Portal",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 50,
+          "slot": 1,
+          "message": "Portal spawns in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "timer",
+          "name": "djPFire",
+          "set": 30000
+        }
+      ]
+    },
+    {
+      "on": "DjinnMaster_PlayInstruments",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djFail",
+          "value": "",
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOrder",
+          "value": "{{event.arg2}}",
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djI",
+          "value": "0",
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djInst",
+          "value": "",
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "{{event.arg1}}",
+          "loc": [
+            -206.628082,
+            -5.648491,
+            -123.680984
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      -206.628082,
+                      -5.648491,
+                      -123.680984
+                    ]
+                  ],
+                  "within": 4
+                }
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed",
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: DEAD. Can't play music",
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ],
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "{{event.arg1}}",
+          "loc": [
+            -203.083221,
+            -4.560631,
+            -129.3134
+          ],
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "{{event.arg1}}",
+          "loc": [
+            -207.645126,
+            -5.622218,
+            -110.812332
+          ],
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ],
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "repeat": {
+            "max": 40,
+            "until": {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "djCh",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "djFail",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djI",
+              "value": {
+                "calc": {
+                  "add": [
+                    "{{encounter.djI}}",
+                    1
+                  ]
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djCh",
+              "value": {
+                "textMid": {
+                  "text": "{{encounter.djOrder}}",
+                  "start": "{{encounter.djI}}",
+                  "length": 1
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "Kazumi's Chimes",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "A"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "Sirran's Joyful Jug",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "B"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "The Lute of Kelkarn",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "C"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "The Lute of Kelkarn",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "D"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "Brusco's Golden Harp",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "E"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "The Rizlona Bone Xylophone",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "F"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "djInst",
+              "value": "Selo's Drum of the March",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.djCh}}",
+                    "value": "G"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "name": "{{encounter.djInst}}",
+              "verb": "Play",
+              "when": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "djCh",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "djFail",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "and": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "djCh",
+                            "value": ""
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "djFail",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "forwho": "{{event.arg1}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "{{event.arg1}}",
+          "loc": [
+            -203.083221,
+            -4.560631,
+            -129.3134
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "{{event.arg1}}",
+          "loc": [
+            -207.645126,
+            -5.622218,
+            -110.812332
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A sigil on me: to the opposite portal until it is gone.",
+      "id": "dm.sigil",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "The Djinn Master"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 485,
+                "back": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 581,
+                "back": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 276,
+                "back": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 253,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djGo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djMine",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOk",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djMine",
+          "value": "Ice",
+          "when": [
+            {
+              "hasDet": {
+                "main": 253,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djGo",
+          "value": "Fire",
+          "when": [
+            {
+              "hasDet": {
+                "main": 253,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djMine",
+          "value": "Fire",
+          "when": [
+            {
+              "hasDet": {
+                "main": 276,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djGo",
+          "value": "Ice",
+          "when": [
+            {
+              "hasDet": {
+                "main": 276,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djMine",
+          "value": "Water",
+          "when": [
+            {
+              "hasDet": {
+                "main": 581,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djGo",
+          "value": "Earth",
+          "when": [
+            {
+              "hasDet": {
+                "main": 581,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djMine",
+          "value": "Earth",
+          "when": [
+            {
+              "hasDet": {
+                "main": 485,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djGo",
+          "value": "Water",
+          "when": [
+            {
+              "hasDet": {
+                "main": 485,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -205.440506,
+            -5.637353,
+            -124.252831
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOk",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djGo",
+                "value": "Water"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "djPWater"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOk",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djGo",
+                "value": "Earth"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "djPEarth"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOk",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djGo",
+                "value": "Ice"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "djPIce"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "djOk",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djGo",
+                "value": "Fire"
+              }
+            },
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "djPFire"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "{{encounter.djGo}} Portal",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 485,
+                  "back": -1
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djMine",
+                "value": "Earth"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 581,
+                  "back": -1
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djMine",
+                "value": "Water"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 276,
+                  "back": -1
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djMine",
+                "value": "Fire"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 253,
+                  "back": -1
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djMine",
+                "value": "Ice"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "djOk",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "djOk",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -203.083221,
+            -4.560631,
+            -129.3134
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -207.645126,
+            -5.622218,
+            -110.812332
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hud4.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud4On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud4"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

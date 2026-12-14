@@ -1,0 +1,204 @@
+{
+  "_status": "Setup: the raid spot, camp-spot how-far 250. The uncurable charm (Fear-Touched Grasping Vines, 247/317) on me - tell everyone on screen, no defensive casts, movement and camp spot off, and hold the Fear-Touched Grasping Vines targeted until it is gone; then say so, defensives back, movement and camp spot back on.",
+  "named": [
+    {
+      "name": "Baroddas",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Altar of Abhorrence [Raid]",
+  "initialize": {
+    "events": [
+      "Baroddas_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -441.128693,
+        -11.682605,
+        -256.45932
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 250
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The message, with a sound, on every box.",
+      "on": "Baroddas_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The uncurable charm: hold the Vines, everything else off.",
+      "id": "br.stuck",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Baroddas"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 247,
+            "back": 317
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brStuck",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brStuck",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Baroddas_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Have uncurable curse"
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Baroddas"
+        },
+        {
+          "do": "movement",
+          "op": "block",
+          "forwho": "all",
+          "reason": "Baroddas"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...hold it targeted while the charm is on me.",
+      "id": "br.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brStuck",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 247,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "Fear-Touched Grasping Vines"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Fear-Touched Grasping Vines"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: everything back on.",
+      "id": "br.free",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brStuck",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 247,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brStuck",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Baroddas_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Uncurable curse GONE"
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Baroddas"
+        },
+        {
+          "do": "movement",
+          "op": "unblock",
+          "forwho": "all",
+          "reason": "Baroddas"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "keepSpot": true
+        }
+      ]
+    }
+  ]
+}

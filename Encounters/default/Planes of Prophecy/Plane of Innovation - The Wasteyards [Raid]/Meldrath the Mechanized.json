@@ -1,0 +1,125 @@
+{
+  "_status": "No set up. Every pulse: my Direct Tinkering stacks above 14 stop me attacking, and under 5 let me attack again.",
+  "named": [
+    {
+      "name": "Meldrath the Mechanized",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Innovation: The Wasteyards [Raid]",
+  "onPulse": [
+    {
+      "_comment": "15+ stacks stop me attacking, under 5 lets me attack again.",
+      "id": "mech.stacks",
+      "forwho": "all",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "meStacks",
+          "value": {
+            "detIncrements": {
+              "main": 842,
+              "back": 317
+            }
+          }
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Direct Tinkering",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "meOff",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "meStacks",
+                "compare": ">",
+                "value": 14
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "meOff",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "meStacks",
+                "compare": ">",
+                "value": 14
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Direct Tinkering",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "meOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "meStacks",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "meOff",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "meOff",
+                "value": "1"
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "meStacks",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "noOffensive",
+      "forwho": "all",
+      "value": false,
+      "reason": "Direct Tinkering"
+    }
+  ]
+}

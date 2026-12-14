@@ -1,0 +1,79 @@
+{
+  "_status": "\"Tantisala Jaggedtooth stares at <toon> ... will need <their> allies help to get free!\": everyone, 0.5s later, uses the \"Save groupmate!\" verb on Tantisala (\"Save your groupmate!\" in the Mythic zone).",
+  "named": [
+    {
+      "name": "Tantisala Jaggedtooth",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vegarlson: Upheaval [Raid]",
+    "Vegarlson: Upheaval [Mythic Raid]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Everyone uses the verb on Tantisala 0.5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Tantisala Jaggedtooth stares at"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "allies help to get free!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "forwho": "all",
+          "name": "Tantisala Jaggedtooth",
+          "verb": "Save your groupmate!",
+          "when": [
+            {
+              "zone": {
+                "contains": "Mythic"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "forwho": "all",
+          "name": "Tantisala Jaggedtooth",
+          "verb": "Save groupmate!",
+          "when": [
+            {
+              "not": [
+                {
+                  "zone": {
+                    "contains": "Mythic"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

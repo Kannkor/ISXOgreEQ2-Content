@@ -1,0 +1,204 @@
+{
+  "_status": "The group leader autotargets \"a fallen\" adds, then Uah'Lu. For each of fighter, scout and mage, one toon (the first living one of that archetype) watches for its own clickable \"a fallen <archetype>\" (NoKill NPC): says so on the console, stands on it (up to 10s), double-clicks it twice a second apart, and steps back.",
+  "named": [
+    {
+      "name": "Uah'Lu the Unhallowed",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani: Argent Sanctuary [Heroic II]",
+  "routines": {
+    "uahClick": {
+      "params": [
+        "arch"
+      ],
+      "steps": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"NoKill NPC\" && Name==\"a fallen {{arch}}\""
+            },
+            "as": "a",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}}: Moving to click: a fallen {{arch}}"
+            },
+            {
+              "do": "campSpot",
+              "op": "setRelativeLoc",
+              "x": "{{seq.a.x}}",
+              "y": "{{seq.a.y}}",
+              "z": "{{seq.a.z}}"
+            },
+            {
+              "_comment": "Up to 10s to reach it, then on regardless.",
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "uahArrived",
+              "value": "1",
+              "awaitWhen": [
+                {
+                  "atCampSpot": {}
+                }
+              ],
+              "awaitTimeout": 10000
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.a.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.a.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "groupleader",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "a fallen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "Uah'Lu the Unhallowed",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "-groupleader",
+      "id": "checkbox_autotarget_enabled",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "uah.fighter",
+      "forwho": "@Fighter1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NoKill NPC\" && Name==\"a fallen fighter\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "uahClick",
+          "with": {
+            "arch": "fighter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uah.scout",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NoKill NPC\" && Name==\"a fallen scout\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "uahClick",
+          "with": {
+            "arch": "scout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uah.mage",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NoKill NPC\" && Name==\"a fallen mage\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "uahClick",
+          "with": {
+            "arch": "mage"
+          }
+        }
+      ]
+    }
+  ]
+}

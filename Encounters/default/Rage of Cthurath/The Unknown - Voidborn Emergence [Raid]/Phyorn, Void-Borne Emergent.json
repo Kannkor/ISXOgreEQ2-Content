@@ -1,0 +1,960 @@
+{
+  "_status": "Alerts and countdowns for the bubbles (about 75.5s apart, about 6s after one goes), the Emergent Orator adds and Soluble Pox (about 39s). The Soluble Pox holder may walk a waypoint path into the water with a healer (a channeler from the group, else the first healer) and back once the pox turns curable - ONLY with the global Phyorn_Movement TRUE (default off; TRUE, true or 1 all count). The add countdown is a fixed 60s.",
+  "named": [
+    {
+      "name": "Phyorn, Void-Borne Emergent",
+      "distance": 400
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Voidborn Emergence [Raid]",
+  "initialize": {
+    "events": [
+      "Phyorn_PoxLanded"
+    ]
+  },
+  "dets": {
+    "solublePox": {
+      "main": 511,
+      "back": 881
+    }
+  },
+  "routines": {
+    "phyPoxFinish": {
+      "_comment": "Finish: my temporary spot cleared, and the helper's.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "phyPoxState"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "phyHelper"
+        }
+      ]
+    },
+    "phyPoxStartRun": {
+      "_comment": "A non-priest brings a healer - a channeler in my group (the preferred cure), else the first healer; a priest cures itself once submerged. More than 25m from the water: walk the waypoints with the helper alongside. Closer: straight in, the helper waits at the edge.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "phyHelper"
+        },
+        {
+          "do": "setVar",
+          "forwho": "notpriest",
+          "name": "phyHelper",
+          "value": "igw:{{me}}+channeler",
+          "when": [
+            {
+              "count": {
+                "of": "roster",
+                "by": "class",
+                "is": "channeler",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "forwho": "notpriest",
+          "name": "phyHelper",
+          "value": "@Healer1",
+          "when": [
+            {
+              "count": {
+                "of": "roster",
+                "by": "class",
+                "is": "channeler",
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxRunFar",
+          "when": [
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1009.237061,
+                  9.709206,
+                  1199.52832
+                ],
+                "compare": ">",
+                "value": 25
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxRunNear",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{me}}",
+                    "from": [
+                      -1009.237061,
+                      9.709206,
+                      1199.52832
+                    ],
+                    "compare": ">",
+                    "value": 25
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "phyPoxRunFar": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1048.463135,
+            20.708017,
+            1185.094116
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1048.463135,
+            20.708017,
+            1185.094116
+          ],
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "phyPoxRunNear": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "3"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1009.237061,
+            9.709206,
+            1199.52832
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1027.99231,
+            18.537527,
+            1200.58313
+          ],
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "phyPoxStartReturn": {
+      "_comment": "The raid camped within 25m of the water - nothing to walk, just clear. Otherwise back by the waypoints.",
+      "params": [],
+      "steps": [
+        {
+          "use": "phyPoxFinish",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpotAnchor",
+                "spots": [
+                  [
+                    -1009.237061,
+                    9.709206,
+                    1199.52832
+                  ]
+                ],
+                "within": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpotAnchor",
+                "spots": [
+                  [
+                    -1009.237061,
+                    9.709206,
+                    1199.52832
+                  ]
+                ],
+                "within": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "5"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1027.99231,
+            18.537527,
+            1200.58313
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1027.99231,
+            18.537527,
+            1200.58313
+          ],
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "phyPoxFinishAndStop": {
+      "params": [],
+      "steps": [
+        {
+          "use": "phyPoxFinish"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep1": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "2"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1027.99231,
+            18.537527,
+            1200.58313
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1027.99231,
+            18.537527,
+            1200.58313
+          ],
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep2": {
+      "_comment": "The helper stops at the edge - only I go into the water.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "3"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1009.237061,
+            9.709206,
+            1199.52832
+          ]
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep3": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "4"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep4": {
+      "_comment": "Curable now - head back without waiting for the cure to land.",
+      "params": [],
+      "steps": [
+        {
+          "use": "phyPoxStartReturn"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep5": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "phyPoxState",
+          "value": "6"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1048.463135,
+            20.708017,
+            1185.094116
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -1048.463135,
+            20.708017,
+            1185.094116
+          ],
+          "sendTo": "{{encounter.phyHelper}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "phyHelper",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "phyPoxStep6": {
+      "params": [],
+      "steps": [
+        {
+          "use": "phyPoxFinish"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Phyorn_Movement defaults to FALSE. Set only when unset, so `oc !c -Set_Variable igw:<me> Phyorn_Movement TRUE` survives the next pull. No raid, tank or priest spot in this fight.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Phyorn_Movement",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Phyorn_Movement",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Soluble Pox landed on me - say so, the raid gets the next-pox countdown, and the water run starts if movement is on.",
+      "id": "phy.pox",
+      "when": [
+        {
+          "hasDet": {
+            "det": "solublePox"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPox",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "phyPox",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Pox **"
+        },
+        {
+          "do": "tts",
+          "message": "Pox"
+        },
+        {
+          "do": "broadcast",
+          "event": "Phyorn_PoxLanded",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "use": "phyPoxStartRun",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": ""
+              }
+            },
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Phyorn_Movement",
+                    "value": "TRUE"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Phyorn_Movement",
+                    "value": "true"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Phyorn_Movement",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phy.poxCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "solublePox"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "phyPox",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "phyPox"
+        }
+      ]
+    },
+    {
+      "_comment": "The water run, one step per pass: movement switched off -> clear everything; the pox gone on the way out -> back; then the waypoints.",
+      "id": "phy.poxRun",
+      "everyPulse": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "phyPoxState",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "phyPoxFinishAndStop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Phyorn_Movement",
+                        "value": "TRUE"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Phyorn_Movement",
+                        "value": "true"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "global",
+                        "name": "Phyorn_Movement",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep4",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "compare": "<",
+                "value": 5
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "det": "solublePox"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "1"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1048.463135,
+                  20.708017,
+                  1185.094116
+                ],
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "2"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1027.99231,
+                  18.537527,
+                  1200.58313
+                ],
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "3"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1009.237061,
+                  9.709206,
+                  1199.52832
+                ],
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "4"
+              }
+            },
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": ">=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "5"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1027.99231,
+                  18.537527,
+                  1200.58313
+                ],
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "use": "phyPoxStep6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyPoxState",
+                "value": "6"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  -1048.463135,
+                  20.708017,
+                  1185.094116
+                ],
+                "compare": "<=",
+                "value": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless spawn while engaged that turns out, a moment later, to be a bubble. Fighters hear it; everyone gets the countdown to the next (75.5s less the second the check took).",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{actor.id}} && Type==\"Special\" && TintFlags==46587"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "phyBubble.{{actor.id}}",
+          "value": "1"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Bubble"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 74.5,
+          "slot": 2,
+          "message": "Next bubble in:"
+        }
+      ]
+    },
+    {
+      "_comment": "A bubble we saw go up is gone - the next is about 6s away.",
+      "on": "despawn",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "phyBubble.{{actor.id}}",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "phyBubble.{{actor.id}}"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "soon"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 6,
+          "slot": 2,
+          "message": "Next bubble in:"
+        }
+      ]
+    },
+    {
+      "_comment": "An Emergent Orator, counted once per add (it re-fires on coming back into range) - the countdown to the next.",
+      "on": "spawn",
+      "match": {
+        "name": "Emergent Orator"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "phyAdd.{{actor.id}}",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "phyAdd.{{actor.id}}",
+          "value": "1"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Next add spawns in:"
+        }
+      ]
+    },
+    {
+      "_comment": "Soluble Pox landed on someone - every raid toon gets the countdown.",
+      "on": "Phyorn_PoxLanded",
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 39,
+          "slot": 3,
+          "message": "Next Pox in:"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Phyorn, Void-Borne Emergent": [
+      {
+        "_comment": "On the kill: nobody left parked at a water waypoint.",
+        "do": "setVar",
+        "op": "unset",
+        "name": "phyPox"
+      },
+      {
+        "use": "phyPoxFinish",
+        "when": [
+          {
+            "varCompare": {
+              "scope": "encounter",
+              "name": "phyPoxState",
+              "compare": ">=",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "_status": "No camp spot of its own. Godly Draw keeps a 45s knockback countdown on screen. An uncurable curse moves me 15m off my spot until it is gone. A Growing Primal Force appearing lets the whole raid off the leash, and group 2 goes and kills it: remember where we are standing, camp 3m past the force, and look at it. When one dies they take the next one that is up, and when none are left they come back to where they started. Neither happens once Roehn Theer is under 20%.",
+  "named": [
+    {
+      "name": "Roehn Theer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine Tower: Age's End",
+  "triggers": [
+    {
+      "_comment": "Godly Draw: the 45s knockback countdown.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Roehn Theer's Godly Draw"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Next KB in: ",
+          "minUpdate": 20
+        }
+      ]
+    },
+    {
+      "_comment": "A Growing Primal Force appearing: everyone off the leash.",
+      "on": "spawn",
+      "match": {
+        "name": "a Growing Primal Force",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 900
+        }
+      ]
+    },
+    {
+      "_comment": "...and the rest of it, which is group 2's job.",
+      "on": "spawn",
+      "forwho": "groups:2",
+      "match": {
+        "name": "a Growing Primal Force",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "roFight",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Roehn Theer",
+                "compare": "<=",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "slot": 2,
+          "howClose": 2,
+          "howFar": 900
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "roFight",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A force gone: the next force if there is one, otherwise back where we started.",
+      "on": "despawn",
+      "forwho": "groups:2",
+      "match": {
+        "name": "a Growing Primal Force",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "roFight",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "name": "a Growing Primal Force",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a Growing Primal Force"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "all",
+          "by": [
+            3,
+            0,
+            3
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a Growing Primal Force"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "a Growing Primal Force",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a Growing Primal Force"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a Growing Primal Force"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "roFight",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "activate",
+          "forwho": "all",
+          "slot": 2
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "An uncurable curse: stand 15m off my spot.",
+      "id": "ro.curse",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "roCurse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "roCurse",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            15,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and back on it when the curse is gone.",
+      "id": "ro.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "roCurse",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "roCurse",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

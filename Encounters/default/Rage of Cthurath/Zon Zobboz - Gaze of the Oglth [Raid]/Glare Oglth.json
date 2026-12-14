@@ -1,0 +1,238 @@
+{
+  "_status": "The three eyes are one encounter. Each eye's 'prepares a shocking glance' message starts the countdown to the next joust (150s with all three eyes up, 75s otherwise) and tells the fighters, at most once per 10s. Warring Atrocities (arcane, priests cannot cure it) is answered with an arcane cure potion every second.",
+  "named": [
+    {
+      "name": "Glare Oglth",
+      "distance": 200
+    },
+    {
+      "name": "Gaze Oglth",
+      "distance": 200
+    },
+    {
+      "name": "Gawk Oglth",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: Gaze of the Oglth [Raid]",
+  "dets": {
+    "warringAtrocities": {
+      "_comment": "Warring Atrocities - arcane, 250m, priests' cures cannot remove it.",
+      "main": 439,
+      "back": 30
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Enchanters keep their power (Channel, manasoul off).",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Channel",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "manasoul",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "_comment": "Guardians: no Recapture, Hold the line or Champion's Interception, and Hold the line cancelled.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Hold the line",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Champion's Interception",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "guardian",
+      "args": [
+        "Hold the line"
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "_comment": "Releases any joust movement left over from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Warring Atrocities on me: an arcane cure potion every second while it stays.",
+      "id": "oglth.cure",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "warringAtrocities"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "cure",
+          "type": "arcane"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Every eye says it at once, so this fires at most once per 10s. The countdown to the next joust is 150s while all three eyes live, 75s once one is dead.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares a shocking glance near them!"
+      },
+      "when": [
+        {
+          "timerLeft": {
+            "name": "oglthJoust",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "oglthJoust",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 150,
+          "slot": 1,
+          "message": "Next Joust: ",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Glare Oglth\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Gaze Oglth\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Gawk Oglth\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "Next Joust: ",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Glare Oglth\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Gaze Oglth\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Gawk Oglth\" && Type!=\"Corpse\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Joust"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "Once every eye is dead, the raid is told to reload; the cast stack entries switched off at setup are not switched back.",
+      "do": "announce",
+      "forwho": "all",
+      "message": "You should reload your bot."
+    }
+  ]
+}

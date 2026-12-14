@@ -1,0 +1,143 @@
+{
+  "_status": "Setup: the raid spot. His inner-rage call jousts out and swaps to the other of the two spots, so the raid alternates rather than drifting. An infernal assassin coming for me jousts out and tells the raid so.",
+  "named": [
+    {
+      "name": "Dozekar the Cursed",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine: Betrayal in the Underdepths",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1216.910278,
+        -1046.866333,
+        20.212296
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Skyshrine_Relay"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Dozekar's body begins to glow with the force of his inner rage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "doAt",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "doAt",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -1216.910278,
+                    -1046.866333,
+                    20.212296
+                  ]
+                ],
+                "within": 15
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1223.084717,
+            -1045.960205,
+            -9.809319
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "doAt",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -1216.910278,
+            -1046.866333,
+            20.212296
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "doAt",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "An infernal assassin moves toward you!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "broadcast",
+          "event": "Skyshrine_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}}: Assassin wants to eat me!"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Skyshrine_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ]
+}

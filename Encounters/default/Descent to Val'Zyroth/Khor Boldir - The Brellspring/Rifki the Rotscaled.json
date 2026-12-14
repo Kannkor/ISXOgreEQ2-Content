@@ -1,0 +1,1250 @@
+{
+  "_status": "Heroic: the valves go in a random order - the group stays at the middle valve (3), the clicker is the 1st preferred scout or mage, each freed spirit shuts the valve it sits by (its X), and any of Rifki's 3 lines marks it shut. Solo: Breathless Bubble (632/645, trauma, 14 s, 'Kills target on expiration', stifles + dazes, so no cure abilities) after Rifki says 'Drown in your ssssorrows!' ('You feel like a fish out of water!'). Cure: the bot's built-in auto cure potions (Trauma), on at engage, restored at the end. Valves: at 75/50/25% Rifki frees an engineer -> 'an unbound spirit'. Solo valve order is fixed 1, 3, 2. Click the spirit = possessed ~15 s (you become that dwarf and can fly); click the valve = shut, you port back to your body. Unknowns: click ranges, whether the camp spot drives the possessed body.",
+  "named": [
+    {
+      "name": "Rifki the Rotscaled",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: The Brellspring [Solo]",
+    "Khor Boldir: The Brellspring [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Rifki the Rotscaled",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "stepId": "rf.pickValver",
+      "_comment": "One toon does the valves (with two, both raced for the spirit): the group member with the highest actor id. Solo = me. Decided once at engage - a possessed toon's id is the spirit's, so it must not be re-read mid-fight.",
+      "do": "setVar",
+      "op": "set",
+      "name": "valver",
+      "value": "yes",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type = \"PC\" && InMyGroup && ID > {{me.ID}}"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "stepId": "rf.h.elect",
+      "_comment": "Heroic: the valve clicker is the group's 1st preferred scout or mage (the fighters and priests never move), chosen once at engage on every box from the same roster, so all agree. Corpses are skipped.",
+      "do": "setVar",
+      "name": "rfClicker",
+      "value": {
+        "preferredMember": {
+          "pool": "scout|mage",
+          "rank": 1
+        }
+      },
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        }
+      ]
+    },
+    {
+      "stepId": "rf.h.pickValver",
+      "_comment": "Heroic: I am the valver if the election named me. Decided once here - a possessed toon is the spirit, so it is never re-read mid-fight.",
+      "do": "setVar",
+      "op": "set",
+      "name": "valver",
+      "value": "yes",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.rfClicker}}",
+            "value": "{{me}}"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "message": "{{me}} Rifki [Heroic]: I click the valves",
+      "when": [
+        {
+          "varEquals": {
+            "name": "valver",
+            "value": "yes",
+            "scope": "encounter"
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_curepotion_trauma",
+      "value": true,
+      "silent": true,
+      "_comment": "The bot's built-in auto cure potions for Breathless Bubble (trauma)."
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_enable_curepotions",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_x_abilities_to_auto_cure_potions",
+      "value": true,
+      "silent": true
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "_comment": "Never leave a fight's camp spot behind (a leftover one pulled the warlock back through a gate)."
+    },
+    {
+      "do": "campSpot",
+      "op": "clear"
+    },
+    {
+      "do": "noOffensive",
+      "reason": "valve",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "rf.toValve1Wait",
+      "_comment": "At 95% move the camp spot here to wait for the 75% release (the first valve). This is the base camp spot the valve runner comes back to.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "compare": "<=",
+            "value": 95
+          }
+        }
+      ],
+      "runOncePerEncounter": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            34.34,
+            77.66,
+            -275.64
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rf.h.middle",
+      "_comment": "Heroic: the valves still go at 75/50/25% but in a random order, so the whole fight stays at the middle valve (valve 3, the solo 2nd waiting spot) and only the valver leaves.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "mobHealthPct": {
+            "compare": "<=",
+            "value": 95
+          }
+        }
+      ],
+      "runOncePerEncounter": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            10.69,
+            77.66,
+            -294.01
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rf.valve",
+      "_comment": "The valve order is fixed, 1 -> 3 -> 2, whichever spirit is freed. An engineer freed (75/50/25%) = 'an unbound spirit' somewhere round the valves: go to it, click it, fly to the next valve, click it, port back to the body, back to the base camp spot. A possession that runs out respawns the spirit and this starts again; each try ends with a 2 s wait, so it re-enters while a spirit is still unbound.",
+      "activeWhile": [
+        {
+          "actorNear": {
+            "find": {
+              "name": "an unbound spirit"
+            },
+            "ofLoc": [
+              9.0,
+              78.2,
+              -280.0
+            ],
+            "within": 60
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "valveRetry"
+          }
+        },
+        {
+          "varEquals": {
+            "name": "valver",
+            "value": "yes",
+            "scope": "encounter"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "noOffensive",
+          "reason": "valve",
+          "value": true
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "1",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Solo]"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "rf.h.cur",
+          "_comment": "Heroic: each spirit shuts the valve it sits by (the spirit at x 9.9 -> valve 3, x 34.9 -> valve 1, x -24.4 -> valve 2; always the same valves). Read the freed spirit's X before the click (possessed, it is me). Valve 1 x 28.8, valve 3 x 10.7, valve 2 x -7.9; spirits seen at x 33..40 / 3..12 / -18..-27.",
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Heroic]"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "1",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Heroic]"
+              }
+            },
+            {
+              "actorCoord": {
+                "of": "Name==\"an unbound spirit\"",
+                "axis": "x",
+                "compare": ">",
+                "value": 22
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "3",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Heroic]"
+              }
+            },
+            {
+              "actorCoord": {
+                "of": "Name==\"an unbound spirit\"",
+                "axis": "x",
+                "compare": "<=",
+                "value": 22
+              }
+            },
+            {
+              "actorCoord": {
+                "of": "Name==\"an unbound spirit\"",
+                "axis": "x",
+                "compare": ">",
+                "value": -5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "2",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Heroic]"
+              }
+            },
+            {
+              "actorCoord": {
+                "of": "Name==\"an unbound spirit\"",
+                "axis": "x",
+                "compare": "<=",
+                "value": -5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "3",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Solo]"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "done",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "cur",
+          "value": "2",
+          "when": [
+            {
+              "zone": {
+                "contains": "[Solo]"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "done",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "done",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "rf.toSpirit",
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "name": "an unbound spirit",
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 10000,
+          "onTimeout": "proceed",
+          "stepId": "rf.toSpirit.arrive"
+        },
+        {
+          "stepId": "rf.possess",
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "an unbound spirit",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.settle",
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v1.toValve",
+          "_comment": "In spirit form, straight to the valve (~3.6 m above the floor; the spirit flies).",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            28.82,
+            81.29,
+            -279.14
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "spots": [
+                [
+                  28.82,
+                  81.29,
+                  -279.14
+                ]
+              ],
+              "within": 4.5
+            }
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed",
+          "stepId": "rf.v1.toValve.arrive",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "rf.v1.close1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 1",
+          "onFail": "proceed",
+          "_comment": "Up to 3 clicks, 1 s apart, until Rifki's message marks the valve shut."
+        },
+        {
+          "stepId": "rf.v1.gap1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v1.close2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 1",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.v1.gap2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v1.close3",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve1",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 1",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.v3.toValve",
+          "_comment": "Valve 3 is clicked from the floor right under it (the valve is at y 82.68; going for the valve's own point left the spirit 8.5 m off on the floor).",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            10.89,
+            78.21,
+            -287.19
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "spots": [
+                [
+                  10.89,
+                  78.21,
+                  -287.19
+                ]
+              ],
+              "within": 2.5
+            }
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed",
+          "stepId": "rf.v3.toValve.arrive",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "rf.v3.close1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 3",
+          "onFail": "proceed",
+          "_comment": "Up to 3 clicks, 1 s apart, until Rifki's message marks the valve shut."
+        },
+        {
+          "stepId": "rf.v3.gap1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v3.close2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 3",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.v3.gap2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v3.close3",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve3",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 3",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.v2.toValve",
+          "_comment": "In spirit form, straight to the valve (~3.6 m above the floor; the spirit flies).",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -7.88,
+            81.29,
+            -278.86
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "spots": [
+                [
+                  -7.88,
+                  81.29,
+                  -278.86
+                ]
+              ],
+              "within": 4.5
+            }
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed",
+          "stepId": "rf.v2.toValve.arrive",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "rf.v2.close1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve2",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 2",
+          "onFail": "proceed",
+          "_comment": "Up to 3 clicks, 1 s apart, until Rifki's message marks the valve shut."
+        },
+        {
+          "stepId": "rf.v2.gap1",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve2",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v2.close2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve2",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 2",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.v2.gap2",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve2",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.v2.close3",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            },
+            {
+              "varEquals": {
+                "name": "valve2",
+                "value": "",
+                "scope": "encounter"
+              }
+            }
+          ],
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Valve Wheel 2",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.back",
+          "_comment": "Clear the valve spot before the port back - after a failed try the real body walked to the valve.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "stepId": "rf.portBack",
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "rf.retryGap",
+          "_comment": "Ends this try: the rule goes inactive for 2 s, then starts again if an unbound spirit is still up (possession ran out, or another engineer is free). A shut valve is only counted from Rifki's line.",
+          "do": "timer",
+          "name": "valveRetry",
+          "set": 2000
+        }
+      ],
+      "onExit": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "valve",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "rf.valve1.shut",
+      "_comment": "Rifki's message after valve 1 is shut - only then is it done, so a possession that ran out is tried again.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "chatMatch": {
+            "field": "message",
+            "mode": "substring",
+            "needle": "Ssstop that! NOW!"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve1",
+          "value": "done"
+        }
+      ]
+    },
+    {
+      "id": "rf.valve3.shut",
+      "_comment": "Rifki's message after valve 3 is shut - only then is it done, so a possession that ran out is tried again.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "chatMatch": {
+            "field": "message",
+            "mode": "substring",
+            "needle": "You are ruining my work!"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve3",
+          "value": "done"
+        }
+      ]
+    },
+    {
+      "id": "rf.valve2.shut",
+      "_comment": "Rifki's message after valve 2 is shut - only then is it done, so a possession that ran out is tried again.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "chatMatch": {
+            "field": "message",
+            "mode": "substring",
+            "needle": "I will sssumon more spirits"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve2",
+          "value": "done"
+        }
+      ]
+    },
+    {
+      "id": "rf.h.shut",
+      "_comment": "Heroic: Rifki's three lines come in order (1st shut 'Ssstop that! NOW!', 2nd 'You are ruining my work!', 3rd 'I will sssumon more spirits'), not per valve. So any of them marks the valve this try went for as shut.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "or": [
+            {
+              "chatMatch": {
+                "field": "message",
+                "mode": "substring",
+                "needle": "Ssstop that! NOW!"
+              }
+            },
+            {
+              "chatMatch": {
+                "field": "message",
+                "mode": "substring",
+                "needle": "You are ruining my work!"
+              }
+            },
+            {
+              "chatMatch": {
+                "field": "message",
+                "mode": "substring",
+                "needle": "I will sssumon more spirits"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve1",
+          "value": "done",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "1",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve3",
+          "value": "done",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "3",
+                "scope": "encounter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "set",
+          "name": "valve2",
+          "value": "done",
+          "when": [
+            {
+              "varEquals": {
+                "name": "cur",
+                "value": "2",
+                "scope": "encounter"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rf.valve1to3",
+      "_comment": "After valve 1, two moves to valve 3's waiting spot.",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "varEquals": {
+            "name": "valve1",
+            "value": "done",
+            "scope": "encounter"
+          }
+        },
+        {
+          "varEquals": {
+            "name": "valve3",
+            "value": "",
+            "scope": "encounter"
+          }
+        }
+      ],
+      "runOncePerEncounter": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            17.93,
+            77.66,
+            -297.47
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "spots": [
+                [
+                  17.93,
+                  77.66,
+                  -297.47
+                ]
+              ],
+              "within": 3
+            }
+          },
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            10.69,
+            77.66,
+            -294.01
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rf.valve3to2",
+      "_comment": "After valve 3, two moves to valve 2's waiting spot (the 25% release).",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Solo]"
+          }
+        },
+        {
+          "varEquals": {
+            "name": "valve3",
+            "value": "done",
+            "scope": "encounter"
+          }
+        },
+        {
+          "varEquals": {
+            "name": "valve2",
+            "value": "",
+            "scope": "encounter"
+          }
+        }
+      ],
+      "runOncePerEncounter": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -8.8,
+            77.66,
+            -291.01
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "nearSpot": {
+              "spots": [
+                [
+                  -8.8,
+                  77.66,
+                  -291.01
+                ]
+              ],
+              "within": 3
+            }
+          },
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -12.51,
+            77.66,
+            -277.53
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,760 @@
+{
+  "_status": "No set up. While Rhag'Voreth is engaged: his scales (priority silver 199/33086, green 208/33080, orange 274/33084, purple 486/33082): the colour's message on screen (slot 1), in control of assisting target a Ssraeshzian sentry (myself if there is none), and camp at that colour's spot - a fighter whose camp spot is already within 10m of it instead, once at the camp spot, moves 6m along X (6m the other way if that is where it already is). No scales: in control of assisting, target Rhag'Voreth; the first time, \"Kill!\" on screen and camp in front of him (fighters) / behind him (everyone else) at 1m, and again 5s later. Rhag'Voreth despawning: everyone camps at the room centre. The message stays on screen 5s after the last write.",
+  "named": [
+    {
+      "name": "Rhag'Voreth",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Venom of Ssraeshza [Event Heroic]",
+    "The Venom of Ssraeshza [Solo]"
+  ],
+  "routines": {
+    "voTargetSentry": {
+      "_comment": "Target the sentry.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type = \"npc\" && Name = \"a Ssraeshzian sentry\""
+          },
+          "as": "s",
+          "onMissing": "skip"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{seq.s.id}}"
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "_comment": "A scale colour is up.",
+      "id": "voreth.colour",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 199,
+                "back": 33086
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 208,
+                "back": 33080
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 274,
+                "back": 33084
+              }
+            },
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 486,
+                "back": 33082
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voColour",
+          "value": "purple",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 486,
+                "back": 33082
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voColour",
+          "value": "orange",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 274,
+                "back": 33084
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voColour",
+          "value": "green",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 208,
+                "back": 33080
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voColour",
+          "value": "silver",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Rhag'Voreth",
+                "main": 199,
+                "back": 33086
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Silver! Black or White. Michael Jackson approves!",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "silver"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Green! Blue and Yellow. Ogres approve!",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Orange! Red and Yellow. Orange has nothing that rhymes with it :(",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "orange"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Purple! Red and Blue. I'm hungry for bacon.",
+          "minUpdate": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "purple"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voSentry",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Type = \"npc\" && Name = \"a Ssraeshzian sentry\""
+              }
+            }
+          }
+        },
+        {
+          "use": "voTargetSentry",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "voSentry",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a Ssraeshzian sentry"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voSentry",
+                "value": "0"
+              }
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voKill",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voX",
+          "value": "1.727491",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "silver"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voY",
+          "value": "-188.25824",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "silver"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voZ",
+          "value": "351.626831",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "silver"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voX",
+          "value": "68.852028",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voY",
+          "value": "-188.256866",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voZ",
+          "value": "352.187073",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "green"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voX",
+          "value": "90.627357",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "orange"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voY",
+          "value": "-188.257767",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "orange"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voZ",
+          "value": "351.815613",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "orange"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voX",
+          "value": "-20.746315",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "purple"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voY",
+          "value": "-188.257843",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "purple"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voZ",
+          "value": "351.790405",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voColour",
+                "value": "purple"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "x": "{{encounter.voX}}",
+          "y": "{{encounter.voY}}",
+          "z": "{{encounter.voZ}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voNear",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voNear",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": [
+                  "{{encounter.voX}}",
+                  "{{encounter.voY}}",
+                  "{{encounter.voZ}}"
+                ],
+                "compare": "<",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "x": "{{encounter.voX}}",
+          "y": "{{encounter.voY}}",
+          "z": "{{encounter.voZ}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voNear",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voTx",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.voX}}",
+                6
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voNear",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voTx",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.voX}}",
+                6
+              ],
+              "round": "none"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voNear",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            },
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": [
+                  "{{encounter.voTx}}",
+                  "{{encounter.voY}}",
+                  "{{encounter.voZ}}"
+                ],
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "x": "{{encounter.voTx}}",
+          "y": "{{encounter.voY}}",
+          "z": "{{encounter.voZ}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voNear",
+                "value": "1"
+              }
+            },
+            {
+              "atCampSpot": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No scales - kill.",
+      "id": "voreth.kill",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "actor": "Rhag'Voreth",
+                    "main": 199,
+                    "back": 33086
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Rhag'Voreth",
+                    "main": 208,
+                    "back": 33080
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Rhag'Voreth",
+                    "main": 274,
+                    "back": 33084
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Rhag'Voreth",
+                    "main": 486,
+                    "back": 33082
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Rhag'Voreth",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "Rhag'Voreth"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "voKill",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Kill!",
+          "minUpdate": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "voKill",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Rhag'Voreth",
+          "angle": 180,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Rhag'Voreth",
+          "angle": 0,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "Rhag'Voreth",
+          "angle": 180,
+          "dist": 1,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Rhag'Voreth",
+          "angle": 0,
+          "dist": 1,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Rhag'Voreth despawning: everyone to the room centre.",
+      "on": "despawn",
+      "match": {
+        "name": "Rhag'Voreth",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            33.371056,
+            -188.257935,
+            351.716675
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

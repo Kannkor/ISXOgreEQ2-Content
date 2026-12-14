@@ -1,0 +1,169 @@
+{
+  "_status": "Base role camp spots, enchanter autotarget, autotarget for all, and a joust. Raging Curse can only be cured more than 30m from Temper, so only the cursed toon walks to the joust spot and comes back when it clears; moving the whole raid, tank included, would drag Temper along.",
+  "named": [
+    {
+      "name": "Temper",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Oogothl Sprawl: Unseen Horrors [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -562.17688,
+        124.298126,
+        -127.218521
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -568.042297,
+        125.521683,
+        -121.341278
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        -554.379333,
+        122.720604,
+        -135.186966
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "enchanter",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "set",
+      "height": 15,
+      "forwho": "enchanter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Temper"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "PowerDrain",
+      "value": true,
+      "match": "tag"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Channeled Focus",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Absorb Magic",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Mana Flow",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "Cannibalize Thoughts",
+      "value": true,
+      "match": "entry"
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Temper"
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Raging Curse landed on ME. It can ONLY be removed more than 30m from Temper, so I joust to the joust spot (-542.968811, 120.945091, -150.711884). Only the cursed toon moves.",
+      "on": "detAdded",
+      "match": {
+        "main": 294,
+        "back": 35
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -542.968811,
+            120.945091,
+            -150.711884
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Raging Curse cured or gone from ME -> back to my role spot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 294,
+        "back": 35
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Temper": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

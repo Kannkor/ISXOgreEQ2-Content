@@ -1,0 +1,107 @@
+{
+  "_status": "\"Arch Mage Yozanni concentrates on his target in preparation for casting a large barrage of damage!\": on-screen \"Next Barrage in:\" 118s (slot 2). \"a Ro Flamecaster\" spawning: on-screen \"Next Ro Flamecaster in:\" 45s (slot 1). While Yozanni is engaged: holding a brittle magma gem, use it on a group or raid member whose curse cannot be cured, one after another while the gem lasts - if you have the gems you will auto cure. The HUDs remove themselves 5s after they end.",
+  "named": [
+    {
+      "name": "Arch Mage Yozanni",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Doomfire: The Molten Caldera [Raid]",
+    "Doomfire: The Molten Caldera [Mythic Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Arch Mage Yozanni concentrates on his target in preparation for casting a large barrage of damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 118,
+          "slot": 2,
+          "message": "Next Barrage in:",
+          "minUpdate": 25
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Ro Flamecaster",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Next Ro Flamecaster in:",
+          "minUpdate": 25
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The magma gem on uncurable curses.",
+      "id": "yozanni.gem",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasItem": {
+            "item": "a brittle magma gem"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "yzWho",
+          "value": {
+            "cursedMember": {
+              "uncurable": true
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "yzWho",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "item": "a brittle magma gem",
+          "target": "{{encounter.yzWho}}",
+          "await": true
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": [
+        1,
+        2
+      ]
+    }
+  ]
+}

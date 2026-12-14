@@ -1,0 +1,715 @@
+{
+  "_status": "Set up: everyone camps at the raid spot; then a bard or the marked toon, out of combat, pulls: with fewer than 3 Bileburn Spores - \"<me> - I need at least 3 Bileburn Spores in order to pull.\" to every console, then collect them (click the spore actors, going back to the raid spot while none is up), and if it still cannot get 3, \"...I tried and failed to get them myself.\" and stop. The pull: leave the joust, camp at the pull spot (failing to get there is announced), wait out Lethargy, stop attacking, then for each of the three mob spots target \"a patron of plagues\" next to it (none: \"<me> - unable to locate the mob around <x> <y> <z>\") and use a Bileburn Spore on it; then target Rallius and cast the class taunt (scout Evade, mage Arcane Bewilderment, priest Wrath, fighter Provocation), target myself, attack again, camp back at the raid spot, and 5s later target Rallius unless I am assisting. \"You are about to be quarantined! Hold still!\": target myself, stop casting and hold still until the quarantine has taken me to its spot and let me go again. Offensive and defensive casting are held during the pull and the quarantine. The spore collecting gives up after 60 tries. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "Rallius Rattican",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: Outbreak [Solo]",
+    "Plane of Disease: Outbreak [Heroic]",
+    "Plane of Disease: Outbreak [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHowClose",
+      "forwho": "all",
+      "value": 2
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 450
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -48.596531,
+        126.11026,
+        -223.077789
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raPull",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raPull",
+      "value": "1",
+      "forwho": "bard"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raPull",
+      "value": "1",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raPull",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "inCombat": {}
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raBiles",
+      "value": {
+        "itemCount": {
+          "item": "Bileburn Spore"
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} - I need at least 3 Bileburn Spores in order to pull.",
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "raBiles",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repeat": {
+        "max": 60,
+        "until": {
+          "or": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "raBiles",
+                "compare": ">=",
+                "value": 3
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{me}}",
+                "dead": true
+              }
+            }
+          ]
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "raBiles",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "raBiles",
+          "value": {
+            "itemCount": {
+              "item": "Bileburn Spore"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "raSpore",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Type =- \"NoKill NPC\" && CollisionRadius = 1 && CollisionScale = 1"
+              }
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "forwho": "all",
+          "value": 2
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 450
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -48.596531,
+            126.11026,
+            -223.077789
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "raSpore",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type =- \"NoKill NPC\" && CollisionRadius = 1 && CollisionScale = 1"
+            },
+            "as": "s",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.s.id}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.s.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raBiles",
+      "value": {
+        "itemCount": {
+          "item": "Bileburn Spore"
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} - I need at least 3 Bileburn Spores in order to pull. I tried and failed to get them myself.",
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "raBiles",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "raBiles",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -94.396339,
+        125.958588,
+        -242.30574
+      ]
+    },
+    {
+      "wait": {
+        "atCampSpot": {}
+      },
+      "limitMs": 60000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} tried to get into pull spot but failed.",
+      "when": [
+        {
+          "not": [
+            {
+              "atCampSpot": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "not": [
+            {
+              "atCampSpot": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "not": [
+          {
+            "hasDet": {
+              "main": 571,
+              "back": 315
+            }
+          }
+        ]
+      },
+      "limitMs": 30000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "all",
+      "value": true,
+      "reason": "Rallius pull"
+    },
+    {
+      "do": "noDefensive",
+      "forwho": "all",
+      "value": true,
+      "reason": "Rallius pull"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 500,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raMob",
+      "value": {
+        "count": {
+          "of": "actors",
+          "find": {
+            "query": "Name = \"a patron of plagues\" && X > -114.059998 && X < -110.059998 && Z > -261.000000 && Z < -257.000000"
+          }
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} - unable to locate the mob around -112.059998 127.669998 -259.000000",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raMob",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "forEach": {
+        "find": {
+          "query": "Name = \"a patron of plagues\" && X > -114.059998 && X < -110.059998 && Z > -261.000000 && Z < -257.000000"
+        },
+        "as": "m1",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{seq.m1.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Bileburn Spore"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raMob",
+      "value": {
+        "count": {
+          "of": "actors",
+          "find": {
+            "query": "Name = \"a patron of plagues\" && X > -112.519997 && X < -108.519997 && Z > -251.419998 && Z < -247.419998"
+          }
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} - unable to locate the mob around -110.519997 126.459999 -249.419998",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raMob",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "forEach": {
+        "find": {
+          "query": "Name = \"a patron of plagues\" && X > -112.519997 && X < -108.519997 && Z > -251.419998 && Z < -247.419998"
+        },
+        "as": "m2",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{seq.m2.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Bileburn Spore"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "raMob",
+      "value": {
+        "count": {
+          "of": "actors",
+          "find": {
+            "query": "Name = \"a patron of plagues\" && X > -123.199997 && X < -119.199997 && Z > -248.460007 && Z < -244.460007"
+          }
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} - unable to locate the mob around -121.199997 126.309998 -246.460007",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "raMob",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "forEach": {
+        "find": {
+          "query": "Name = \"a patron of plagues\" && X > -123.199997 && X < -119.199997 && Z > -248.460007 && Z < -244.460007"
+        },
+        "as": "m3",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{seq.m3.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "Bileburn Spore"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "do": "actorInteract",
+      "op": "target",
+      "id": "Rallius Rattican"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 500,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "castAbility",
+      "forwho": "scout",
+      "ability": "Evade",
+      "await": true
+    },
+    {
+      "do": "castAbility",
+      "forwho": "mage",
+      "ability": "Arcane Bewilderment",
+      "await": true
+    },
+    {
+      "do": "castAbility",
+      "forwho": "priest",
+      "ability": "Wrath",
+      "await": true
+    },
+    {
+      "do": "castAbility",
+      "forwho": "fighter",
+      "ability": "Provocation",
+      "await": true
+    },
+    {
+      "do": "actorInteract",
+      "op": "target",
+      "id": "{{me}}"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 200,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "all",
+      "value": false,
+      "reason": "Rallius pull"
+    },
+    {
+      "do": "noDefensive",
+      "forwho": "all",
+      "value": false,
+      "reason": "Rallius pull"
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowClose",
+      "forwho": "all",
+      "value": 2
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 450
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -48.596531,
+        126.11026,
+        -223.077789
+      ]
+    },
+    {
+      "wait": "ms",
+      "limitMs": 5000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "actorInteract",
+      "op": "target",
+      "id": "Rallius Rattican",
+      "when": [
+        {
+          "not": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Quarantine: target myself, stop casting, hold still until the quarantine spot lets go.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are about to be quarantined! Hold still!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Rallius quarantine"
+        },
+        {
+          "wait": {
+            "distance": {
+              "from": [
+                -127.650002,
+                131.259995,
+                -257.5
+              ],
+              "to": "{{me}}",
+              "compare": "<",
+              "value": 5
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "distance": {
+                  "from": [
+                    -127.650002,
+                    131.259995,
+                    -257.5
+                  ],
+                  "to": "{{me}}",
+                  "compare": "<",
+                  "value": 5
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Rallius quarantine"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        }
+      ]
+    }
+  ]
+}

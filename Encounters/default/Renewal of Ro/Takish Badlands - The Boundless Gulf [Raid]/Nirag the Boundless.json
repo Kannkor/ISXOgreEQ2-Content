@@ -1,0 +1,54 @@
+{
+  "_status": "No setup. \"a summoned indestructible force\" spawning: an on-screen timer \"Next add in: \" 45s. \"repairs its master as it is not locked to its master's target.\": the player in raid slot 1 says \"Preventable heal just happened\" on IRC.",
+  "named": [
+    {
+      "name": "Nirag the Boundless",
+      "distance": 150
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Takish Badlands: The Boundless Gulf [Raid]",
+  "triggers": [
+    {
+      "_comment": "\"a summoned indestructible force\" spawns: start the add timer.",
+      "on": "spawn",
+      "match": {
+        "name": "a summoned indestructible force",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Next add in: "
+        }
+      ]
+    },
+    {
+      "_comment": "A preventable heal happened.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "repairs its master as it is not locked to its master's target."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Preventable heal just happened",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

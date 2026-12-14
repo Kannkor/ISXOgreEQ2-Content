@@ -1,0 +1,685 @@
+{
+  "_status": "Setup: nobody has a key and nobody is imprisoned; Horror_TailJoust (8) is written only when unset. \"prepares himself to strike all those in front\" (not while paused): position on him. \"...behind or flanking him\" (not while paused): everyone in front of him (3m), and after Horror_TailJoust seconds position on him again. The jailer: a rogue casts Rob, a predator Bounty, on \"a cursed doll jailer\" whenever it is up, the ability is off cooldown and I have no key yet - targeting it first and saying so if the target will not take. \"A master guard key has been added to your keyring!\" - I have a key. The cage, on flag 1 while someone is imprisoned: with a key, walk to the cage (up to 20s), click it (within 10m) up to twice while they are still imprisoned (waiting out each cast), look again a second or two later, and if the cage is gone the key is spent (otherwise say so); without a key, every 10s pass flag 1 to the next rogue or predator in the raid. \"has been imprisoned by the Reanimated Horror\" / \"has been bailed out\" set and clear the imprisonment.",
+  "named": [
+    {
+      "name": "The Reanimated Horror",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Emerging Deceit [Raid]",
+  "initialize": {
+    "events": [
+      "Horror_FlagNext"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Horror_TailJoust",
+      "value": "8",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Horror_TailJoust",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "horKey",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "horJail",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The frontal strike: position on him.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Reanimated Horror prepares himself to strike all those in front of him with massive damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "The Reanimated Horror",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "The Reanimated Horror",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "The tail strike: in front of him, then back in position.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Reanimated Horror prepares himself to strike all those behind or flanking him with massive damage!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "The Reanimated Horror",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "timer",
+          "name": "horBack",
+          "set": "{{global.Horror_TailJoust}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "horBack"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "The Reanimated Horror",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "The Reanimated Horror",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "I have a key.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A master guard key has been added to your keyring!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "horKey",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Someone is imprisoned.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has been imprisoned by the Reanimated Horror in an attempt to make your raid force weaker"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "horJail",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Someone was bailed out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has been bailed out of their imprisonment by"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "horJail",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "the flag hand-off, sent to the raid: only the named toon flags itself.",
+      "on": "Horror_FlagNext",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "{{event.arg1}}",
+          "flag": 1
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Flag 1 with a key: free them.",
+      "id": "hor.cage",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horJail",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horKey",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -80.51696,
+            61.765202,
+            432.978912
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 2,
+            "until": {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "horJail",
+                    "value": ""
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type==\"Special\" && Distance<10 && Interactable"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Type==\"Special\" && Distance<10 && Interactable"
+                },
+                "as": "cage",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.cage.id}}"
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "selfCasting": {}
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && Distance<10 && Interactable"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "horKey",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type==\"Special\" && Distance<10 && Interactable"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} tried to use a key but the cage is still clickable... ???",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && Distance<10 && Interactable"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1 without a key: pass the flag to the next rogue/predator, every 10s.",
+      "id": "hor.pass",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horJail",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horKey",
+            "value": ""
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "horNext"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "horNext",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "horNextName",
+          "value": {
+            "rosterPick": {
+              "among": "rogue|predator",
+              "scope": "raid",
+              "after": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false
+        },
+        {
+          "do": "broadcast",
+          "event": "Horror_FlagNext",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{encounter.horNextName}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "horNextName",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A rogue takes a key off the jailer with Rob.",
+      "id": "hor.key.rogue",
+      "forwho": "rogue",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horKey",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a cursed doll jailer"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Rob",
+            "recastOnly": true
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "a cursed doll jailer"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Unable to acquire the [a cursed doll jailer] properly. Current target: [{{target.name}}]",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Rob"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "A predator takes a key off the jailer with Bounty.",
+      "id": "hor.key.predator",
+      "forwho": "predator",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "horKey",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a cursed doll jailer"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Bounty",
+            "recastOnly": true
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "a cursed doll jailer"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Unable to acquire the [a cursed doll jailer] properly. Current target: [{{target.name}}]",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "a cursed doll jailer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Bounty"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

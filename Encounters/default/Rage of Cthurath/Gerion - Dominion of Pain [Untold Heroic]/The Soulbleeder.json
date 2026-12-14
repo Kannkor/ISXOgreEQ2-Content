@@ -1,0 +1,282 @@
+{
+  "_status": "Three interchangeable 'blood' buffs on the named - Dragon, Drake, Wyvern - each send the raid to that element's pool, fighters to one spot and everyone else to another. Cure-curse is off for priests all fight because a curse cured while someone is in a pool is a wipe. Flags: at T21+ every scout and mage gets flag 1 and every priest flag 2; at T20 and below only the preferred living scout (flag 1) and preferred living priest (flag 2).",
+  "named": [
+    {
+      "name": "The Soulbleeder",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Cure-curse OFF for priests: a curse cured while a toon is standing in a pool kills the group.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "_comment": "T21+: flag by class - every scout and every mage take flag 1, every priest flag 2. The single-toon form works up to T20; T21+ needs more.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "scout",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "mage",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "priest",
+      "flag": 2,
+      "value": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "forwho": "all",
+      "message": "Setup for Tier 21+ issued.",
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "T20 and below: only the preferred scout takes flag 1 and the preferred priest flag 2; with no scout in the group, nobody is flagged.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Scout1",
+      "flag": 1,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Priest1",
+      "flag": 2,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Blood of the Dragon on the named -> the dragon pool. Fighters take the tighter spot (which for dragon is the pool itself), everyone else the stand-off spot.",
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1126,
+            "back": 33083,
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            469.667908,
+            1.04972,
+            125.550499
+          ]
+        }
+      ]
+    },
+    {
+      "forwho": "notfighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1126,
+            "back": 33083,
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter",
+          "loc": [
+            467.877594,
+            0.528195,
+            139.123047
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blood of the Drake. Fighter and raid spots are the same spot here - on purpose.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1126,
+            "back": 33080,
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            428.914429,
+            0.499698,
+            130.795944
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blood of the Wyvern. Fighter and raid spots also coincide.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 1126,
+            "back": 33082,
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            485.029175,
+            0.53402,
+            164.886887
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Any of the three blood buffs falling off the named releases the pool camp. One rule per buff, so a swap from one element straight to another moves you rather than releasing.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1126,
+        "back": 33083
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "detRemoved",
+      "match": {
+        "main": 1126,
+        "back": 33080
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "detRemoved",
+      "match": {
+        "main": 1126,
+        "back": 33082
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Soulbleeder": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      }
+    ]
+  }
+}

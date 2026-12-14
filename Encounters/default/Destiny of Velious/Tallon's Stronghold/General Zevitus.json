@@ -1,0 +1,875 @@
+{
+  "_status": "Both generals, because the emote of each (\"General Zevitus' Inferno of War\" and \"General Aakita's Deluge of War\") is handled here. Setup: group 4 waits out of the way while out of combat, everyone else on raid spot 1. Inferno of War keeps a 30s countdown on slot 1 and Deluge of War another on slot 2. His dot means attack nothing until it is gone. The curse: whoever is standing on a raid spot with it kills that spot, and anyone camped there moves to another one - scouts to the scout copy of it. The cursed toon says so and everyone else checks whether that toon is within 10m of their raid spot.",
+  "named": [
+    {
+      "name": "General Zevitus",
+      "distance": 100
+    },
+    {
+      "name": "General Aakita",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Tallon's Stronghold",
+    "Tallon's Stronghold [Challenge]"
+  ],
+  "initialize": {
+    "events": [
+      "Zevitus_Cursed"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -14.583416,
+        49.150341,
+        -19.28496
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "scout",
+      "loc": [
+        -12.315125,
+        49.150101,
+        -20.839025
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "groups:4",
+      "loc": [
+        -38.269901,
+        49.002499,
+        34.655445
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "inCombat": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "General Zevitus' Inferno of War"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "geInf",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "geInf",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Inferno in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "General Aakita's Deluge of War"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "geDel",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "geDel",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 2,
+          "message": "Deluge of War in: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The answer, spot 1: the cursed toon is standing where I am camped, so take spot 2.",
+      "id": "ge.off1",
+      "forwho": "groups:123",
+      "allowConcurrentRuns": true,
+      "on": "Zevitus_Cursed",
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      -14.583416,
+                      49.150341,
+                      -19.28496
+                    ],
+                    "find": {
+                      "name": "{{event.arg1}}"
+                    },
+                    "within": 10,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        -14.583416,
+                        49.150341,
+                        -19.28496
+                      ]
+                    ],
+                    "within": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notscout",
+          "loc": [
+            0.099927,
+            49.148815,
+            -33.910892
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            0.063786,
+            49.148823,
+            -31.61706
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...spot 2 -> spot 1.",
+      "id": "ge.off2",
+      "forwho": "groups:123",
+      "allowConcurrentRuns": true,
+      "on": "Zevitus_Cursed",
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      0.099927,
+                      49.148815,
+                      -33.910892
+                    ],
+                    "find": {
+                      "name": "{{event.arg1}}"
+                    },
+                    "within": 10,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        0.099927,
+                        49.148815,
+                        -33.910892
+                      ]
+                    ],
+                    "within": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notscout",
+          "loc": [
+            -14.583416,
+            49.150341,
+            -19.28496
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            -12.315125,
+            49.150101,
+            -20.839025
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...spot 3 -> spot 1.",
+      "id": "ge.off3",
+      "forwho": "groups:123",
+      "allowConcurrentRuns": true,
+      "on": "Zevitus_Cursed",
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      12.844174,
+                      49.147461,
+                      -17.23893
+                    ],
+                    "find": {
+                      "name": "{{event.arg1}}"
+                    },
+                    "within": 10,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "campSpot",
+                    "spots": [
+                      [
+                        12.844174,
+                        49.147461,
+                        -17.23893
+                      ]
+                    ],
+                    "within": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notscout",
+          "loc": [
+            -14.583416,
+            49.150341,
+            -19.28496
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            -12.315125,
+            49.150101,
+            -20.839025
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "His dot on me: attack nothing while it lasts.",
+      "id": "ge.dot",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 821,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "geOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "geOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and attack again when it goes.",
+      "id": "ge.undot",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "geOff",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 821,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "geOff",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "The cursed toon tells the raid, once.",
+      "id": "ge.call",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "geCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "geCalled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Zevitus_Cursed",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when the curse goes.",
+      "id": "ge.clear",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "geCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "geCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

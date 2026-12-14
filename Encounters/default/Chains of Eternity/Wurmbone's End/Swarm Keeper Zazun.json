@@ -1,0 +1,68 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"You feel the hand of the Great Devourer looming above you!\": target myself, cancel what I am casting, and the bot pauses for ten seconds while it passes.",
+  "named": [
+    {
+      "name": "Swarm Keeper Zazun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Wurmbone's End",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -309.044708,
+        -5.394212,
+        -324.174896
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -321.154358,
+        -10.911019,
+        -310.303589
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You feel the hand of the Great Devourer looming above you!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "botPause",
+          "value": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "botPause",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

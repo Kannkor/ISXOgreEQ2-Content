@@ -1,0 +1,92 @@
+{
+  "_status": "Purposeful Resolve has to be killed off \"an unstable minion\": while the mark is on me and a minion is within 30m, hold it targeted; when the mark goes - or the minion does - the hold goes with it.",
+  "named": [
+    {
+      "name": "Tyrannus the Dark",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Ykesha's Inner Stronghold",
+  "onPulse": [
+    {
+      "_comment": "The mark is on me: take the minion.",
+      "id": "ty.take",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 91,
+            "back": -1
+          }
+        },
+        {
+          "actorNear": {
+            "of": "me",
+            "find": {
+              "name": "an unstable minion"
+            },
+            "within": 30
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "an unstable minion"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "an unstable minion"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tyHeld",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and let it go when the mark does.",
+      "id": "ty.drop",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tyHeld",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 91,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tyHeld",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

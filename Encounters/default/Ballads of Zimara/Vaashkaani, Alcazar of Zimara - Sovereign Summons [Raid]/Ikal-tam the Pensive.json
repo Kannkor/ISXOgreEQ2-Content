@@ -1,0 +1,332 @@
+{
+  "_status": "No setup. (1) A nameless red ring (Aura cast_bright_ring_red_10) spawns -> joust to the joust spot farther from it (fighters and the rest have their own pair), at most once every 10s. (2) Flash of Arcanum on me (main 744 / back 317) -> ask the raid's mages to cure Arcane on me, 8s apart. (3) Ikal-tam's animation goes super_buff or scheme (Fervent Wishes coming) -> tell the raid; for 18s priests drop CAs, debuffs, items, Cure Curse and single-target cures to churn heals, druids cast Natural Cleanse and Pact of the Cheetah, shamans Soul Shackle; then priests get those settings back as they were.",
+  "named": [
+    {
+      "name": "Ikal-tam the Pensive",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani, Alcazar of Zimara: Sovereign Summons [Raid]",
+  "initialize": {
+    "events": [
+      "Ikal_FerventWishes",
+      "Ikal_ResetFerventWishes"
+    ]
+  },
+  "spotTables": {
+    "ikFighterJS": [
+      [
+        394.898071,
+        3.510711,
+        -35.884033
+      ],
+      [
+        391.784607,
+        3.510711,
+        33.716228
+      ]
+    ],
+    "ikOtherJS": [
+      [
+        393.603241,
+        3.510652,
+        -16.749786
+      ],
+      [
+        393.158203,
+        3.510644,
+        14.393992
+      ]
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "A nameless red ring spawning -> the farther of my joust spots.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": false,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "ikJoust"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "aura": "cast_bright_ring_red_10"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ikJoust",
+          "set": 10000
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "fighter",
+          "spots": "ikFighterJS",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "notfighter",
+          "spots": "ikOtherJS",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "18s of heal-churning for priests, then the reset.",
+      "on": "Ikal_FerventWishes",
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikFervent",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikFervent",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "event": "Ikal_ResetFerventWishes",
+          "after": "18s"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_ca",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_nonnamedca",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_debuff",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_nameddebuff",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_items",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disable_singletarget_cures",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "castAbility",
+          "forwho": "druid",
+          "ability": "Natural Cleanse"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "druid",
+          "ability": "Pact of the Cheetah"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "shaman",
+          "ability": "Soul Shackle"
+        }
+      ]
+    },
+    {
+      "_comment": "Priests' settings back.",
+      "on": "Ikal_ResetFerventWishes",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikFervent",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_ca",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_nonnamedca",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_debuff",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_nameddebuff",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_items",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "forwho": "priest",
+          "id": "checkbox_settings_disable_singletarget_cures",
+          "silent": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Flash of Arcanum -> ask the raid's mages to cure Arcane on me, 8s apart.",
+      "id": "ik.arcanum",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 744,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "irw:{{me}}+mage",
+          "kinds": [
+            "Arcane"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The named's animation is super_buff or scheme -> tell the raid (me included).",
+      "id": "ik.fervent",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikFervent",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "actorIs": {
+                "id": "Ikal-tam the Pensive",
+                "currentAnimation": "super_buff"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "Ikal-tam the Pensive",
+                "currentAnimation": "scheme"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Ikal_FerventWishes",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

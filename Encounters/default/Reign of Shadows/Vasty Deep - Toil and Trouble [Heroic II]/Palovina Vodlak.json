@@ -1,0 +1,611 @@
+{
+  "_status": "Setup: cures and cure-curses back on, Absorb Magic on the cast stack, ability collision checks off, move-to-area on, camp 1.5/100, and four camp spots - tank, first healer, second healer, everyone else. Fighters take the lycans by autotarget, then the named. TRANSMOGRIFY: she turns you into something, and the cure is to stand in the test tube that matches what you were turned into - read off your own look, and for the two that share the human model, off your tint as well. Walk there; once you are standing in it, an uncurable arcane is the sign it has taken hold, and you jump to trigger the tube. The camp spot is let go when the detriment goes.",
+  "named": [
+    {
+      "name": "Palovina Vodlak",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vasty Deep: Toil and Trouble [Heroic II]",
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 1.5,
+      "howFar": 100
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a Dreadfell lycan",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Palovina Vodlak",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnNotMe": true
+    },
+    {
+      "_comment": "Four spots, in order: a fighter first, then the two healers by slot, then everybody else.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -1e-06,
+        -14.9975,
+        -32.870617
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer1+-fighter",
+      "loc": [
+        -5.972365,
+        -14.9975,
+        -37.584038
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer2+-fighter",
+      "loc": [
+        6.030637,
+        -14.9975,
+        -37.737297
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "-fighter+-@Healer1+-@Healer2",
+      "loc": [
+        -0.179655,
+        -14.997499,
+        -42.290176
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "I have been transmogrified and have not set off yet - find the tube that matches what I was turned into, and walk to it.",
+      "id": "pv.toTube",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 268,
+            "back": 930
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pvTube",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            22.529564,
+            -14.778384,
+            -30.063847
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "satyr.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "satyr.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            22.403122,
+            -14.791365,
+            -44.833496
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "ratman_lod0.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "ratman_lod0.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            7.435456,
+            -14.777891,
+            -30.006735
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "humanmale_lod0.skeleton"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{me.TintFlags}}",
+                "value": "11363"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "humanmale_lod0.skeleton"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{me.TintFlags}}",
+                "value": "11363"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            7.593547,
+            -14.780885,
+            -45.012375
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "hooluk_owl.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "hooluk_owl.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -7.529171,
+            -14.775856,
+            -30.017454
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "displacer_beast.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "displacer_beast.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -7.48313,
+            -14.779653,
+            -45.081093
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "cocatrice.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "cocatrice.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -22.530466,
+            -14.779574,
+            -30.076244
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "fungusman_l0.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "fungusman_l0.skeleton"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -22.415331,
+            -14.779917,
+            -44.989666
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "humanmale_lod0.skeleton"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{me.TintFlags}}",
+                "value": "10021"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{me.visualVariant}}",
+                "value": "humanmale_lod0.skeleton"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{me.TintFlags}}",
+                "value": "10021"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Standing in the tube, and the arcane has gone uncurable - that is the transmogrify taking hold, and the jump sets the tube off.",
+      "id": "pv.jump",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 268,
+            "back": 930
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pvTube",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "myStat": {
+            "stat": "arcane",
+            "compare": "==",
+            "value": -1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "It has gone - let the camp spot go and be ready for the next one.",
+      "id": "pv.done",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 268,
+                "back": 930
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvTube",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvTube",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

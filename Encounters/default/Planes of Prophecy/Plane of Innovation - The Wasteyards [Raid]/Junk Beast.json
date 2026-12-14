@@ -1,0 +1,242 @@
+{
+  "_status": "No set up. \"A discarded wrench\" spawning: the marked toon double-clicks that chest. \"<toon> notices a discarded wrench on the ground!\": remember the toon. \"<toon> loots ... from the A discarded wrench.\": if I am that toon, target Junk Beast and use the wrench every 3.5s until I no longer carry one. The hand-off: after the callout, whoever gets a Leader Only loot window holding \"a discarded wrench\" within 30s (the looter - give the marked toon looting rights) hands it to the toon the callout named, while Junk Beast is in combat.",
+  "named": [
+    {
+      "name": "Junk Beast",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Plane of Innovation: The Wasteyards [Raid]",
+  "triggers": [
+    {
+      "_comment": "A discarded wrench spawned: the marked toon double-clicks it.",
+      "on": "spawn",
+      "match": {
+        "name": "A discarded wrench",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 24
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{actor.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Wrench callout, then the Leader Only loot window hands it to the named toon.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "notices a discarded wrench on the ground!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jbWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "dropStart": 8
+            }
+          }
+        },
+        {
+          "wait": {
+            "lootWindow": {
+              "type": "Leader Only",
+              "item": "a discarded wrench"
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "lootWindow": {
+                    "type": "Leader Only",
+                    "item": "a discarded wrench"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name =- \"Junk Beast\" && InCombatMode"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "loot",
+          "op": "assign",
+          "item": "a discarded wrench",
+          "to": "{{encounter.jbWho}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Wrench looted: target the Beast and use the wrench until it is gone.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "from the A discarded wrench."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.jbWho}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "hasItem": {
+              "item": "a discarded wrench"
+            }
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} couldn't find a discarded wrench in inventory.",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "a discarded wrench"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "a discarded wrench"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 20,
+            "until": {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "a discarded wrench"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "Junk Beast"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "useItem",
+              "forwho": "all",
+              "item": "a discarded wrench",
+              "target": "Junk Beast"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 3500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

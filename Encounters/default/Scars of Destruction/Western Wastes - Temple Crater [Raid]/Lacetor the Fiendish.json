@@ -1,0 +1,89 @@
+{
+  "_status": "Balanced Synergy on fighters (clears Synergetic Storm), on at setup and off on the kill. Left in the Cold curse: your name is spoken and everyone gets a 55s on-screen timer. To be cured you need to be about 18m from everyone; spreading out is not automated.",
+  "named": [
+    {
+      "name": "Lacetor the Fiendish",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Temple Crater [Raid]",
+  "initialize": {
+    "events": [
+      "Lacetor_LeftInTheCold"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: camp here.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "fighter",
+      "ability": "Balanced Synergy",
+      "value": true,
+      "match": "entry"
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Left in the Cold curse ('need to be ~18m from everyone to be curse-cured') lands on me -> my name spoken to me and the fighters, and everyone gets a 55s on-screen timer. Spreading out is manual.",
+      "on": "detAdded",
+      "match": {
+        "main": 256,
+        "back": 30
+      },
+      "do": [
+        {
+          "do": "tts",
+          "message": "{{me}}"
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "lacetorCold",
+          "broadcast": true,
+          "event": "Lacetor_LeftInTheCold",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "on": "Lacetor_LeftInTheCold",
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 1,
+          "message": "Left in the cold in: ",
+          "minUpdate": 30
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Lacetor the Fiendish": [
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "fighter",
+        "ability": "Balanced Synergy",
+        "value": false,
+        "match": "entry"
+      }
+    ]
+  }
+}

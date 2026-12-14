@@ -1,0 +1,3386 @@
+{
+  "_status": "Handles all of the fight, setup and pull. Per archetype (priest / mage / fighter / scout - each has a lasher, a static-field emitter, two group spots, a spot of its own, a detriment on Hunaga and an HO icon): \"Hunaga overcharges against <archetype>s!\" makes that archetype HO-ready and every player stops using its HO icon. The tank then starts the HO, once Hunaga wears that archetype's detriment and its static field is not up: it names that archetype the completer, tells that archetype which icon it may not use, targets Hunaga and opens the HO. When the emitter spawns, that archetype may use its icons again and the tank walks the group to the nearer of the two group spots, waits 2.5s, sends that archetype to its own spot, turns bow abilities off for everyone but rangers and targets the lasher. When that archetype sees its lasher despawn it reports it; the tank walks the group back to the last group spot, makes that archetype jump, turns bow abilities back on and targets Hunaga (and inklings, if wanted). THE WHEEL: everyone advances when their archetype is on it, except the named completer, which waits until it is the last archetype left. Only one static field runs at a time, and the archetypes are handled in order - priest, mage, fighter, scout. Setup: collision checks off, Absorb Magic on, Cure / Cure Magic / Maelstrom of Sound off, continuous camp positioning off.",
+  "named": [
+    {
+      "name": "Hunaga",
+      "distance": 200
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vex Thal: Edge of Oscuris [Challenge]",
+  "initialize": {
+    "events": [
+      "Hunaga_AddDead",
+      "Hunaga_Completer"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Three settings you can tune; InRoomFightSpot starts TRUE. Written only when unset, so a change survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "InRoomFightSpot",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InRoomFightSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DoInklingAdds",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DoInklingAdds",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "InklingAddsHP",
+      "value": "75",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "InklingAddsHP",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Shadows",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:Scepter of Illumination",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "_comment": "The bot's own HO start, starter and wheel handling are off for the whole zone - the fights drive the wheel themselves.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": false,
+      "wheel": false
+    },
+    {
+      "_comment": "A mage completes the wheel with an offensive ability.",
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_wheel_offensive_only",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure Magic",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Maelstrom of Sound",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "That archetype is HO-ready, and nobody uses its HO icon.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Hunaga overcharges against "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.priest",
+          "value": "HO_READY",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "priests!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "forwho": "all",
+          "icon": 14,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "priests!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.mage",
+          "value": "HO_READY",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "mages!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "forwho": "all",
+          "icon": 25,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "mages!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.fighter",
+          "value": "HO_READY",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "fighters!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "forwho": "all",
+          "icon": 0,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "fighters!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.scout",
+          "value": "HO_READY",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "scouts!"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "forwho": "all",
+          "icon": 36,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "scouts!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The priest static field is up - it may use its HO icons again.",
+      "on": "spawn",
+      "match": {
+        "name": "boss 3 lightning stream emitter 3",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.priest",
+          "value": "Active"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "priest",
+          "which": "disabled"
+        }
+      ]
+    },
+    {
+      "_comment": "The mage static field is up - it may use its HO icons again.",
+      "on": "spawn",
+      "match": {
+        "name": "boss 3 lightning stream emitter 2",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.mage",
+          "value": "Active"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "mage",
+          "which": "disabled"
+        }
+      ]
+    },
+    {
+      "_comment": "The fighter static field is up - it may use its HO icons again.",
+      "on": "spawn",
+      "match": {
+        "name": "boss 3 lightning stream emitter 1",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.fighter",
+          "value": "Active"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "fighter",
+          "which": "disabled"
+        }
+      ]
+    },
+    {
+      "_comment": "The scout static field is up - it may use its HO icons again.",
+      "on": "spawn",
+      "match": {
+        "name": "boss 3 lightning stream emitter 4",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.scout",
+          "value": "Active"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "scout",
+          "which": "disabled"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The static fields dissipate with death of the last lasher"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "clearIcons",
+          "forwho": "all",
+          "which": "disabled"
+        }
+      ]
+    },
+    {
+      "_comment": "HO completed: hold the next HO start for 4s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "triggers a static field through completion of a heroic opportunity for their archetype!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "hunHoCheck",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "Only the priests report their own lasher's despawn, and only while Hunaga is engaged.",
+      "on": "despawn",
+      "match": {
+        "name": "an amber lasher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Hunaga"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-priest"
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_AddDead",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "priest"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Only the mages report their own lasher's despawn, and only while Hunaga is engaged.",
+      "on": "despawn",
+      "match": {
+        "name": "an azure lasher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Hunaga"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-mage"
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_AddDead",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "mage"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Only the fighters report their own lasher's despawn, and only while Hunaga is engaged.",
+      "on": "despawn",
+      "match": {
+        "name": "a vermillion lasher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Hunaga"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-fighter"
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_AddDead",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "fighter"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Only the scouts report their own lasher's despawn, and only while Hunaga is engaged.",
+      "on": "despawn",
+      "match": {
+        "name": "a jade lasher",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Hunaga"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "-scout"
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_AddDead",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "scout"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and everybody writes it down.",
+      "on": "Hunaga_AddDead",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.{{event.arg1}}",
+          "value": "DEAD"
+        }
+      ]
+    },
+    {
+      "_comment": "The completer archetype, from the tank.",
+      "on": "Hunaga_Completer",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunCompleter",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Despawned: the dead-add flags go.",
+      "on": "despawn",
+      "match": {
+        "name": "Hunaga",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.priest",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.mage",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.fighter",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.scout",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "hun.wheel.priest",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunCompleter",
+                    "value": "priest"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "hun.wheel.mage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunCompleter",
+                    "value": "mage"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "hun.wheel.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunCompleter",
+                    "value": "fighter"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "scout"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Advance when my archetype is on the wheel - unless I am the named completer and another archetype is still on it.",
+      "id": "hun.wheel.scout",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "heroicOpportunity": {
+            "state": "wheel",
+            "for": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunCompleter",
+                    "value": "scout"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "priest"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "mage"
+                      }
+                    },
+                    {
+                      "heroicOpportunity": {
+                        "state": "wheel",
+                        "for": "fighter"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "advance",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The priest lasher is dead - back to the last group spot, the priests hop out, bows back on, Hunaga (and inklings) on the list.",
+      "id": "hun.dead.priest",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hunDead.priest",
+            "value": "DEAD"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.priest",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "INACTIVE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.priest",
+          "value": "INACTIVE"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{encounter.hunLastX}}",
+          "y": "{{encounter.hunLastY}}",
+          "z": "{{encounter.hunLastZ}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunLastX",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "sendTo": "igw:{{me}}+priest"
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": true,
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "The mage lasher is dead - back to the last group spot, the mages hop out, bows back on, Hunaga (and inklings) on the list.",
+      "id": "hun.dead.mage",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hunDead.mage",
+            "value": "DEAD"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.mage",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "INACTIVE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.mage",
+          "value": "INACTIVE"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{encounter.hunLastX}}",
+          "y": "{{encounter.hunLastY}}",
+          "z": "{{encounter.hunLastZ}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunLastX",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "sendTo": "igw:{{me}}+mage"
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": true,
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "The fighter lasher is dead - back to the last group spot, the fighters hop out, bows back on, Hunaga (and inklings) on the list.",
+      "id": "hun.dead.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hunDead.fighter",
+            "value": "DEAD"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.fighter",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "INACTIVE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.fighter",
+          "value": "INACTIVE"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{encounter.hunLastX}}",
+          "y": "{{encounter.hunLastY}}",
+          "z": "{{encounter.hunLastZ}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunLastX",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "sendTo": "igw:{{me}}+fighter"
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": true,
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "The scout lasher is dead - back to the last group spot, the scouts hop out, bows back on, Hunaga (and inklings) on the list.",
+      "id": "hun.dead.scout",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hunDead.scout",
+            "value": "DEAD"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunDead.scout",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "INACTIVE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.scout",
+          "value": "INACTIVE"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{encounter.hunLastX}}",
+          "y": "{{encounter.hunLastY}}",
+          "z": "{{encounter.hunLastZ}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hunLastX",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "sendTo": "igw:{{me}}+scout"
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": true,
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an inkling",
+          "hp": "{{global.InklingAddsHP}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DoInklingAdds",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: its static field is up - walk the group to the nearer group spot, then send the priests to their own.",
+      "id": "hun.field.priest",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.priest",
+            "value": "Active"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.priest",
+          "value": "Running"
+        },
+        {
+          "_comment": "the nearer group spot, for the whole group - and remembered, for the walk back",
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "nearest",
+          "spots": [
+            [
+              101.439209,
+              31.130135,
+              -402.772278
+            ],
+            [
+              64.212112,
+              31.018791,
+              -402.957825
+            ]
+          ],
+          "sendTo": "igw:{{me}}",
+          "indexVar": "hunIdx"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "101.439209",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.130135",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-402.772278",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "64.212112",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.018791",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-402.957825",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+priest",
+          "loc": [
+            82.711723,
+            31.025835,
+            -397.322815
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": false,
+          "sendTo": "igw:{{me}}+-ranger"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an amber lasher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: HO-ready, its detriment is on Hunaga and its static field is not up - name it the completer, keep it off its icon, and open the HO.",
+      "id": "hun.ho.priest",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "hunHoCheck"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.priest",
+            "value": "HO_READY"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Hunaga",
+            "main": 168,
+            "back": 33085
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "hunHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "priest"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 14,
+          "sendTo": "igw:{{me}}+priest"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "starter"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "heroicOpportunity": {
+                  "state": "starter"
+                }
+              }
+            ]
+          },
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: its static field is up - walk the group to the nearer group spot, then send the mages to their own.",
+      "id": "hun.field.mage",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.mage",
+            "value": "Active"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.mage",
+          "value": "Running"
+        },
+        {
+          "_comment": "the nearer group spot, for the whole group - and remembered, for the walk back",
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "nearest",
+          "spots": [
+            [
+              63.944141,
+              31.130131,
+              -440.474152
+            ],
+            [
+              64.212112,
+              31.018791,
+              -402.957825
+            ]
+          ],
+          "sendTo": "igw:{{me}}",
+          "indexVar": "hunIdx"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "63.944141",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.130131",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-440.474152",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "64.212112",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.018791",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-402.957825",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+mage",
+          "loc": [
+            59.286869,
+            31.025835,
+            -421.665527
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": false,
+          "sendTo": "igw:{{me}}+-ranger"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "an azure lasher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: HO-ready, its detriment is on Hunaga and its static field is not up - name it the completer, keep it off its icon, and open the HO.",
+      "id": "hun.ho.mage",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "hunHoCheck"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.mage",
+            "value": "HO_READY"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Hunaga",
+            "main": 168,
+            "back": 33081
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"boss 3 lightning stream emitter 2\" && Type==\"Special\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "hunHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "mage"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 25,
+          "sendTo": "igw:{{me}}+mage"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "starter"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "heroicOpportunity": {
+                  "state": "starter"
+                }
+              }
+            ]
+          },
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: its static field is up - walk the group to the nearer group spot, then send the fighters to their own.",
+      "id": "hun.field.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.mage",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33081
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 2\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.fighter",
+            "value": "Active"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.fighter",
+          "value": "Running"
+        },
+        {
+          "_comment": "the nearer group spot, for the whole group - and remembered, for the walk back",
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "nearest",
+          "spots": [
+            [
+              63.944141,
+              31.130131,
+              -440.474152
+            ],
+            [
+              101.250488,
+              31.079569,
+              -439.852081
+            ]
+          ],
+          "sendTo": "igw:{{me}}",
+          "indexVar": "hunIdx"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "63.944141",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.130131",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-440.474152",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "101.250488",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.079569",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-439.852081",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+fighter",
+          "loc": [
+            82.550011,
+            31.025833,
+            -444.475006
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": false,
+          "sendTo": "igw:{{me}}+-ranger"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a vermillion lasher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: HO-ready, its detriment is on Hunaga and its static field is not up - name it the completer, keep it off its icon, and open the HO.",
+      "id": "hun.ho.fighter",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.mage",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33081
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 2\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "hunHoCheck"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.fighter",
+            "value": "HO_READY"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Hunaga",
+            "main": 168,
+            "back": 33083
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"boss 3 lightning stream emitter 1\" && Type==\"Special\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "hunHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "fighter"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 0,
+          "sendTo": "igw:{{me}}+fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "starter"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "heroicOpportunity": {
+                  "state": "starter"
+                }
+              }
+            ]
+          },
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: its static field is up - walk the group to the nearer group spot, then send the scouts to their own.",
+      "id": "hun.field.scout",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.mage",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33081
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 2\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.fighter",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33083
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 1\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.scout",
+            "value": "Active"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hun.scout",
+          "value": "Running"
+        },
+        {
+          "_comment": "the nearer group spot, for the whole group - and remembered, for the walk back",
+          "do": "campSpot",
+          "op": "bestOf",
+          "pick": "nearest",
+          "spots": [
+            [
+              101.439209,
+              31.130135,
+              -402.772278
+            ],
+            [
+              101.250488,
+              31.079569,
+              -439.852081
+            ]
+          ],
+          "sendTo": "igw:{{me}}",
+          "indexVar": "hunIdx"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "101.439209",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.130135",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-402.772278",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastX",
+          "value": "101.250488",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastY",
+          "value": "31.079569",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hunLastZ",
+          "value": "-439.852081",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hunIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "sendTo": "igw:{{me}}+scout",
+          "loc": [
+            105.733673,
+            31.025835,
+            -421.540741
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "bowAbilities",
+          "enabled": false,
+          "sendTo": "igw:{{me}}+-ranger"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a jade lasher",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: HO-ready, its detriment is on Hunaga and its static field is not up - name it the completer, keep it off its icon, and open the HO.",
+      "id": "hun.ho.scout",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.scout",
+                "value": "Running"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel",
+                "for": "me"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.priest",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.priest",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33085
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 3\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.mage",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.mage",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33081
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 2\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hun.fighter",
+                "value": "Active"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "hunHoCheck"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hun.fighter",
+                    "value": "HO_READY"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "Hunaga",
+                    "main": 168,
+                    "back": 33083
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"boss 3 lightning stream emitter 1\" && Type==\"Special\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "hunHoCheck"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hun.scout",
+            "value": "HO_READY"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Hunaga",
+            "main": 168,
+            "back": 33080
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"boss 3 lightning stream emitter 4\" && Type==\"Special\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "hunHoCheck",
+          "set": 4000
+        },
+        {
+          "do": "broadcast",
+          "event": "Hunaga_Completer",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "scout"
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "disableIcon",
+          "icon": 36,
+          "sendTo": "igw:{{me}}+scout"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Hunaga",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "starter"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "heroicOpportunity": {
+                  "state": "starter"
+                }
+              }
+            ]
+          },
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "_status": "No set up. The warning \"You can no longer cast spells or use combat arts without reprisal!\": cancel my cast and hold offensive and defensive casting; after 7s, if Forced Silence (479/317) is not on me, say so on the console; release the holds once the 7s are over and Forced Silence is gone.",
+  "named": [
+    {
+      "name": "Remnant Ferahhal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Ssraeshza's Hallowed Halls [Raid]",
+    "Ssraeshza's Hallowed Halls [Challenge Raid]"
+  ],
+  "triggers": [
+    {
+      "_comment": "The warning: cancel my cast and hold casting for 7s.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You can no longer cast spells or use combat arts without reprisal! You have been warned!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Remnant Ferahhal warning"
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Remnant Ferahhal warning"
+        },
+        {
+          "do": "timer",
+          "name": "rfWarn",
+          "set": 7000
+        },
+        {
+          "repeat": {
+            "max": 40,
+            "until": {
+              "timerExpired": {
+                "name": "rfWarn"
+              }
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 250,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} got warning message but never got detrimental.. maybe wait longer?",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 479,
+                    "back": 317
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 2400,
+            "until": {
+              "and": [
+                {
+                  "timerExpired": {
+                    "name": "rfWarn"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 479,
+                        "back": 317
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 250,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Remnant Ferahhal warning"
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Remnant Ferahhal warning"
+        }
+      ]
+    }
+  ]
+}

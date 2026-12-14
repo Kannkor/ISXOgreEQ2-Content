@@ -1,0 +1,133 @@
+{
+  "_status": "Setup (\"Set up for Trakanon\", within 200m): everyone at the raid spot, fighters at the fighter spot. The hourglass on you: out to the hourglass spot, joust out; when it falls off, back to your setup spot.",
+  "named": [
+    {
+      "name": "Trakanon",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rise of Kunark",
+  "zone": "Trakanon's Lair",
+  "routines": {
+    "tkSpots": {
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            63.38,
+            81.63,
+            -686.69
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            76.82,
+            81.63,
+            -673.25
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "tkSpots"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The hourglass on me: out to the hourglass spot, and joust out to it.",
+      "id": "tk.out",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 759,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tkOut",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tkOut",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            50.75,
+            81.63,
+            -663.62
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 400
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "...and when it falls off, back to my set up spot (fighters to the fighter spot, everyone else to the raid spot).",
+      "id": "tk.back",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 759,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tkOut",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "tkSpots"
+        }
+      ]
+    }
+  ]
+}

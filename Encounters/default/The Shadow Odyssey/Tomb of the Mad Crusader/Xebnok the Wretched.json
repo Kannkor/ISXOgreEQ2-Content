@@ -1,0 +1,145 @@
+{
+  "_status": "Somebody takes an uncurable arcane (Mental Breakdown) and only \"pungent salts\" clears it: whoever carries the salts, is clean themselves and has them off cooldown uses them on that toon. The afflicted toon says so and the salt carriers answer.",
+  "named": [
+    {
+      "name": "Xebnok the Wretched",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Tomb of the Mad Crusader",
+  "initialize": {
+    "events": [
+      "Xebnok_Arcane"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The salt carriers answer: use them on whoever called.",
+      "on": "Xebnok_Arcane",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "afflicted": {
+                "kind": "arcane"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "itemReady": {
+                    "item": "pungent salts"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "item": "pungent salts",
+          "target": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "An uncurable arcane on me: tell the fleet, once.",
+      "id": "xb.call",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "afflicted": {
+            "who": "raid",
+            "name": "{{me}}",
+            "kind": "arcane",
+            "uncurable": true
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xbCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xbCalled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Xebnok_Arcane",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it is gone.",
+      "id": "xb.clear",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xbCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "afflicted": {
+                "who": "raid",
+                "name": "{{me}}",
+                "kind": "arcane",
+                "uncurable": true
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xbCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

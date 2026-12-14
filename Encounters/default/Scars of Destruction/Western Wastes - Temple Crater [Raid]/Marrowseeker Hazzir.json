@@ -1,0 +1,76 @@
+{
+  "_status": "'thirsts!' emote: two on-screen timers (add eaten, next thirst). Selfish Ambition curse: a 'next curses' on-screen timer. It needs to be cured fast; nothing else is automated.",
+  "named": [
+    {
+      "name": "Marrowseeker Hazzir",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Temple Crater [Raid]",
+  "initialize": {
+    "events": [
+      "Marrowseeker_CurseHit"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "'Marrowseeker Hazzir thirsts!' (an add spawns; if eaten it heals the named 50%) -> on-screen timers: add eaten in 9s, next thirst 60s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Marrowseeker Hazzir thirsts!"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 9,
+          "slot": 1,
+          "message": "Eating Add in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Next Thirsts in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "Selfish Ambition curse (reduces max health; cure it fast) lands on me -> the raid shows a 60s next-curse on-screen timer.",
+      "on": "detAdded",
+      "match": {
+        "main": 570,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "marrowseekerCurse",
+          "broadcast": true,
+          "event": "Marrowseeker_CurseHit",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "on": "Marrowseeker_CurseHit",
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 3,
+          "message": "Next Curses in: ",
+          "minUpdate": 20
+        }
+      ]
+    }
+  ]
+}

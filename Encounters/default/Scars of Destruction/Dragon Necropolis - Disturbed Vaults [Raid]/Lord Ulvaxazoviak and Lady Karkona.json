@@ -1,0 +1,1694 @@
+{
+  "_status": "Both named at once (Challenge). Setup: the side the operator picked (CM_LadySpot / CM_LordSpot buttons) or the named you are closer to; Recapture off, priests no curse cures from the cast stack, fighters no encounter nukes, item carriers watch the Lady's casts. Each purge emote (engaged): its on-screen timer, the named player added to the cure list, and the joust spots chosen by which named you are closer to; Spiritual / Draconic Release on you: get away to your spot and ask for the cure once you carry an arcane detriment. Lady's / Lord's Remembrance: one shared threat hold, released when either goes. Skulking Festerwound: run to an engaged skulker, or shout when the camp spot may not move you; a curse on top is asked for every 10s. The Lady's inhale: the item list takes turns using the item on the Lady (\"glares\" removes the victim from the list).",
+  "named": [
+    {
+      "name": "Lord Ulvaxazoviak",
+      "distance": 200
+    },
+    {
+      "name": "Lady Karkona",
+      "distance": 200
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Disturbed Vaults [Raid]",
+  "initialize": {
+    "events": [
+      "Lady_AutoItemPeople",
+      "Lady_ItemAutoAnnounce",
+      "Lady_ClearItemPeople",
+      "Lady_AddItemPeople",
+      "Lady_RemoveItemPeople",
+      "Karkona_Inhale",
+      "Karkona_GATC_Complete",
+      "Ulvaxazoviak_GATC_Complete"
+    ]
+  },
+  "spotTables": {
+    "ladyPurgeNearLady": [
+      [
+        675.387451,
+        125.030693,
+        -19.123865
+      ],
+      [
+        667.207642,
+        125.031105,
+        -1.378854
+      ],
+      [
+        647.936096,
+        125.031342,
+        0.14392
+      ],
+      [
+        635.801514,
+        125.031029,
+        -14.856547
+      ],
+      [
+        645.04187,
+        125.030701,
+        -33.906113
+      ],
+      [
+        664.683411,
+        125.030701,
+        -35.625263
+      ]
+    ],
+    "ladyPurgeNearLord": [
+      [
+        711.949219,
+        126.480736,
+        -52.282112
+      ],
+      [
+        702.449219,
+        126.480736,
+        -68.736588
+      ],
+      [
+        682.714844,
+        126.046272,
+        -70.468399
+      ],
+      [
+        673.949219,
+        126.480736,
+        -52.282112
+      ],
+      [
+        683.449219,
+        126.480736,
+        -35.827637
+      ],
+      [
+        702.449219,
+        126.480736,
+        -35.827637
+      ]
+    ],
+    "lordPurgeNearLady": [
+      [
+        664.683411,
+        125.030701,
+        -35.625263
+      ],
+      [
+        645.04187,
+        125.030701,
+        -33.906113
+      ],
+      [
+        635.801514,
+        125.031029,
+        -14.856547
+      ],
+      [
+        647.936096,
+        125.031342,
+        0.14392
+      ],
+      [
+        667.207642,
+        125.031105,
+        -1.378854
+      ],
+      [
+        675.387451,
+        125.030693,
+        -19.123865
+      ]
+    ],
+    "lordPurgeNearLord": [
+      [
+        702.449219,
+        126.480736,
+        -35.827637
+      ],
+      [
+        683.449219,
+        126.480736,
+        -35.827637
+      ],
+      [
+        673.949219,
+        126.480736,
+        -52.282112
+      ],
+      [
+        682.714844,
+        126.046272,
+        -70.468399
+      ],
+      [
+        702.449219,
+        126.480736,
+        -68.736588
+      ],
+      [
+        711.949219,
+        126.480736,
+        -52.282112
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "The skulker distance (60) and allowing the item on the Lady are set only when unset, so a value changed by the operator survives the next pull.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Lord_SkulkerDistance",
+      "value": "60",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lord_SkulkerDistance",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Lady_AllowUseItem",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lady_AllowUseItem",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Setup: the operator buttons CM_LadySpot / CM_LordSpot pick the side; with neither, the named I am closer to (no Lord -> Lady, no Lady -> Lord).",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        655.992554,
+        125.030724,
+        -17.72716
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "CM_LadySpot",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        692.949219,
+        126.480736,
+        -52.282112
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "CM_LadySpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "CM_LordSpot",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        655.992554,
+        125.030724,
+        -17.72716
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "CM_LadySpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "CM_LordSpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "and": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "distance": {
+                    "to": "Lady Karkona",
+                    "compare": "<",
+                    "valueOf": {
+                      "to": "Lord Ulvaxazoviak"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        692.949219,
+        126.480736,
+        -52.282112
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "CM_LadySpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "CM_LordSpot",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                },
+                {
+                  "and": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "distance": {
+                        "to": "Lady Karkona",
+                        "compare": "<",
+                        "valueOf": {
+                          "to": "Lord Ulvaxazoviak"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "guardian",
+      "ability": "Recapture",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "_comment": "An item carrier turns NPC cast monitoring on (the Lady's inhale is read off it).",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true,
+      "when": [
+        {
+          "hasItem": {
+            "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+          }
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "ladyInhale": {
+      "_comment": "The Lady's inhale. With an item list: only its members, the turn moves on one, and only the player whose turn it is (list in alphabetical order) uses the item; a member with no item left says so. With no list: anyone carrying the item. The item goes on the Lady 0.5s later, and a player who has just used the last one leaves the list.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "ladyItem_",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ladyItem_{{me}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "ladyInhaleTurn",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "ladyItem_",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} *** Monitoring for inhale"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "item": "Transient Phantasmagnetic Disturbance Mechanisms",
+          "target": "Lady Karkona"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Lady_RemoveItemPeople",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Ran out of items.",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ladyInhaleTurn": {
+      "_comment": "The turn moves on one, wrapping at the end of the list; stop unless it is now mine. A member with no item left says so and stops.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyTurn",
+          "value": 1,
+          "op": "add"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyWalk",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "ladyItem_"
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "ladyWalk",
+              "value": 1,
+              "op": "add"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyTurn",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "ladyTurn",
+                "compare": ">",
+                "value": "{{encounter.ladyWalk}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} *** Does not have an item to interrupt. HANDLE THIS MANUALLY.",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyWalk",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyMine",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "ladyItem_"
+            },
+            "as": "p"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "ladyWalk",
+              "value": 1,
+              "op": "add"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "ladyMine",
+              "value": "1",
+              "when": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "ladyWalk",
+                    "compare": "==",
+                    "value": "{{encounter.ladyTurn}}"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{seq.p.name}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ladyMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "\"<name> prepares to purge mental damage.\" while engaged: the Lady's 60s on-screen timer, that player added to the cure list by every player, and which side's joust spots this player uses for it - the named it is closer to right now.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to purge mental damage."
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Lady Next Purge in: ",
+          "minUpdate": 15
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyPurgeSide",
+          "value": "lady",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                },
+                {
+                  "and": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "distance": {
+                        "to": "Lady Karkona",
+                        "compare": "<",
+                        "valueOf": {
+                          "to": "Lord Ulvaxazoviak"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyPurgeSide",
+          "value": "lord",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                        },
+                        "compare": "==",
+                        "value": 0
+                      }
+                    },
+                    {
+                      "and": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "Lady Karkona",
+                            "compare": "<",
+                            "valueOf": {
+                              "to": "Lord Ulvaxazoviak"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "ladyPurge",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "\"<name> prepares to purge magic damage.\" while engaged: the Lord's side of the same.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to purge magic damage."
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Lord Next Purge in: ",
+          "minUpdate": 15
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lordPurgeSide",
+          "value": "lady",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                },
+                {
+                  "and": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "distance": {
+                        "to": "Lady Karkona",
+                        "compare": "<",
+                        "valueOf": {
+                          "to": "Lord Ulvaxazoviak"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lordPurgeSide",
+          "value": "lord",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type == \"NamedNPC\" && Name == \"Lord Ulvaxazoviak\""
+                        },
+                        "compare": "==",
+                        "value": 0
+                      }
+                    },
+                    {
+                      "and": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Type == \"NamedNPC\" && Name == \"Lady Karkona\""
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "Lady Karkona",
+                            "compare": "<",
+                            "valueOf": {
+                              "to": "Lord Ulvaxazoviak"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "lordPurge",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Spiritual Release (the Lady's purge) on me, the purge seen closer to the Lady: get away to my joust spot on the Lady's side, and ask for the cure there once I carry an arcane detriment.",
+      "on": "detAdded",
+      "match": {
+        "main": 926,
+        "back": 272
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ladyPurgeSide",
+            "value": "lady"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "ladyPurge",
+          "spots": "ladyPurgeNearLady",
+          "detType": "arcane"
+        }
+      ]
+    },
+    {
+      "_comment": "Spiritual Release (the Lady's purge) on me, the purge seen closer to the Lord: get away to my joust spot on the Lord's side, and ask for the cure there once I carry an arcane detriment.",
+      "on": "detAdded",
+      "match": {
+        "main": 926,
+        "back": 272
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ladyPurgeSide",
+            "value": "lord"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "ladyPurge",
+          "spots": "ladyPurgeNearLord",
+          "detType": "arcane"
+        }
+      ]
+    },
+    {
+      "_comment": "Spiritual Release (the Lady's purge) gone: back, report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 926,
+        "back": 272
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "ladyPurge",
+          "completeEvent": "Karkona_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Release (the Lord's purge) on me, the purge seen closer to the Lady: get away to my joust spot on the Lady's side, and ask for the cure there once I carry an arcane detriment.",
+      "on": "detAdded",
+      "match": {
+        "main": 897,
+        "back": 272
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lordPurgeSide",
+            "value": "lady"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "lordPurge",
+          "spots": "lordPurgeNearLady",
+          "detType": "arcane"
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Release (the Lord's purge) on me, the purge seen closer to the Lord: get away to my joust spot on the Lord's side, and ask for the cure there once I carry an arcane detriment.",
+      "on": "detAdded",
+      "match": {
+        "main": 897,
+        "back": 272
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lordPurgeSide",
+            "value": "lord"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "lordPurge",
+          "spots": "lordPurgeNearLord",
+          "detType": "arcane"
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Release (the Lord's purge) gone: back, report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 897,
+        "back": 272
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "lordPurge",
+          "completeEvent": "Ulvaxazoviak_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "Lady's Remembrance on me (checked twice on the same target kills the group): stop attacking, Subtle Strikes, the bruiser threat abilities off, and the raid stops forcing threat onto me. One hold for both named.",
+      "on": "detAdded",
+      "match": {
+        "main": 830,
+        "back": 1130
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Lady's remembrance. Going into subtle strikes."
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "UlvaxazoviakKarkonaRemembrance"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Lady's Remembrance gone: attack again (tank reset) and \"Get Aggro\" spoken.",
+      "on": "detRemoved",
+      "match": {
+        "main": 830,
+        "back": 1130
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} NO LONGER has Lady's remembrance."
+        },
+        {
+          "do": "tts",
+          "forwho": "all",
+          "message": "{{me}} Get Aggro"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "UlvaxazoviakKarkonaRemembrance"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Lord's Remembrance on me (checked twice on the same target kills the group): stop attacking, Subtle Strikes, the bruiser threat abilities off, and the raid stops forcing threat onto me. One hold for both named.",
+      "on": "detAdded",
+      "match": {
+        "main": 830,
+        "back": 1129
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Lord's remembrance. Going into subtle strikes."
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "UlvaxazoviakKarkonaRemembrance"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ]
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Lord's Remembrance gone: attack again (tank reset).",
+      "on": "detRemoved",
+      "match": {
+        "main": 830,
+        "back": 1129
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} NO LONGER has Lord's remembrance."
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "UlvaxazoviakKarkonaRemembrance"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": true
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "\"begins to inhale!\": the 71s on-screen timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to inhale!"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 71,
+          "slot": 3,
+          "message": "Next inhale: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "_comment": "\"<Lady Karkona> glares at <me>!\" - the item user is being killed: say so and leave the item list.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "glares at"
+      },
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "glares at {{me}}!"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} was glared at and probably killed for using an item ***"
+        },
+        {
+          "do": "broadcast",
+          "event": "Lady_RemoveItemPeople",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Operator button Lady_AutoItemPeople: empty the item list, turn back to the start, and 2s later everyone with an item signs up.",
+      "on": "Lady_AutoItemPeople",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyItem_",
+          "value": "",
+          "op": "unsetPrefix"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyTurn",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "event": "Lady_ItemAutoAnnounce",
+          "after": "2s"
+        }
+      ]
+    },
+    {
+      "_comment": "Sign up for the item list - if using the item is allowed and I carry the item.",
+      "on": "Lady_ItemAutoAnnounce",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lady_AllowUseItem",
+            "value": "TRUE"
+          }
+        },
+        {
+          "hasItem": {
+            "item": "Transient Phantasmagnetic Disturbance Mechanisms"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Lady_AddItemPeople",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Lady_ClearItemPeople",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyItem_",
+          "value": "",
+          "op": "unsetPrefix"
+        }
+      ]
+    },
+    {
+      "on": "Lady_AddItemPeople",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyItem_{{event.arg1}}",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "Lady_RemoveItemPeople",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ladyItem_{{event.arg1}}",
+          "value": "",
+          "op": "unset"
+        }
+      ]
+    },
+    {
+      "_comment": "The Lady's inhale, fired by hand (the cast itself is watched below).",
+      "on": "Karkona_Inhale",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Karkona_IgnoreInhale",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "ladyInhale"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Karkona_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "ladyPurge",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Ulvaxazoviak_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "lordPurge",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Lady starts casting her inhale, unless the inhale is set to be ignored.",
+      "when": [
+        {
+          "namedCasting": {
+            "named": "Lady Karkona",
+            "abilityId": 2236119043
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Karkona_IgnoreInhale",
+                "value": "TRUE"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "ladyInhale"
+        }
+      ]
+    },
+    {
+      "_comment": "Skulking Festerwound (can only be removed within 5m of an ENGAGED chetari skulker), no purge det, not cursed, and the camp spot may not move me: say so every 10s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 212
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 897,
+                "back": 272
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 926,
+                "back": 272
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "lordSkulkTts"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "lordSkulkTts",
+          "set": 10000
+        },
+        {
+          "do": "tts",
+          "forwho": "all",
+          "message": "{{me}} has curse!"
+        }
+      ]
+    },
+    {
+      "_comment": "The same, and it may: onto the nearest engaged skulker within the skulker distance (relative), following it every 0.5s until I am there or it is gone, then back.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 212
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 897,
+                "back": 272
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 926,
+                "back": 272
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "campSpotValid": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a chetari skulker\" && Target.ID > 0 && Distance < {{global.Lord_SkulkerDistance}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"a chetari skulker\" && Target.ID > 0 && Distance < {{global.Lord_SkulkerDistance}}",
+            "nth": "nearest"
+          },
+          "as": "skulker",
+          "onMissing": "fail"
+        },
+        {
+          "repeat": {
+            "until": [
+              {
+                "or": [
+                  {
+                    "atCampSpot": {}
+                  },
+                  {
+                    "not": [
+                      {
+                        "actorPresent": {
+                          "id": "{{seq.skulker.id}}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "max": 120
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setRelativeLocToActor",
+              "id": "{{seq.skulker.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Skulking Festerwound and a curse on me: ask the raid to cure it, every 10s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 928,
+            "back": 212
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lordCurseAsk"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "lordCurseAsk",
+          "set": 10000
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

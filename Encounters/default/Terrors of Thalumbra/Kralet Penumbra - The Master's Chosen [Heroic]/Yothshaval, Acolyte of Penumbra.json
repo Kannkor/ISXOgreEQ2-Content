@@ -1,0 +1,118 @@
+{
+  "_status": "While Yothshaval is engaged: with more than 30% power and Sprint ready, Sprint, wait up to 2s for it to be up, cancel it, settle 0.5s - burning power (\"Will assist with draining your power.\"); otherwise a Sprint that is up is cancelled.",
+  "named": [
+    {
+      "name": "Yothshaval, Acolyte of Penumbra",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Master's Chosen [Heroic]",
+  "onPulse": [
+    {
+      "_comment": "Power above 30% and Sprint ready -> sprint, then cancel it (power burned).",
+      "id": "yo.drain",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Yothshaval, Acolyte of Penumbra"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "power",
+            "compare": ">",
+            "value": 30
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 1571882540
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "abilityId": 1571882540
+        },
+        {
+          "wait": {
+            "maintained": {
+              "ability": "Sprint"
+            }
+          },
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Otherwise: a Sprint that is up is cancelled.",
+      "id": "yo.cancel",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Yothshaval, Acolyte of Penumbra"
+          }
+        },
+        {
+          "maintained": {
+            "ability": "Sprint"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "engaged": {
+                    "named": "Yothshaval, Acolyte of Penumbra"
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "power",
+                    "compare": ">",
+                    "value": 30
+                  }
+                },
+                {
+                  "abilityReady": {
+                    "abilityId": 1571882540
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

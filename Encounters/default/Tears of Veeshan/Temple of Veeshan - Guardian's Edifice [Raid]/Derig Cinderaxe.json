@@ -1,0 +1,85 @@
+{
+  "_status": "An Executioner of Elements appearing: on-screen timer \"Adds in: \" 60s. \"Get over here and stand trial!\": the raid's first member says \"trial\" and tells everyone to use \"Interrupt the trial!\" on Derig.",
+  "named": [
+    {
+      "name": "Derig Cinderaxe",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "initialize": {
+    "events": [
+      "Derig_Trial"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "An Executioner of Elements spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "Executioner of Elements",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Adds in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "'Get over here and stand trial!' (raid slot 1).",
+      "on": "chat",
+      "match": {
+        "mode": "substring",
+        "needle": "Get over here and stand trial!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "trial"
+        },
+        {
+          "do": "broadcast",
+          "event": "Derig_Trial",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "Use \"Interrupt the trial!\" on Derig, on every player.",
+      "on": "Derig_Trial",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "Derig Cinderaxe",
+          "verb": "Interrupt the trial!"
+        }
+      ]
+    }
+  ]
+}

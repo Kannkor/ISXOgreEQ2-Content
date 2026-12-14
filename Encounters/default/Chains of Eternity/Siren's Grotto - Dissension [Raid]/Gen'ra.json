@@ -1,0 +1,993 @@
+{
+  "_status": "Setup: how-far 250, fighters on the tank spot and everyone else on the raid spot. A coloured screen (red 732, blue 22, yellow 78, checked in that order): say so, a fighter stops attacking and Recaptures, and everyone runs to that colour's spot; clean again and it is back to the tank/raid spot. \"a stinging urchin\" whose Guild is my name is my add: the same stop-and-Recapture, and off to the add spot - read a moment after it spawns, because the guild is not there yet. The urchin or Gen'ra going: the add is over. Off my fight spot with an arcane: pause and drink the Arcane Remedy. Each of the four adds (Archmagus, Doombringer, Heretic, Vicar) is watched for Psionic Aura (icon 270) and its group strips it, 5s between calls; Vicar dead -> group 3 helps on the Archmagus; Heretic dead -> group 2 helps on the Doombringer.",
+  "named": [
+    {
+      "name": "Gen'ra",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Dissension [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 250
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -355.110809,
+        1.200221,
+        -896.140015
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -366.285004,
+        0.422069,
+        -912.030151
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gnAt",
+      "value": "home"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "An add spawns: checked half a second later, to let its Guild arrive.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "a stinging urchin",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{actor.id}}",
+                    "guild": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} add is up moving away."
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnMyAdd",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": "add"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -391.032959,
+            -2.386437,
+            -911.769714
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a stinging urchin",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gnMyAdd",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnMyAdd",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Gen'ra",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gnMyAdd",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnMyAdd",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The red screen.",
+      "id": "gn.red",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 732,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gnAt",
+                "value": "red"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": "red"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has RED screen"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -303.938629,
+            -7.008924,
+            -1024.228271
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The blue screen.",
+      "id": "gn.blue",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 22,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 732,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gnAt",
+                "value": "blue"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": "blue"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has BLUE screen"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -409.939148,
+            -4.126153,
+            -853.605774
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The yellow screen.",
+      "id": "gn.yellow",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 78,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 732,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 22,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gnAt",
+                "value": "yellow"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": "yellow"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has YELLOW screen"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -394.317169,
+            -7.483037,
+            -966.719482
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No screen and no add of mine: back to the tank/raid spot.",
+      "id": "gn.home",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 732,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 22,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 78,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gnMyAdd",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gnAt",
+                "value": "home"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gnAt",
+          "value": "home"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} returning to the spot"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -355.110809,
+            1.200221,
+            -896.140015
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -366.285004,
+            0.422069,
+            -912.030151
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Off my fight spot - on a colour spot, on the add spot, or still travelling - an arcane on me is my own to cure: pause, drop the cast and drink the Arcane Remedy.",
+      "id": "gn.pot",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gnAt",
+                    "value": "home"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "arcane",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Arcane Remedy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} stopping to pot cure."
+        },
+        {
+          "do": "botPause",
+          "value": true
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "item": "Arcane Remedy"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "botPause",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "The Archmagus wears Psionic Aura: group 1 strips it.",
+      "id": "gn.dArchmagus",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:1",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Archmagus\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Archmagus\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Archmagus\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and with the Vicar dead, group 3 helps on the Archmagus.",
+      "id": "gn.dArchmagusHelp",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:3",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Archmagus\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Vicar\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Archmagus\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Archmagus\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Group 4 strips the Doombringer.",
+      "id": "gn.dDoombringer",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:4",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Doombringer\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Doombringer\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Doombringer\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and with the Heretic dead, group 2 helps on the Doombringer.",
+      "id": "gn.dDoombringerHelp",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:2",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Doombringer\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Heretic\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Doombringer\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Doombringer\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Group 2 strips the Heretic.",
+      "id": "gn.dHeretic",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:2",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Heretic\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Heretic\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Heretic\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Group 3 strips the Vicar.",
+      "id": "gn.dVicar",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "groups:3",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Guild==\"Vicar\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Guild==\"Vicar\""
+          },
+          "as": "a",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Guild==\"Vicar\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.a.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.a.id}}"
+        }
+      ]
+    }
+  ]
+}

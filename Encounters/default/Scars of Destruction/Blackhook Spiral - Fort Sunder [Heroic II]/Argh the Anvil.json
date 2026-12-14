@@ -1,0 +1,240 @@
+{
+  "_status": "(1) Setup sends the raid to the joust spot and clears the camp spot on arrival; it runs again on every relayed cure. (2) \"You call 'em <Name>! Help dat one!\" - only a Goblish speaker can read the name - is relayed to the group, which cures the curse on that player and runs the setup again; the crusher check stands down for 3s. (3) Crushed next to one of two spots: cancel invisibility (Transmute) and hail the goblin to get back, at most once every 3s.",
+  "named": [
+    {
+      "name": "Argh the Anvil",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Fort Sunder [Heroic II]",
+  "spotTables": {
+    "arghCrusher": [
+      [
+        298.980591,
+        180.531464,
+        -360.244293
+      ],
+      [
+        297.321106,
+        180.784378,
+        -374.190948
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Argh_PersonToCure"
+    ]
+  },
+  "routines": {
+    "arghSetup": {
+      "_comment": "The setup. It runs again on every relayed cure.",
+      "params": [],
+      "steps": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_movetoarea",
+          "value": true
+        },
+        {
+          "_comment": "Turns on auto-dispel.",
+          "do": "abilities",
+          "op": "dispels",
+          "enabled": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "forwho": "all",
+          "ability": "Absorb Magic",
+          "value": true,
+          "match": "entry"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 100
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "forwho": "all",
+          "value": 2
+        },
+        {
+          "_comment": "Go to the first joust spot; the camp spot is cleared on arrival (below).",
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            291.198608,
+            179.356216,
+            -367.909485
+          ]
+        },
+        {
+          "_comment": "Every setup arms the camp spot clear on arrival.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "clearOnArrival",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "arghSetup"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Once parked on the joust spot, stop following and clear all camp spots so the raid is free to fight. Re-armed by each setup.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "clearOnArrival",
+            "value": "1"
+          }
+        },
+        {
+          "atCampSpot": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "stopFollow"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearAll"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "clearOnArrival",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Crusher check: not while the arrival clear is pending, not within 3s of a relayed cure, and only within 2m of a crusher spot: cancel invisibility, then hail the goblin.",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "clearOnArrival",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "arghRecent"
+          }
+        },
+        {
+          "nearSpot": {
+            "spots": "arghCrusher",
+            "within": 2
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelInvis",
+          "forwho": "all"
+        },
+        {
+          "_comment": "Cancelling invisibility waits 0.5s and presses Esc, then waits 0.5s more before the click.",
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "a goblin prime mover"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"You call 'em <Name>! Help dat one!\": the name is word 4 without its \"!\". Relay it to the group and stand the crusher check down for 3s.",
+      "on": "chat",
+      "allowConcurrentRuns": true,
+      "match": {
+        "chatType": 10,
+        "mode": "substring",
+        "needle": "Help dat one!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "arghRecent",
+          "set": 3000
+        },
+        {
+          "do": "broadcast",
+          "event": "Argh_PersonToCure",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{chat.name4}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Cure the curse on that player, then run the setup again.",
+      "on": "Argh_PersonToCure",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "all",
+          "target": "{{event.arg1}}"
+        },
+        {
+          "use": "arghSetup"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Argh the Anvil": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "all",
+        "ability": "Absorb Magic",
+        "value": false,
+        "match": "entry"
+      }
+    ]
+  }
+}

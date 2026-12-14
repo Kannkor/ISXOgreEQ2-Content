@@ -1,0 +1,1223 @@
+{
+  "_status": "Two standing spots by the command post; which one is the Lucanic side is read from the banners. Scorched Earth sends everyone to the side it names and takes priority; Defensive Pressure moves me to the side away from Lazirah and asks for a cure; Tap Strength keeps me on her side (and fighters use Bulwark); a mage goes to the Lucanic side for a Mage's Block wraithlancer; Order of Execution waits for its soldier to die before the curse cure.",
+  "named": [
+    {
+      "name": "Lazirah Darkmoore",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Realm of Conquest [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Lazirah_OrderOfExecutionTarget"
+    ]
+  },
+  "dets": {
+    "defensivePressure": {
+      "_comment": "Defensive Pressure - elemental, curable only on the side away from Lazirah.",
+      "main": 186,
+      "back": 315
+    },
+    "orderOfExecution": {
+      "_comment": "Order of Execution - on a player; cured before its soldier dies = death.",
+      "main": 472,
+      "back": 315
+    },
+    "orderOfExecutionAdd": {
+      "_comment": "Order of Execution - on the soldier that must die first.",
+      "main": 472,
+      "back": 33084
+    },
+    "tapStrength": {
+      "_comment": "Tap Strength - stacks every second I am not on Lazirah's side.",
+      "main": 75,
+      "back": 75
+    },
+    "magesBlock": {
+      "_comment": "Mage's Block - on a Lucanic Wraithlancer: a mage must be on the Lucanic side.",
+      "main": 357,
+      "back": 33085
+    },
+    "scorchedEarth": {
+      "_comment": "Scorched Earth - both variants look the same; the chat message names the side.",
+      "main": 852,
+      "back": 481
+    }
+  },
+  "routines": {
+    "lzAddDied": {
+      "_comment": "The soldier I was tracking is gone - it was killed.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "lzKilled",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzAdd"
+        }
+      ]
+    },
+    "lzScan": {
+      "_comment": "The first engaged NPC within 50m carrying it; the fighters are told.",
+      "params": [],
+      "steps": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<50 && Type==\"NPC\" && Target.ID>0 && Health>0"
+            },
+            "as": "soldier",
+            "max": 40
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "name": "lzAdd",
+              "value": "{{seq.soldier.id}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "vars",
+                        "prefix": "lzAdd",
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "hasDet": {
+                    "det": "orderOfExecutionAdd",
+                    "actor": "{{seq.soldier.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Lazirah_OrderOfExecutionTarget",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.lzAdd}}"
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "lzAdd",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "lzSpot1Lucanic": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "lzLx",
+          "value": "-492.53891"
+        },
+        {
+          "do": "setVar",
+          "name": "lzLy",
+          "value": "9.544897"
+        },
+        {
+          "do": "setVar",
+          "name": "lzLz",
+          "value": "281.30426"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQx",
+          "value": "-489.313599"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQy",
+          "value": "9.547861"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQz",
+          "value": "286.395203"
+        },
+        {
+          "do": "setVar",
+          "name": "lzBanners",
+          "value": "1"
+        }
+      ]
+    },
+    "lzSpot1Qeynos": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "lzLx",
+          "value": "-489.313599"
+        },
+        {
+          "do": "setVar",
+          "name": "lzLy",
+          "value": "9.547861"
+        },
+        {
+          "do": "setVar",
+          "name": "lzLz",
+          "value": "286.395203"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQx",
+          "value": "-492.53891"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQy",
+          "value": "9.544897"
+        },
+        {
+          "do": "setVar",
+          "name": "lzQz",
+          "value": "281.30426"
+        },
+        {
+          "do": "setVar",
+          "name": "lzBanners",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Cures off, priests do not cure curses.",
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 25
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Lazirah Darkmoore",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Everyone on spot 1; the preferred scout and the second preferred priest on spot 2.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -492.53891,
+        9.544897,
+        281.30426
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Scout1",
+      "loc": [
+        -489.313599,
+        9.547861,
+        286.395203
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Priest2",
+      "loc": [
+        -489.313599,
+        9.547861,
+        286.395203
+      ]
+    },
+    {
+      "_comment": "Releases any joust left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The spot nearer the Lucanic banner is the Lucanic side. Nothing that picks a side acts until both banners are read.",
+      "id": "lz.banners",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzBanners",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "boss_05_banner_lucanic_side"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "boss_05_banner_qeynos_side"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "lzSpot1Lucanic",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -492.53891,
+                  9.544897,
+                  281.30426
+                ],
+                "to": "boss_05_banner_lucanic_side",
+                "compare": "<",
+                "valueOf": {
+                  "from": [
+                    -492.53891,
+                    9.544897,
+                    281.30426
+                  ],
+                  "to": "boss_05_banner_qeynos_side"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "use": "lzSpot1Qeynos",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      -492.53891,
+                      9.544897,
+                      281.30426
+                    ],
+                    "to": "boss_05_banner_lucanic_side",
+                    "compare": "<",
+                    "valueOf": {
+                      "from": [
+                        -492.53891,
+                        9.544897,
+                        281.30426
+                      ],
+                      "to": "boss_05_banner_qeynos_side"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Scorched Earth gone - off the safe side; the other moves may act again.",
+      "id": "lz.safetyOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzSafety",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "scorchedEarth"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzSafety"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzPressure"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzMage"
+        }
+      ]
+    },
+    {
+      "_comment": "Order of Execution landed.",
+      "id": "lz.ooe",
+      "when": [
+        {
+          "hasDet": {
+            "det": "orderOfExecution"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzOoe",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "lzOoe",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzAdd"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzKilled"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} has Order of Execution ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Order of Execution is gone.",
+      "id": "lz.ooeOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzOoe",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "orderOfExecution"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzOoe"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzAdd"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzKilled"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} Order of Execution gone ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Every pulse: follow the soldier; once it is dead and the curse has 1-30s left, ask for the curse cure, every 8s.",
+      "id": "lz.ooeTrack",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "orderOfExecution"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "lzAddDied",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "lzAdd",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.lzAdd}} && Health>0"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "lzScan",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "lzAdd",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "igw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "lzAdd",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzKilled",
+                "value": "1"
+              }
+            },
+            {
+              "detTimeLeft": {
+                "det": "orderOfExecution",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "detTimeLeft": {
+                "det": "orderOfExecution",
+                "compare": "<=",
+                "value": 30
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "lzCurse",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lzCurse",
+          "set": 8000,
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "lzAdd",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzKilled",
+                "value": "1"
+              }
+            },
+            {
+              "detTimeLeft": {
+                "det": "orderOfExecution",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "detTimeLeft": {
+                "det": "orderOfExecution",
+                "compare": "<=",
+                "value": 30
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "lzCurse",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Tap Strength landed.",
+      "id": "lz.tap",
+      "when": [
+        {
+          "hasDet": {
+            "det": "tapStrength"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzTap",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "lzTap",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} has Tap Strength ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Tap Strength is gone.",
+      "id": "lz.tapOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzTap",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "tapStrength"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzTap"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} Tap Strength gone ***"
+        }
+      ]
+    },
+    {
+      "_comment": "Tap Strength: a fighter uses Bulwark whenever it is ready, at most every 4s.",
+      "id": "lz.bulwark",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "tapStrength"
+          }
+        },
+        {
+          "hasAbility": {
+            "abilityId": 1618257987
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 1618257987
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "castBulwark"
+        }
+      ]
+    },
+    {
+      "_comment": "Tap Strength: on Lazirah's side, unless Scorched Earth or Defensive Pressure moved me.",
+      "id": "lz.tapSide",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "tapStrength"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzSafety",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzPressure",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzBanners",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Lazirah Darkmoore"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  "{{encounter.lzLx}}",
+                  "{{encounter.lzLy}}",
+                  "{{encounter.lzLz}}"
+                ],
+                "to": "Lazirah Darkmoore",
+                "compare": "<",
+                "valueOf": {
+                  "from": [
+                    "{{encounter.lzQx}}",
+                    "{{encounter.lzQy}}",
+                    "{{encounter.lzQz}}"
+                  ],
+                  "to": "Lazirah Darkmoore"
+                }
+              }
+            }
+          ],
+          "x": "{{encounter.lzLx}}",
+          "y": "{{encounter.lzLy}}",
+          "z": "{{encounter.lzLz}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      "{{encounter.lzLx}}",
+                      "{{encounter.lzLy}}",
+                      "{{encounter.lzLz}}"
+                    ],
+                    "to": "Lazirah Darkmoore",
+                    "compare": "<",
+                    "valueOf": {
+                      "from": [
+                        "{{encounter.lzQx}}",
+                        "{{encounter.lzQy}}",
+                        "{{encounter.lzQz}}"
+                      ],
+                      "to": "Lazirah Darkmoore"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "x": "{{encounter.lzQx}}",
+          "y": "{{encounter.lzQy}}",
+          "z": "{{encounter.lzQz}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Defensive Pressure is gone: I stay where I am, and a mage may move again.",
+      "id": "lz.pressureOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzPressure",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "defensivePressure"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzPressure"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "lzMage"
+        }
+      ]
+    },
+    {
+      "_comment": "Defensive Pressure, every 6s: to the side away from Lazirah, and ask for the cure.",
+      "id": "lz.pressure",
+      "everyPulse": true,
+      "throttleMs": 6000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "defensivePressure"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzSafety",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzBanners",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Lazirah Darkmoore"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  "{{encounter.lzLx}}",
+                  "{{encounter.lzLy}}",
+                  "{{encounter.lzLz}}"
+                ],
+                "to": "Lazirah Darkmoore",
+                "compare": "<",
+                "valueOf": {
+                  "from": [
+                    "{{encounter.lzQx}}",
+                    "{{encounter.lzQy}}",
+                    "{{encounter.lzQz}}"
+                  ],
+                  "to": "Lazirah Darkmoore"
+                }
+              }
+            }
+          ],
+          "x": "{{encounter.lzQx}}",
+          "y": "{{encounter.lzQy}}",
+          "z": "{{encounter.lzQz}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      "{{encounter.lzLx}}",
+                      "{{encounter.lzLy}}",
+                      "{{encounter.lzLz}}"
+                    ],
+                    "to": "Lazirah Darkmoore",
+                    "compare": "<",
+                    "valueOf": {
+                      "from": [
+                        "{{encounter.lzQx}}",
+                        "{{encounter.lzQy}}",
+                        "{{encounter.lzQz}}"
+                      ],
+                      "to": "Lazirah Darkmoore"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "x": "{{encounter.lzLx}}",
+          "y": "{{encounter.lzLy}}",
+          "z": "{{encounter.lzLz}}"
+        },
+        {
+          "do": "setVar",
+          "name": "lzPressure",
+          "value": "1"
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A wraithlancer with Mage's Block - a mage to the Lucanic side, once.",
+      "id": "lz.mage",
+      "forwho": "mage",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzSafety",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzPressure",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzBanners",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lzMage",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "det": "magesBlock",
+            "actor": "a Lucanic Wraithlancer"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": "{{encounter.lzLx}}",
+          "y": "{{encounter.lzLy}}",
+          "z": "{{encounter.lzLz}}"
+        },
+        {
+          "do": "setVar",
+          "name": "lzMage",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Scorched Earth message: the side it names, over anything else.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You must be on the Lucanic side"
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzBanners",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{encounter.lzLx}}",
+          "y": "{{encounter.lzLy}}",
+          "z": "{{encounter.lzLz}}"
+        },
+        {
+          "do": "setVar",
+          "name": "lzSafety",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You must be on the Qeynos side"
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "lzBanners",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "x": "{{encounter.lzQx}}",
+          "y": "{{encounter.lzQy}}",
+          "z": "{{encounter.lzQz}}"
+        },
+        {
+          "do": "setVar",
+          "name": "lzSafety",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters kill that soldier first, then the named.",
+      "on": "Lazirah_OrderOfExecutionTarget",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "forwho": "fighter",
+          "radius": 25
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "{{event.arg1}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Lazirah Darkmoore",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "Knocked down -> stand, again 1s later. In every file of this zone. The message comes only to the fallen toon, so it is that session that stands.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Lazirah Darkmoore": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

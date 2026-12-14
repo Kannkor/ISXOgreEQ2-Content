@@ -1,0 +1,141 @@
+{
+  "_status": "Achiun K'dal fights with two brothers; both go on AutoTarget.",
+  "named": [
+    {
+      "name": "Achiun K'dal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "The Fabled Ossuary: Resonance of Malice [Solo]",
+    "The Fabled Ossuary: Resonance of Malice [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "The spot for fighting him: -347.2, 0.56, 15.84. The camp spot goes on for everyone at each toon's own spot first...",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all"
+    },
+    {
+      "_comment": "...then the fight's spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -347.2,
+        0.56,
+        15.84
+      ]
+    },
+    {
+      "_comment": "Achiun fights with two brothers: Peris K'dal goes on the kill list.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Peris K'dal",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The other brother, the same.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Ursher K'dal",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A knockback can leave a toon high in the air (the tank once ended up near the ceiling at Y 18.2; the floor is about 0.6), where no route goes on. Above Y 10: my camp spot moves to the way down (relative); the fight's own spot is untouched. Once per climb.",
+      "id": "ach.high",
+      "when": [
+        {
+          "actorCoord": {
+            "of": "me",
+            "axis": "y",
+            "compare": ">",
+            "value": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "achHigh",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "achHigh",
+          "value": "1"
+        },
+        {
+          "_comment": "The way down.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -340.596222,
+            0.0025,
+            15.56076
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} UP HIGH - camp spot to the way down"
+        }
+      ]
+    },
+    {
+      "_comment": "...back down (Y 10 or lower): back on the fight's own camp spot.",
+      "id": "ach.down",
+      "when": [
+        {
+          "not": [
+            {
+              "actorCoord": {
+                "of": "me",
+                "axis": "y",
+                "compare": ">",
+                "value": 10
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "achHigh",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "re-arm for another knock-up",
+          "do": "setVar",
+          "op": "unset",
+          "name": "achHigh"
+        },
+        {
+          "_comment": "the regular camp spot again",
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} back down"
+        }
+      ]
+    }
+  ]
+}

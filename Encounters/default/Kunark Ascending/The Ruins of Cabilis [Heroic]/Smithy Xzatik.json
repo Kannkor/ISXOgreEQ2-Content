@@ -1,0 +1,81 @@
+{
+  "_status": "Set up: fighters at the tank spot, everyone else at the raid spot. An \"anvil\" spawning: every non-fighter moves its camp spot by (-14, 0, 12), and 8s later - while Smithy is still in combat - moves back. The 8s timer is the only way back.",
+  "named": [
+    {
+      "name": "Smithy Xzatik",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "The Ruins of Cabilis [Heroic]",
+    "The Ruins of Cabilis [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        217.180908,
+        96.03714,
+        234.576233
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        215.840164,
+        96.037193,
+        229.386444
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Anvil spawned: off the spot, then back 8s later.",
+      "on": "spawn",
+      "match": {
+        "name": "anvil",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "notfighter",
+          "by": [
+            -14,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Smithy Xzatik\" && InCombatMode"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

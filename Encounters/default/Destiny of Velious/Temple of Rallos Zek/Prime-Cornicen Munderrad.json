@@ -1,0 +1,141 @@
+{
+  "_status": "Setup: the raid spot. His Toxic Tornado keeps a 30s noxious countdown on slot 2. His Toxic Implosion names the toon it landed on (the word order shifts when it crits), puts that name on screen and calls for a curse cure on them.",
+  "named": [
+    {
+      "name": "Prime-Cornicen Munderrad",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Temple of Rallos Zek",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -537.920105,
+        75.30574,
+        -1175.592773
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Prime-Cornicen Munderrad's Toxic Tornado"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "muNox",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "muNox",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 2,
+          "message": "Nox in ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Toxic Implosion: cure the curse on the named toon (an 8s guard on the screen line).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Prime-Cornicen Munderrad's Toxic Implosion"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "muWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "muWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.muWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.muWho}}",
+          "responders": "all"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "muCurse",
+                    "compare": "<",
+                    "value": 8000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "muCurse",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 12,
+          "slot": 1,
+          "message": "Curse(Implosion) on {{encounter.muWho}}",
+          "minUpdate": 0
+        }
+      ]
+    }
+  ]
+}

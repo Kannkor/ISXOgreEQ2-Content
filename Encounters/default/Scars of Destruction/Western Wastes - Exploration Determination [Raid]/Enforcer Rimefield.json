@@ -1,0 +1,114 @@
+{
+  "_status": "Setup: the raid spot, and the raid's dispels are set up for the adds ('a summoned power cache' heals the named; the dispel detriment arrives at about 50%). Pressured Release: every player adds the player named in the arcane-purge emote to the list; the cursed player moves to its cure spot (25m away) and the raid cures it; back when it is gone.",
+  "named": [
+    {
+      "name": "Enforcer Rimefield",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Exploration Determination [Raid]",
+  "initialize": {
+    "events": [
+      "Rimefield_GATC_Complete"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -871.218323,
+        278.317352,
+        -323.291901
+      ]
+    },
+    {
+      "_comment": "Sets up the raid's dispels.",
+      "do": "abilities",
+      "op": "dispelSetup",
+      "enabled": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"<name> prepares to purge arcane damage.\" while engaged: every player adds that player to the list. This is how everyone agrees on the order - otherwise every purger stands on spot 1.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to purge arcane damage"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "enforcerPurge",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Pressured Release curse (need to be 25m away, then cure): move to a cure spot by list order and ask for a cure. Two cure spots.",
+      "on": "detAdded",
+      "match": {
+        "main": 815,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "enforcerPurge",
+          "spots": [
+            [
+              -899.558228,
+              276.997437,
+              -323.34317
+            ],
+            [
+              -886.19928,
+              271.998688,
+              -347.379333
+            ]
+          ],
+          "mode": "absolute"
+        }
+      ]
+    },
+    {
+      "_comment": "Pressured Release cured or expired: return from the cure spot and report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 815,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "enforcerPurge",
+          "completeEvent": "Rimefield_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Rimefield_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "enforcerPurge",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ]
+}

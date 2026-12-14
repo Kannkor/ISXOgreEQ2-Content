@@ -1,0 +1,110 @@
+{
+  "_status": "Set up: everyone camps at the raid spot. \"The Culler of Bones' Disorientate\": everyone but a priest of raid group 1 camps at the joust spot. \"The Culler of Bones' Noxious Jolt\": 2s later, everyone but a priest of raid group 1 camps at the jolt spot (43.7, 0.5, 259.1 - not the raid spot). Each message acts once per 15s.",
+  "named": [
+    {
+      "name": "The Culler of Bones",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        43.794567,
+        0.524027,
+        273.449493
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Disorientate: joust out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Culler of Bones' Disorientate"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "cbDis"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "cbDis",
+          "set": 15000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "-groups:1|notpriest",
+          "loc": [
+            44.88961,
+            0.184664,
+            293.286591
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Noxious Jolt: to the jolt spot 2s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The Culler of Bones' Noxious Jolt"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "cbJolt"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "cbJolt",
+          "set": 15000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "-groups:1|notpriest",
+          "loc": [
+            43.693909,
+            0.475867,
+            259.057709
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "_status": "Setup: fighters on their raid group's tank spot (groups 2 and 4 share one), everyone else on the raid spot; out of a raid a fighter keeps its camp spot. \"... wrapping them in a cocoon to feast on at a later time!\": the cocooned toon is word 5; a bard with A Kobold Torch uses it on that toon when it is in my group, anyone else holding a torch uses it regardless.",
+  "named": [
+    {
+      "name": "Jorik the Scourge",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Stygian Threshold: Edge of Underfoot [Raid]",
+  "spotTables": {
+    "jorikTank": [
+      [
+        -246.747681,
+        90.129959,
+        213.488358
+      ],
+      [
+        -215.132233,
+        88.808647,
+        223.443192
+      ],
+      [
+        -228.464966,
+        90.200996,
+        188.455429
+      ],
+      [
+        -215.132233,
+        88.808647,
+        223.443192
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "jorikTank",
+      "index": "{{me.RaidGroupNum}}"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -228.009048,
+        88.984467,
+        207.900513
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "wrapping them in a cocoon to feast on at a later time!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "joCocoon",
+          "value": "{{chat.name5}}"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "bard",
+          "item": "A Kobold Torch",
+          "target": "{{encounter.joCocoon}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "A Kobold Torch"
+              }
+            },
+            {
+              "inMyGroup": {
+                "who": "{{encounter.joCocoon}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "notbard",
+          "item": "A Kobold Torch",
+          "target": "{{encounter.joCocoon}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "A Kobold Torch"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

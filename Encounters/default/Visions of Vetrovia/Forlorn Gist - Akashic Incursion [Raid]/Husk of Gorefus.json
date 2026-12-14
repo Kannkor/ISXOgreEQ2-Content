@@ -1,0 +1,240 @@
+{
+  "_status": "Setup: camp at the fight spot; Rescue and Cry of the Warrior off the cast stack. This file carries the Gorefus mechanic of the four husks (the Cloaked Necromancer carries all four). Gorefus (a fighter), with Distracting Aggression or any curse on me, once until cured: tell my raid's other boxes to use Rescue and Cry of the Warrior; if Husk of Gorefus or the Cloaked Necromancer is on me, say \"**** OMG <me> HAS AGGRO!!!! GET IT OFF ME! ****\" (a guardian also casts Recapture) and wait until neither is (up to 60s); then send my group to camp at 560.0,182.8,423.2. Cured: everyone comes back. Memnotum (a priest), the same detriment or any curse, once until cured: camp at 598.3,178.1,466.1; cured: back. Psyclis (a mage), while the detriment or any curse lasts: target myself every second. Vermidicus (a scout), while the detriment or any curse lasts, once a second: if neither invisible nor stealthed, target myself and use every ready one of Dirge Shroud / ranger stealth / swashbuckler sneak (1.5s apart); while invisible or stealthed, target myself.",
+  "named": [
+    {
+      "name": "Husk of Gorefus",
+      "distance": 150
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Akashic Incursion [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        615.314697,
+        177.732895,
+        476.105164
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Rescue",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cry of the Warrior",
+      "value": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Gorefus, a fighter: Distracting Aggression (or any curse) - hand him off, then joust the group.",
+      "id": "gor.joust",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gorJousted",
+            "value": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 86,
+                "back": 317
+              }
+            },
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Rescue",
+          "sendTo": "irw:{{me}}+not:{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cry of the Warrior",
+          "sendTo": "irw:{{me}}+not:{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "**** OMG {{me}} HAS AGGRO!!!! GET IT OFF ME! ****",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Husk of Gorefus",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "The Cloaked Necromancer",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "Recapture",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Husk of Gorefus",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "The Cloaked Necromancer",
+                      "targetingMe": true
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "or": [
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "name": "Husk of Gorefus",
+                        "targetingMe": true
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "name": "The Cloaked Necromancer",
+                        "targetingMe": true
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gorJousted",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            560.019104,
+            182.805817,
+            423.221497
+          ],
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...cured: back, every session.",
+      "id": "gor.back",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gorJousted",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gorJousted",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "sendTo": "all"
+        }
+      ]
+    }
+  ]
+}

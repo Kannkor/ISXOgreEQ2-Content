@@ -1,0 +1,110 @@
+{
+  "_status": "No set up. \"prepares himself to spray poisonous liquid in FRONT of him!\": everyone camps 5m behind it; \"...BEHIND him!\": everyone camps 5m in front of it; either way, 12s later a non-fighter camps 5m behind it again (a fighter stays where the message sent it). Every pulse, a mage or a druid: with my dispel ready and Bleeder of Ire carrying its dispellable effect, dispel it.",
+  "named": [
+    {
+      "name": "Bleeder of Ire",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "triggers": [
+    {
+      "_comment": "Spray in front: move behind; non-fighters reset 12s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Bleeder of Ire prepares himself to spray poisonous liquid in FRONT of him!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Bleeder of Ire",
+          "angle": 0,
+          "dist": 5,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Bleeder of Ire",
+          "angle": 0,
+          "dist": 5,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "Spray behind: move in front; non-fighters reset 12s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Bleeder of Ire prepares himself to spray poisonous liquid BEHIND him!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Bleeder of Ire",
+          "angle": 180,
+          "dist": 5,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 12000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Bleeder of Ire",
+          "angle": 0,
+          "dist": 5,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A mage or a druid dispels it.",
+      "id": "bleeder.dispel",
+      "forwho": "mage|druid",
+      "everyPulse": true,
+      "when": [
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "Bleeder of Ire",
+            "main": 217,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Bleeder of Ire",
+          "main": 217,
+          "back": 33084
+        }
+      ]
+    }
+  ]
+}

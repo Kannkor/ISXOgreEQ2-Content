@@ -1,0 +1,453 @@
+{
+  "_status": "\"...V'derin's Rain of Malice I\" (and II, III - each message only its own): HUD slot 2 counts to the next - I from 65s, II and III from 58s; after Malice I, 60s later, anyone still fighting him casts whichever of Champion's Interception, Stone Cold, Redirection, Divine Guidance and Equilibrium it has ready. \"...Malicious Barrage\": slot 3 from 42s. \"Malicious Sentry\" spawning: whoever has Hawk Attack casts it, slot 1 \"Next Malicious Sentry @ N%\" from his health (95, 85 ... 15 +-4 -> ten less; outside every band it goes) for 310s, and slot 4 \"Add shuffle (then 62s) in: \" from 31s.",
+  "named": [
+    {
+      "name": "Ritual Keeper V'derin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: The Altar of Malice [Raid]",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ritual Keeper V'derin's Rain of Malice III"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 58,
+          "slot": 2,
+          "message": "Malice III in (T-swiped 78s), non-swiped: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ritual Keeper V'derin's Rain of Malice II"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 58,
+          "slot": 2,
+          "message": "Malice II in (T-swiped 78s), non-swiped: ",
+          "minUpdate": 15
+        }
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Rain of Malice III"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ritual Keeper V'derin's Rain of Malice I"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 2,
+          "message": "Malice I in: ",
+          "minUpdate": 15
+        },
+        {
+          "wait": "ms",
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "allReady": [
+            "Champion's Interception",
+            "Stone Cold",
+            "Redirection",
+            "Divine Guidance",
+            "Equilibrium"
+          ],
+          "when": [
+            {
+              "engaged": {
+                "named": "Ritual Keeper V'derin"
+              }
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "Rain of Malice II"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Ritual Keeper V'derin's Malicious Barrage"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 42,
+          "slot": 3,
+          "message": "Malicious Barrage: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Malicious Sentry",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "castAbility",
+          "allReady": [
+            "Hawk Attack"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "85",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 91
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 100
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 81
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 90
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "65",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 71
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 80
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "55",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 61
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 70
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "45",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 51
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "35",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 41
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "25",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 31
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 40
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "15",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 21
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 30
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kpNext",
+          "value": "5",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": ">=",
+                "value": 11
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Ritual Keeper V'derin",
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kpNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kpNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kpNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Next Malicious Sentry @ {{encounter.kpNext}}%",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 310000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 31,
+          "slot": 4,
+          "message": "Add shuffle (then 62s) in: ",
+          "minUpdate": 15
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "_status": "Setup: five camp spots, one per role - the two healers, the enchanter, the first DPS and the bard each stand somewhere different. THE ADDS: three \"wealdling merc\" spawn together; the player driving the assist kills them in the order they arrived, and goes back to the named once none are left. A spawn more than 2s after the last one starts a new wave. The tint-based kill order (sword-and-shield versus dual-wield merc) is not handled.",
+  "named": [
+    {
+      "name": "The Grimling Zero",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Savage Weald: Backwoods Brawl [Challenge]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer2",
+      "loc": [
+        -851.57,
+        56.01,
+        -287.25
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Enchanter",
+      "loc": [
+        -843.24,
+        54.6,
+        -282.83
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer1",
+      "loc": [
+        -844.43,
+        53.99,
+        -291.57
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@DPS1",
+      "loc": [
+        -836.05,
+        52.36,
+        -287.77
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Bard",
+      "loc": [
+        -837.33,
+        53.55,
+        -296.01
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A merc more than 2s after the last one is a new wave, and the old kill list goes with it. The order is the order they arrived.",
+      "on": "spawn",
+      "match": {
+        "name": "a wealdling merc",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzNewWave",
+          "value": "1",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "gzWave"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzNewWave",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "gzWave"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "gzKill."
+            },
+            "as": "k"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gzNewWave",
+                "value": "1"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gzKill.{{seq.k.name}}",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzSeq",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gzNewWave",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gzWave",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gzSeq",
+          "value": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzKill.{{actor.id}}",
+          "value": "{{encounter.gzSeq}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The assist driver takes the oldest merc still standing, and the named when there is none.",
+      "id": "gz.target",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "assistInControl": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzPick",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "gzKill.",
+              "order": "ascending"
+            },
+            "as": "k"
+          },
+          "steps": [
+            {
+              "_comment": "the first one that is still an actor wins; the rest are already dead.",
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gzPick",
+              "value": "{{seq.k.name}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gzPick",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.k.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gzKill.{{seq.k.name}}",
+              "value": "",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "ID=={{seq.k.name}}"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "nothing left of the wave: back to the named.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gzPick",
+          "value": "The Grimling Zero",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gzPick",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Only re-target when I am not already on it.",
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.gzPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{encounter.gzPick}}"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{encounter.gzPick}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

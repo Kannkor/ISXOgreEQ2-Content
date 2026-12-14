@@ -1,0 +1,594 @@
+{
+  "_status": "The Soulbleeder takes Blood of the Dragon / Wyvern / Drake (at 90 / 60 / 30%); each is removed only by curing the matching curse on a player, and a player gets the curse by standing in that blood pool. So: curse cures off in the cast stack for the group all fight (a curse cured early wastes it); the first mage, scout and priest each own one pool - mage Dragonrot (centre), scout Wyvernrot (left), priest Drakerot (right); once the fight has settled (in combat, within 10m of the pull spot, then 5s) each of the three goes to its pool, stays 2s, and comes back, retrying until it carries its curse; with its curse on and the matching Blood on the named it asks its group for a curse cure every 3s; once that curse is gone after it asked, its job is done for the fight. A dead one is passed over and the next living one of that archetype takes the pool. The curse checkbox comes back when the fight ends. [Heroic] only - [Solo] has no mechanic.",
+  "named": [
+    {
+      "name": "The Soulbleeder",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Heroic]",
+  "dets": {
+    "bloodDragon": {
+      "_comment": "Blood of the Dragon - on the named; removed by curing Dragonrot.",
+      "main": 1126,
+      "back": 33083
+    },
+    "bloodWyvern": {
+      "_comment": "Blood of the Wyvern - on the named; removed by curing Wyvernrot.",
+      "main": 1126,
+      "back": 33082
+    },
+    "bloodDrake": {
+      "_comment": "Blood of the Drake - on the named; removed by curing Drakerot.",
+      "main": 1126,
+      "back": 33080
+    },
+    "dragonrot": {
+      "_comment": "Dragonrot - on me (centre pool).",
+      "main": 1095,
+      "back": 315
+    },
+    "wyvernrot": {
+      "_comment": "Wyvernrot - on me (left pool).",
+      "main": 1120,
+      "back": 315
+    },
+    "drakerot": {
+      "_comment": "Drakerot - on me (right pool).",
+      "main": 1105,
+      "back": 312
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Curse cures off in the cast stack for the group - the curses are cured only when this file asks.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "In combat and within 10m of the pull spot (465.583801, 0.524393, 147.575394) -> 5s, then the mechanics start. Once.",
+      "id": "sb.settled",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                465.583801,
+                0.524393,
+                147.575394
+              ]
+            ],
+            "within": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbStable",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "sbSettle",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "name": "sbStable",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage - Dragonrot, centre pool (469.756439, 1.049719, 126.120926). The job not done, the curse not on me -> camp to the pool (just me), wait to arrive (within 3m, up to 50s), stay 2s, back to the pull spot. Not carrying it then -> try again. Once the curse is gone after asking, the job is done - otherwise the toon would run back to its pool and pick the curse up again.",
+      "id": "sb.mage.get",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbStable",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sbSettle"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "dragonrot"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbAsked",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            469.756439,
+            1.049719,
+            126.120926
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 50000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: Dragonrot on me and Blood of the Dragon on the named -> ask my group for a curse cure, then 3s before asking again.",
+      "id": "sb.mage.cure",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "det": "dragonrot"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "bloodDragon",
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "sbAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout - Wyvernrot, left pool (498.467377, 1.049720, 166.169769), as the mage's. Once the curse is gone after asking, the job is done - otherwise the toon would run back to its pool and pick the curse up again.",
+      "id": "sb.scout.get",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbStable",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sbSettle"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "wyvernrot"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbAsked",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            498.467377,
+            1.04972,
+            166.169769
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 50000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: Wyvernrot on me and Blood of the Wyvern on the named -> curse cure from my group, every 3s.",
+      "id": "sb.scout.cure",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "det": "wyvernrot"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "bloodWyvern",
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "sbAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest - Drakerot, right pool (423.802765, 0.840480, 121.717209), as the mage's. Once the curse is gone after asking, the job is done - otherwise the toon would run back to its pool and pick the curse up again.",
+      "id": "sb.priest.get",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbStable",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "sbSettle"
+          }
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "drakerot"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbAsked",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            423.802765,
+            0.84048,
+            121.717209
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 50000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: Drakerot on me and Blood of the Drake on the named -> curse cure from my group, every 3s.",
+      "id": "sb.priest.cure",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sbDone",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "det": "drakerot"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "bloodDrake",
+            "actor": "The Soulbleeder"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "sbAsked",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "After asking, my Dragonrot is gone -> the Blood of the Dragon went with it; my job is done (never back to the pool).",
+      "on": "detRemoved",
+      "match": {
+        "main": 1095,
+        "back": 315
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbAsked",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "sbDone",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Dragonrot cured - Blood of the Dragon off The Soulbleeder. Done."
+        }
+      ]
+    },
+    {
+      "_comment": "The same for Wyvernrot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1120,
+        "back": 315
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbAsked",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "sbDone",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Wyvernrot cured - Blood of the Wyvern off The Soulbleeder. Done."
+        }
+      ]
+    },
+    {
+      "_comment": "The same for Drakerot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1105,
+        "back": 312
+      },
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sbAsked",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "sbDone",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}}: Drakerot cured - Blood of the Drake off The Soulbleeder. Done."
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Soulbleeder": [
+      {
+        "_comment": "A pool run still in flight is let go.",
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

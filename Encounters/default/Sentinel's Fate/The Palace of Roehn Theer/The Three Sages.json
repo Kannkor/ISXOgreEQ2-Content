@@ -1,0 +1,190 @@
+{
+  "_status": "The live mechanic is the flashpot: an uncurable noxious on a raider is cleared by anyone carrying \"Necrotic flashpot\", used on them. The afflicted player says so and the flashpot carriers answer; a use that is blocked simply fails. \"Azara the seer begins a powerful ritual\": joust out (this can happen in any of these fights).",
+  "named": [
+    {
+      "name": "Mandoril",
+      "distance": 100
+    },
+    {
+      "name": "Mikla",
+      "distance": 100
+    },
+    {
+      "name": "Medorius",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "The Palace of Roehn Theer",
+  "initialize": {
+    "events": [
+      "Sages_Noxious"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The answer: whoever carries a flashpot uses it on them.",
+      "on": "Sages_Noxious",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Necrotic flashpot"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "itemReady": {
+                    "item": "Necrotic flashpot"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "of": "me",
+                    "find": {
+                      "name": "{{event.arg1}}"
+                    },
+                    "within": 70
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "item": "Necrotic flashpot",
+          "target": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Azara's ritual: out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Azara the seer begins a powerful ritual"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The uncurable noxious on me: tell the raid, once.",
+      "id": "sg.call",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "afflicted": {
+            "who": "raid",
+            "name": "{{me}}",
+            "kind": "noxious",
+            "uncurable": true
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "sgCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sgCalled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Sages_Noxious",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it is gone.",
+      "id": "sg.clear",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "sgCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "afflicted": {
+                "who": "raid",
+                "name": "{{me}}",
+                "kind": "noxious",
+                "uncurable": true
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "sgCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

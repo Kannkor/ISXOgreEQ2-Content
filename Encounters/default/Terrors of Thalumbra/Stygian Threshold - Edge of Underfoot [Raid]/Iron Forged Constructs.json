@@ -1,0 +1,427 @@
+{
+  "_status": "Setup: camp on the raid spot. \"<name> becomes energized ... Underfoot door!\": when <name> is me and I am not a fighter, go to the beam and click it (within 10m of the beam spot) every 2s until \"Brell's protection is removed from\" is seen, 50s pass or I die, then come back to the raid spot and drop Sprint. 2s after the same message the raid leader checks Enriched Blood on Skottun, else Dhael: says \"<mob> to the middle! <its target>\", and when the mob is on the leader, puts it on every box with a sound. The raid spot is 23m from the beam spot.",
+  "named": [
+    {
+      "name": "Skottun, the Iron Forged Construct",
+      "distance": 100
+    },
+    {
+      "name": "Dhael, the Iron Forged Construct",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Stygian Threshold: Edge of Underfoot [Raid]",
+  "initialize": {
+    "events": [
+      "IronForged_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        65.938805,
+        87.863281,
+        242.22113
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Energized, me, not a fighter -> the beam.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "becomes energized for a short time by the energy coming from the nearby Underfoot door!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{chat.name1}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifBack",
+          "value": ""
+        },
+        {
+          "do": "timer",
+          "name": "ifMax",
+          "set": 50000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifActive",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            61.742542,
+            88.125061,
+            219.304016
+          ]
+        }
+      ],
+      "forwho": "notfighter"
+    },
+    {
+      "_comment": "The raid leader checks Enriched Blood, 2s after.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "becomes energized for a short time by the energy coming from the nearby Underfoot door!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "raidSlot": {
+                    "slot": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifMob",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifMob",
+          "value": "Skottun",
+          "when": [
+            {
+              "hasDet": {
+                "actor": "Skottun",
+                "main": 492,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifMob",
+          "value": "Dhael",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ifMob",
+                    "value": "Skottun"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "actor": "Dhael",
+                "main": 492,
+                "back": 33085
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifTarget",
+          "value": {
+            "actorField": {
+              "id": "Skottun",
+              "field": "targetName"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Skottun"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Skottun to the middle! {{encounter.ifTarget}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Skottun"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "IronForged_Relay",
+          "sendTo": "all",
+          "args": [
+            "Skottun to the middle! {{encounter.ifTarget}}"
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.ifTarget}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Skottun"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifTarget",
+          "value": {
+            "actorField": {
+              "id": "Dhael",
+              "field": "targetName"
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Dhael"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Dhael to the middle! {{encounter.ifTarget}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Dhael"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "IronForged_Relay",
+          "sendTo": "all",
+          "args": [
+            "Dhael to the middle! {{encounter.ifTarget}}"
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.ifTarget}}",
+                "value": "{{me}}"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifMob",
+                "value": "Dhael"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Brell's protection is removed from"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifBack",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "IronForged_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Within 10m of the beam, click it; every 2s.",
+      "id": "if.click",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ifActive",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifBack",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                61.742542,
+                88.125061,
+                219.304016
+              ]
+            ],
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Nokillnpc"
+        }
+      ]
+    },
+    {
+      "_comment": "Protection removed, 50s, or dead -> back to the raid spot, Sprint off.",
+      "id": "if.return",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ifActive",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ifBack",
+                "value": "1"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "ifMax"
+              }
+            },
+            {
+              "myStat": {
+                "stat": "health",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ifActive",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            65.938805,
+            87.863281,
+            242.22113
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ]
+        }
+      ]
+    }
+  ]
+}

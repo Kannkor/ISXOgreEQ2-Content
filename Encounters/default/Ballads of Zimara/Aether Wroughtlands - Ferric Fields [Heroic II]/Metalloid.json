@@ -1,0 +1,152 @@
+{
+  "_status": "Everyone camps joust spot 1. Fighters: Bulwark of Order whenever it is ready, then start an HO (3s between). The group jousts to whichever joust spot is farther from the fighter on \"You're standing too close to an iron pillar! MOVE!\", or on an Iron Strike cast while a pillar (NoKill NPC, TintFlags 37937) is up - at most once every 10s.",
+  "named": [
+    {
+      "name": "Metalloid",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: Ferric Fields [Heroic II]",
+  "spotTables": {
+    "metalloidJS": [
+      [
+        264.601196,
+        36.474167,
+        -707.349792
+      ],
+      [
+        259.73761,
+        36.730793,
+        -696.046326
+      ]
+    ]
+  },
+  "routines": {
+    "metJoust": {
+      "_comment": "At most once every 10s: the joust spot farther from me, sent to my group.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "metJoust",
+          "set": 10000
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "metalloidJS",
+          "pick": "farthest",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        264.601196,
+        36.474167,
+        -707.349792
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_npc_cast_monitoring",
+      "value": true
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": true,
+      "wheel": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A fighter casts Bulwark of Order when it is ready, then starts an HO; 3s before the next look.",
+      "id": "met.bulwark",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "abilityReady": {
+            "abilityId": 1618257987
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "castBulwark"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start"
+        }
+      ]
+    },
+    {
+      "_comment": "Iron Strike (544866176) and a pillar already up -> joust.",
+      "id": "met.ironStrike",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "namedCasting": {
+            "abilityId": 544866176
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NoKill NPC\" && TintFlags==37937"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "metJoust"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "metJoust"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "forwho": "fighter",
+      "match": {
+        "mode": "substring",
+        "needle": "You're standing too close to an iron pillar! MOVE!"
+      },
+      "when": [
+        {
+          "timerExpired": {
+            "name": "metJoust"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "metJoust"
+        }
+      ]
+    }
+  ]
+}

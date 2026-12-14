@@ -1,0 +1,141 @@
+{
+  "_status": "Set up: the starting spot by the forges. A Broken Forge Lever spawning: loot-everything and loot-tradables (Leader Only) go off if they were on, HUD 1 \"Next Forge in: \" 95s, and everyone but the bards camps the group spot. A Leader Only loot window with the molten obulus ore while Haggle fights: the ore is assigned to my group's bard. The bards' forge run is not automated (fetch coal and water, wait for the ore, craft \"Repair Forge Maw Control Lever\" at Dalnir's Forge, fit the lever and pull it) - the bards run the forges by hand.",
+  "named": [
+    {
+      "name": "Haggle Baron Dalnir",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Baron's Workshop [Heroic]",
+    "Crypt of Dalnir: Baron's Workshop [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -229.840668,
+        25.181273,
+        -518.432739
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Broken Forge Lever spawned. The bards run the forge by hand.",
+      "on": "spawn",
+      "match": {
+        "name": "Broken Forge Lever",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_loot_lo_looteverything",
+          "value": false,
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_loot_lo_looteverything",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_loot_lo_loottradables",
+          "value": false,
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_loot_lo_loottradables",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 95,
+          "slot": 1,
+          "message": "Next Forge in: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notbard",
+          "loc": [
+            -228.881348,
+            26.950428,
+            -459.352905
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Leader Only loot while Haggle fights: the ore goes to my group's bard (no bard: nobody).",
+      "id": "hb.ore",
+      "when": [
+        {
+          "lootWindow": {
+            "type": "Leader Only",
+            "item": "molten obulus ore"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name =- \"Haggle Baron Dalnir\" && InCombatMode"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hbBard",
+          "value": {
+            "rosterPick": {
+              "among": "bard",
+              "scope": "group",
+              "nth": 1
+            }
+          }
+        },
+        {
+          "do": "loot",
+          "op": "assign",
+          "item": "molten obulus ore",
+          "to": "{{encounter.hbBard}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hbBard",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

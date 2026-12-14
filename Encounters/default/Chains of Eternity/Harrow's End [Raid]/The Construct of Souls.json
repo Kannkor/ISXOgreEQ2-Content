@@ -1,0 +1,153 @@
+{
+  "_status": "Setup: spot 1 of three in a row. \"The Construct of Souls targets an area near <toon> with the power to drain the soul!\": remember where the raid is and move to the middle spot. \"...to drain the spirit!\": from the middle, carry on to the far spot if the raid came from spot 1, else back to spot 1.",
+  "named": [
+    {
+      "name": "The Construct of Souls",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": [
+    "Harrow's End",
+    "Harrow's End [Raid]"
+  ],
+  "spotTables": {
+    "csSpots": [
+      [
+        70.370888,
+        61.966976,
+        -105.518593
+      ],
+      [
+        53.784058,
+        61.799194,
+        -105.321426
+      ],
+      [
+        35.725433,
+        61.966976,
+        -105.441635
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "csAt",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "csSpots",
+      "index": "1",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "with the power to drain the soul!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "The Construct of Souls targets an area near"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csPrev",
+          "value": "{{encounter.csAt}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "csSpots",
+          "index": "2",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csAt",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "with the power to drain the spirit!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "The Construct of Souls targets an area near"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csGo",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csGo",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "csPrev",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "csSpots",
+          "index": "{{encounter.csGo}}",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csAt",
+          "value": "{{encounter.csGo}}"
+        }
+      ]
+    }
+  ]
+}

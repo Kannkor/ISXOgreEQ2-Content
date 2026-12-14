@@ -1,0 +1,865 @@
+{
+  "_status": "Fighters: no stance while a fortified thrall is within 35, the defensive stance while only an advancing one is, re-checked every 3s, and the group's autotarget follows the thrall the fighter is on. Turned to stone: stand on my own statue and click it. Cures: asked for trauma/arcane/noxious, never while elemental is on. Mages dispel Paragon's Protection off either thrall.",
+  "named": [
+    {
+      "name": "Paragon of the Overlord",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Ark of Ascension [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Paragon_SetTargetting"
+    ]
+  },
+  "routines": {
+    "parTarget": {
+      "_comment": "The thrall I am on decides the group's autotarget - sent only when it changes, so a new thrall is followed.",
+      "params": [
+        "query"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "{{query}}",
+            "nth": "nearest"
+          },
+          "as": "add",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "{{query}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "parAddId",
+                "value": "{{seq.add.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "parAddId",
+          "value": "{{seq.add.id}}"
+        },
+        {
+          "do": "broadcast",
+          "event": "Paragon_SetTargetting",
+          "args": [
+            "{{seq.add.id}}"
+          ],
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    "parStatue": {
+      "_comment": "Turned to stone: stand on my statue (a NoKill NPC with my model and my equipment look, so it is not someone else's), click it, and come back.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "parStatueBusy",
+          "set": 30000
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} *** UNABLE TO FIND STATUE",
+          "noise": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\" && VisualVariant==\"{{me.visualVariant}}\" && EquipmentAppearance[1\\].ID=={{me.appearanceId}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "parStatueBusy",
+          "set": 1000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\" && VisualVariant==\"{{me.visualVariant}}\" && EquipmentAppearance[1\\].ID=={{me.appearanceId}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\" && VisualVariant==\"{{me.visualVariant}}\" && EquipmentAppearance[1\\].ID=={{me.appearanceId}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\" && VisualVariant==\"{{me.visualVariant}}\" && EquipmentAppearance[1\\].ID=={{me.appearanceId}}"
+          },
+          "as": "statue",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.statue.id}}"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.statue.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "parStatueBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disableabilitycollisionchecks",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "_comment": "The stance for each fighter subclass. Both stances come off the cast stack so the fight can drive them; the offensive one is restored on the kill.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Forward Charge",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "guardian",
+      "ability": "Armored",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "berserker",
+      "ability": "Abandoned Fury",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "berserker",
+      "ability": "Unflinching Will",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Dark Blade",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Lucan's Pact",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "paladin",
+      "ability": "Wrath Stance",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "paladin",
+      "ability": "Knight's Stance",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "bruiser",
+      "ability": "Smoldering Fists",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "bruiser",
+      "ability": "Bodyguard",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "monk",
+      "ability": "Flow Like Wind",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "monk",
+      "ability": "Crouching Tiger",
+      "value": false
+    },
+    {
+      "_comment": "Fighter autotarget: the two stance thralls at a 100 health ceiling, then the named. Scan radius 36.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a fortified thrall",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "maxHp": 100
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "an advancing thrall",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "maxHp": 100
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Paragon of the Overlord",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "The six role spots; the first match wins: fighter, then priest 1, priest 2, enchanter, dps 1, else the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        4.222946,
+        -1.238006,
+        -436.725159
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@DPS1",
+      "loc": [
+        0.605351,
+        -1.226184,
+        -447.227936
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "enchanter",
+      "loc": [
+        3.841755,
+        -1.220772,
+        -451.282806
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer2",
+      "loc": [
+        -2.658648,
+        -1.217424,
+        -451.453918
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "@Healer1",
+      "loc": [
+        -1.844872,
+        -1.224836,
+        -435.774323
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        0.836052,
+        -1.183326,
+        -439.70108
+      ]
+    },
+    {
+      "_comment": "Flag 1 = every non-fighter: non-fighters help kill the add, fighters stay on the named.",
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "notfighter",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "The defensive stance by fighter subclass. A fighter of any other subclass has none and the stance rules stay off for it.",
+      "do": "setVar",
+      "forwho": "guardian",
+      "name": "parStance",
+      "value": "Armored"
+    },
+    {
+      "do": "setVar",
+      "forwho": "berserker",
+      "name": "parStance",
+      "value": "Unflinching Will"
+    },
+    {
+      "do": "setVar",
+      "forwho": "shadowknight",
+      "name": "parStance",
+      "value": "Lucan's Pact"
+    },
+    {
+      "do": "setVar",
+      "forwho": "paladin",
+      "name": "parStance",
+      "value": "Knight's Stance"
+    },
+    {
+      "do": "setVar",
+      "forwho": "bruiser",
+      "name": "parStance",
+      "value": "Bodyguard"
+    },
+    {
+      "do": "setVar",
+      "forwho": "monk",
+      "name": "parStance",
+      "value": "Crouching Tiger"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Shackled Senses on me -> ignore stun checks while it is up.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 878,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorestunchecks",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "A fortified thrall within 35 -> no stance. Re-checked every 3s for as long as it is up; the offensive stance is no longer needed.",
+      "id": "par.fortified",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "parStance",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a fortified thrall\" && Type!=\"Corpse\" && Distance<35"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "{{encounter.parStance}}"
+          ],
+          "when": [
+            {
+              "maintained": {
+                "ability": "{{encounter.parStance}}"
+              }
+            }
+          ]
+        },
+        {
+          "use": "parTarget",
+          "with": {
+            "query": "Name==\"a fortified thrall\" && Type!=\"Corpse\" && Distance<35"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "No fortified thrall, an advancing one within 35 -> the defensive stance. Cast only when it is not up - a stance is a toggle, and casting it while up would drop it. The 3s re-check is the retry.",
+      "id": "par.advancing",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "parStance",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a fortified thrall\" && Type!=\"Corpse\" && Distance<35"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"an advancing thrall\" && Type!=\"Corpse\" && Distance<35"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "{{encounter.parStance}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "maintained": {
+                    "ability": "{{encounter.parStance}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "parTarget",
+          "with": {
+            "query": "Name==\"an advancing thrall\" && Type!=\"Corpse\" && Distance<35"
+          }
+        }
+      ]
+    },
+    {
+      "id": "par.statue",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 329,
+            "back": 329
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "parStatueBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "parStatue"
+        }
+      ]
+    },
+    {
+      "_comment": "Mages dispel Paragon's Protection off the offensive-stance thrall, only when it actually carries the buff.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "forwho": "mage",
+          "mob": "a fortified thrall",
+          "main": 837,
+          "back": 33605
+        }
+      ]
+    },
+    {
+      "_comment": "The same dispel against the defensive-stance thrall; whichever thrall carries Paragon's Protection is the one that gets hit.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "forwho": "mage",
+          "mob": "an advancing thrall",
+          "main": 837,
+          "back": 33605
+        }
+      ]
+    },
+    {
+      "_comment": "Ask for a cure while I carry trauma, arcane or noxious - but nothing while elemental is on me, because a priest or mage cure takes everything with it. 10s between asks.",
+      "id": "par.cure",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "not": [
+            {
+              "afflicted": {
+                "kind": "Elemental"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "Trauma"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "Arcane"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "afflicted": {
+                    "kind": "Noxious"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "detRemoved",
+      "match": {
+        "main": 878,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorestunchecks",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "Rebuild the target list on every box of the group: flagged toons (the non-fighters) take the thrall first, then everyone the named.",
+      "on": "Paragon_SetTargetting",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "radius": 36
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{event.arg1}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "maxHp": 100,
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Paragon of the Overlord",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Paragon of the Overlord": [
+      {
+        "_comment": "Restore the offensive stance to the cast stack and drop the one the fight left maintained, per subclass.",
+        "do": "cancelMaintained",
+        "forwho": "guardian",
+        "args": [
+          "Forward Charge"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "guardian",
+        "ability": "Forward Charge",
+        "value": true
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "berserker",
+        "args": [
+          "Abandoned Fury"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "berserker",
+        "ability": "Abandoned Fury",
+        "value": true
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "shadowknight",
+        "args": [
+          "Dark Blade"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "shadowknight",
+        "ability": "Dark Blade",
+        "value": true
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "paladin",
+        "args": [
+          "Wrath Stance"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "paladin",
+        "ability": "Wrath Stance",
+        "value": true
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "bruiser",
+        "args": [
+          "Smoldering Fists"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "bruiser",
+        "ability": "Smoldering Fists",
+        "value": true
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "monk",
+        "args": [
+          "Flow Like Wind"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "monk",
+        "ability": "Flow Like Wind",
+        "value": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorestunchecks",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disableabilitycollisionchecks",
+        "value": false
+      },
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      },
+      {
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      }
+    ]
+  }
+}

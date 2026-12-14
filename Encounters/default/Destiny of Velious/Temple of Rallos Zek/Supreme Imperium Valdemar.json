@@ -1,0 +1,109 @@
+{
+  "_status": "Setup: the group 1 priests on their own spot, everyone else together. \"Your attacks become mine!\" is the reflect: a 15s countdown on screen, and anyone whose target (or whose target's target) is him drops the cast that needs an NPC target and targets itself instead.",
+  "named": [
+    {
+      "name": "Supreme Imperium Valdemar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Temple of Rallos Zek",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -485.080811,
+        157.912292,
+        -2154.941895
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest+groups:1",
+      "loc": [
+        -484.912079,
+        157.912292,
+        -2164.443848
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "chat",
+      "match": {
+        "chatType": 8,
+        "mode": "substring",
+        "needle": "Your attacks become mine!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "sivRef",
+                    "compare": "<",
+                    "value": 10000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "sivRef",
+          "set": 15000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 1,
+          "message": "Reflect off in ",
+          "minUpdate": 1
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "actorIs": {
+                        "id": "{{target.id}}",
+                        "name": "Supreme Imperium Valdemar"
+                      }
+                    },
+                    {
+                      "actorIs": {
+                        "id": "{{target.id}}",
+                        "targetName": "Supreme Imperium Valdemar"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    }
+  ]
+}

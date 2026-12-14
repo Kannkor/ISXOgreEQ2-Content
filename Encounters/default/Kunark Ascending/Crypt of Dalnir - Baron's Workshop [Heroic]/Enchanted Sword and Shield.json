@@ -1,0 +1,157 @@
+{
+  "_status": "Set up: fighters at the tank spot, everyone else at the group spot. \"prepares to flurry with arcanic energy!\": everyone but the fighters to the joust spot, back 7s later. While either is engaged, a mage or druid with its dispel ready dispels the Enchanted Shield when it carries Defensive infusion; only when the Shield is not up at all, the Sword's Offensive infusion.",
+  "named": [
+    {
+      "name": "Enchanted Sword",
+      "distance": 100
+    },
+    {
+      "name": "Enchanted Shield",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: Baron's Workshop [Heroic]",
+    "Crypt of Dalnir: Baron's Workshop [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -192.454071,
+        26.917892,
+        -382.323669
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -185.557343,
+        26.928362,
+        -401.456879
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to flurry with arcanic energy!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -182.377625,
+            26.921038,
+            -412.420868
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 7000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -185.557343,
+            26.928362,
+            -401.456879
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Shield is dispelled first.",
+      "id": "ss.shield",
+      "forwho": "mage|druid",
+      "everyPulse": true,
+      "when": [
+        {
+          "dispelReady": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Enchanted Shield"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Enchanted Shield",
+            "main": 846,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Enchanted Shield",
+          "main": 846,
+          "back": 33085
+        }
+      ]
+    },
+    {
+      "_comment": "Then the Sword, only when no Shield is up.",
+      "id": "ss.sword",
+      "forwho": "mage|druid",
+      "everyPulse": true,
+      "when": [
+        {
+          "dispelReady": {}
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Enchanted Shield"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Enchanted Sword",
+            "main": 264,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Enchanted Sword",
+          "main": 264,
+          "back": 33085
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1458 @@
+{
+  "_status": "Setup: HARVESTONLY on, priests drop Cure Curse, AE blockers off, every flag cleared, and while engaged the camp is taken here (2/500) on the group spot. The flags: the harvesters (everyone who is neither a priest nor a fighter) take flags 1-4 in roster order, the first priest takes 5 (the cure curser) and fighters take 6 (the tank); the tank says who is who and autotargets the goldslugs, the flight and the named at a 35 scan. All Mine (main 773 / back 773) on me turns cast-while-moving on, and off again when it drops. \"Hold on tight!\" / \"Quick! Hold onto something!\" sends every harvester to its own tree (flag order) and double-clicks it until Holding on tight (main 187 / back 187) lands or 15s pass, then steps back. The sweep message moves fighters behind the named for about 6s. \"Nugget is about to collapse!\" calls harvesting time; the burrow message arms the cure-curse cycle and the return message closes it. When the named reaches one of the three health bands (76-79 / 50-53 / 25-28) the tank primes a solo HO and leaves it sitting unopened, then opens it when the named starts one of its three HO casts, or on \"begins to absorb your armor\" - the point is that the HO lands on the cast rather than on the health band. HARVESTING: the tank spots each unearthed aurum cluster within 30 and calls the harvester whose flag number is next in message; that toon stands on the cluster (1.5 above it), stops autotargeting, double-clicks until the cluster is gone, and if the bags gained an aurum ore destroys one so they stay level - then says it is cureable again and comes home. The cure curser asks for its own curse only; there is no queue of harvesters to cure.",
+  "named": [
+    {
+      "name": "Nugget",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: Native Mettle [Heroic III]",
+  "initialize": {
+    "events": [
+      "Nugget_AddPersonAcceptableToCureCurse",
+      "Nugget_HarvestTime"
+    ]
+  },
+  "spotTables": {
+    "nugTreeClick": [
+      [
+        782.603394,
+        202.390564,
+        172.382156
+      ],
+      [
+        767.637268,
+        202.899948,
+        191.512238
+      ],
+      [
+        736.745483,
+        200.10321,
+        183.379761
+      ],
+      [
+        703.305237,
+        200.128281,
+        134.764069
+      ],
+      [
+        760.34552,
+        201.114944,
+        161.625381
+      ]
+    ]
+  },
+  "routines": {
+    "nugTree": {
+      "_comment": "My own tree by flag order, clicked until Holding on tight lands or 15s pass.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugAtTree",
+          "value": "1",
+          "awaitWhen": [
+            {
+              "atCampSpot": {}
+            }
+          ],
+          "awaitTimeout": 10000
+        },
+        {
+          "repeat": {
+            "until": {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 187,
+                    "back": 187
+                  }
+                },
+                {
+                  "timerExpired": {
+                    "name": "nugTree"
+                  }
+                }
+              ]
+            },
+            "max": 15
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Tooltip==\"Hold on tight!\" && Type==\"NoKill NPC\""
+                },
+                "as": "t",
+                "max": 6
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.t.id}}",
+                  "when": [
+                    {
+                      "not": [
+                        {
+                          "hasDet": {
+                            "main": 187,
+                            "back": 187
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "distance": {
+                        "to": "{{seq.t.id}}",
+                        "from": "campSpot",
+                        "compare": "<",
+                        "value": 25
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "exit"
+        }
+      ]
+    },
+    "nugHarvest": {
+      "_comment": "Stand on my cluster, click it until it is gone, and keep the bags level.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugOreBefore",
+          "value": {
+            "itemCount": {
+              "item": "aurum ore"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setHere",
+          "howClose": 2,
+          "howFar": 500
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{encounter.nugHarvestId}}"
+            },
+            "as": "c",
+            "max": 1
+          },
+          "steps": [
+            {
+              "_comment": "Stand 1.5 above the node so the click lands.",
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "nugClusterY",
+              "value": {
+                "calc": {
+                  "add": [
+                    "{{seq.c.y}}",
+                    1.5
+                  ],
+                  "round": "none"
+                }
+              }
+            },
+            {
+              "do": "campSpot",
+              "op": "setRelativeLoc",
+              "x": "{{seq.c.x}}",
+              "y": "{{encounter.nugClusterY}}",
+              "z": "{{seq.c.z}}"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugAtCluster",
+          "value": "1",
+          "awaitWhen": [
+            {
+              "atCampSpot": {}
+            }
+          ],
+          "awaitTimeout": 5000
+        },
+        {
+          "_comment": "Could not get there - drop everything and try again on the next check.",
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} harvest cluster - retriggering",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clear",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "suppress",
+          "reason": "INTERNAL_NUGGET",
+          "when": [
+            {
+              "atCampSpot": {}
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "until": {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.nugHarvestId}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            },
+            "max": 20
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "ID=={{encounter.nugHarvestId}}"
+                },
+                "as": "h",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "target",
+                  "id": "{{seq.h.id}}",
+                  "when": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.h.id}}",
+                  "when": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "_comment": "How many ore the harvest added.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugOreGain",
+          "value": {
+            "calc": {
+              "sub": [
+                {
+                  "itemCount": {
+                    "item": "aurum ore"
+                  }
+                },
+                "{{encounter.nugOreBefore}}"
+              ]
+            }
+          }
+        },
+        {
+          "_comment": "The harvest added an ore, so destroy one and the bags are level again.",
+          "do": "inventory",
+          "op": "destroy",
+          "item": "aurum ore",
+          "count": 1,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.nugOreGain}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "nugCluster",
+          "set": 0
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugHarvestId",
+          "value": ""
+        },
+        {
+          "do": "autotarget",
+          "op": "release",
+          "reason": "INTERNAL_NUGGET"
+        },
+        {
+          "do": "broadcast",
+          "event": "Nugget_AddPersonAcceptableToCureCurse",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "campSpot",
+          "op": "clear"
+        },
+        {
+          "do": "campSpot",
+          "op": "release"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "forwho": "all",
+      "name": "HARVESTONLY",
+      "value": "TRUE"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_noaeblockers",
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        756.88385,
+        200.446503,
+        161.740555
+      ],
+      "when": [
+        {
+          "engaged": {}
+        }
+      ]
+    },
+    {
+      "_comment": "Each toon takes its own flag by roster order.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "-priest+-fighter",
+      "flag": {
+        "rank": {
+          "among": "-priest+-fighter",
+          "playersOnly": true
+        }
+      },
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "nugMyFlag",
+      "value": {
+        "rank": {
+          "among": "-priest+-fighter",
+          "playersOnly": true
+        }
+      },
+      "forwho": "-priest+-fighter"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Priest1",
+      "flag": 5,
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "nugMyFlag",
+      "value": "5",
+      "forwho": "@Priest1"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "fighter",
+      "flag": 6,
+      "value": true
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "nugMyFlag",
+      "value": "6",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 35
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a gleaming goldslug",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "flight",
+      "hp": 0,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Nugget",
+      "hp": 0,
+      "checkCollision": true,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "forwho": "fighter",
+      "console": true,
+      "message": {
+        "concat": [
+          {
+            "preferredMember": {
+              "pool": "priest",
+              "rank": 1
+            }
+          },
+          " is designated cure curser and will not take part in harvesting"
+        ]
+      }
+    },
+    {
+      "do": "announce",
+      "forwho": "fighter",
+      "console": true,
+      "message": "{{me}} is designated tank and will not take part in harvesting"
+    }
+  ],
+  "onKilled": {
+    "Nugget": [
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "all",
+        "id": "checkbox_settings_noaeblockers"
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Everyone but the tank goes to its own tree.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Hold on tight!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "nugTree",
+          "set": 15000
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "index": {
+            "rank": {
+              "among": "-priest+-fighter",
+              "playersOnly": true
+            }
+          },
+          "spots": "nugTreeClick",
+          "mode": "absolute",
+          "forwho": "-priest+-fighter"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "index": 5,
+          "spots": "nugTreeClick",
+          "mode": "absolute",
+          "forwho": "@Priest1"
+        },
+        {
+          "use": "nugTree",
+          "forwho": "-priest+-fighter"
+        },
+        {
+          "use": "nugTree",
+          "forwho": "@Priest1"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Quick! Hold onto something!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "nugTree",
+          "set": 15000
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "index": {
+            "rank": {
+              "among": "-priest+-fighter",
+              "playersOnly": true
+            }
+          },
+          "spots": "nugTreeClick",
+          "mode": "absolute",
+          "forwho": "-priest+-fighter"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "index": 5,
+          "spots": "nugTreeClick",
+          "mode": "absolute",
+          "forwho": "@Priest1"
+        },
+        {
+          "use": "nugTree",
+          "forwho": "-priest+-fighter"
+        },
+        {
+          "use": "nugTree",
+          "forwho": "@Priest1"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters step behind the named for about 6s (the named must be within 40).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "plants itself and prepares to sweep away everyone in front of it!"
+      },
+      "when": [
+        {
+          "distance": {
+            "to": "Nugget",
+            "compare": "<=",
+            "value": 40
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_movetoarea",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setHere",
+          "forwho": "fighter",
+          "howClose": 2,
+          "howFar": 500
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "name": "Nugget",
+          "angle": "behind",
+          "dist": 3,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "fighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_movetoarea",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clear",
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "_comment": "Collapse: harvesting time.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Nugget is about to collapse!"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "release",
+          "forwho": "fighter",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "console": true,
+          "message": "************ HARVESTING TIME ************"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "harvest time"
+        }
+      ]
+    },
+    {
+      "_comment": "The burrow message re-arms the cure-curse cycle.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "buries itself into the ground, unearthing"
+      },
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true
+        },
+        {
+          "do": "timer",
+          "name": "nugCurse",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugClusterNum",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugLastCluster",
+          "value": ""
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Nugget_AddPersonAcceptableToCureCurse",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The aether earth parts as Nugget clambers back out."
+      },
+      "do": [
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "console": true,
+          "message": "************ HARVESTING DONE ************"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "harvest done"
+        }
+      ]
+    },
+    {
+      "_comment": "The tank calls HO time. If one was primed at a health band this opens it; if not, it says so in the console and starts one outright rather than miss the moment.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Nugget begins to absorb your armor"
+      },
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 6
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Nugget casting! HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "nugCasting",
+          "set": 20000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "startSolo",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "primed"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} HO was NOT PRIMED!",
+          "when": [
+            {
+              "not": [
+                {
+                  "heroicOpportunity": {
+                    "state": "primed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Nugget",
+          "when": [
+            {
+              "not": [
+                {
+                  "heroicOpportunity": {
+                    "state": "primed"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The cluster is mine if the called flag number is one I hold.",
+      "on": "Nugget_HarvestTime",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{event.arg1}}",
+            "value": "{{encounter.nugMyFlag}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "nugCluster",
+          "set": 35000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugHarvestId",
+          "value": "{{event.arg2}}"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} I need to harvest!"
+        }
+      ]
+    },
+    {
+      "_comment": "Only the cure curser keeps the list.",
+      "on": "Nugget_AddPersonAcceptableToCureCurse",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugCureName",
+          "value": "{{event.arg1}}",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The tank: a new cluster within 30 -> call the next harvester in flag order.",
+      "id": "nug.nearCluster",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "name": "unearthed aurum cluster"
+            },
+            "as": "n",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "broadcast",
+              "event": "Nugget_HarvestTime",
+              "sendTo": "igw:{{me}}",
+              "args": [
+                "{{encounter.nugClusterNum}}",
+                "{{seq.n.id}}"
+              ],
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.nugLastCluster}}",
+                        "value": "{{seq.n.id}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "distance": {
+                    "to": "{{seq.n.id}}",
+                    "compare": "<",
+                    "value": 30
+                  }
+                }
+              ]
+            },
+            {
+              "_comment": "A cluster already called must not use up the next number.",
+              "do": "setVar",
+              "scope": "encounter",
+              "op": "add",
+              "name": "nugClusterNum",
+              "value": 1,
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.nugLastCluster}}",
+                        "value": "{{seq.n.id}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "distance": {
+                    "to": "{{seq.n.id}}",
+                    "compare": "<",
+                    "value": 30
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "nugLastCluster",
+              "value": "{{seq.n.id}}",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.n.id}}",
+                    "compare": "<",
+                    "value": 30
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "I was called, the cluster is still there - go and take it.",
+      "id": "nug.harvest",
+      "forwho": "-priest+-fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "nugCluster"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nugHarvestId",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.nugHarvestId}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "nugHarvest"
+        }
+      ]
+    },
+    {
+      "_comment": "Cast while moving follows All Mine both ways.",
+      "id": "nug.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 773,
+            "back": 773
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nugCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "id": "nug.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 773,
+                "back": 773
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nugCwm",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nugCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": false,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 5: cure curse on itself only.",
+      "id": "nug.cureCurse",
+      "everyPulse": true,
+      "throttleMs": 12000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 5
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "nugCurse"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 773,
+                    "back": 773
+                  }
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "detTimeLeft": {
+                    "main": 773,
+                    "back": 773,
+                    "compare": ">=",
+                    "value": 3
+                  }
+                },
+                {
+                  "detTimeLeft": {
+                    "main": 773,
+                    "back": 773,
+                    "compare": "<=",
+                    "value": 11
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request"
+        }
+      ]
+    },
+    {
+      "_comment": "At one of the three health bands the tank primes a solo HO - it is set up and the start window is left sitting there, unopened, until the named casts (below).",
+      "id": "nug.hoBands",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nugCasting"
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "primed"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "and": [
+                {
+                  "mobHealthPct": {
+                    "compare": ">=",
+                    "value": 76
+                  }
+                },
+                {
+                  "mobHealthPct": {
+                    "compare": "<=",
+                    "value": 79
+                  }
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "mobHealthPct": {
+                    "compare": ">=",
+                    "value": 50
+                  }
+                },
+                {
+                  "mobHealthPct": {
+                    "compare": "<=",
+                    "value": 53
+                  }
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "mobHealthPct": {
+                    "compare": ">=",
+                    "value": 25
+                  }
+                },
+                {
+                  "mobHealthPct": {
+                    "compare": "<=",
+                    "value": 28
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} priming a solo HO on Nugget"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Nugget",
+          "primeOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "The named starts one of its three HO casts - open the HO that is already primed.",
+      "id": "nug.hoCast1",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nugCasting"
+          }
+        },
+        {
+          "or": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "primed"
+              }
+            }
+          ]
+        },
+        {
+          "namedCasting": {
+            "named": "Nugget",
+            "abilityId": 296281261
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Nugget casting! HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "nugCasting",
+          "set": 8000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "startSolo"
+        }
+      ]
+    },
+    {
+      "_comment": "The named starts one of its three HO casts - open the HO that is already primed.",
+      "id": "nug.hoCast2",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nugCasting"
+          }
+        },
+        {
+          "or": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "primed"
+              }
+            }
+          ]
+        },
+        {
+          "namedCasting": {
+            "named": "Nugget",
+            "abilityId": 2292299031
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Nugget casting! HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "nugCasting",
+          "set": 8000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "startSolo"
+        }
+      ]
+    },
+    {
+      "_comment": "The named starts one of its three HO casts - open the HO that is already primed.",
+      "id": "nug.hoCast3",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "nugCasting"
+          }
+        },
+        {
+          "or": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            },
+            {
+              "heroicOpportunity": {
+                "state": "primed"
+              }
+            }
+          ]
+        },
+        {
+          "namedCasting": {
+            "named": "Nugget",
+            "abilityId": 4289103233
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Nugget casting! HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "nugCasting",
+          "set": 8000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "startSolo"
+        }
+      ]
+    }
+  ]
+}

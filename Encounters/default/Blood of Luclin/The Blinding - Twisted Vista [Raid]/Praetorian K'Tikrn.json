@@ -1,0 +1,164 @@
+{
+  "_status": "Setup: fighters camp at tank spot 1, everyone else at raid spot 1. \"BLARRRRGRRRRRGG\": the next of the three spot pairs after the first one whose raid spot is within 20m of my camp spot (3 wraps to 1; none, or no camp spot, = pair 1): fighters to its tank spot, the rest to its raid spot.",
+  "named": [
+    {
+      "name": "Praetorian K'Tikrn",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Blinding: Twisted Vista [Raid]",
+    "The Blinding: Twisted Vista [Challenge Raid]"
+  ],
+  "spotTables": {
+    "praetorianRaid": [
+      [
+        477.82077,
+        100.164185,
+        793.266846
+      ],
+      [
+        521.097168,
+        104.522278,
+        756.805054
+      ],
+      [
+        483.412109,
+        101.116554,
+        737.991577
+      ]
+    ],
+    "praetorianTank": [
+      [
+        475.868195,
+        100.901352,
+        801.4823
+      ],
+      [
+        530.595337,
+        107.037292,
+        749.214905
+      ],
+      [
+        473.766418,
+        101.056511,
+        735.254456
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        475.868195,
+        100.901352,
+        801.4823
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        477.82077,
+        100.164185,
+        793.266846
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "BLARRRRGRRRRRGG"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prNext",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prNext",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": [
+                  483.412109,
+                  101.116554,
+                  737.991577
+                ],
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prNext",
+          "value": "3",
+          "when": [
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": [
+                  521.097168,
+                  104.522278,
+                  756.805054
+                ],
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prNext",
+          "value": "2",
+          "when": [
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": [
+                  477.82077,
+                  100.164185,
+                  793.266846
+                ],
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "praetorianTank",
+          "index": "{{encounter.prNext}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "praetorianRaid",
+          "index": "{{encounter.prNext}}"
+        }
+      ]
+    }
+  ]
+}

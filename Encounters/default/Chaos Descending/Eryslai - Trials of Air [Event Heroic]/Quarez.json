@@ -1,0 +1,206 @@
+{
+  "_status": "Setup: everyone at raid spot 1. The announcement \"The winds blow toward Quarez, increasing his power!\" or \"The winds blow, carrying with it the song of my victory!\": everyone to the raid spot farther from Quarez. \"Watch your head.\": jump, and 0.5s later crouch.",
+  "named": [
+    {
+      "name": "Quarez",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: Trials of Air [Expert Event]",
+    "Eryslai: Trials of Air [Event Heroic]",
+    "Eryslai: Trials of Air [Solo]"
+  ],
+  "spotTables": {
+    "quarezRaid": [
+      [
+        -327.386597,
+        -490.705994,
+        768.153259
+      ],
+      [
+        -301.954681,
+        -490.705994,
+        786.746216
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -327.386597,
+        -490.705994,
+        768.153259
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The winds blow toward Quarez, increasing his power!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quNear",
+          "value": {
+            "spotIndex": {
+              "spots": "quarezRaid",
+              "nearestTo": "Quarez"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "quarezRaid",
+          "index": "{{encounter.quGo}}"
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The winds blow, carrying with it the song of my victory!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quNear",
+          "value": {
+            "spotIndex": {
+              "spots": "quarezRaid",
+              "nearestTo": "Quarez"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "quGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "quNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "quarezRaid",
+          "index": "{{encounter.quGo}}"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Watch your head."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "crouch"
+        }
+      ]
+    }
+  ]
+}

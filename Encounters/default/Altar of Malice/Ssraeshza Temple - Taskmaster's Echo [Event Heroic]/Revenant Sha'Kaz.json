@@ -1,0 +1,286 @@
+{
+  "_status": "Setup: by archetype - fighters spot 1; priests spot 5, the group's second priest by actor id spot 6; scouts spot 2, the second scout spot 3; mages spot 4, the second mage spot 3 (players only). While he is in combat: Countdown to Explosion (750/315) on me with under 4s left -> scouts joust out, once; when it is gone, scouts joust back in.",
+  "named": [
+    {
+      "name": "Revenant Sha'Kaz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Taskmaster's Echo [Event Heroic]",
+  "spotTables": {
+    "skSpots": [
+      [
+        139.004257,
+        -50.045448,
+        27.586084
+      ],
+      [
+        152.465637,
+        -50.353859,
+        30.656309
+      ],
+      [
+        142.086899,
+        -50.353268,
+        17.503267
+      ],
+      [
+        153.041855,
+        -50.180088,
+        17.269829
+      ],
+      [
+        148.194901,
+        -50.181461,
+        10.59488
+      ],
+      [
+        159.353409,
+        -50.182243,
+        21.74674
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 1,
+      "forwho": "fighter"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "skR",
+      "value": {
+        "rank": {
+          "among": "priest",
+          "scope": "group",
+          "playersOnly": true
+        }
+      },
+      "forwho": "priest"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 6,
+      "forwho": "priest",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skR",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 5,
+      "forwho": "priest",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skR",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "skR",
+      "value": {
+        "rank": {
+          "among": "scout",
+          "scope": "group",
+          "playersOnly": true
+        }
+      },
+      "forwho": "scout"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 3,
+      "forwho": "scout",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skR",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 2,
+      "forwho": "scout",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skR",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "skR",
+      "value": {
+        "rank": {
+          "among": "mage",
+          "scope": "group",
+          "playersOnly": true
+        }
+      },
+      "forwho": "mage"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 3,
+      "forwho": "mage",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skR",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "skSpots",
+      "index": 4,
+      "forwho": "mage",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "skR",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The explosion under 4s: scouts joust out.",
+      "id": "sk.out",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Revenant Sha'Kaz"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skCalled",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 750,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 750,
+            "back": 315,
+            "compare": "<",
+            "value": 4
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCalled",
+          "value": "1"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "scout"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: scouts joust in.",
+      "id": "sk.in",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "skCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 750,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "skCalled",
+          "value": ""
+        },
+        {
+          "do": "joust",
+          "op": "in",
+          "forwho": "scout"
+        }
+      ]
+    }
+  ]
+}

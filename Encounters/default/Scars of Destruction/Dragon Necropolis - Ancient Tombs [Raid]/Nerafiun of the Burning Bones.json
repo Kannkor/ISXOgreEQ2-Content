@@ -1,0 +1,381 @@
+{
+  "_status": "Setup (again after every weapon click): raid spot / tank spot, fighters target the cinder guardians. The purge emote while engaged: a 65s on-screen timer, and every player adds the named player to the cure list; Incendiary Release -> get away to one of the four joust spots to be cured. Cinder spawn: a 60s on-screen timer. Operator button Nera_Move: camp on the weapon (by its glow, nearest). Operator button Nera_Clck: stop casting, 2.5s, click the weapon, setup again.",
+  "named": [
+    {
+      "name": "Nerafiun of the Burning Bones",
+      "distance": 200
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Ancient Tombs [Raid]",
+  "initialize": {
+    "events": [
+      "Nerafiun_GetWeapon",
+      "Nerafiun_ClickWeapon",
+      "Nerafiun_GATC_Complete"
+    ]
+  },
+  "routines": {
+    "nerafiunSetup": {
+      "_comment": "The setup: raid spot for everyone, tank spot for fighters, and fighters target the cinder guardians only. Runs at setup and again after every weapon click.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setHere",
+          "forwho": "all",
+          "howClose": 2,
+          "howFar": 500
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -37.221222,
+            -49.042973,
+            978.472961
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            -48.466339,
+            -49.042973,
+            962.644165
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "_comment": "Fighters target \"a cinder gaurdian\". The game spells it gaurdian.",
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "a cinder gaurdian"
+        }
+      ]
+    },
+    "nerafiunFindWeapon": {
+      "_comment": "Find the weapon: the nameless object with the right glow, nearest first.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neraWeaponTint",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neraWeaponTint",
+          "value": "43876",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name = \"\" && Type = \"Special\" && TintFlags == 43876"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neraWeaponTint",
+          "value": "43874",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name = \"\" && Type = \"Special\" && TintFlags == 43874"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "neraWeaponTint",
+          "value": "43872",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name = \"\" && Type = \"Special\" && TintFlags == 43872"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "nerafiunCampOnWeapon": {
+      "_comment": "Camp on the weapon.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"\" && Type = \"Special\" && TintFlags == {{encounter.neraWeaponTint}}",
+            "nth": "nearest"
+          },
+          "as": "weapon",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "id": "{{seq.weapon.id}}"
+        }
+      ]
+    },
+    "nerafiunClickWeapon": {
+      "_comment": "Click the weapon.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"\" && Type = \"Special\" && TintFlags == {{encounter.neraWeaponTint}}",
+            "nth": "nearest"
+          },
+          "as": "weapon",
+          "onMissing": "fail"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.weapon.id}}",
+          "awaitCastBar": true
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "nerafiunSetup"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"<name> prepares to purge noxious damage.\" while engaged: the 65s \"Next Purge in\" on-screen timer, and every player adds that player to the cure list. The emote repeats for each afflicted player, and the countdown runs from the first.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to purge noxious damage."
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Next Purge in: ",
+          "minUpdate": 15
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "nerafiun",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Incendiary Release on me: it hits everyone within 10m when cured, so go to my joust spot (in the order of the emote list) and ask for the cure there.",
+      "on": "detAdded",
+      "match": {
+        "main": 928,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "nerafiun",
+          "reportIn": false,
+          "spots": [
+            [
+              -28.446991,
+              -48.944885,
+              960.801514
+            ],
+            [
+              -19.651453,
+              -48.944889,
+              974.627502
+            ],
+            [
+              -24.118208,
+              -49.042973,
+              991.095886
+            ],
+            [
+              -41.318542,
+              -48.944889,
+              996.739014
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Incendiary Release gone: back, and report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 928,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "nerafiun",
+          "completeEvent": "Nerafiun_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "A cinder guardian spawned: the 60s \"Next cinder in\" on-screen timer.",
+      "on": "spawn",
+      "match": {
+        "name": "a cinder gaurdian"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Next cinder in: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "_comment": "Operator button Nera_Move while engaged: camp on the weapon that lets you damage him.",
+      "on": "Nerafiun_GetWeapon",
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "use": "nerafiunFindWeapon"
+        },
+        {
+          "use": "nerafiunCampOnWeapon",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "neraWeaponTint",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Operator button Nera_Clck while engaged: stop casting now, 2.5s later click the weapon if one is there, then run the setup again.",
+      "on": "Nerafiun_ClickWeapon",
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "nerafiunFindWeapon"
+        },
+        {
+          "use": "nerafiunClickWeapon",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "neraWeaponTint",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "nerafiunSetup"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Nerafiun_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "nerafiun",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Nerafiun of the Burning Bones": [
+      {
+        "_comment": "Named killed: drop the relative camp spot.",
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "_comment": "Named killed: the cinder guardian comes off the fighters' target list.",
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

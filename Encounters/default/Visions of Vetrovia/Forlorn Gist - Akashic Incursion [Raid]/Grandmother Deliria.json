@@ -1,0 +1,304 @@
+{
+  "_status": "Setup: a fighter camps at the tank spot; a priest, an enchanter or whoever carries The Mother's Will at the mage/priest spot; a bard at the bard spot; everyone else at the DPS spot. A non-fighter carrying The Mother's Will turns AutoTarget on with only Grandmother Deliria's Heart. The setting Grandmother_JoustDuration (7) is written only when unset. A Vitrifying Hex Bubble spawns within 18m of my camp spot: camp at the bubble joust spot. It despawns: a non-fighter comes back; a fighter camps at the tank reposition spot for Grandmother_JoustDuration seconds, then comes back. The Mother's Will, carried and ready, at most once a second: when anyone in my raid has an uncurable arcane - 1s, \"<me> using The Mother's Will\", use it.",
+  "named": [
+    {
+      "name": "Grandmother Deliria",
+      "distance": 150
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Akashic Incursion [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Grandmother_JoustDuration",
+      "value": "7",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Grandmother_JoustDuration",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "-fighter+-priest+-enchanter+-bard",
+      "loc": [
+        -392.170715,
+        196.295898,
+        521.623352
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "The Mother's Will"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "bard",
+      "loc": [
+        -392.413116,
+        196.318405,
+        520.340332
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "hasItem": {
+                "item": "The Mother's Will"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest|enchanter",
+      "loc": [
+        -388.489838,
+        195.884399,
+        535.931091
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -388.489838,
+        195.884399,
+        535.931091
+      ],
+      "when": [
+        {
+          "hasItem": {
+            "item": "The Mother's Will"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -387.534027,
+        194.908356,
+        555.173157
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "notfighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true,
+      "when": [
+        {
+          "hasItem": {
+            "item": "The Mother's Will"
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "notfighter",
+      "when": [
+        {
+          "hasItem": {
+            "item": "The Mother's Will"
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "notfighter",
+      "name": "Grandmother Deliria's Heart",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "hasItem": {
+            "item": "The Mother's Will"
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "a Vitrifying Hex bubble",
+        "mode": "substring"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -369.352112,
+            195.116425,
+            539.479248
+          ],
+          "when": [
+            {
+              "distance": {
+                "from": "campSpot",
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 18
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "a Vitrifying Hex bubble",
+        "mode": "substring"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -386.992645,
+            194.836792,
+            566.031494
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gmaS",
+          "value": "{{global.Grandmother_JoustDuration}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gmaS",
+          "value": "7",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gmaS",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gmaJoust",
+          "set": "{{encounter.gmaS}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "gmaJoust"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The Mother's Will, when anyone in the raid has the uncurable arcane.",
+      "id": "gma.will",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasItem": {
+            "item": "The Mother's Will"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "The Mother's Will"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gmaUsed"
+          }
+        },
+        {
+          "afflicted": {
+            "kind": "arcane",
+            "who": "raid",
+            "uncurable": true
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} using The Mother's Will"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "forwho": "all",
+          "item": "The Mother's Will"
+        },
+        {
+          "do": "timer",
+          "name": "gmaUsed",
+          "set": 1000
+        }
+      ]
+    }
+  ]
+}

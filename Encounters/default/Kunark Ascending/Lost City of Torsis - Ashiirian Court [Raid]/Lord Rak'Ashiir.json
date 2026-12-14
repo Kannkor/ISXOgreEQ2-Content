@@ -1,0 +1,369 @@
+{
+  "_status": "Set up: the raid spot. A raid message \"Set up for Lord all\" lets tank groups run to the music boxes too; \"Set up for Lord dps\" takes that back (both also camp the raid spot). \"looks at his surroundings and takes note of his target for later use!\": HUD 1 \"<his target> CAN NOT TANK!\" for 60s; his target says so on its console, holds offence for 61s, casts Recapture and Subtle Strikes and drops Subtle Strikes at 31s; everyone else's console says \"<him> Can't tank. Get some aggro!\" with a sound. A Torsis Music Box spawning: HUD 3 \"Next Music box in:\" 45s, and - unless my group has a tank and the tank groups were not sent - camp at the music spot within 20m of it; it despawning: everyone back to the raid spot.",
+  "named": [
+    {
+      "name": "Lord Rak'Ashiir",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: Ashiirian Court [Raid]",
+    "Lost City of Torsis: Ashiirian Court [Expert-Raid]"
+  ],
+  "spotTables": {
+    "lrMusic": [
+      [
+        -42.949821,
+        -4.996051,
+        -1046.642578
+      ],
+      [
+        81.31218,
+        -4.99949,
+        -1095.212158
+      ],
+      [
+        81.327972,
+        -4.996059,
+        -1042.144043
+      ],
+      [
+        -47.575199,
+        -4.999209,
+        -1092.468384
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        18.069132,
+        -4.742621,
+        -1076.652344
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Raid message \"Set up for Lord all\": tank groups run to the music boxes too (and the set up).",
+      "on": "chat",
+      "match": {
+        "mode": "substring",
+        "needle": "Set up for Lord all"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrAll",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            18.069132,
+            -4.742621,
+            -1076.652344
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Raid message \"Set up for Lord dps\": tank groups no longer run (and the set up).",
+      "on": "chat",
+      "match": {
+        "mode": "substring",
+        "needle": "Set up for Lord dps"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrAll",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            18.069132,
+            -4.742621,
+            -1076.652344
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "looks at his surroundings and takes note of his target for later use!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrTgt",
+          "value": {
+            "actorField": {
+              "id": "Lord Rak'Ashiir",
+              "field": "targetName"
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 60,
+          "slot": 1,
+          "message": "{{encounter.lrTgt}} CAN NOT TANK!",
+          "minUpdate": 5
+        },
+        {
+          "do": "announce",
+          "message": "{{encounter.lrTgt}} Can't tank. Get some aggro!",
+          "noise": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.lrTgt}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.lrTgt}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} Can't tank"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Lord Rak'Ashiir"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 31000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Lord Rak'Ashiir"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Torsis Music Box",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 45,
+          "slot": 3,
+          "message": "Next Music box in:",
+          "minUpdate": 5
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lrAll",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "roster",
+                "scope": "group",
+                "by": "Role",
+                "is": "tank",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrSpot",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrSpot",
+          "value": "4",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -47.575199,
+                  -4.999209,
+                  -1092.468384
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrSpot",
+          "value": "3",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  81.327972,
+                  -4.996059,
+                  -1042.144043
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrSpot",
+          "value": "2",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  81.31218,
+                  -4.99949,
+                  -1095.212158
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lrSpot",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  -42.949821,
+                  -4.996051,
+                  -1046.642578
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "lrMusic",
+          "index": "{{encounter.lrSpot}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lrSpot",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Music box despawned: back to the raid spot.",
+      "on": "despawn",
+      "match": {
+        "name": "a Torsis Music Box",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            18.069132,
+            -4.742621,
+            -1076.652344
+          ]
+        }
+      ]
+    }
+  ]
+}

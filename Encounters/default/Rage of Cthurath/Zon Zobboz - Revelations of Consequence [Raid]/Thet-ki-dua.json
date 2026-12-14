@@ -1,0 +1,919 @@
+{
+  "_status": "The raid follows the adds, splits to three crystals, and regroups at the centre. Setup: camp the centre for all, HowFar 200, autotarget for fighters (add, then named), enchanters (named, then add, PowerDrain tag, the dispel row) and rogues (named, then add, the dispel rows); each box works out its own station from its raid group and says it, then joust out. Crystals outrank adds, which outrank the centre. Crystals up: no station = stand still and say so every 10s; my crystal not visible = back to the centre, say so every 5s; visible = camp on it, and once within 10m with no Channeling Into Crystal detriment, click it until the detriment lands. No crystals: a hiding reverent dancer up = camp on one and stay locked on it until it dies; nothing up = back to the centre. Kill: autotarget off, PowerDrain off, rogue dispel rows off; enchanters' Absorb Magic stays on. The station is worked out once at setup, from the group as it is at engage.",
+  "named": [
+    {
+      "name": "Thet-ki-dua",
+      "distance": 300
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: Revelations of Consequence [Raid]",
+  "dets": {
+    "channeling1": {
+      "main": 439,
+      "back": 317
+    },
+    "channeling2": {
+      "main": 439,
+      "back": 313
+    },
+    "channeling3": {
+      "main": 439,
+      "back": 315
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Starts at the centre with no target and no add locked.",
+      "do": "setVar",
+      "name": "thetPhase",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "name": "thetTarget",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "name": "thetAdd",
+      "value": "0"
+    },
+    {
+      "_comment": "The centre (raid spot), camped for everyone.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        32.10199,
+        -185.417419,
+        31.780485
+      ]
+    },
+    {
+      "_comment": "HowFar 200 - must reach past the widest crystal gap (crystal 1 to crystal 3 is 116m) or the walk is refused.",
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 200
+    },
+    {
+      "_comment": "Fighters: the add first, then the named.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a hiding reverent dancer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Thet-ki-dua",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Enchanters: the named first, then the add, plus the PowerDrain tag and the dispel row.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "enchanter",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Thet-ki-dua",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "a hiding reverent dancer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "enchanter",
+      "ability": "PowerDrain",
+      "match": "tag",
+      "value": true
+    },
+    {
+      "_comment": "Turns the enchanter's dispel cast-stack row on; an enchanter only has the mage one.",
+      "do": "abilities",
+      "op": "dispelSetup",
+      "forwho": "enchanter",
+      "enabled": true
+    },
+    {
+      "_comment": "Rogues: the enchanter target order and the dispel duty - swashbuckler and brigand each own one of the two rows.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "rogue"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "rogue",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "rogue",
+      "radius": 36
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "rogue",
+      "name": "Thet-ki-dua",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "rogue",
+      "name": "a hiding reverent dancer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "abilities",
+      "op": "dispelSetup",
+      "forwho": "rogue",
+      "enabled": true
+    },
+    {
+      "_comment": "Each box works out its own station. Not in a 4-group raid: no station, stand still.",
+      "do": "setVar",
+      "name": "thetStation",
+      "value": "0"
+    },
+    {
+      "_comment": "Group 1 never splits: station 1.",
+      "do": "setVar",
+      "forwho": "g1",
+      "name": "thetStation",
+      "value": "1"
+    },
+    {
+      "_comment": "Group 4 never splits: station 3.",
+      "do": "setVar",
+      "forwho": "g4",
+      "name": "thetStation",
+      "value": "3"
+    },
+    {
+      "_comment": "For a priest of a split group: my place among my group's priests.",
+      "do": "setVar",
+      "forwho": "g2+priest|g3+priest",
+      "name": "thetRank",
+      "value": {
+        "rank": {
+          "among": "priest",
+          "scope": "group"
+        }
+      }
+    },
+    {
+      "_comment": "The same for a non-priest of a split group: my place among my group's non-priests.",
+      "do": "setVar",
+      "forwho": "g2+-priest|g3+-priest",
+      "name": "thetRank",
+      "value": {
+        "rank": {
+          "among": "-priest",
+          "scope": "group"
+        }
+      }
+    },
+    {
+      "_comment": "Group 2 splits 2 (station 1) / 4 (station 2): the rest of the group goes to station 2.",
+      "do": "setVar",
+      "forwho": "g2",
+      "name": "thetStation",
+      "value": "2"
+    },
+    {
+      "_comment": "Group 2's pair: the first priest and the first non-priest go to station 1.",
+      "do": "setVar",
+      "forwho": "g2",
+      "name": "thetStation",
+      "value": "1",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": "<=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Group 3 splits 4 (station 2) / 2 (station 3): the rest of the group goes to station 3.",
+      "do": "setVar",
+      "forwho": "g3",
+      "name": "thetStation",
+      "value": "3"
+    },
+    {
+      "_comment": "Group 3's four, priest: only the first priest goes to station 2.",
+      "do": "setVar",
+      "forwho": "g3+priest",
+      "name": "thetStation",
+      "value": "2",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": "<=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Group 3's four, non-priest: the first three non-priests go to station 2.",
+      "do": "setVar",
+      "forwho": "g3+-priest",
+      "name": "thetStation",
+      "value": "2",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetRank",
+            "compare": "<=",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My station picks which crystal is mine. No station: no crystal is mine.",
+      "do": "setVar",
+      "name": "thetTint",
+      "value": "46220",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "thetTint",
+      "value": "46251",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "thetTint",
+      "value": "46222",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Says \"** <me> crystal station N (group G) **\".",
+      "do": "announce",
+      "irc": true,
+      "message": "** {{me}} crystal station {{encounter.thetStation}} (group {{me.RaidGroupNum}}) **"
+    },
+    {
+      "_comment": "Releases any joust movement left over; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Crystals up and I have no station: stand still, and say so every 10s.",
+      "id": "thet.noStation",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "value": "0"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has no crystal station - standing still. **"
+        }
+      ]
+    },
+    {
+      "_comment": "Crystals up, I have a station, but my crystal is not in view: back to the centre, which is central to all three crystals.",
+      "id": "thet.noCrystal",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thetPhase",
+                "value": "3"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "thetTarget",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "name": "thetPhase",
+          "value": "3"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Every 5s while I wait at the centre for my crystal: say so.",
+      "id": "thet.noCrystalSay",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} station {{encounter.thetStation}} cannot see its crystal - waiting at the raid spot. **"
+        }
+      ]
+    },
+    {
+      "_comment": "My crystal is in view and I am not already camped on it: camp on it.",
+      "id": "thet.toCrystal",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "thetStation",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thetPhase",
+                "value": "2"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.thetTarget}} && Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+          },
+          "as": "crystal",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "name": "thetTarget",
+          "value": "{{seq.crystal.id}}"
+        },
+        {
+          "do": "setVar",
+          "name": "thetPhase",
+          "value": "2"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.crystal.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Camped on my crystal, within 10m, and no Channeling Into Crystal detriment: click it. The detriment shows the click worked; with no detriment after 6s, click again. Detriment on: stop and hold - the camp spot keeps me inside the crystal's 20m.",
+      "id": "thet.click",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thetPhase",
+            "value": "2"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.thetTarget}} && Type==\"Special\" && TintFlags=={{encounter.thetTint}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "channeling1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "channeling2"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "channeling3"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "{{encounter.thetTarget}}",
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.thetTarget}}",
+          "awaitCastBar": true
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "hasDet": {
+                  "det": "channeling1"
+                }
+              },
+              {
+                "hasDet": {
+                  "det": "channeling2"
+                }
+              },
+              {
+                "hasDet": {
+                  "det": "channeling3"
+                }
+              }
+            ]
+          },
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "No crystals up, the add I am locked on is gone or dead, and a live add is up: lock the lowest id, so every box lands on the same add. The lock stops a second spawn pulling the raid off.",
+      "id": "thet.pickAdd",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.thetAdd}} && !IsDead"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a hiding reverent dancer\" && !IsDead"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"a hiding reverent dancer\" && !IsDead",
+            "nth": 1
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "name": "thetAdd",
+          "value": "{{seq.add.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "No crystals up, my locked add is alive and I am not on it: camp where it stands (a snapshot, not a follow).",
+      "id": "thet.toAdd",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.thetAdd}} && !IsDead"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thetPhase",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thetTarget",
+                "value": "{{encounter.thetAdd}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "thetTarget",
+          "value": "{{encounter.thetAdd}}"
+        },
+        {
+          "do": "setVar",
+          "name": "thetPhase",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{encounter.thetAdd}}"
+        }
+      ]
+    },
+    {
+      "_comment": "No crystals and no live add: back to the centre.",
+      "id": "thet.regroup",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && Aura==\"result_runes_gathering\""
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a hiding reverent dancer\" && !IsDead"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thetPhase",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "thetTarget",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "name": "thetPhase",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Thet-ki-dua": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "enchanter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "enchanter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "_comment": "The enchanter's dispel row stays on after the kill.",
+        "do": "castStack",
+        "op": "set",
+        "forwho": "enchanter",
+        "ability": "PowerDrain",
+        "match": "tag",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "rogue"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "rogue",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "_comment": "The rogue dispel rows off.",
+        "do": "abilities",
+        "op": "dispelSetup",
+        "forwho": "rogue",
+        "enabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "_status": "No set up. \"Gearclaw the Collector runs out of power...\": 2s later use the \"Turn Key\" verb on him. While he is engaged, a mage or druid with its dispel ready dispels him while he carries his dispellable effect - in [Heroic] and [Expert], not in [Solo].",
+  "named": [
+    {
+      "name": "Gearclaw the Collector",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Masks of the Marvelous [Solo]",
+    "Plane of Innovation: Masks of the Marvelous [Heroic]",
+    "Plane of Innovation: Masks of the Marvelous [Expert]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Out of power: turn the key 2s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Gearclaw the Collector runs out of power..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "forwho": "all",
+          "name": "Gearclaw the Collector",
+          "verb": "Turn Key"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A mage or druid dispels him.",
+      "id": "gearclaw.dispel",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "Gearclaw the Collector",
+            "main": 546,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Gearclaw the Collector",
+          "main": 546,
+          "back": 33085
+        }
+      ]
+    },
+    {
+      "_comment": "The druid half of the same check.",
+      "id": "gearclaw.dispelDruid",
+      "forwho": "druid",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "dispelReady": {}
+        },
+        {
+          "hasDet": {
+            "actor": "Gearclaw the Collector",
+            "main": 546,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Gearclaw the Collector",
+          "main": 546,
+          "back": 33085
+        }
+      ]
+    }
+  ]
+}

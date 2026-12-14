@@ -1,0 +1,897 @@
+{
+  "_status": "The raid Talan (the heroic zone has its own file). Setup: the raid spot, with a tank spot per group and the group 4 (swarm add) tank on the add spot. The venom (639): everyone uses \"a venomous spine\" as soon as it is ready. Arc lightning (152): joust out, a fighter stops attacking and says it is going to explode, group 4 and the raid take the arc raid spot and the other tanks the arc tank spot; when it drops, back to the group spots - as also happens whenever I am carrying no elemental. Crippled Armor (376): more than three stacks stops a group 1-3 fighter attacking (group 4 is exempt here). A second Overlord Talan: the \"Adds Poof in:\" HUD for everyone, and if it is a Psionic Doppleganger the group 4 fighters hold it; when it goes, the \"Adds spawn in:\" HUD and a joust back in unless the arc is still on me. Two buttons dispel the real Talan (Psionic Knight, enchanters in groups 1-2) and the fake one (Psionic Doppleganger, groups 3-4); a cursed enchanter sits it out. Both also run by themselves: each Talan is watched for Psionic Aura (icon 270), 5s between calls, so the buttons are the manual override.",
+  "named": [
+    {
+      "name": "Overlord Talan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Dissension [Raid]",
+  "initialize": {
+    "events": [
+      "SGTalanR_Dispel",
+      "SGTalanR_DispelFake"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tlAt",
+      "value": "home"
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "fighter",
+      "value": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "caOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        79.439308,
+        -84.279343,
+        -898.504395
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:1",
+      "loc": [
+        75.348869,
+        -84.482468,
+        -881.630676
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:2",
+      "loc": [
+        89.905289,
+        -84.472275,
+        -882.451355
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:3",
+      "loc": [
+        83.037773,
+        -84.29982,
+        -873.909912
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:4",
+      "loc": [
+        83.15358,
+        -84.272583,
+        -916.542236
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The button: groups 1-2 strip the real one.",
+      "on": "SGTalanR_Dispel",
+      "forwho": "enchanter+groups:12",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Knight\""
+            },
+            "as": "t",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Knight\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "dispel",
+              "op": "any",
+              "mob": "{{seq.t.id}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The button: groups 3-4 strip the doppleganger.",
+      "on": "SGTalanR_DispelFake",
+      "forwho": "enchanter+groups:34",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Doppleganger\""
+            },
+            "as": "t",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Doppleganger\""
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "dispel",
+              "op": "any",
+              "mob": "{{seq.t.id}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Overlord Talan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 2,
+          "message": "Adds Poof in:",
+          "minUpdate": 15
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{actor.id}}",
+                    "guild": "Psionic Doppleganger"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlDop",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "fighter+groups:4"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Overlord Talan",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 1,
+          "message": "Adds spawn in:",
+          "minUpdate": 15
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.tlDop}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlDop",
+          "value": ""
+        },
+        {
+          "do": "joust",
+          "op": "in",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 152,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The real one wears Psionic Aura: groups 1-2 strip it.",
+      "id": "tlr.watch",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "enchanter+groups:12",
+      "when": [
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Knight\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Knight\""
+          },
+          "as": "t",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Knight\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.t.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.t.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The same watch on the doppleganger, for groups 3-4.",
+      "id": "tlr.watchFake",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "enchanter+groups:34",
+      "when": [
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Doppleganger\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Doppleganger\""
+          },
+          "as": "t",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Overlord Talan\" && Guild==\"Psionic Doppleganger\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "actor": "{{seq.t.id}}",
+                    "main": 270,
+                    "back": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "{{seq.t.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The venom: use the spine the moment it is ready.",
+      "id": "tlr.spine",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 639,
+            "back": -1
+          }
+        },
+        {
+          "itemReady": {
+            "item": "a venomous spine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "forwho": "all",
+          "item": "a venomous spine"
+        }
+      ]
+    },
+    {
+      "_comment": "Arc lightning: out, and a fighter stops attacking.",
+      "id": "tlr.arc",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 152,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlAt",
+                "value": "arc"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "arc"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        },
+        {
+          "do": "announce",
+          "message": "** {{me}} ** going to explode!",
+          "noise": true,
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            62.285191,
+            -84.040161,
+            -908.480042
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:123",
+          "loc": [
+            62.285278,
+            -84.203003,
+            -888.68927
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:4",
+          "loc": [
+            62.285191,
+            -84.040161,
+            -908.480042
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and when it drops, back to the group spots.",
+      "id": "tlr.arcEnd",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tlAt",
+            "value": "arc"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 152,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "home"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "caOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            79.439308,
+            -84.279343,
+            -898.504395
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:1",
+          "loc": [
+            75.348869,
+            -84.482468,
+            -881.630676
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:2",
+          "loc": [
+            89.905289,
+            -84.472275,
+            -882.451355
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:3",
+          "loc": [
+            83.037773,
+            -84.29982,
+            -873.909912
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:4",
+          "loc": [
+            83.15358,
+            -84.272583,
+            -916.542236
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "No arc and nothing elemental on me: the group spots.",
+      "id": "tlr.home",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 152,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "elemental",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlAt",
+                "value": "home"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tlAt",
+          "value": "home"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "caOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            79.439308,
+            -84.279343,
+            -898.504395
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:1",
+          "loc": [
+            75.348869,
+            -84.482468,
+            -881.630676
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:2",
+          "loc": [
+            89.905289,
+            -84.472275,
+            -882.451355
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:3",
+          "loc": [
+            83.037773,
+            -84.29982,
+            -873.909912
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter+groups:4",
+          "loc": [
+            83.15358,
+            -84.272583,
+            -916.542236
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The group 4 fighters keep the doppleganger targeted.",
+      "id": "tlr.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "forwho": "fighter+groups:4",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tlDop",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.tlDop}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.tlDop}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.tlDop}}"
+        }
+      ]
+    },
+    {
+      "_comment": "More than 3 stacks of Crippled Armor: stop attacking.",
+      "id": "ca.on",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter+groups:123",
+      "when": [
+        {
+          "hasDet": {
+            "main": 376,
+            "back": -1,
+            "compare": ">",
+            "value": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "caOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter+groups:123",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to attacking once they drop.",
+      "id": "ca.off",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter+groups:123",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "caOff",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 376,
+                "back": -1,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter+groups:123",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

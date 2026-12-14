@@ -1,0 +1,925 @@
+{
+  "_status": "Dark Tidings on me, at most once per 5s: read the effect's text (up to 10 tries half a second apart while it lasts); the last entry of its text names the raider who must rescue me; \"<me> has Dark Tidings. Needs <name> to help... \" is said, and that raider uses the \"Rescue from the Hex!\" right-click on me, at most once a second. No setup. The sculptures: \"has activated the sculpture of <x>.\" remembers x; \"has deactivated the sculpture of\" forgets it. Flag 1, with a sculpture active, at most once per 2s: with an uncurable curse and Thexen Hex on me the flag passes to the next person; otherwise camp 2m in front of that sculpture (finality = Death Sculpture, loyalty = Kneeling Sculpture, Time = Cloaked Sculpture, Wonder = Shush Sculpture), wait to get there (up to 20s), double-click it and wait out the cast, then come back. An older note paired Time with the Shush Sculpture and Wonder with the Cloaked Sculpture; the pairing above is the one used.",
+  "named": [
+    {
+      "name": "Lenya Thex",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Castle Vacrul: Haunting Presence [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Lenya_Verb",
+      "value": "Rescue from the Hex!",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lenya_Verb",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Lenya_RemoveProximityHex"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The rescuer: the \"Rescue from the Hex!\" right-click on that player, at most once a second.",
+      "on": "Lenya_RemoveProximityHex",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "lenClick"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lenClick",
+          "set": 1000
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"PC\" && Name==\"{{event.arg1}}\""
+            },
+            "as": "p",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "id": "{{seq.p.id}}",
+              "verb": "{{global.Lenya_Verb}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A sculpture is activated: remember which.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has activated the sculpture of"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lenSculpt",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "the sculpture of ",
+              "trimEnd": ".!"
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "SculptureName: {{encounter.lenSculpt}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A sculpture is deactivated: forget it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has deactivated the sculpture of"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lenSculpt",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Dark Tidings: read who must rescue me, and tell them.",
+      "id": "len.tidings",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 333,
+            "back": 269
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lenAsked"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lenText",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "lenText",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 333,
+                        "back": 269
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "lenText",
+              "value": {
+                "detEffectString": {
+                  "main": 333,
+                  "back": 269
+                }
+              }
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lenText",
+                    "value": ""
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 333,
+                    "back": 269
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 333,
+                    "back": 269
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} failed to get EffectInfo",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lenText",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lenText",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lenWho",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.lenText}}",
+              "index": 7,
+              "sep": " ",
+              "dropStart": 7,
+              "dropEnd": 7
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Dark Tidings. Needs {{encounter.lenWho}} to help... "
+        },
+        {
+          "do": "timer",
+          "name": "lenAsked",
+          "set": 5000
+        },
+        {
+          "do": "broadcast",
+          "event": "Lenya_RemoveProximityHex",
+          "sendTo": "{{encounter.lenWho}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lenWho",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: the sculpture of finality - Death Sculpture.",
+      "id": "len.finality",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.lenSculpt}}",
+            "value": "finality"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lenClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Death Sculpture"
+            },
+            "as": "sc",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.sc.id}}",
+              "angle": 180,
+              "dist": 2,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 20000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.sc.id}}"
+            },
+            {
+              "wait": {
+                "selfCasting": {}
+              },
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "selfCasting": {}
+                  }
+                ]
+              },
+              "limitMs": 4000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lenClick",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: the sculpture of loyalty - Kneeling Sculpture.",
+      "id": "len.loyalty",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.lenSculpt}}",
+            "value": "loyalty"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lenClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Kneeling Sculpture"
+            },
+            "as": "sc",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.sc.id}}",
+              "angle": 180,
+              "dist": 2,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 20000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.sc.id}}"
+            },
+            {
+              "wait": {
+                "selfCasting": {}
+              },
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "selfCasting": {}
+                  }
+                ]
+              },
+              "limitMs": 4000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lenClick",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: the sculpture of time - Cloaked Sculpture.",
+      "id": "len.time",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.lenSculpt}}",
+            "value": "time"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lenClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Cloaked Sculpture"
+            },
+            "as": "sc",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.sc.id}}",
+              "angle": 180,
+              "dist": 2,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 20000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.sc.id}}"
+            },
+            {
+              "wait": {
+                "selfCasting": {}
+              },
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "selfCasting": {}
+                  }
+                ]
+              },
+              "limitMs": 4000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lenClick",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: the sculpture of wonder - Shush Sculpture.",
+      "id": "len.wonder",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.lenSculpt}}",
+            "value": "wonder"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lenClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "nextPerson",
+          "forwho": "all",
+          "flag": 1,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false,
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "cursed",
+                "compare": "==",
+                "value": -1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 167,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Shush Sculpture"
+            },
+            "as": "sc",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.sc.id}}",
+              "angle": 180,
+              "dist": 2,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "ms",
+              "limitMs": 200,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 20000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.sc.id}}"
+            },
+            {
+              "wait": {
+                "selfCasting": {}
+              },
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "selfCasting": {}
+                  }
+                ]
+              },
+              "limitMs": 4000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lenClick",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

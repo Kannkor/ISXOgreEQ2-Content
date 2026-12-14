@@ -1,0 +1,1247 @@
+{
+  "_status": "Setup: the raid spot. Tainted Blood and Toxic Blood each name a toon and put them on screen - the fighter on slot 1, the priest on slot 2 - and group 1 puts Sever Hate on whoever took the tainted one, at most once every ten seconds. If the tainted one is me: Subtle Strikes and Recapture to shed aggro, tell the raid, attack nothing, drop auto-attack, and then keep my camp spot on the toxic toon (jumping when I get there) until the proximity message says the bloodcurse has gone - at which point the relative spot, the attack hold and Subtle Strikes all come off. His Bloodfist memwipe keeps a 45s countdown on slot 3, Bloodfist's Fury a 30s one on slot 4, and a fallen warrior a 60s one on slot 5. This fight is in both Plane of War and The Fabled Plane of War [Raid]. In the Fabled zone the raid debuffs are the \"Fabled\" abilities and their warning message names the caster, so each set of four debuff triggers only runs in its own zone.",
+  "named": [
+    {
+      "name": "Berik Bloodfist",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Plane of War",
+    "The Fabled Plane of War [Raid]"
+  ],
+  "initialize": {
+    "events": [
+      "PlaneOfWar_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -46.918785,
+        55.194298,
+        809.531799
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Berik Bloodfist's Tainted Blood"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.beWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beB",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beB",
+          "value": "1",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "beThrottle"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beMine",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beMine",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beB",
+                "value": "1"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.beWho}}",
+                "value": "YOU"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Subtle Strikes",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Recapture",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "PlaneOfWar_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} I'M GOING TO ASSPLODE!"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "gameCommand",
+          "command": "auto",
+          "args": [
+            "0"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beHave",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:1",
+          "ability": "Sever Hate",
+          "target": "{{encounter.beWho}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beThrottle",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beB",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 1,
+          "message": "Fighter: {{encounter.beWho}}",
+          "minUpdate": 0
+        }
+      ]
+    },
+    {
+      "_comment": "Toxic Blood: the toon is remembered, because the tainted toon walks to them.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Berik Bloodfist's Toxic Blood"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "btWho",
+          "value": "{{chat.name6}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "btWho",
+          "value": "{{chat.name7}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "critically"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.btWho}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beToxic",
+          "value": "{{encounter.btWho}}"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 15,
+          "slot": 2,
+          "message": "Priest: {{encounter.btWho}}",
+          "minUpdate": 0
+        }
+      ]
+    },
+    {
+      "_comment": "The proximity line: the bloodcurse has gone, which ends the tainted toon's walk.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Your bloodcurse has been removed by proximity to another!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "beHave",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beHave",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "all",
+          "args": [
+            "Subtle Strikes"
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Berik Bloodfist's Bloodfist "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 3,
+          "message": "Memwipe:",
+          "minUpdate": 25
+        }
+      ]
+    },
+    {
+      "_comment": "The memwipe text above ends in a space, which is what keeps this message out of it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Berik Bloodfist's Bloodfist's Fury"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 4,
+          "message": "AE:",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a fallen warrior",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 5,
+          "message": "Adds spawn in:",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "PlaneOfWar_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: \"Demoralizing Swipe on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Demoralizing Swipe on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "zone": {
+                "is": "The Fabled Plane of War [Raid]"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Demoralizing Swipe on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout: \"slice of despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "slice of despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "zone": {
+                "is": "The Fabled Plane of War [Raid]"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "slice of despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Slice of Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage: \"Pall of the Elements on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Pall of the Elements on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "zone": {
+                "is": "The Fabled Plane of War [Raid]"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Pall of the Elements on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest: \"Divine Despair on <mob> will expire soon.\" -> recast it on that mob.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Divine Despair on"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "zone": {
+                "is": "The Fabled Plane of War [Raid]"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Divine Despair on ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Divine Despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter, in The Fabled Plane of War [Raid]: the warning message names the caster - \"Fabled <ability>\" cast by <caster> on <mob> will expire soon. - recast it on that mob. It does not check that the caster is you: every fighter recasts when any of them is about to lose it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "\"Fabled Demoralizing Swipe\" cast by"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "zone": {
+                    "is": "The Fabled Plane of War [Raid]"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovFabled",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "\"Fabled Demoralizing Swipe\" cast by ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{encounter.dovFabled}}",
+              "after": " on "
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Fabled Demoralizing Swipe"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout, in The Fabled Plane of War [Raid]: the warning message names the caster - \"Fabled <ability>\" cast by <caster> on <mob> will expire soon. - recast it on that mob. It does not check that the caster is you: every scout recasts when any of them is about to lose it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "\"Fabled slice of despair\" cast by"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notscout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "zone": {
+                    "is": "The Fabled Plane of War [Raid]"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovFabled",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "\"Fabled slice of despair\" cast by ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{encounter.dovFabled}}",
+              "after": " on "
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "scout",
+          "ability": "Fabled Slice of despair"
+        }
+      ]
+    },
+    {
+      "_comment": "Mage, in The Fabled Plane of War [Raid]: the warning message names the caster - \"Fabled <ability>\" cast by <caster> on <mob> will expire soon. - recast it on that mob. It does not check that the caster is you: every mage recasts when any of them is about to lose it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "\"Fabled Pall of the Elements\" cast by"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notmage"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "zone": {
+                    "is": "The Fabled Plane of War [Raid]"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovFabled",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "\"Fabled Pall of the Elements\" cast by ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{encounter.dovFabled}}",
+              "after": " on "
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "mage",
+          "ability": "Fabled Pall of the Elements"
+        }
+      ]
+    },
+    {
+      "_comment": "Priest, in The Fabled Plane of War [Raid]: the warning message names the caster - \"Fabled <ability>\" cast by <caster> on <mob> will expire soon. - recast it on that mob. It does not check that the caster is you: every priest recasts when any of them is about to lose it.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "\"Fabled Divine Despair\" cast by"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "forwho": "notpriest"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "zone": {
+                    "is": "The Fabled Plane of War [Raid]"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "option": {
+                    "id": "checkbox_settings_dov_raid_debuff",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": " will expire soon."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovFabled",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "\"Fabled Divine Despair\" cast by ",
+              "trimSuffix": " will expire soon."
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dovDebuff",
+          "value": {
+            "textAfter": {
+              "text": "{{encounter.dovFabled}}",
+              "after": " on "
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dovDebuff",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.dovDebuff}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "priest",
+          "ability": "Fabled Divine Despair"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "While I carry Tainted Blood and Berik is not tanking me, stand on the toxic toon and jump.",
+      "id": "be.move",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beHave",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{encounter.beToxic}}",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Berik Bloodfist",
+                "targetName": "{{me}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "{{encounter.beToxic}}"
+        },
+        {
+          "do": "movement",
+          "op": "jump",
+          "forwho": "all",
+          "when": [
+            {
+              "atCampSpot": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

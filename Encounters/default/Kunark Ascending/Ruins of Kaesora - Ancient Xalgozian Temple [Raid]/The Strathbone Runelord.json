@@ -1,0 +1,152 @@
+{
+  "_status": "\"uses runelord's supression\": nobody casts for 5s. \"You can no longer cast spells or use combat arts without reprisal! You have been warned!\": drop what I am casting, target myself and hold every cast; if a curse lands within 8s, ask the whole fleet to cure it, and cast again once it is gone (or after the 8s when none came).",
+  "named": [
+    {
+      "name": "The Strathbone Runelord",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Ruins of Kaesora: Ancient Xalgozian Temple [Raid]",
+    "Ruins of Kaesora: Ancient Xalgozian Temple [Expert-Raid]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Supression: no casting for 5s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "uses runelord's supression"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Strathbone suppression"
+        },
+        {
+          "do": "noDefensive",
+          "value": true,
+          "reason": "Strathbone suppression"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Strathbone suppression"
+        },
+        {
+          "do": "noDefensive",
+          "value": false,
+          "reason": "Strathbone suppression"
+        }
+      ]
+    },
+    {
+      "_comment": "Hold casts up to 8s for a curse; when cursed, ask everyone to cure me, and hold while cursed.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You can no longer cast spells or use combat arts without reprisal! You have been warned!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Strathbone reprisal"
+        },
+        {
+          "do": "noDefensive",
+          "value": true,
+          "reason": "Strathbone reprisal"
+        },
+        {
+          "wait": {
+            "count": {
+              "of": "cursed",
+              "member": "{{me}}",
+              "compare": ">",
+              "value": 0
+            }
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{me}}",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{me}}",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "count": {
+                  "of": "cursed",
+                  "member": "{{me}}",
+                  "compare": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "limitMs": 600000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Strathbone reprisal"
+        },
+        {
+          "do": "noDefensive",
+          "value": false,
+          "reason": "Strathbone reprisal"
+        }
+      ]
+    }
+  ]
+}

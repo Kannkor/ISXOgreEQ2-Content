@@ -1,0 +1,1210 @@
+{
+  "_status": "Marked by Pox stops a fighter tanking. The Pox Generator (a nameless object) puts an ability in the clicker's book and takes it from whoever had it: a hand-off down the raid's non-fighters, non-priests first, then priests, in an order every toon agrees on. A Void Pox carrier moves out at 16s left and asks for the cure at 10s left from the joust spot; the holder runs to the cure spot, casts on the carrier (/useabilityonplayer, by raid member name), and on the Cured report hands the Generator on. Marked by Pox sheds threat first, then calls it out. Subtle Strikes is a fighter ability, cast only by fighters. The cure calls go over IRC, so a carrier on one PC is cured by a holder on another.",
+  "named": [
+    {
+      "name": "The Infected Poxlord",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Steppes of Oblivion [Raid]",
+  "initialize": {
+    "events": [
+      "Poxlord_NeedCure",
+      "Poxlord_Cured",
+      "Poxlord_SetHolder",
+      "Poxlord_DebugDump"
+    ]
+  },
+  "dets": {
+    "voidPox": {
+      "_comment": "Void Pox. Pox Shards shares the same backdrop icon and is deliberately NOT handled - match the main icon too.",
+      "main": 1191,
+      "back": 312
+    },
+    "markedByPox": {
+      "_comment": "Marked by Pox. Its icon is shared with Veru's Prepared Stare - match both.",
+      "main": 1138,
+      "back": 919
+    }
+  },
+  "routines": {
+    "poxResumeTanking": {
+      "_comment": "Resume tanking - only for a toon that was marked.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxMarked"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "PoxlordMarked"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    "poxAdvanceHolder": {
+      "_comment": "Hand the Generator to the next in the order after the current holder, wrapping - sent to the raid so every toon agrees. The order is by name, which survives someone leaving the raid.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "poxNext",
+          "value": {
+            "rosterPick": {
+              "among": "notfighter",
+              "scope": "raid",
+              "order": [
+                "notpriest",
+                "priest"
+              ],
+              "after": "{{encounter.poxHolder}}"
+            }
+          }
+        },
+        {
+          "do": "raw",
+          "command": "irc !c -ExecuteEvent_AP irw:{{me}} \"Poxlord_SetHolder\" \"{{encounter.poxNext}}\"",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "poxNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "poxAbandonTurn": {
+      "_comment": "A poxed holder cannot cure itself, so it hands the turn on at once.",
+      "params": [],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Void Pox and holds the Pox Generator - abandoning the turn, next person up. **"
+        },
+        {
+          "use": "poxAdvanceHolder"
+        }
+      ]
+    },
+    "poxTotemMissing": {
+      "_comment": "In charge and no Pox Generator up: say so, every 5s at most.",
+      "params": [],
+      "steps": [
+        {
+          "use": "poxTotemMissingSay",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "poxTotemMissing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "poxTotemMissingSay": {
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "poxTotemMissing",
+          "set": 5000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is in charge but cannot find the Pox Generator. **"
+        }
+      ]
+    },
+    "poxTotemRun": {
+      "_comment": "The Generator run: my temporary spot on the nearest Generator, walk until within 5m (25s cap), double-click once a second until the ability is in my book (5s cap), home at once either way. Retries after 3s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "poxTotemRun",
+          "set": 3000
+        },
+        {
+          "do": "setVar",
+          "name": "poxFetching",
+          "value": "1"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags==46495",
+            "nth": "nearest"
+          },
+          "as": "totem",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.totem.id}}"
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "{{seq.totem.id}}",
+              "compare": "<=",
+              "value": 5
+            }
+          },
+          "limitMs": 25000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "until": [
+              {
+                "hasAbility": {
+                  "abilityId": 336700994
+                }
+              }
+            ],
+            "max": 5
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.totem.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxFetching"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has the Pox Generator ability. **",
+          "when": [
+            {
+              "hasAbility": {
+                "abilityId": 336700994
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} could not pick up the Pox Generator - back to the raid, will retry. **",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasAbility": {
+                    "abilityId": 336700994
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "poxCureDropClean": {
+      "_comment": "Only a clear read of 'not cursed' drops a carrier from the list; anything unclear is left for the Cured report.",
+      "params": [
+        "who"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxCure.{{who}}"
+        }
+      ]
+    },
+    "poxCureOne": {
+      "_comment": "Commit: 5s before any other cure, 6s before this one again (the transfer takes a moment to come off, and the Cured report cannot arrive before it does).",
+      "params": [
+        "who"
+      ],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "poxCureThrottle",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "name": "poxLastCure",
+          "value": "{{who}}"
+        },
+        {
+          "do": "timer",
+          "name": "poxCureLock",
+          "set": 6000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} curing {{who}} of Void Pox. **"
+        },
+        {
+          "use": "poxCastCure",
+          "with": {
+            "who": "{{who}}"
+          }
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "poxCastCure": {
+      "_comment": "Out to the cure spot first so the transfer lands away from the raid (5s cap - cure from wherever I am rather than not at all), cast the Generator's ability on the carrier, home. The cast is /useabilityonplayer <raid member> <ability id>: a player by exact name, so it cannot land on a player's pet.",
+      "params": [
+        "who"
+      ],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -171.687347,
+            99.844337,
+            -103.910835
+          ]
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "{{me}}",
+              "from": [
+                -171.687347,
+                99.844337,
+                -103.910835
+              ],
+              "compare": "<=",
+              "value": 5
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 336700994,
+          "target": "{{who}}",
+          "await": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    "poxAddNeedCure": {
+      "_comment": "The cure list, by carrier name; the cure targets the carrier itself.",
+      "params": [
+        "who"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"{{who}}\" && Type==\"PC\""
+          },
+          "as": "carrier",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "name": "poxCure.{{who}}",
+          "value": "{{seq.carrier.id}}"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Everyone camps on the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -153.876068,
+        99.18119,
+        -88.882645
+      ]
+    },
+    {
+      "_comment": "Tank swapping prepared.",
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "_comment": "Reset first: a setup mid-fight must not leave a marked fighter off tanking.",
+      "use": "poxResumeTanking",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxMarked",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxVoid"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxAsked"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxMovedOut"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxFetching"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxInCharge"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "poxLastCure"
+    },
+    {
+      "do": "setVar",
+      "op": "unsetPrefix",
+      "name": "poxCure."
+    },
+    {
+      "_comment": "The first holder is the first in the order: raid non-fighters, non-priests first, then priests.",
+      "do": "setVar",
+      "name": "poxHolder",
+      "value": {
+        "rosterPick": {
+          "among": "notfighter",
+          "scope": "raid",
+          "order": [
+            "notpriest",
+            "priest"
+          ]
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "poxMyRank",
+      "value": {
+        "rank": {
+          "among": "notfighter",
+          "scope": "raid"
+        }
+      }
+    },
+    {
+      "do": "announce",
+      "forwho": "notfighter",
+      "irc": true,
+      "message": "** {{me}} -> NOT in the Pox Generator rotation. This is wrong for a non-fighter. **",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxMyRank",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My own temporary spot cleared.",
+      "do": "campSpot",
+      "op": "clearRelative"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Marked: stop offensive casting, dump threat with Subtle Strikes, and get on the raid's threat ignore list. Being checked again while marked is death, and the det never falls off. Not automated: the next fighter must be a different class.",
+      "id": "pox.marked",
+      "when": [
+        {
+          "hasDet": {
+            "det": "markedByPox"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxMarked",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxMarked",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "PoxlordMarked"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is Marked by Pox - stopping tanking. **"
+        },
+        {
+          "do": "tts",
+          "message": "Marked, stop tanking"
+        }
+      ]
+    },
+    {
+      "_comment": "Only if the mark ever comes off.",
+      "id": "pox.markedCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "markedByPox"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxMarked",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is no longer Marked by Pox - resuming tanking. **"
+        },
+        {
+          "use": "poxResumeTanking"
+        }
+      ]
+    },
+    {
+      "_comment": "Void Pox landed - say so, and a holder hands the turn on.",
+      "id": "pox.void",
+      "when": [
+        {
+          "hasDet": {
+            "det": "voidPox"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxVoid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxVoid",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxAsked"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxMovedOut"
+        },
+        {
+          "do": "tts",
+          "message": "Void pox"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Void Pox. **"
+        },
+        {
+          "use": "poxAbandonTurn",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.poxHolder}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Void Pox gone: my temporary spot cleared, and the raid told so I come off every cure list.",
+      "id": "pox.voidCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "voidPox"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxVoid",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxVoid"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxAsked"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxMovedOut"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "raw",
+          "command": "irc !c -ExecuteEvent_AP irw:{{me}} \"Poxlord_Cured\" \"{{me}}\""
+        }
+      ]
+    },
+    {
+      "_comment": "Move out once 16s or less is left, not on landing (35s det).",
+      "id": "pox.moveOut",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxVoid",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "voidPox"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxMovedOut",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 1191,
+            "back": 312,
+            "compare": ">=",
+            "value": 0
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1191,
+            "back": 312,
+            "compare": "<=",
+            "value": 16
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxMovedOut",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "** {{me}} moving out with Void Pox - ",
+              {
+                "detTimeLeft": {
+                  "main": 1191,
+                  "back": 312
+                }
+              },
+              "s left. **"
+            ]
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -182.839783,
+            102.577896,
+            -92.767105
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "At the joust spot (5m) with 10s or less left: ask the raid for the cure, once.",
+      "id": "pox.askCure",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxVoid",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "voidPox"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "{{me}}",
+            "from": [
+              -182.839783,
+              102.577896,
+              -92.767105
+            ],
+            "compare": "<=",
+            "value": 5
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1191,
+            "back": 312,
+            "compare": ">=",
+            "value": 0
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1191,
+            "back": 312,
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxAsked",
+          "value": "1"
+        },
+        {
+          "do": "raw",
+          "command": {
+            "concat": [
+              "irc !c -ExecuteEvent_AP irw:{{me}} \"Poxlord_NeedCure\" \"{{me}}\" \"",
+              {
+                "detTimeLeft": {
+                  "main": 1191,
+                  "back": 312
+                }
+              },
+              "\""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Holding the ability with a run still marked open: go home.",
+      "id": "pox.totemSafety",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasAbility": {
+            "abilityId": 336700994
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "poxFetching",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxFetching"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn and the ability not in my book: tell the raid, once per turn.",
+      "id": "pox.inCharge",
+      "everyPulse": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{encounter.poxHolder}}",
+            "value": "{{me}}"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasAbility": {
+                "abilityId": 336700994
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxInCharge",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxInCharge",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is in charge of the Pox Generator. **"
+        },
+        {
+          "do": "tts",
+          "message": "You have the pox generator"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn, not holding the ability, not carrying Void Pox - fetch it.",
+      "id": "pox.totemRun",
+      "everyPulse": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{encounter.poxHolder}}",
+            "value": "{{me}}"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasAbility": {
+                "abilityId": 336700994
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "poxVoid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "poxTotemRun"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "poxTotemMissing",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && TintFlags==46495"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "poxTotemRun"
+        }
+      ]
+    },
+    {
+      "_comment": "I hold the ability (whoever's turn it is - a hand-off takes a few seconds), it is ready, and someone is waiting: the first castable carrier on the list; myself skipped; a carrier not in the zone skipped; one clearly no longer cursed dropped.",
+      "id": "pox.cure",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "poxCure.",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "hasAbility": {
+            "abilityId": 336700994
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "poxCureThrottle"
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 336700994
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "poxCure."
+            },
+            "as": "v"
+          },
+          "steps": [
+            {
+              "use": "poxCureDropClean",
+              "with": {
+                "who": "{{seq.v.name}}"
+              },
+              "when": [
+                {
+                  "count": {
+                    "of": "cursed",
+                    "member": "{{seq.v.name}}",
+                    "scope": "raid",
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "use": "poxCureOne",
+              "with": {
+                "who": "{{seq.v.name}}"
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.v.name}}",
+                        "value": "{{me}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "actorPresent": {
+                    "id": "{{seq.v.value}}"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "cursed",
+                        "member": "{{seq.v.name}}",
+                        "scope": "raid",
+                        "compare": "==",
+                        "value": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "or": [
+                    {
+                      "not": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "poxLastCure",
+                            "value": "{{seq.v.name}}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "timerExpired": {
+                        "name": "poxCureLock"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The cure reports its own miss. Only the caster speaks, and the cure timers drop so the retry is immediate (the carrier has under 10s).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "did not find any curse to transfer"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "{{me}} did not find"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** Pox cure FAILED - {{me}} found no curse on the target. **"
+        },
+        {
+          "do": "timer",
+          "name": "poxCureLock",
+          "set": 0
+        },
+        {
+          "do": "timer",
+          "name": "poxCureThrottle",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "on": "Poxlord_NeedCure",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "poxAddNeedCure",
+          "with": {
+            "who": "{{event.arg1}}"
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"{{event.arg1}}\" && Type==\"PC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Cured: off the list; the one holding the ability hands it on.",
+      "on": "Poxlord_Cured",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxCure.{{event.arg1}}"
+        },
+        {
+          "use": "poxAdvanceHolder",
+          "when": [
+            {
+              "hasAbility": {
+                "abilityId": 336700994
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The new holder - set, not counted on, so a toon that missed one catches up.",
+      "on": "Poxlord_SetHolder",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "name": "poxHolder",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "poxInCharge"
+        }
+      ]
+    },
+    {
+      "on": "Poxlord_DebugDump",
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** POX {{me}} [{{me.SubClass}}] holder={{encounter.poxHolder}} voidPox={{encounter.poxVoid}} fetching={{encounter.poxFetching}} **"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Infected Poxlord": [
+      {
+        "_comment": "On the kill: tank swapping removed, then a reset. Offensive casting and the threat ignore list are handed back at the kill.",
+        "do": "template",
+        "use": "removeTankSwap"
+      },
+      {
+        "use": "poxResumeTanking",
+        "when": [
+          {
+            "varEquals": {
+              "scope": "encounter",
+              "name": "poxMarked",
+              "value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative"
+      }
+    ]
+  }
+}

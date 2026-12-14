@@ -1,0 +1,491 @@
+{
+  "_status": "Solo: auto target, scan 20 m, adds first. Heroic: auto target on for everyone with per-role lists, no second spot.",
+  "named": [
+    {
+      "name": "Tzarveth",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Val'Zyroth Ness: Puppeteer's Playground [Solo]",
+    "Val'Zyroth Ness: Puppeteer's Playground [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Heroic: auto target on for every toon, each with its own list. The tank holds Tzarveth only - his Rampant Aggression (33589/821) kills whoever he is on after ~25-30 s without a fighter; with the puppets first on the tank's list the tank left him at +2 s and a toon died at +30 s. Everyone else kills the puppets first.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Auto target scan radius 25 m for the boss fight - from each of the two spots it reaches that half of the webbed puppets.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 25
+    },
+    {
+      "_comment": "Non-fighters take the puppets first - every puppet in range, not only those fighting us: he cannot be killed until the puppets are dead, and the webbed ones (22-36 m from the middle of the platform) never fight us, so they were never taken and all six sat on him at 99%. The two spots (tz.toNorth / tz.toSouth) bring each half of them into the 25 m scan. New ones come from Tie the Threads every ~55 s; 10 under his control wipes the group (Puppet Master 65535/699).",
+      "forwho": "mage",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Puppeted Monstrosity",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "forwho": "scout",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Puppeted Monstrosity",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "forwho": "priest",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Puppeted Monstrosity",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Everyone: Tzarveth last (the tank's only entry).",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Tzarveth",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "campSpot",
+      "op": "enable"
+    },
+    {
+      "_comment": "Two spots, left and right, to pull each half of the webbed puppets: start SOUTH 360.85/164.89/-187.24; tz.toNorth / tz.toSouth swap sides. The middle of the platform (353.5/-175.6) was 22+ m from every webbed puppet, so they were never pulled. A Discarded Marionettes knockback once wiped the group at the NORTH spot - tz.marionetteDodge still runs.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tzSide",
+      "value": "south"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        360.85,
+        164.89,
+        -187.24
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Every ~55 s Tie the Threads (392725507) puts countdown 417/65535 on Tzarveth (20 -> 0, then a new Puppeted Monstrosity). A Heroic Opportunity started by a fighter and completed ends it: 'A Heroic Opportunity you, a fighter, initiated was completed, terminating Tzarveth's Tie the Threads.' So the fighter runs a solo HO on him each time the countdown appears (it stands the others down and puts everything back itself).",
+      "id": "tz.countdownHO",
+      "forwho": "fighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Tzarveth"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Tzarveth",
+            "main": 417,
+            "back": 65535
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Tie the Threads countdown on Tzarveth - starting a solo HO to end it"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Tzarveth"
+        }
+      ]
+    },
+    {
+      "_comment": "Discarded Marionettes. Each wave puts 1-8 ground markers on the platform (nameless Special, level 1; overlay design_black_hole_warning), one on the boss's target, the rest random. 5.1-7.0 s after a marker spawns it hits everything within ~9.5 m for 12-23B + power drain and a random knockback of 13-78 m - that is what throws toons off the platform. Damage is survivable, the throw is not, so: while any marker is up, every toon moves its camp spot to the nearest point with no marker within 13 m (rings of 4 m out to 20 m, leaning toward the platform middle 358/165/-172; all boxes pick the same point). Run speed ~8 m/s, so 13-15 m takes <2 s. Nothing moves if the spot is already clear or no clear point is found. Risk: other nameless level-1 Specials (moving spider ones) can be mistaken for markers.",
+      "id": "tz.marionetteDodge",
+      "_comment2": "Heroic: the toons spread out all over instead of staying together. Each box re-ran clearOf every 250 ms from wherever its own camp spot had already moved to, and markers land at slightly different moments on each box, so every box picked a different point. clearOf can't be sent to the group (sendTo is skipped for it). So now: ONCE per wave (rising edge), wait 700 ms for the wave's markers, put the camp spot back on the side's fight spot, then clearOf from there - every box starts from the same spot with the same markers and picks the same point (clearOf's tie-break is deterministic).",
+      "when": [
+        {
+          "engaged": {
+            "named": "Tzarveth"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Name == \"\" && Level == 1"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 700,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            349.38,
+            166.38,
+            -154.2
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tzSide",
+                "value": "north"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            360.85,
+            164.89,
+            -187.24
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tzSide",
+                    "value": "north"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearOf",
+          "avoid": {
+            "find": {
+              "query": "Type == \"Special\" && Name == \"\" && Level == 1"
+            },
+            "within": 13
+          },
+          "toward": [
+            358.0,
+            165.0,
+            -172.0
+          ],
+          "step": 4,
+          "maxDistance": 20
+        }
+      ]
+    },
+    {
+      "_comment": "Once no marker is up, back to the fight spot (once per wave - rising edge) - whichever side tzSide says. The next wave is >= 9 s later.",
+      "id": "tz.marionetteHome",
+      "when": [
+        {
+          "engaged": {
+            "named": "Tzarveth"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Name == \"\" && Level == 1"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            349.38,
+            166.38,
+            -154.2
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tzSide",
+                "value": "north"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            360.85,
+            164.89,
+            -187.24
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tzSide",
+                    "value": "north"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Two spots, auto target 25 m. On the SOUTH spot with no live puppet within 25 m of it, and at least one live puppet within 25 m of the NORTH spot (349.38/166.38/-154.20): wait 3 s, then move north. Not while a Marionettes marker is up (the dodge owns the spot then). NOT LIVE-TESTED.",
+      "id": "tz.toNorth",
+      "when": [
+        {
+          "engaged": {
+            "named": "Tzarveth"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tzSide",
+                "value": "north"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Name == \"\" && Level == 1"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"a Puppeted Monstrosity\" && !IsDead"
+            },
+            "ofLoc": [
+              360.85,
+              164.89,
+              -187.24
+            ],
+            "within": 25,
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"a Puppeted Monstrosity\" && !IsDead"
+            },
+            "ofLoc": [
+              349.38,
+              166.38,
+              -154.2
+            ],
+            "within": 25,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Tzarveth - south side clear, moving to the north spot"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tzSide",
+          "value": "north"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            349.38,
+            166.38,
+            -154.2
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The mirror of tz.toNorth - on the NORTH spot with no live puppet within 25 m of it and one or more within 25 m of the SOUTH spot: wait 3 s, back south. NOT LIVE-TESTED.",
+      "id": "tz.toSouth",
+      "when": [
+        {
+          "engaged": {
+            "named": "Tzarveth"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tzSide",
+            "value": "north"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Name == \"\" && Level == 1"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"a Puppeted Monstrosity\" && !IsDead"
+            },
+            "ofLoc": [
+              349.38,
+              166.38,
+              -154.2
+            ],
+            "within": 25,
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"a Puppeted Monstrosity\" && !IsDead"
+            },
+            "ofLoc": [
+              360.85,
+              164.89,
+              -187.24
+            ],
+            "within": 25,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Tzarveth - north side clear, moving to the south spot"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tzSide",
+          "value": "south"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            360.85,
+            164.89,
+            -187.24
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "The non-fighters run with auto target off outside this fight (they assist), so turn it back off.",
+      "forwho": "mage",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": false
+    },
+    {
+      "forwho": "scout",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": false
+    },
+    {
+      "forwho": "priest",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": false
+    },
+    {
+      "_comment": "The fight turned the camp spot on, so the end turns it off.",
+      "do": "campSpot",
+      "op": "release"
+    }
+  ]
+}

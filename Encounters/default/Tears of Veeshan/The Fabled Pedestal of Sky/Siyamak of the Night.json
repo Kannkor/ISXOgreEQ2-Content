@@ -1,0 +1,228 @@
+{
+  "_status": "Setup: raid groups 1 and 3 on one side, 2 and 4 on the other (fighters on the tank spot). While either dragon is in combat, an uncurable curse: with the Day on me run to Siyamak of the Night, with the Night run to Barakah of the Day - joust out, wait until it is gone, and come back.",
+  "named": [
+    {
+      "name": "Siyamak of the Night",
+      "distance": 100
+    },
+    {
+      "name": "Barakah of the Day",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "The Fabled Pedestal of Sky",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "psRg",
+      "value": "{{me.RaidGroupNum}}"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -0.863006,
+        -1.598672,
+        -33.169369
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -0.340729,
+        -0.7975,
+        -13.918017
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -0.00834,
+        -1.598671,
+        34.560986
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "2"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "4"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -0.310207,
+        -0.7975,
+        15.482738
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "2"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "psRg",
+                "value": "4"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Uncurable curse: to the other dragon until it is gone.",
+      "id": "ps.run",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "engaged": {
+                "named": "Siyamak of the Night"
+              }
+            },
+            {
+              "engaged": {
+                "named": "Barakah of the Day"
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Siyamak of the Night",
+          "when": [
+            {
+              "hasDet": {
+                "main": 273,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Barakah of the Day",
+          "when": [
+            {
+              "hasDet": {
+                "main": 199,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "Cursed",
+                  "compare": "==",
+                  "value": -1
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

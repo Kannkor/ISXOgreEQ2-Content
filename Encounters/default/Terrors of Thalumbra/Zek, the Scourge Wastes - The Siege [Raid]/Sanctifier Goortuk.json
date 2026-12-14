@@ -1,0 +1,249 @@
+{
+  "_status": "\"...you may need to find a way to see the heat signatures left behind.\" / \"...draws from the heat summoned forth from the plane of war to fuel his attacks!\": illusionists cast Shift Vision. \"You begin to smell smoke...\": the illusionists are told to cast it. A Flame of War spawns: an illusionist puts a waypoint to it on every box. The Flame despawns: Shift Vision is cancelled and cast again 10s later. Casting while moving is turned on while Goortuk is engaged and restored after. Setup: selective group cures on with only Elemental ticked (the group cure counts only members with an elemental affliction); the fight end puts them back.",
+  "named": [
+    {
+      "name": "Sanctifier Goortuk",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Zek, the Scourge Wastes: The Siege [Raid]",
+  "initialize": {
+    "events": [
+      "Goortuk_FlameWaypoint"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_enable_selective_group_cures",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_groupcure_elemental",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_groupcure_arcane",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_groupcure_noxious",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_selective_groupcure_trauma",
+      "value": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Heat signatures: illusionists cast Shift Vision.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "you may need to find a way to see the heat signatures left behind."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "illusionist",
+          "ability": "Shift Vision"
+        }
+      ]
+    },
+    {
+      "_comment": "Heat signatures: illusionists cast Shift Vision.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "draws from the heat summoned forth from the plane of war to fuel his attacks!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "illusionist",
+          "ability": "Shift Vision"
+        }
+      ]
+    },
+    {
+      "_comment": "The illusionists are told to cast Shift Vision.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You begin to smell smoke..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Shift Vision",
+          "sendTo": "illusionist"
+        }
+      ]
+    },
+    {
+      "_comment": "A Flame of War spawns: an illusionist sends the waypoint to everyone.",
+      "on": "spawn",
+      "match": {
+        "name": "Flame of War",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "forwho": "illusionist",
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "ID=={{actor.id}}"
+            },
+            "as": "f",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "broadcast",
+              "event": "Goortuk_FlameWaypoint",
+              "sendTo": "all",
+              "args": [
+                "{{seq.f.x}}",
+                "{{seq.f.y}}",
+                "{{seq.f.z}}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Goortuk_FlameWaypoint",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "waypoint",
+          "x": "{{event.arg1}}",
+          "y": "{{event.arg2}}",
+          "z": "{{event.arg3}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The Flame despawns: Shift Vision is cancelled and cast again 10s later.",
+      "on": "despawn",
+      "match": {
+        "name": "Flame of War",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Shift Vision"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "illusionist",
+          "ability": "Shift Vision"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while Sanctifier Goortuk is in combat.",
+      "id": "gt.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Sanctifier Goortuk"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gtCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gtCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "gt.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gtCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Sanctifier Goortuk"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gtCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

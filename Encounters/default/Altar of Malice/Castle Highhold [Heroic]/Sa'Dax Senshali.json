@@ -1,0 +1,618 @@
+{
+  "_status": "Setup: camp on the raid spot. \"<Colour> lights glow about Sa'Dax as he teleports skyward.\": the first word is the colour. Within 50m of the raid spot: a colour called, on the ground (within 3m of Y -109) within 7m of the raid spot, and the Yellow Dyn'Stas up -> camp spot off, stop following and hold still, then double-click the colour's two orbs (0.5s before and after each): Orange = Yellow Dyn'Stas + Red Fer'Stas, Purple = Blue Lek'Stas + Red Fer'Stas, Green = Yellow Dyn'Stas + Blue Lek'Stas; no colour and the Dark Luclinite within 5m -> 0.5s, double-click it, 0.5s; otherwise, my camp spot off (from the orbs), on the ground and Sa'Dax within 50m -> camp spot back on, colour cleared. Movement is blocked while the orbs are clicked and unblocked with the camp spot.",
+  "named": [
+    {
+      "name": "Sa'Dax Senshali",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        95.117516,
+        -109.403748,
+        46.482655
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The announcement: the first word is the colour.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "lights glow about Sa'Dax as he teleports skyward."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shColour",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "sep": " "
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The colour's two orbs.",
+      "id": "sh.orbs",
+      "everyPulse": true,
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                95.117516,
+                -109.403748,
+                46.482655
+              ]
+            ],
+            "within": 50
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                95.117516,
+                -109.403748,
+                46.482655
+              ]
+            ],
+            "within": 7
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Yellow Dyn'Stas\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shY",
+          "value": "{{me.Y}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shY",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "shY",
+                "compare": "<=",
+                "value": -112
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "shY",
+                "compare": ">=",
+                "value": -106
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shOff",
+          "value": "1"
+        },
+        {
+          "do": "movement",
+          "op": "stopFollow"
+        },
+        {
+          "do": "movement",
+          "op": "block"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Yellow Dyn'Stas\""
+            },
+            "as": "o0",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o0.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Orange"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Red Fer'Stas\""
+            },
+            "as": "o1",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o1.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Orange"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Blue Lek'Stas\""
+            },
+            "as": "o0",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o0.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Purple"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Red Fer'Stas\""
+            },
+            "as": "o1",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o1.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Purple"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Yellow Dyn'Stas\""
+            },
+            "as": "o0",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o0.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Green"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Blue Lek'Stas\""
+            },
+            "as": "o1",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.o1.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": "Green"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...elseif: no colour, the Dark Luclinite within 5m -> click it.",
+      "id": "sh.dark",
+      "everyPulse": true,
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                95.117516,
+                -109.403748,
+                46.482655
+              ]
+            ],
+            "within": 50
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shColour",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Dark Luclinite\" && Distance < 5"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"Dark Luclinite\""
+            },
+            "as": "dk",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.dk.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...elseif: my camp spot off, on the ground, Sa'Dax within 50m -> camp spot back on, colour cleared.",
+      "id": "sh.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                95.117516,
+                -109.403748,
+                46.482655
+              ]
+            ],
+            "within": 50
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shOff",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Sa'Dax Senshali\" && Distance < 50"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shColour",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        95.117516,
+                        -109.403748,
+                        46.482655
+                      ]
+                    ],
+                    "within": 7
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Yellow Dyn'Stas\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "shColour",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Dark Luclinite\" && Distance < 5"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shY",
+          "value": "{{me.Y}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "shY",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "shY",
+                "compare": "<=",
+                "value": -112
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "shY",
+                "compare": ">=",
+                "value": -106
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shOff",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "shColour",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

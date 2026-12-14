@@ -1,0 +1,243 @@
+{
+  "_status": "Setup: the raid spot, except that a group 3 priest with the phantasmal remnant already up stands on the dragon spot instead. The vortex call jousts out and swaps to the other of the two spots, once every 10s, so the raid alternates rather than drifting; the group 3 priests alternate across the matching pair of dragon spots. The remnant's Ghostly Siphon keeps a 45s countdown on screen. The two raid spots are 27m apart.",
+  "named": [
+    {
+      "name": "King Tormax",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Throne of Storms",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -122.884567,
+        -30.26339,
+        1440.883667
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest+groups:3",
+      "loc": [
+        -110.025566,
+        -30.443836,
+        1440.507568
+      ],
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "phantasmal remnant"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The vortex call, at most once every 10s.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "An energy vortex begins to form near the raid"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "tmRed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmIdx",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmIdx",
+          "value": "2",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -122.884567,
+                    -30.26339,
+                    1440.883667
+                  ]
+                ],
+                "within": 14
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "timer",
+          "name": "tmRed",
+          "set": 10000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -122.884567,
+            -30.26339,
+            1467.883667
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmIdx",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -122.884567,
+            -30.26339,
+            1440.883667
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest+groups:3",
+          "loc": [
+            -110.939346,
+            -30.59343,
+            1467.299561
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmIdx",
+                "value": "2"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "phantasmal remnant"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest+groups:3",
+          "loc": [
+            -110.025566,
+            -30.443836,
+            1440.507568
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmIdx",
+                "value": "1"
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "phantasmal remnant"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "phantasmal remnant's Ghostly Siphon"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "tmSiphon",
+                    "compare": "<",
+                    "value": 30000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "tmSiphon",
+          "set": 45000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "Ghostly Siphon in ",
+          "minUpdate": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "_status": "No set up. People with Abhorrence move away. Abhorrence on me: if the camp spot may move me, IRC \"<me> have Abhorrence - moving.\" and my camp spot moves 15m along Z until it is gone; if it may not, IRC \"<me> have Abhorrence but no campspot. You gotta move it!\" and every session shows \"Abhorrence - move move move\" with a sound. \"begins to negatively affect the area around\": raid slot 1 repeats the message to every console.",
+  "named": [
+    {
+      "name": "Innoruuk",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "initialize": {
+    "events": [
+      "Innoruuk_AbhorrenceMove"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Abhorrence on me - move 15m, or shout.",
+      "on": "detAdded",
+      "match": {
+        "main": 925,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} have Abhorrence - moving.",
+          "when": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            15
+          ],
+          "when": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} have Abhorrence but no campspot. You gotta move it!",
+          "when": [
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Innoruuk_AbhorrenceMove",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Abhorrence is gone - back to the normal spot.",
+      "on": "detRemoved",
+      "match": {
+        "main": 925,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Every session shows \"Abhorrence - move move move\", with a sound.",
+      "on": "Innoruuk_AbhorrenceMove",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "Abhorrence - move move move",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "Raid slot 1 repeats the \"negatively affect\" message to every console.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to negatively affect the area around"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{chat.message}}",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "_status": "\"Your Zov'Dyn Crystal glows a bright green...\": every box that sees it tells the group its actor id, each box keeps the lowest id reported (a report 10s or more after the last starts a new round), and 2s after the glow the box whose id that is uses its Zov'Dyn Crystal when it has one ready. This only works in a group run entirely by you; the purple crystals stay yours.",
+  "named": [
+    {
+      "_comment": "'Zom' as the tip spells it (\"Zom/Zona (bosses)\"); the full name needs a live look.",
+      "name": "Zom",
+      "distance": 100
+    },
+    {
+      "name": "Zona Centi'Kaas",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold: Insider Treachery [Event Heroic]",
+  "initialize": {
+    "events": [
+      "Zom_GreenReport"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Your Zov'Dyn Crystal glows a bright green..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Zom_GreenReport",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me.ID}}"
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Zov'Dyn Crystal",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zLow",
+                "value": "{{me.ID}}"
+              }
+            },
+            {
+              "itemReady": {
+                "item": "Zov'Dyn Crystal"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Zom_GreenReport",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zLow",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "zWin"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "zWin",
+          "set": 10000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zLow",
+          "value": "{{event.arg1}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "zLow",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zLow",
+          "value": "{{event.arg1}}",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "zLow",
+                "compare": ">",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

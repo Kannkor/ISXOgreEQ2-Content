@@ -1,0 +1,212 @@
+{
+  "_status": "Curse of Foulgore on you: camp on the void pillar nearest the named of those more than 20m from it, and a fighter says \"<me> curse\"; no such pillar yet, try again later. Leave the pillar when the curse goes. Preparation emote: 2s later, camp on the joust spot nearest the named but more than 20m from it.",
+  "named": [
+    {
+      "name": "Foulgore the Rotten",
+      "distance": 150
+    }
+  ],
+  "spotTables": {
+    "foulgoreJoust": [
+      [
+        -431.124359,
+        128.482193,
+        -120.783485
+      ],
+      [
+        -410.665131,
+        127.081841,
+        -104.636566
+      ],
+      [
+        -447.553528,
+        130.051392,
+        -102.193375
+      ],
+      [
+        -388.686035,
+        123.697983,
+        -87.394455
+      ],
+      [
+        -428.300812,
+        125.839333,
+        -67.626076
+      ]
+    ]
+  },
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Frenzied Breach [Raid]",
+  "initialize": {
+    "events": [
+      "Foulgore_Preparation_Delayed"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cursed and not yet jousted: pick the nearest pillar more than 20m from the named. Only once a pillar is picked does the fighter call it.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 258,
+            "back": 239
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jousted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pillarPick",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "find": {
+            "query": "Type = \"Special\" && Overlay = \"design_lightning_pillar_purple\" && Aura = \"design_barrier_void\" && TintFlags = 2306"
+          },
+          "pick": "nearest",
+          "from": "Foulgore the Rotten",
+          "minDistance": 20,
+          "relative": true,
+          "indexVar": "pillarPick"
+        },
+        {
+          "do": "announce",
+          "forwho": "fighter",
+          "message": "{{me}} curse",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pillarPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jousted",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pillarPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The curse is gone: back off the pillar.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "jousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 258,
+                "back": 239
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jousted",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The message must carry both \"Foulgore the Rotten begins concentrating on\" and \"in preparation to pull them into their obliteration!\".",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "in preparation to pull them into their obliteration!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "event": "Foulgore_Preparation_Delayed",
+          "after": "2s"
+        }
+      ],
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "Foulgore the Rotten begins concentrating on"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "2s after the warning: joust to the nearest of the 5 obliteration spots that is more than 20m from the named.",
+      "on": "Foulgore_Preparation_Delayed",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "foulgoreJoust",
+          "pick": "nearest",
+          "from": "Foulgore the Rotten",
+          "minDistance": 20
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "_status": "A non-priest, while Prosperon is engaged: without Light of Aerieyal, take the light (a NoKill NPC with target ring 2, collision radius 1, scale 1) whose place matches my place in my group (by actor id order, so every box agrees), and camp on it - \"<me>: Unable to find a suitable light\" if there are not that many; once I have the light, or that light is gone, leave it. A toon with no place in a group takes no light.",
+  "named": [
+    {
+      "name": "Prosperon the Tempest",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: The Midnight Aerie [Solo]",
+    "Eryslai: The Midnight Aerie [Heroic]",
+    "Eryslai: The Midnight Aerie [Expert]"
+  ],
+  "onPulse": [
+    {
+      "_comment": "I have the light, or it is gone.",
+      "id": "prosperon.done",
+      "forwho": "notpriest",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "prBusy",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "maintained": {
+                "ability": "Light of Aerieyal"
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{encounter.prLight}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prBusy",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Go and get a light.",
+      "id": "prosperon.light",
+      "forwho": "notpriest",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "prBusy",
+            "value": ""
+          }
+        },
+        {
+          "not": [
+            {
+              "maintained": {
+                "ability": "Light of Aerieyal"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prBusy",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prCount",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Type = \"NoKill NPC\" && TargetRingRadius == 2.000000 && CollisionRadius == 1.000000 && CollisionScale == 1.000000"
+              }
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prOver",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.prRank}}",
+                "{{encounter.prCount}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Unable to find a suitable light",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "prOver",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "prOver",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prBusy",
+          "value": "",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "prRank",
+                    "value": "0"
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "prOver",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "prBusy",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type = \"NoKill NPC\" && TargetRingRadius == 2.000000 && CollisionRadius == 1.000000 && CollisionScale == 1.000000",
+            "nth": "{{encounter.prRank}}"
+          },
+          "as": "l",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "id": "{{seq.l.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prLight",
+          "value": "{{seq.l.id}}"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

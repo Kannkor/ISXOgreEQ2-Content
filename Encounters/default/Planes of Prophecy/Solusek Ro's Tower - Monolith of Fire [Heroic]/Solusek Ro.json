@@ -1,0 +1,302 @@
+{
+  "_status": "Set up (onto the middle platform): within 10m of the raid spot, nothing. More than 10m from the start spot: every session is told \"<me> isn't near the starting area. Go to the waypoint and hit the set up again.\" and I get a waypoint to it. Otherwise: joust out; if the camp spot may not move me, every session is told \"<me> does not have campspot on. Assuming you want to move him manually.\" and I stop following; else I camp at the start spot, wait there (up to 60s), and jump route to the raid spot, jumping at the two jump spots on the way. \"Your flesh will be nothing but ash and cinder!\": 2s later everyone camps 3m behind Solusek Ro, and 8s after that a non-fighter camps 3m behind him again. \"Do what you do best, mortals. DIE!\": the same behind the Avatar of the Sun. The [Heroic] spots are used in every version, so one file carries all three zones. The zone's braziers and So'Valiz's pillar report are on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "Solusek Ro",
+      "distance": 150
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Solusek Ro's Tower: Monolith of Fire [Heroic]",
+    "Solusek Ro's Tower: Monolith of Fire [Expert]",
+    "Solusek Ro's Tower: Monolith of Fire [Solo]"
+  ],
+  "initialize": {
+    "events": [
+      "MonolithFire_Message"
+    ]
+  },
+  "spotTables": {
+    "roRaid": [
+      [
+        -0.416933,
+        238.989075,
+        -78.166084
+      ]
+    ],
+    "roStart": [
+      [
+        0.302647,
+        239.180084,
+        -123.20015
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "stop",
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": "roRaid",
+            "index": 1,
+            "within": 10
+          }
+        }
+      ]
+    },
+    {
+      "do": "broadcast",
+      "event": "MonolithFire_Message",
+      "sendTo": "all",
+      "args": [
+        "{{me}} isn't near the starting area. Go to the waypoint and hit the set up again."
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "roStart",
+                "index": 1,
+                "within": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "waypoint",
+      "loc": [
+        0.302647,
+        239.180084,
+        -123.20015
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "roStart",
+                "index": 1,
+                "within": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "roStart",
+                "index": 1,
+                "within": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "do": "broadcast",
+      "event": "MonolithFire_Message",
+      "sendTo": "all",
+      "args": [
+        "{{me}} does not have campspot on. Assuming you want to move him manually."
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "movement",
+      "forwho": "all",
+      "op": "stopFollow",
+      "when": [
+        {
+          "not": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "stop",
+      "when": [
+        {
+          "not": [
+            {
+              "campSpotValid": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.302647,
+        239.180084,
+        -123.20015
+      ]
+    },
+    {
+      "wait": {
+        "atCampSpot": {}
+      },
+      "limitMs": 60000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "movement",
+      "forwho": "all",
+      "op": "jumpRoute",
+      "legs": [
+        {
+          "to": [
+            -0.138395,
+            239.187225,
+            -102.588417
+          ],
+          "jumpAt": [
+            -0.173226,
+            239.182831,
+            -114.276642
+          ],
+          "jumpWithin": 1.5
+        },
+        {
+          "to": [
+            -0.416933,
+            238.989075,
+            -78.166084
+          ],
+          "jumpAt": [
+            -0.138395,
+            239.187225,
+            -102.588417
+          ],
+          "jumpWithin": 1.5
+        }
+      ],
+      "maxMs": 20000
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Every session shows the message.",
+      "on": "MonolithFire_Message",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Ash and cinder: behind Solusek Ro.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Your flesh will be nothing but ash and cinder!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Solusek Ro",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Solusek Ro",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "\"Do what you do best, mortals. DIE!\": behind the Avatar of the Sun.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Do what you do best, mortals. DIE!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "id": "Avatar of the Sun",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "wait": "ms",
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "Avatar of the Sun",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,824 @@
+{
+  "_status": "Setup: fighters ignore encounter nukes and PBAE, everyone autotargets, non-fighters get a 30/15 scan and a fresh list; everyone takes the four Runes, mages take their half of the split named (raid groups 1-2 Chaos, the rest Order) and then Roehn Theer, non-fighters take the scions and Roehn Theer; the two Vampiric Requiem rune adorns come off the cast stack and the buff is cancelled. \"You are overcome with a sense of your inevitable annihilation\" -> say so and stand on my class's floor tile (priest water, fighter forrest, mage passion, scout wrath; none readable -> the north-east corner), then jump. Inevitable Annihilation (main 3 / back 315): report in to the raid, and once the four are known each steps to its own corner offset (25/-25 by index); when it goes, come back and report complete. Void-charged Soul (main 168 / back 314) and Star-charged Soul (main 581 / back 313): jump and stand on that soul's fixed meeting spot until it goes. An \"Approaching Equilibrium\" spawn calls \"Big add\" to the fighters. The camp spot is off while I am dead.",
+  "named": [
+    {
+      "name": "Roehn Theer",
+      "aliases": [
+        "Roehn Theer, Chaos",
+        "Roehn Theer, Order"
+      ],
+      "distance": 350
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Roehn Theer [Raid]",
+  "initialize": {
+    "events": [
+      "Theer_IA_ReportIn"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "notfighter",
+      "radius": 30
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanHeight",
+      "forwho": "notfighter",
+      "height": 15
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "notfighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Rune of Aniquilacion",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Rune of Paixao",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Rune of Pingyuan Diqu",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Rune of Zou Kunnen",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Raid groups 1 and 2 take Chaos, everyone else Order.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage+groups:12",
+      "name": "Roehn Theer, Chaos",
+      "hp": 0
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage+-groups:12",
+      "name": "Roehn Theer, Order",
+      "hp": 0
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "Roehn Theer",
+      "hp": 0
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "notfighter",
+      "name": "a scion of Chaos",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "notfighter",
+      "name": "a scion of Order",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "notfighter",
+      "name": "Roehn Theer",
+      "hp": 0
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:_ADORN_21_Zimaran Rune: Zakir's Vampiric Requiem",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Item:_ADORN_22_Zimaran Rune: Zakir's Vampiric Requiem",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "all",
+      "args": [
+        "Vampiric Requiem"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "My class's floor tile, then a jump.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are overcome with a sense of your inevitable annih"
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Got_IA"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "priest",
+          "query": "Overlay==\"design_theer_symbol_water\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "overlay": "design_theer_symbol_water"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "fighter",
+          "query": "Overlay==\"design_theer_symbol_forrest\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "overlay": "design_theer_symbol_forrest"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "mage",
+          "query": "Overlay==\"design_theer_symbol_passion\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "overlay": "design_theer_symbol_passion"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "scout",
+          "query": "Overlay==\"design_theer_symbol_wrath\"",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "overlay": "design_theer_symbol_wrath"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No readable tile of my own - the north-east corner.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "priest",
+          "loc": [
+            -335.821564,
+            253.002502,
+            -62.662018
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "overlay": "design_theer_symbol_water"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "No readable tile of my own - the north-east corner.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            -335.821564,
+            253.002502,
+            -62.662018
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "overlay": "design_theer_symbol_forrest"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "No readable tile of my own - the north-east corner.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "mage",
+          "loc": [
+            -335.821564,
+            253.002502,
+            -62.662018
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "overlay": "design_theer_symbol_passion"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "No readable tile of my own - the north-east corner.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "scout",
+          "loc": [
+            -335.821564,
+            253.002502,
+            -62.662018
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "overlay": "design_theer_symbol_wrath"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "Approaching Equilibrium",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Big add"
+        }
+      ]
+    },
+    {
+      "_comment": "Another toon reported its Annihilation.",
+      "on": "Theer_IA_ReportIn",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "theerIA",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The camp spot is off while I am dead.",
+      "id": "th.dead",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thDead",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thDead",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        }
+      ]
+    },
+    {
+      "id": "th.alive",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thDead",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thDead",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        }
+      ]
+    },
+    {
+      "_comment": "Inevitable Annihilation - tell the raid, so the four know each other.",
+      "id": "th.iaOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 3,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thIA",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thIA",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Got Annihlation"
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "theerIA",
+          "broadcast": true,
+          "event": "Theer_IA_ReportIn",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Once the four are in, each takes its own corner, by index.",
+      "id": "th.iaSpread",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 3,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thIA",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thIASpread",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "roster": {
+            "list": "theerIA",
+            "state": "windowOver"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thIASpread",
+          "value": "1"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "theerIA",
+          "var": "thIAIdx"
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "indexVar": "thIAIdx",
+          "mode": "relativeBy",
+          "spots": [
+            [
+              25,
+              0,
+              25
+            ],
+            [
+              -25,
+              0,
+              25
+            ],
+            [
+              25,
+              0,
+              -25
+            ],
+            [
+              -25,
+              0,
+              -25
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th.iaOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 3,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thIA",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thIA",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thIASpread",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} -> Lost Annihlation"
+        },
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "theerIA",
+          "skipCureCheckboxes": true
+        },
+        {
+          "do": "repositionOnCondition",
+          "op": "exit"
+        }
+      ]
+    },
+    {
+      "_comment": "Void-charged Soul - jump and gather at the meeting spot.",
+      "id": "th.voidOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 168,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 581,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thVoid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thVoid",
+          "value": "1"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -336.325806,
+            253.002502,
+            62.478825
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th.voidOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 168,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thVoid",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thVoid",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "id": "th.starOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 581,
+            "back": 313
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 168,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thStar",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thStar",
+          "value": "1"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -337.176758,
+            253.002502,
+            -63.537369
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th.starOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 581,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thStar",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thStar",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ]
+}

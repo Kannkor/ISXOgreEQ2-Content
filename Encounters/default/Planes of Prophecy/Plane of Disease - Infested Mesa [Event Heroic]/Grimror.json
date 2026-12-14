@@ -1,0 +1,530 @@
+{
+  "_status": "Set up: everyone camps at the raid spot. \"Grimror's flesh turns <type>!\": remember the type. \"One of you can clear Grimror's larvae flesh...\" or \"You must clear Grimror's larvae flesh!\": 1s later, and after every clickie, check my Host detriment - its first word is my host type; when that type is the flesh type Grimror turned, leave the joust, remember where I stand as my spot to come back to, camp on \"a <type> Larvae corpse\" until I am there (150m or dead gives up), 0.5s, double-click it, 2s, then back to the spot I came from and look again. No corpse of that type: \"<me> - Actor doesn't exist?\" to every console, and the check stops. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "Grimror",
+      "distance": 75
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: Infested Mesa [Duo]",
+    "Plane of Disease: Infested Mesa [Event Heroic]",
+    "Plane of Disease: Infested Mesa [Expert Event]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -199.862274,
+        242.351135,
+        -27.130291
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Remember the flesh type Grimror turned.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Grimror's flesh turns"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "grFlesh",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 4,
+              "dropEnd": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Start the flesh check 1s later; it repeats after each clickie.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "One of you can clear Grimror's larvae flesh..."
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "times": 200
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 882,
+                        "back": 317
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grHostName",
+              "value": {
+                "detName": {
+                  "main": 882,
+                  "back": 317
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grHost",
+              "value": {
+                "textToken": {
+                  "text": "{{encounter.grHostName}}",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.grHost}}",
+                        "value": "{{encounter.grFlesh}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "joust",
+              "op": "out",
+              "forwho": "all"
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "forwho": "all",
+              "value": 2
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowFar",
+              "forwho": "all",
+              "value": 150
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackX",
+              "value": "{{me.x}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackY",
+              "value": "{{me.y}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackZ",
+              "value": "{{me.z}}"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "x": "{{encounter.grBackX}}",
+              "y": "{{encounter.grBackY}}",
+              "z": "{{encounter.grBackZ}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grCorpse",
+              "value": {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "name": "a {{encounter.grFlesh}} Larvae corpse"
+                  }
+                }
+              }
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} - Actor doesn't exist? --> a {{encounter.grFlesh}} Larvae corpse",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "grCorpse",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "grCorpse",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "resolve",
+              "find": {
+                "name": "a {{encounter.grFlesh}} Larvae corpse"
+              },
+              "as": "c",
+              "onMissing": "skip"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.c.id}}"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "atCampSpot": {}
+                  },
+                  {
+                    "actorIs": {
+                      "id": "{{me}}",
+                      "dead": true
+                    }
+                  }
+                ]
+              },
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "actorIs": {
+                    "id": "{{me}}",
+                    "dead": true
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.c.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "x": "{{encounter.grBackX}}",
+              "y": "{{encounter.grBackY}}",
+              "z": "{{encounter.grBackZ}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Start the flesh check (the duo zone wording).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You must clear Grimror's larvae flesh!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "times": 200
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 882,
+                        "back": 317
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grHostName",
+              "value": {
+                "detName": {
+                  "main": 882,
+                  "back": 317
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grHost",
+              "value": {
+                "textToken": {
+                  "text": "{{encounter.grHostName}}",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{encounter.grHost}}",
+                        "value": "{{encounter.grFlesh}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "joust",
+              "op": "out",
+              "forwho": "all"
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowClose",
+              "forwho": "all",
+              "value": 2
+            },
+            {
+              "do": "campSpot",
+              "op": "setHowFar",
+              "forwho": "all",
+              "value": 150
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackX",
+              "value": "{{me.x}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackY",
+              "value": "{{me.y}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grBackZ",
+              "value": "{{me.z}}"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "x": "{{encounter.grBackX}}",
+              "y": "{{encounter.grBackY}}",
+              "z": "{{encounter.grBackZ}}"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "grCorpse",
+              "value": {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "name": "a {{encounter.grFlesh}} Larvae corpse"
+                  }
+                }
+              }
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} - Actor doesn't exist? --> a {{encounter.grFlesh}} Larvae corpse",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "grCorpse",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "grCorpse",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "resolve",
+              "find": {
+                "name": "a {{encounter.grFlesh}} Larvae corpse"
+              },
+              "as": "c",
+              "onMissing": "skip"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLocToActor",
+              "forwho": "all",
+              "query": "ID=={{seq.c.id}}"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "atCampSpot": {}
+                  },
+                  {
+                    "actorIs": {
+                      "id": "{{me}}",
+                      "dead": true
+                    }
+                  }
+                ]
+              },
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "actorIs": {
+                    "id": "{{me}}",
+                    "dead": true
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.c.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "forwho": "all",
+              "x": "{{encounter.grBackX}}",
+              "y": "{{encounter.grBackY}}",
+              "z": "{{encounter.grBackZ}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

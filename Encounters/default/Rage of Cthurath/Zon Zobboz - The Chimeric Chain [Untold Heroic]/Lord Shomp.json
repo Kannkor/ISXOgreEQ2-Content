@@ -1,0 +1,901 @@
+{
+  "_status": "Every group player but @Healer1 has a dispel slot (1-5): while Lord Shomp rides the voidstreams, each goes to the standing spot for the stormcloud of its slot (or helps with a random one when its own is not up), dispels it until it is gone or the flight ends, comes back and waits 4s. From Untold tier 21: add targeting, the foot-soldier kill thresholds, Timmmberrr's cure hold, Fallen, Faced, Despotic Decree and Foothold.",
+  "named": [
+    {
+      "name": "Lord Shomp",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Shomp_ReenableCures",
+      "Shomp_CheckTimmmberrr"
+    ]
+  },
+  "dets": {
+    "flight": {
+      "_comment": "Flight of the Nullite - on the named.",
+      "main": 300,
+      "back": 33350
+    },
+    "timmmberrr": {
+      "main": 777,
+      "back": 315
+    },
+    "despoticDecree": {
+      "main": 398,
+      "back": 315
+    },
+    "foothold": {
+      "main": 308,
+      "back": 315
+    }
+  },
+  "spotTables": {
+    "shompClouds": [
+      [
+        -213.800003,
+        18.0,
+        946.890015
+      ],
+      [
+        -187.380005,
+        18.0,
+        890.530029
+      ],
+      [
+        -235.839996,
+        18.0,
+        864.969971
+      ],
+      [
+        -277.609985,
+        18.0,
+        948.599976
+      ],
+      [
+        -297.880005,
+        18.0,
+        903.599976
+      ]
+    ],
+    "shompDispel": [
+      [
+        -221.660141,
+        14.259673,
+        930.880615
+      ],
+      [
+        -203.759979,
+        14.756846,
+        898.786865
+      ],
+      [
+        -236.695633,
+        14.906903,
+        883.089294
+      ],
+      [
+        -275.02594,
+        12.795824,
+        934.838867
+      ],
+      [
+        -277.90744,
+        14.672396,
+        912.524292
+      ]
+    ]
+  },
+  "routines": {
+    "shRun": {
+      "_comment": "Cloud N is dispersed from standing spot N, so the two lists must stay in the same order.",
+      "params": [],
+      "steps": [
+        {
+          "_comment": "No cloud visible from here: look again from the secondary spot; still none, give up for now.",
+          "use": "shSecondary",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Shomp's Stormcloud\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "shGiveUp",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Shomp's Stormcloud\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompCloud"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompSpot"
+        },
+        {
+          "_comment": "The cloud at my slot's place.",
+          "forEach": {
+            "find": {
+              "query": "Name==\"Shomp's Stormcloud\""
+            },
+            "as": "cloud",
+            "max": 10
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "name": "shompCIdx",
+              "value": {
+                "spotIndex": {
+                  "spots": "shompClouds",
+                  "nearestTo": "{{seq.cloud.id}}"
+                }
+              }
+            },
+            {
+              "do": "setVar",
+              "name": "shompCloud",
+              "value": "{{seq.cloud.id}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "vars",
+                        "prefix": "shompCloud",
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "shompCIdx",
+                    "value": "{{encounter.shompIdx}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "shompSpot",
+          "value": "{{encounter.shompIdx}}",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "shompCloud",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Mine is not up: help with a random one.",
+          "use": "shRandom",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "shompCloud",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "shompDispel",
+          "index": "{{encounter.shompSpot}}",
+          "relative": true
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Dispel every 1.5s for up to 9s, while the cloud lives and the named still flies.",
+          "repeat": {
+            "until": [
+              {
+                "or": [
+                  {
+                    "not": [
+                      {
+                        "count": {
+                          "of": "actors",
+                          "find": {
+                            "query": "ID=={{encounter.shompCloud}}"
+                          },
+                          "compare": ">=",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "not": [
+                      {
+                        "hasDet": {
+                          "det": "flight",
+                          "actor": "Lord Shomp"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "max": 6
+          },
+          "steps": [
+            {
+              "do": "dispel",
+              "mob": "{{encounter.shompCloud}}",
+              "op": "any"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "shompDelay",
+          "set": 4000
+        }
+      ]
+    },
+    "shSecondary": {
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -260.3591,
+            14.850317,
+            920.360535
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    "shGiveUp": {
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "shRandom": {
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Shomp's Stormcloud\"",
+            "nth": "random"
+          },
+          "as": "any",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "name": "shompCloud",
+          "value": "{{seq.any.id}}"
+        },
+        {
+          "do": "setVar",
+          "name": "shompSpot",
+          "value": {
+            "spotIndex": {
+              "spots": "shompClouds",
+              "nearestTo": "{{seq.any.id}}"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The foot-soldier kill thresholds (50 and 20 by default) can be changed, e.g. Shomp_AddHP1; only a missing value is filled in here.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Shomp_AddHP1",
+      "value": "50",
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "Shomp_AddHP1",
+                "compare": ">=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Shomp_AddHP2",
+      "value": "20",
+      "when": [
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "Shomp_AddHP2",
+                "compare": ">=",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -229.73143,
+        14.634876,
+        914.465271
+      ]
+    },
+    {
+      "_comment": "Every group player but @Healer1 gets a dispel slot; every box works out the same order. @Healer1 gets none.",
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "name": "shompIdx",
+      "value": {
+        "rank": {
+          "among": "-@Healer1",
+          "playersOnly": true
+        }
+      }
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "flag": "{{encounter.shompIdx}}",
+      "value": true,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "shompIdx",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Releases any joust movement left over; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The flight began: 4s before anyone moves.",
+      "id": "sh.flight",
+      "when": [
+        {
+          "hasDet": {
+            "det": "flight",
+            "actor": "Lord Shomp"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "shompFlight",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "shompDelay",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "The flight is over: back.",
+      "id": "sh.flightOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompFlight",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "flight",
+                "actor": "Lord Shomp"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompFlight"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "Go only with a dispel slot, a dispel ready (ability or item), and the 4s delay over.",
+      "id": "sh.run",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "flight",
+            "actor": "Lord Shomp"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompFlight",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "shompIdx",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "shompDelay",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "shRun"
+        }
+      ]
+    },
+    {
+      "_comment": "From Untold tier 21: kill foot soldiers down to the thresholds, then the named.",
+      "id": "sh.t21",
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "a nullite foot soldier",
+          "hp": "{{global.Shomp_AddHP1}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "a nullite foot soldier",
+          "hp": "{{global.Shomp_AddHP2}}",
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Lord Shomp",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Shomp: Kill adds to HP1 <= {{global.Shomp_AddHP1}}. Change: oc !c -Set_Variable igw:{{me}} Shomp_AddHP1 NUMBER",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Shomp: Kill adds to HP2 <= {{global.Shomp_AddHP2}}. Change: oc !c -Set_Variable igw:{{me}} Shomp_AddHP2 NUMBER",
+          "forwho": "groupleader"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "if you change these values, do another setup to apply them.",
+          "forwho": "groupleader"
+        }
+      ]
+    },
+    {
+      "id": "sh.despotic",
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "hasDet": {
+            "det": "despoticDecree"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "shompDespotic",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Despotic Decree!"
+        }
+      ]
+    },
+    {
+      "id": "sh.despoticOff",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "shompDespotic",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "despoticDecree"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "shompDespotic"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Despotic Decree removed."
+        }
+      ]
+    },
+    {
+      "_comment": "Foothold on me, but not under Timmmberrr: every 3s ask for the cure and use a potion.",
+      "id": "sh.foothold",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "hasDet": {
+            "det": "foothold"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "timmmberrr"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "useItem",
+          "op": "cure"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Timmmberrr, every box: cures off at once (a group cure now wipes the group), check myself in 4s, cures back on in 10s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "TIMMMBERRR"
+      },
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": true
+        },
+        {
+          "do": "timer",
+          "event": "Shomp_CheckTimmmberrr",
+          "after": "4s"
+        },
+        {
+          "do": "timer",
+          "event": "Shomp_ReenableCures",
+          "after": "10s"
+        }
+      ]
+    },
+    {
+      "on": "Shomp_CheckTimmmberrr",
+      "when": [
+        {
+          "hasDet": {
+            "det": "timmmberrr"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Timmmberrr!"
+        }
+      ]
+    },
+    {
+      "on": "Shomp_ReenableCures",
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": false
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has fallen and needs a cure!"
+        }
+      ]
+    },
+    {
+      "_comment": "Every box sees 'Lord Shomp faces <player>!' - only the player it names says so.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "Lord Shomp faces"
+      },
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} is being faced by Lord Shomp!"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Lord Shomp": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false,
+        "when": [
+          {
+            "untoldTier": {
+              "compare": ">=",
+              "value": 21
+            }
+          }
+        ]
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "when": [
+          {
+            "untoldTier": {
+              "compare": ">=",
+              "value": 21
+            }
+          }
+        ]
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false,
+        "silent": true,
+        "when": [
+          {
+            "untoldTier": {
+              "compare": ">=",
+              "value": 21
+            }
+          }
+        ]
+      },
+      {
+        "_comment": "The dispel-slot flags are cleared so a stale flag does not carry into the next fight.",
+        "do": "flagToon",
+        "op": "clearAll",
+        "forwho": "all"
+      }
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "_status": "No camp spots and no setup. BLOOD DONOR: while it is on me I stop attacking, because damage taken through it heals her; the moment it drops, I start again. BLOODSAC: once she is carrying more than two stacks of Bloodthirst, anybody holding \"a needlite bloodsac\" that is off cooldown uses one, with half-second waits around it. The pulse runs in [Heroic] and [Expert], not [Solo].",
+  "named": [
+    {
+      "name": "The Needlite Queen",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": [
+    "Echo Caverns: Quarry Quandary [Expert]",
+    "Echo Caverns: Quarry Quandary [Heroic]",
+    "Echo Caverns: Quarry Quandary [Solo]"
+  ],
+  "onPulse": [
+    {
+      "_comment": "Not attacking follows Blood Donor both ways - a hold while it is on me, not a latch.",
+      "id": "qn.donorOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "hasDet": {
+            "main": 216,
+            "back": 183
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "NeedliteBloodDonor"
+        }
+      ]
+    },
+    {
+      "id": "qn.donorOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 216,
+                "back": 183
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "NeedliteBloodDonor"
+        }
+      ]
+    },
+    {
+      "_comment": "More than two stacks on her, a bloodsac at hand and off cooldown - use it.",
+      "id": "qn.bloodsac",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": [
+              "[Heroic]",
+              "[Expert]"
+            ]
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "The Needlite Queen",
+            "main": 496,
+            "back": 33085,
+            "compare": ">",
+            "value": 2
+          }
+        },
+        {
+          "hasItem": {
+            "item": "a needlite bloodsac"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "a needlite bloodsac"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "a needlite bloodsac"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

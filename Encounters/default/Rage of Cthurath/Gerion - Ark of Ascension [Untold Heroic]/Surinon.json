@@ -1,0 +1,1315 @@
+{
+  "_status": "Three pad owners are chosen at setup (top and bottom: the preferred scout-or-mage; mid: the preferred dps not already on a pad; short-handed pads fold onto the top owner). An owner whose pad lights up while the named is stacked stops casting, facing and HOs, ports over (mid needs no port), clicks the lit sconces once each, ports back to the raid spot and puts it all back. Tenets of Torment -> HO every 5s. Curse cure asked only at 7 pain or when the named is clean.",
+  "named": [
+    {
+      "name": "Surinon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Ark of Ascension [Untold Heroic]",
+  "routines": {
+    "surPort": {
+      "_comment": "One teleporter hop: onto the button, drop the camp so it does not pull me back during the port, click between casts, wait until I have visibly moved (a port is a 20m jump), then set the camp again where I landed. The button can despawn: every step checks.",
+      "params": [
+        "button"
+      ],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "id": "{{button}}",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{button}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearAll",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{button}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{button}}",
+          "awaitCastBar": true,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{button}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "{{button}}",
+              "compare": ">",
+              "value": 20
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "howClose": 0,
+          "howFar": 0
+        },
+        {
+          "wait": "ms",
+          "limitMs": 100,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    "surSconces": {
+      "_comment": "Click every lit sconce in reach, nearest first, one click each (a clicked sconce stays clickable a moment - the last one clicked is skipped, not clicked again), at most 8.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "howClose": 2,
+          "howFar": 200
+        },
+        {
+          "do": "setVar",
+          "name": "surLastDone",
+          "value": "0"
+        },
+        {
+          "repeat": {
+            "until": {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name=-\"sconce_boss_\" && Type==\"NoKill NPC\" && Interactable && Distance<30 && ID!={{encounter.surLastDone}}"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            },
+            "max": 8
+          },
+          "steps": [
+            {
+              "use": "surOneSconce",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name=-\"sconce_boss_\" && Type==\"NoKill NPC\" && Interactable && Distance<30 && ID!={{encounter.surLastDone}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "surLeg": {
+      "_comment": "The pad owner's leg: pick the lit pad I own - mid first, it needs no port - stop casting, facing and HOs for the leg, port over if it is a side pad, click the sconces, port back, return to the raid spot so they can help with the fight, and put it all back.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "surPad"
+        },
+        {
+          "do": "setVar",
+          "name": "surPad",
+          "value": "mid",
+          "when": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 3
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_03\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "surPad",
+          "value": "top",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 1
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_02\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "surPad",
+          "value": "bottom",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": ""
+              }
+            },
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 2
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_01\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} SURRUN: {{encounter.surPad}} pad"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_facenpc",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_starter",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_wheel",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_start",
+          "value": false
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"boss_02_teleporter_center_02\" && Aura==\"result_object_sparkles_red\""
+          },
+          "as": "out",
+          "onMissing": "skip",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": "top"
+              }
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"boss_02_teleporter_center_01\" && Aura==\"result_object_sparkles_red\""
+          },
+          "as": "out",
+          "onMissing": "skip",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": "bottom"
+              }
+            }
+          ]
+        },
+        {
+          "use": "surPort",
+          "with": {
+            "button": "{{seq.out.id}}"
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "surPad",
+                    "value": "mid"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "surSconces"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"boss_02_teleporter_left_02\""
+            },
+            "as": "back",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": "top"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "use": "surPort",
+              "with": {
+                "button": "{{seq.back.id}}"
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "surPad",
+                        "value": "mid"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"boss_02_teleporter_right_01\""
+            },
+            "as": "back",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surPad",
+                "value": "bottom"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "use": "surPort",
+              "with": {
+                "button": "{{seq.back.id}}"
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "surPad",
+                        "value": "mid"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "howClose": 2,
+          "howFar": 200
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            144.30748,
+            23.67848,
+            -469.182556
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_facenpc",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_starter",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_wheel",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_ho_start",
+          "value": false
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} SURRUN: {{encounter.surPad}} pad leg done - back at the raid spot"
+        },
+        {
+          "do": "timer",
+          "name": "surBusy",
+          "set": 0
+        }
+      ]
+    },
+    "surOneSconce": {
+      "_comment": "One lit sconce: stand on it, click it once, step back. Run only while one is in reach.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name=-\"sconce_boss_\" && Type==\"NoKill NPC\" && Interactable && Distance<30 && ID!={{encounter.surLastDone}}",
+            "nth": "nearest"
+          },
+          "as": "sconce",
+          "onMissing": "skip"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.sconce.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.sconce.id}}",
+          "awaitCastBar": true
+        },
+        {
+          "do": "setVar",
+          "name": "surLastDone",
+          "value": "{{seq.sconce.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Set up turns casting, facing and HOs back on: a sconce runner who dies mid-leg would otherwise sit the rest of the fight with no casting and no HOs.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_facenpc",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_start",
+      "value": false
+    },
+    {
+      "_comment": "Three pads, three owners, chosen once here and held as toon flags - more than one pad can be lit at a time. Flag 1 = top (left), 2 = bottom (right), 3 = mid (center). Every session clears its own flags first.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 2,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 3,
+      "value": false
+    },
+    {
+      "_comment": "Side pads: the 1st and 2nd preferred scout or mage, so fighters and priests never move. Mid: the 1st preferred dps that is not already on a side pad.",
+      "do": "setVar",
+      "name": "surTop",
+      "value": {
+        "preferredMember": {
+          "pool": "scout|mage",
+          "rank": 1
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "surBot",
+      "value": {
+        "preferredMember": {
+          "pool": "scout|mage",
+          "rank": 2
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 1
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 2
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 3
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 4
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 5
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": {
+        "preferredMember": {
+          "pool": "dps",
+          "rank": 6
+        }
+      },
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": "",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surTop}}"
+              }
+            },
+            {
+              "textEquals": {
+                "text": "{{encounter.surMid}}",
+                "value": "{{encounter.surBot}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Short-handed: an unowned pad folds onto the top owner, who works them one at a time - never a pad nobody clicks.",
+      "do": "setVar",
+      "name": "surBot",
+      "value": "{{encounter.surTop}}",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "surBot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surMid",
+      "value": "{{encounter.surTop}}",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "surMid",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "message": "{{me}} SURELECT: *** NOBODY was elected to any pad - the sconces will not be clicked",
+      "noise": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "surTop",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.surTop}}",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surTop",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.surBot}}",
+      "flag": 2,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surBot",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "{{encounter.surMid}}",
+      "flag": 3,
+      "value": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "surMid",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "name": "surLastDone",
+      "value": "0"
+    },
+    {
+      "_comment": "The raid spot. The tank spot below is the old raid spot - the raid pulled back and the tank took the spot everyone used to stand on. If you change this spot, change the sconce runners' return spot too: nothing links the two.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        144.30748,
+        23.67848,
+        -469.182556
+      ]
+    },
+    {
+      "_comment": "Tank spot - fighters only, overriding the raid spot above. It is where the raid used to stand.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        152.529999,
+        23.68,
+        -468.950012
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "_comment": "Heroic Surge is turned off for the fight, so HOs are not started on their own; it is restored when the fight ends.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Stop following, so clearing the camp for the teleporter does not drag the runner off the pad. Left on after the kill; \"lets go\" clears it.",
+      "do": "movement",
+      "op": "stopFollow",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Carrying Tenets of Torment -> open an HO, retried every 5s. The detriment never expires and passes to the nearest ally on removal (killing one who has it), so a single try is not enough.",
+      "id": "sur.ho",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1107,
+            "back": 1107
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start"
+        }
+      ]
+    },
+    {
+      "_comment": "Cursed, and either my pain is at 7 (the 8th kills - a cure is the lesser risk) or the named is clean of its stack. Cured while the named still has a stack kills you - so \"the named is not there\" is not clean. 8s apart.",
+      "id": "sur.curse",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 260,
+                "back": 260,
+                "compare": "==",
+                "value": 7
+              }
+            },
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"Surinon\" && Type!=\"Corpse\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "hasDet": {
+                            "main": 260,
+                            "back": 33028,
+                            "actor": "Surinon",
+                            "maxEffects": 10,
+                            "compare": ">",
+                            "value": 0
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}} [Surinon] asking for a cure curse"
+        },
+        {
+          "do": "curses",
+          "op": "request"
+        }
+      ]
+    },
+    {
+      "_comment": "A pad owner with the named stacked and one of its pads lit runs the leg - one at a time, 5s between.",
+      "id": "sur.pad",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "or": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 3
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "surBusy"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 260,
+            "back": 33028,
+            "actor": "Surinon",
+            "maxEffects": 10,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 3
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_03\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 1
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_02\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "not": [
+                    {
+                      "toonFlagged": {
+                        "flag": 2
+                      }
+                    },
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name==\"boss_02_teleporter_center_01\" && Aura==\"result_object_sparkles_red\""
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "surLeg"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Surinon": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_start",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "cures",
+        "op": "cancelDetrimental",
+        "forwho": "all",
+        "main": 922,
+        "back": 922
+      },
+      {
+        "_comment": "Drop the pad flags after the kill, so the next fight does not inherit three toons that believe they hold these roles. Each clear announces one message.",
+        "do": "flagToon",
+        "op": "set",
+        "forwho": "all",
+        "flag": 1,
+        "value": false
+      },
+      {
+        "do": "flagToon",
+        "op": "set",
+        "forwho": "all",
+        "flag": 2,
+        "value": false
+      },
+      {
+        "do": "flagToon",
+        "op": "set",
+        "forwho": "all",
+        "flag": 3,
+        "value": false
+      }
+    ]
+  }
+}

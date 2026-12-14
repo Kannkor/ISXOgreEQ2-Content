@@ -1,0 +1,178 @@
+{
+  "_status": "SMOLDERING STARE: while I carry it I keep myself targeted (\"target yourself until gone\"), retargeting at most once a second, and when it goes I target the named again. Not handled: the tank's side-room swap - when the red named reaches the green ring (or the green named the red ring) the group goes to the other room's centre, or with DoCenterOfRoom off, to a room camp with the dps1, the rest and the fighters each on their own spot, held 15s. Room spots: green centre 537.017578,764.676331,-797.962524 / tank 546.517700,764.760315,-788.422363 / priest 560.003601,764.844360,-774.719299 / group 571.995422,755.343445,-762.354065; red centre 654.467773,764.766663,-798.549500 / tank 645.291382,764.848511,-787.870361 / priest 631.267639,764.802368,-774.585510 / group 619.298645,755.331726,-762.502747. No setup. The same file serves [Raid] and [Challenge Raid].",
+  "named": [
+    {
+      "name": "Thall Xundraux Diabo",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": [
+    "Vex Thal: Beyond the Veil [Raid]",
+    "Vex Thal: Beyond the Veil [Challenge Raid]"
+  ],
+  "setup": [
+    {
+      "_comment": "Settings you can tune, written only when unset so a change survives the next pull. DXV_FailController is set TRUE only on raid slot 1 - see Diabo Xi Va.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MinIncrements",
+      "value": "4",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MinIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MaxIncrements",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MaxIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Akhessa_Increments",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Akhessa_Increments",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Emperor_NoScepter",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Emperor_NoScepter",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Smoldering Stare on me - remember it.",
+      "id": "txd.smolder",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 554,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "txdSmolder",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "txdSmolder",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and keep myself targeted while it lasts.",
+      "id": "txd.targetMe",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 554,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.name}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "It is gone - back to the named.",
+      "id": "txd.gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "txdSmolder",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 554,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "txdSmolder",
+          "value": ""
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Thall Xundraux Diabo"
+        }
+      ]
+    }
+  ]
+}

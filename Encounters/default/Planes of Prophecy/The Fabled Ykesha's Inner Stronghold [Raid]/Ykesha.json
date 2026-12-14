@@ -1,0 +1,56 @@
+{
+  "_status": "No set up. The vision on me: IRC \"<me> has vision. Using warbeads\" once, then use Fabled Ykeshan Warbeads every 1s until the vision is gone. The Stalker's Vortex of Venom is not handled.",
+  "named": [
+    {
+      "name": "Ykesha",
+      "distance": 500
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "The Fabled Ykesha's Inner Stronghold [Raid]",
+  "triggers": [
+    {
+      "_comment": "The vision - use the warbeads.",
+      "on": "detAdded",
+      "match": {
+        "main": 857,
+        "back": -1
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has vision. Using warbeads"
+        },
+        {
+          "repeat": {
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 857,
+                    "back": -1
+                  }
+                }
+              ]
+            },
+            "max": 120
+          },
+          "steps": [
+            {
+              "do": "useItem",
+              "forwho": "all",
+              "item": "Fabled Ykeshan Warbeads"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "_status": "Necrotic Touch and Entrancing Ether curse cures; Spellfrenzy, Bloodfrenzy and Lifeleecher on-screen timers; 48s after Lifeleecher, druids cast Natural Cleanse; no offensive casting while jousted away from the named. A nameless spawn with the blue fire area: the raid jousts.",
+  "named": [
+    {
+      "name": "Revenant of Shaekk",
+      "distance": 100
+    }
+  ],
+  "spotTables": {
+    "shaekkJoust": [
+      [
+        -28.439154,
+        5.619313,
+        568.144409
+      ],
+      [
+        -17.987682,
+        2.882846,
+        543.311646
+      ],
+      [
+        1.542117,
+        4.05512,
+        558.429871
+      ]
+    ],
+    "shaekkFighter": [
+      [
+        -26.934814,
+        5.588614,
+        567.696045
+      ],
+      [
+        -18.843744,
+        3.051539,
+        544.998901
+      ],
+      [
+        0.193375,
+        3.899612,
+        556.769104
+      ]
+    ]
+  },
+  "expansion": "Scars of Destruction",
+  "zone": "Temple of Veeshan: Echoing Silence [Raid]",
+  "initialize": {
+    "events": [
+      "Shaekk_Lifeleecher_Joust"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: drop any relative camp spot.",
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Fighters at the first fighter aggro spot, with threat options; everyone else at the first joust spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -26.934814,
+        5.588614,
+        567.696045
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases_ifmetanking",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases_iffightertanking",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatincreases",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatincreases_ifmetanking",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatincreases_iffightertanking",
+      "value": false
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -28.439154,
+        5.619313,
+        568.144409
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "fighter",
+      "ability": "Bulwark Of Order",
+      "value": true,
+      "match": "entry"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Necrotic Touch (curse): cure it at once.",
+      "on": "detAdded",
+      "match": {
+        "main": 289,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Spellfrenzy: on-screen timer, 55s. Every player sees the emote and shows its own timer.",
+      "on": "text",
+      "match": {
+        "needle": "goes into a spellfrenzy"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 2,
+          "message": "Next Spellfrenzy: ",
+          "minUpdate": 25
+        }
+      ]
+    },
+    {
+      "_comment": "Bloodfrenzy: on-screen timer, 55s.",
+      "on": "text",
+      "match": {
+        "needle": "going into a bloodfrenzy"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 3,
+          "message": "Next Bloodfrenzy: ",
+          "minUpdate": 25
+        }
+      ]
+    },
+    {
+      "_comment": "Lifeleecher: on-screen timer (51s), drop any relative camp spot, and 48s later the druid cure.",
+      "on": "text",
+      "match": {
+        "needle": "Revenant of Shaekk's Lifeleecher hits"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 51,
+          "slot": 1,
+          "message": "Next Lifeleecher: ",
+          "minUpdate": 25
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "timer",
+          "event": "Shaekk_Lifeleecher_Joust",
+          "after": "48s"
+        }
+      ]
+    },
+    {
+      "_comment": "48s after Lifeleecher: druids cast Natural Cleanse.",
+      "on": "Shaekk_Lifeleecher_Joust",
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "druid",
+          "ability": "Natural Cleanse"
+        }
+      ]
+    },
+    {
+      "_comment": "A nameless spawn, 1s later, only if it wears the blue fire area: at most every 5s the raid camps on the joust spot after the one nearest it (wrapping), fighters on the fighter aggro spot at that same number, then drop the relative spot, pet off.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "aura": "design_raid_fire_area_blue"
+          }
+        }
+      ],
+      "throttleMs": 5000,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "shaekkJoust",
+          "pick": "nextAfterNearest",
+          "from": "{{actor.id}}",
+          "indexVar": "shaekkIdx"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "shaekkFighter",
+          "index": "{{encounter.shaekkIdx}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "pet",
+          "op": "off",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "No offensive casting while jousted away from the named (more than 13m).",
+      "when": [
+        {
+          "distance": {
+            "to": "@target",
+            "value": 13,
+            "compare": ">"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Shaekk joust"
+        }
+      ]
+    },
+    {
+      "when": [
+        {
+          "distance": {
+            "to": "@target",
+            "value": 13,
+            "compare": "<="
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Shaekk joust"
+        }
+      ]
+    },
+    {
+      "_comment": "Entrancing Ether (curse): cure it when 12s or less is left.",
+      "when": [
+        {
+          "detTimeLeft": {
+            "main": 910,
+            "back": 314,
+            "value": 12,
+            "compare": "<"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Revenant of Shaekk": [
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "fighter",
+        "ability": "Bulwark Of Order",
+        "value": false,
+        "match": "entry"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatpositionincreases_iffightertanking",
+        "value": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "_status": "Not the same fight as The Outer Swarmyard's Illicus: here there is no autotarget list, there are five joust spots, fighters say \"Eye up\" when Illicus' Commanding Eye spawns (5s throttle), and the REFLECT timer is cleared on the kill. Setup: raid and tank camp spots, priests keep cure-curse on, joust out. Crowded Animosity: each cursed player goes to their own joust spot, in alphabetical order after a 2s report-in window; a 6th or later wraps back onto spot 1 with a warning. REFLECT UP/DOWN on Illicus' Threat!, with pets off on UP. On the kill: autotarget cleared and dynamic-ignore-PBAE off.",
+  "named": [
+    {
+      "name": "Illicus, Zon Zobboz Swarmer",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: Revelations of Consequence [Raid]",
+  "initialize": {
+    "events": [
+      "RevelationsIllicus_CrowdedAnimosity"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot, camped for everyone.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        187.46376,
+        -212.258698,
+        250.767822
+      ]
+    },
+    {
+      "_comment": "Tank spot, camped for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        180.210403,
+        -211.267914,
+        234.091537
+      ]
+    },
+    {
+      "_comment": "Priests keep cure-curse on so a spread player is cured once isolated.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Illicus' Commanding Eye spawned: each fighter says it; a 5s throttle makes two Eyes together one call.",
+      "on": "spawn",
+      "match": {
+        "name": "Illicus' Commanding Eye"
+      },
+      "throttleMs": 5000,
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Eye up"
+        }
+      ]
+    },
+    {
+      "_comment": "Crowded Animosity landed on me: increasing physical damage per other player within 8m; curable only when isolated. Report my name so every cursed player builds the same list; once the 2s report-in window is over, take my place in it and go to that joust spot. Cure-curse stays on; no autocurse.",
+      "on": "detAdded",
+      "match": {
+        "main": 58,
+        "back": 317
+      },
+      "do": [
+        {
+          "_comment": "Wait 2s for every cursed player to report in before reading the order.",
+          "do": "report",
+          "op": "in",
+          "broadcast": true,
+          "event": "RevelationsIllicus_CrowdedAnimosity",
+          "who": "{{me}}",
+          "list": "crowdedAnimosity",
+          "window": 2000,
+          "skipCureCheckboxes": true
+        },
+        {
+          "_comment": "Order only once the report-in window is over. Skipped if I was cured during the wait.",
+          "do": "rosterOrder",
+          "op": "alpha",
+          "list": "crowdedAnimosity",
+          "var": "crowdedAnimosity_idx",
+          "awaitWhen": [
+            {
+              "roster": {
+                "list": "crowdedAnimosity",
+                "state": "windowOver"
+              }
+            }
+          ],
+          "awaitTimeout": 3000,
+          "when": [
+            {
+              "hasDet": {
+                "main": 58,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The joust spots, in order.",
+          "when": [
+            {
+              "hasDet": {
+                "main": 58,
+                "back": 317
+              }
+            }
+          ],
+          "do": "repositionOnCondition",
+          "op": "enter",
+          "mode": "absolute",
+          "indexVar": "crowdedAnimosity_idx",
+          "spots": [
+            [
+              168.18074,
+              -211.977295,
+              252.496078
+            ],
+            [
+              178.960037,
+              -211.909805,
+              268.162659
+            ],
+            [
+              198.132385,
+              -212.122574,
+              267.174866
+            ],
+            [
+              207.301193,
+              -211.995514,
+              250.225388
+            ],
+            [
+              198.328796,
+              -210.985794,
+              233.916916
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Another player's Crowded Animosity report: add them to my list so the spot order agrees across boxes.",
+      "on": "RevelationsIllicus_CrowdedAnimosity",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "crowdedAnimosity",
+          "who": "{{event.arg1}}",
+          "window": 2000,
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "My Crowded Animosity cleared: leave the joust spot and report complete.",
+      "on": "detRemoved",
+      "match": {
+        "main": 58,
+        "back": 317
+      },
+      "do": [
+        {
+          "do": "repositionOnCondition",
+          "op": "exit"
+        },
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "crowdedAnimosity",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "REFLECT UP: Illicus' Threat! is on the named. No retarget.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 346,
+            "back": 33348,
+            "actor": "Illicus, Zon Zobboz Swarmer"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "illicusReflect",
+          "value": "1"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 1,
+          "message": "REFLECT UP"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "reflect up"
+        },
+        {
+          "do": "pet",
+          "op": "off",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "REFLECT DOWN: only after an UP. No retarget.",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 346,
+                "back": 33348,
+                "actor": "Illicus, Zon Zobboz Swarmer"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "illicusReflect",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "illicusReflect"
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "forwho": "all",
+          "slot": 1
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "reflect down"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Illicus, Zon Zobboz Swarmer": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      },
+      {
+        "_comment": "Dying with REFLECT UP would leave the message on screen for the rest of its 45s.",
+        "do": "setVar",
+        "op": "unset",
+        "name": "illicusReflect"
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": 1
+      }
+    ]
+  }
+}

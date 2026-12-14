@@ -1,0 +1,378 @@
+{
+  "_status": "One toon is the HOer (flag 1): the enchanter, or the toon named in the global variable General_HOer (empty means the enchanter). Ra'Zaal's ghuls carrying Undeath After Undeath (main 452 / back 33081) only die to an HO, so the HOer runs a solo HO on one of them whenever no HO is up. The group leader autotargets every ghul without Undeath (by actor id), then the General, every 2s. Non-leaders with Wounded Pride (main 556 / back -1) ask the group for a curse cure, 10s apart. Priests keep Cure Curse off the cast stack; cures are off for the fight. The solo HO stands down only same-archetype toons' HO abilities and restores each toon's own settings; non-HOers already have every HO checkbox off in this fight.",
+  "named": [
+    {
+      "name": "General Ra'Zaal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani: Argent Sanctuary [Heroic II]",
+  "routines": {
+    "raHo": {
+      "_comment": "The first ghul (ids ascending) that still has Undeath -> solo HO on it.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "raGhul",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Ra'Zaal's ghul"
+            },
+            "as": "g",
+            "max": 10
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "raGhul",
+              "value": "{{seq.g.id}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raGhul",
+                    "value": ""
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.g.id}}",
+                    "main": 452,
+                    "back": 33081
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "{{encounter.raGhul}}",
+          "numToComplete": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "raGhul",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "raHo",
+          "set": 3000
+        }
+      ]
+    },
+    "raAdds": {
+      "_comment": "My autotarget list = every ghul without Undeath, by id, then the General.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "Ra'Zaal's ghul"
+            },
+            "as": "g",
+            "max": 10
+          },
+          "steps": [
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "id": "{{seq.g.id}}",
+              "byId": true,
+              "hp": 0,
+              "checkCollision": false,
+              "aggroOnGroupOnly": true,
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "actor": "{{seq.g.id}}",
+                        "main": 452,
+                        "back": 33081
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "ogreBotUIOption",
+              "forwho": "all",
+              "id": "checkbox_autotarget_enabled",
+              "value": true,
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "actor": "{{seq.g.id}}",
+                        "main": 452,
+                        "back": 33081
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "General Ra'Zaal",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "_comment": "The default HOer: the enchanter, when nobody is named in General_HOer.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "enchanter",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "General_HOer",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{global.General_HOer}}",
+            "value": "{{me}}"
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "groupleader",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "General Ra'Zaal",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "-groupleader",
+      "id": "checkbox_autotarget_enabled",
+      "value": false
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": false,
+      "starter": false,
+      "wheel": false
+    },
+    {
+      "_comment": "The HOer helps finish HOs.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "enchanter",
+      "starter": true,
+      "wheel": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "General_HOer",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "starter": true,
+      "wheel": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{global.General_HOer}}",
+            "value": "{{me}}"
+          }
+        }
+      ]
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "forwho": "groupleader",
+      "console": true,
+      "message": "General fight: by default the enchanter does the HOs. To pick someone else: oc !c -Set_Variable igw:{{me}} General_HOer <their name>, then do a new set up for."
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Wounded Pride (not the group leader): ask the group for a curse cure, 10s apart.",
+      "id": "ra.woundedPride",
+      "forwho": "-groupleader",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 556,
+            "back": -1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request"
+        }
+      ]
+    },
+    {
+      "id": "ra.adds",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "use": "raAdds"
+        }
+      ]
+    },
+    {
+      "id": "ra.ho",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "open"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "raHo"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Ra'Zaal's ghul"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "raHo"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "General Ra'Zaal": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      }
+    ]
+  }
+}

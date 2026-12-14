@@ -1,0 +1,89 @@
+{
+  "_status": "The priests stop cast-stacking cure curse for this fight; everyone camps where they stand and takes position on him. Power Over Death (914) with less than 15 seconds left asks my raid window for a cure curse, at most once every eight seconds. The Exhaustive Souldrain joust is not handled.",
+  "named": [
+    {
+      "name": "Drinal",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Drinal [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "notfighter",
+      "name": "Drinal",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "fighter",
+      "name": "Drinal",
+      "angle": 180,
+      "dist": 3,
+      "includeNpcSize": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Power Over Death running out - ask for the cure, once every 8s.",
+      "id": "dr.curse",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 914,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 914,
+            "back": 315,
+            "compare": "<",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

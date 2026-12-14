@@ -1,0 +1,570 @@
+{
+  "_status": "Setup: everyone on the east raid spot, fighters on the east tank spot, tank-swap prep, Force Named CA on, fighters autotarget the named only. TARGETED DEVASTATION: the carrier sheds threat first (offence off, Subtle Strikes, onto the raid's threat ignore list), then says so and hears 'Targeted, stop tanking'; undone if the det ever falls off, on a new setup and on the kill. STENCH OF CORRUPTION: the carrier tells the raid; that, or any 'Stench of Corruption hits ' damage line, starts the clock on every toon - a 65s 'Stench in:' countdown for all (repeats within 45s ignored), and 'Stench' spoken to fighters. ADDS: the summon message ('<add> is summoned to protect a specific area') or the add spawning starts that add's 180s countdown (Channeler and Loyalite; repeats within 30s ignored), the spawn spoken to fighters. Kill: tank-swap prep removed, Force Named CA off, autotarget cleared for all, a marked fighter resumes, countdowns cleared. Only the east side is used: east raid 105.528328, 157.245667, 57.958466 / tank 125.202736, 157.170151, 51.718842; the west side, if a side swap is ever needed, is raid 193.715134, 157.102036, 56.015354 / tank 170.791397, 156.631836, 50.413734. Non-fighters get no autotarget from this fight.",
+  "named": [
+    {
+      "name": "Yon-Solhoth the Corrupted",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Steppes of Oblivion [Raid]",
+  "initialize": {
+    "events": [
+      "YonSolhoth_Stench"
+    ]
+  },
+  "dets": {
+    "stench": {
+      "_comment": "Stench of Corruption - 25s, 18m AE, cannot be cured.",
+      "main": 259,
+      "back": 244
+    },
+    "targetedDevastation": {
+      "_comment": "Targeted Devastation. Its main icon is shared with Marked by Pox (the Poxlord in this zone) and Veru's Prepared Stare - never key on the main icon alone.",
+      "main": 1138,
+      "back": 925
+    }
+  },
+  "routines": {
+    "yonResumeTanking": {
+      "_comment": "Resume tanking - only for a toon that was marked: Subtle Strikes cancelled, offence back, off the raid's threat ignore list.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "yonTargeted"
+        },
+        {
+          "do": "template",
+          "use": "tankSwap",
+          "op": "swapIn",
+          "reason": "YonSolhothTargeted"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    "yonStenchStart": {
+      "_comment": "The one place the Stench clock starts, from the carrier's call and from the damage lines. Repeats within 45s ignored (must stay under the 65s cadence), the 65s countdown for everyone, 'Stench' spoken to fighters.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "yonStenchDedupe"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yonStenchDedupe",
+          "set": 45000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Stench in:"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Stench"
+        }
+      ]
+    },
+    "yonChannelerStart": {
+      "_comment": "The Void-Corrupted Channeler: repeats within 30s ignored, the 180s countdown (measured) for everyone, the spawn spoken to fighters.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "yonChannelerDedupe"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yonChannelerDedupe",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 180,
+          "slot": 2,
+          "message": "Channeler in:"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Channeler spawned"
+        }
+      ]
+    },
+    "yonLoyaliteStart": {
+      "_comment": "A Loyalite of the Consumer: same as the Channeler.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "yonLoyaliteDedupe"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "yonLoyaliteDedupe",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 180,
+          "slot": 3,
+          "message": "Loyalite in:"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Loyalite spawned"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Reset first: a marked fighter resumes, the Stench state and every repeat guard cleared, the countdowns cleared.",
+      "use": "yonResumeTanking",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "yonTargeted",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "yonStench"
+    },
+    {
+      "do": "timer",
+      "name": "yonStenchDedupe",
+      "set": 0
+    },
+    {
+      "do": "timer",
+      "name": "yonChannelerDedupe",
+      "set": 0
+    },
+    {
+      "do": "timer",
+      "name": "yonLoyaliteDedupe",
+      "set": 0
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "forwho": "all",
+      "slot": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "_comment": "The raid spot for everyone - the east raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        105.528328,
+        157.245667,
+        57.958466
+      ]
+    },
+    {
+      "_comment": "The tank spot for fighters - the east tank spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        125.202736,
+        157.170151,
+        51.718842
+      ]
+    },
+    {
+      "_comment": "Tank swapping prepared - Targeted Devastation is a stop-tanking det.",
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "_comment": "Force Named CA on, silently.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_forcenamedcatab",
+      "value": true,
+      "silent": true
+    },
+    {
+      "_comment": "Fighters only: the list cleared, then the named alone.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Yon-Solhoth the Corrupted",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Marked - say so, stop offensive casting, Subtle Strikes, and onto the raid's threat ignore list. It never runs out: being checked again while marked slays every fighter.",
+      "id": "yon.targeted",
+      "when": [
+        {
+          "hasDet": {
+            "det": "targetedDevastation"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "yonTargeted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "yonTargeted",
+          "value": "1"
+        },
+        {
+          "do": "template",
+          "use": "tankSwap",
+          "op": "swapOut",
+          "reason": "YonSolhothTargeted"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Targeted Devastation - stopping tanking. **"
+        },
+        {
+          "do": "tts",
+          "message": "Targeted, stop tanking"
+        }
+      ]
+    },
+    {
+      "_comment": "Only if the mark ever comes off.",
+      "id": "yon.targetedCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "targetedDevastation"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "yonTargeted",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is no longer Targeted - resuming tanking. **"
+        },
+        {
+          "use": "yonResumeTanking"
+        }
+      ]
+    },
+    {
+      "_comment": "Stench of Corruption on me: say so and tell the raid, myself included - every toon starts the clock off that one message (or off the damage lines).",
+      "id": "yon.stench",
+      "when": [
+        {
+          "hasDet": {
+            "det": "stench"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "yonStench",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "yonStench",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Stench of Corruption - 18m AE, cannot be cured. **"
+        },
+        {
+          "do": "broadcast",
+          "event": "YonSolhoth_Stench",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The det gone.",
+      "id": "yon.stenchCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "stench"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "yonStench",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "yonStench"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The Stench call - raid-wide, from whoever caught the det; the sender runs it too.",
+      "on": "YonSolhoth_Stench",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "yonStenchStart"
+        }
+      ]
+    },
+    {
+      "_comment": "'Yon-Solhoth the Corrupted's Stench of Corruption hits <Player> for <n> ...' - one message per victim per damage type, so this leans on the 45s repeat guard.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Stench of Corruption hits "
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "yonStenchStart"
+        }
+      ]
+    },
+    {
+      "_comment": "'Void-Corrupted Channeler is summoned to protect a specific area. Beware!' - matched without the 'Beware!' tail.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is summoned to protect a specific area"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "Void-Corrupted Channeler"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "yonChannelerStart"
+        }
+      ]
+    },
+    {
+      "_comment": "'a Loyalite of the Consumer is summoned to protect a specific area. Beware!'.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is summoned to protect a specific area"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "textContains": {
+            "text": "{{chat.message}}",
+            "value": "a Loyalite of the Consumer"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "yonLoyaliteStart"
+        }
+      ]
+    },
+    {
+      "_comment": "The add spawning, the backstop behind the same repeat guard - exact name, case-insensitive.",
+      "on": "spawn",
+      "match": {
+        "name": "Void-Corrupted Channeler"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "yonChannelerStart"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a Loyalite of the Consumer"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "yonLoyaliteStart"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Yon-Solhoth the Corrupted": [
+      {
+        "_comment": "On the kill: tank swapping removed, Force Named CA off (silent), autotarget cleared for all, then a reset.",
+        "do": "template",
+        "use": "removeTankSwap"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_forcenamedcatab",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "use": "yonResumeTanking",
+        "when": [
+          {
+            "varEquals": {
+              "scope": "encounter",
+              "name": "yonTargeted",
+              "value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "do": "setVar",
+        "op": "unset",
+        "name": "yonStench"
+      },
+      {
+        "do": "timer",
+        "name": "yonStenchDedupe",
+        "set": 0
+      },
+      {
+        "do": "timer",
+        "name": "yonChannelerDedupe",
+        "set": 0
+      },
+      {
+        "do": "timer",
+        "name": "yonLoyaliteDedupe",
+        "set": 0
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "_status": "Everyone camps the fight spot. Chasing the Echo on me (main 1130 / back 172): say so on IRC once, then find the good mirror (Aura cast_celtic_circle, TintFlags 38886 - 38887 is the bad one) and draw a waypoint to it for me to click. Not found yet: face heading 90 then 270, and look again. When the det goes, all of it resets.",
+  "named": [
+    {
+      "name": "Chaltieu, Mirrored Sentry",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani, Alcazar of Zimara: Sovereign Summons [Raid]",
+  "routines": {
+    "chEcho": {
+      "params": [],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has det!",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "chAnnounced",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chAnnounced",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chSeen",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Aura==\"cast_celtic_circle\" && TintFlags==38886"
+            },
+            "as": "m",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "chSeen",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "chFound",
+              "value": "1"
+            },
+            {
+              "do": "announce",
+              "irc": true,
+              "message": "{{me}} waypoint added"
+            },
+            {
+              "do": "waypoint",
+              "x": "{{seq.m.x}}",
+              "y": "{{seq.m.y}}",
+              "z": "{{seq.m.z}}"
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "faceHeading",
+          "heading": 90,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chSeen",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chSeen",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "faceHeading",
+          "heading": 270,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chSeen",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chSeen",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        237.853607,
+        3.457151,
+        -0.055029
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "ch.echo",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1130,
+            "back": 172
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "chFound",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "chEcho"
+        }
+      ]
+    },
+    {
+      "id": "ch.reset",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1130,
+                "back": 172
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "chAnnounced",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chAnnounced",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "chFound",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1067 @@
+{
+  "_status": "Four colour circles, Soul Tug, and the spark adds going on and off autotarget as the circles are taken. The named can be hidden by Umbral Veil; the fight does not end because the named cannot be seen.",
+  "named": [
+    {
+      "name": "Death Spark",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Sacrificial Pursuits [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "DeathSpark_SoulTug",
+      "DeathSpark_SoulTug_Completed",
+      "DeathSpark_AddActor",
+      "DeathSpark_RemoveActor"
+    ]
+  },
+  "dets": {
+    "soulTug": {
+      "_comment": "Soul Tug - 15s, kills on expiry; cured safely only while alone within 2m of the soul ally.",
+      "main": 281,
+      "back": 235
+    },
+    "ireRadiation": {
+      "_comment": "Ire Radiation - stand in boss_02_ring_yellow when the luminous soul spark dies.",
+      "main": 88,
+      "back": 88
+    },
+    "nullVacuum": {
+      "_comment": "Null Vacuum - stand in boss_02_ring_blue when the esoteric soul spark dies.",
+      "main": 30,
+      "back": -1
+    },
+    "disarmingBrand": {
+      "_comment": "Disarming Brand - stand in boss_02_ring_red when the emblazoned soul spark dies.",
+      "main": 763,
+      "back": 662
+    },
+    "umbralVeil": {
+      "_comment": "Umbral Veil - stand in boss_02_ring_black when the fading soul spark dies.",
+      "main": 246,
+      "back": 246
+    }
+  },
+  "routines": {
+    "dsCircle": {
+      "_comment": "A circle det: say it once; once parked on the ring, tell the group to put the spark on autotarget, once; then camp on the ring again - it spawns late and moves, so it is re-read every second.",
+      "params": [
+        "key",
+        "label",
+        "ring",
+        "spark"
+      ],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has {{label}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsOn.{{key}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "dsOn.{{key}}",
+          "value": "1"
+        },
+        {
+          "use": "dsCircleAdd",
+          "with": {
+            "key": "{{key}}",
+            "spark": "{{spark}}"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dsParked.{{key}}",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsAdded.{{key}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "atCampSpot": {}
+            }
+          ]
+        },
+        {
+          "use": "dsCirclePark",
+          "with": {
+            "key": "{{key}}",
+            "ring": "{{ring}}"
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"{{ring}}\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dsCircleAdd": {
+      "params": [
+        "key",
+        "spark"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "dsAdded.{{key}}",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "DeathSpark_AddActor",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{spark}}"
+          ]
+        }
+      ]
+    },
+    "dsCirclePark": {
+      "params": [
+        "key",
+        "ring"
+      ],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Name==\"{{ring}}\""
+        },
+        {
+          "do": "setVar",
+          "name": "dsParked.{{key}}",
+          "value": "1"
+        }
+      ]
+    },
+    "dsCircleOff": {
+      "_comment": "The det is gone - off the ring, and the spark off autotarget if I put it on.",
+      "params": [
+        "key",
+        "spark"
+      ],
+      "steps": [
+        {
+          "do": "broadcast",
+          "event": "DeathSpark_RemoveActor",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{spark}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dsAdded.{{key}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsOn.{{key}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsParked.{{key}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsAdded.{{key}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    "dsTugStart": {
+      "_comment": "Soul Tug starts: to the hug spot, the first cure ask in 2s, and every circle starts over when the tug is done.",
+      "params": [],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Soul Tug"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -936.600464,
+            -20.728746,
+            925.459412
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dsCureAsk",
+          "set": 2000
+        },
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "name": "dsOn."
+        },
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "name": "dsParked."
+        },
+        {
+          "do": "setVar",
+          "name": "dsTug",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot for all, tank spot for fighters - the same point here.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -947.253296,
+        -21.072378,
+        924.887207
+      ]
+    },
+    {
+      "_comment": "Dispels OFF - Attention Attenuation on the named drops its most hated to 1 when dispelled.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": true,
+      "silent": true
+    },
+    {
+      "_comment": "Priests do not cure curses on their own - Soul Tug kills a toon cured while not alone with the soul ally.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_debug_casting",
+      "value": false
+    },
+    {
+      "_comment": "Fighters: autotarget cleared and a 36m radius. The sparks come and go as the circles are taken (below).",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 36
+    },
+    {
+      "_comment": "Releases any joust movement block left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Soul Tug, checked first: when the only other player within 3m is the soul ally, ask my group to cure the curse, again every 3s.",
+      "id": "ds.tug",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "soulTug"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "dsTugStart",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsTug",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "igw:{{me}}",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "dsCureAsk",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"PC\" && Distance<3"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dsCureAsk",
+          "set": 3000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "dsCureAsk",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"PC\" && Distance<3"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Soul Tug gone: off the hug spot, and the soul ally named by the chat message is told it is over.",
+      "id": "ds.tugOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dsTug",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsTug"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "broadcast",
+          "event": "DeathSpark_SoulTug_Completed",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.dsTugAlly}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsTugAlly",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsTugAlly"
+        }
+      ]
+    },
+    {
+      "_comment": "Ire Radiation - not while Soul Tug is on me or I am hugging for someone else's. Every second.",
+      "id": "ds.ire",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "ireRadiation"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircle",
+          "with": {
+            "key": "ire",
+            "label": "Ire Radiation",
+            "ring": "boss_02_ring_yellow",
+            "spark": "luminous soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Null Vacuum - not while Soul Tug is on me or I am hugging for someone else's. Every second.",
+      "id": "ds.null",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "nullVacuum"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircle",
+          "with": {
+            "key": "null",
+            "label": "Null Vacuum",
+            "ring": "boss_02_ring_blue",
+            "spark": "esoteric soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Disarming Brand - not while Soul Tug is on me or I am hugging for someone else's. Every second.",
+      "id": "ds.brand",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "disarmingBrand"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircle",
+          "with": {
+            "key": "brand",
+            "label": "Disarming Brand",
+            "ring": "boss_02_ring_red",
+            "spark": "emblazoned soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Umbral Veil - not while Soul Tug is on me or I am hugging for someone else's. Every second.",
+      "id": "ds.veil",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "umbralVeil"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircle",
+          "with": {
+            "key": "veil",
+            "label": "Umbral Veil",
+            "ring": "boss_02_ring_black",
+            "spark": "fading soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Ire Radiation gone. A circle whose det ran out under Soul Tug is cleaned up after it, so its spark does not stay on autotarget.",
+      "id": "ds.ireOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "ireRadiation"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsOn.ire",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAdded.ire",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircleOff",
+          "with": {
+            "key": "ire",
+            "spark": "luminous soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Null Vacuum gone. A circle whose det ran out under Soul Tug is cleaned up after it, so its spark does not stay on autotarget.",
+      "id": "ds.nullOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "nullVacuum"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsOn.null",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAdded.null",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircleOff",
+          "with": {
+            "key": "null",
+            "spark": "esoteric soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Disarming Brand gone. A circle whose det ran out under Soul Tug is cleaned up after it, so its spark does not stay on autotarget.",
+      "id": "ds.brandOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "disarmingBrand"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsOn.brand",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAdded.brand",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircleOff",
+          "with": {
+            "key": "brand",
+            "spark": "emblazoned soul spark"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Umbral Veil gone. A circle whose det ran out under Soul Tug is cleaned up after it, so its spark does not stay on autotarget.",
+      "id": "ds.veilOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "umbralVeil"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "soulTug"
+              }
+            }
+          ]
+        },
+        {
+          "timerLeft": {
+            "name": "dsTugHug",
+            "compare": "<=",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsOn.veil",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAdded.veil",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "dsCircleOff",
+          "with": {
+            "key": "veil",
+            "spark": "fading soul spark"
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Only the tugged toon sees 'Your soul tugs at <Name>'s.'. The name is kept and sent to the group; <Name> goes to the hug spot.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "Your soul tugs at "
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "name": "dsTugAlly",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "Your soul tugs at ",
+              "trimSuffix": "'s."
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "DeathSpark_SoulTug",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            {
+              "textAfter": {
+                "text": "{{chat.message}}",
+                "after": "Your soul tugs at ",
+                "trimSuffix": "'s."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The soul ally hugs for 15s, and its circles wait that long.",
+      "on": "DeathSpark_SoulTug",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{event.arg1}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "dsTugHug",
+          "set": 15000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -936.600464,
+            -20.728746,
+            925.459412
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Soul Tug completed.",
+      "on": "DeathSpark_SoulTug_Completed",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{event.arg1}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "A spark goes on autotarget: the named off, the spark on (once).",
+      "on": "DeathSpark_AddActor",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "removeActor",
+          "name": "Death Spark"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsNamedOn"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{event.arg1}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsAT.{{event.arg1}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "dsAT.{{event.arg1}}",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "A spark comes off autotarget; nothing left -> the named back on (group aggro only).",
+      "on": "DeathSpark_RemoveActor",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "removeActor",
+          "name": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "dsAT.{{event.arg1}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Death Spark",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAT.",
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "dsNamedOn",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "dsNamedOn",
+          "value": "1",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "dsAT.",
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Death Spark": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodispels",
+        "value": false,
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

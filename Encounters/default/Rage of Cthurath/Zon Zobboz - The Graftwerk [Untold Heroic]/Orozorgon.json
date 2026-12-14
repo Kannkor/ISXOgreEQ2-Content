@@ -1,0 +1,219 @@
+{
+  "_status": "Constricting Coils: everyone else jousts away from the afflicted player and comes back when it clears; the base camp spot is untouched. On the kill: autotarget cleared and everyone back from the joust. Fighters handle autotarget. Not handled: Mouth of Needles increments (reduced only by stuns), red-mist avoidance, and helping the squeezed player.",
+  "named": [
+    {
+      "name": "The Orozorgon",
+      "aliases": [
+        "Orozorgon"
+      ],
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Graftwerk [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Orozorgon_ConstrictingCoilsJoust",
+      "Orozorgon_ConstrictingCoilsCompleted"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        659.003967,
+        13.102973,
+        89.20948
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        658.082703,
+        12.945474,
+        85.327744
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "setScanRadius",
+      "radius": 20
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "flesh-eating worm"
+    },
+    {
+      "do": "autotarget",
+      "forwho": "fighter",
+      "op": "addActor",
+      "name": "The Orozorgon"
+    },
+    {
+      "do": "joust",
+      "forwho": "all",
+      "op": "out"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Constricting Coils landed on me (a snare/squeeze). Tell every other box, with my name, so they joust away and leave me out.",
+      "on": "detAdded",
+      "match": {
+        "main": 188,
+        "back": 193
+      },
+      "do": [
+        {
+          "do": "report",
+          "broadcast": true,
+          "event": "Orozorgon_ConstrictingCoilsJoust",
+          "who": "{{me}}",
+          "list": "orozorgonCoils",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Someone else has Coils -> joust away, unless I am the afflicted. Fighters to the tank joust spot, everyone else to the raid joust spot.",
+      "on": "Orozorgon_ConstrictingCoilsJoust",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter+-{{event.arg1}}",
+          "loc": [
+            683.366333,
+            17.194008,
+            118.345352
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter+-{{event.arg1}}",
+          "loc": [
+            671.969421,
+            16.213192,
+            102.656128
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My Coils cleared -> tell everyone to return.",
+      "on": "detRemoved",
+      "match": {
+        "main": 188,
+        "back": 193
+      },
+      "do": [
+        {
+          "do": "report",
+          "broadcast": true,
+          "event": "Orozorgon_ConstrictingCoilsCompleted",
+          "who": "{{me}}",
+          "list": "orozorgonCoils",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Coils cleared somewhere -> back to the base camp.",
+      "on": "Orozorgon_ConstrictingCoilsCompleted",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "My Flesh-Eating Fumes stacked past 10 -> move to the fumes spot to clear it. The increments climb over time.",
+      "on": "detUpdated",
+      "match": {
+        "main": 716,
+        "back": 315,
+        "field": "currentincrements",
+        "compare": ">",
+        "value": 10
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            681.930725,
+            17.455378,
+            84.436302
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fumes gone -> back to base camp.",
+      "on": "detRemoved",
+      "match": {
+        "main": 716,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            659.003967,
+            13.102973,
+            89.20948
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            658.082703,
+            12.945474,
+            85.327744
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Orozorgon": [
+      {
+        "do": "autotarget",
+        "forwho": "all",
+        "op": "clear"
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

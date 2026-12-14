@@ -1,0 +1,114 @@
+{
+  "_status": "Enchanters, while engaged: the class dispel is ready and Vyrakaz is within 15m of the raid spot -> go to the dispel spot, wait until there, dispel the named, then come back. The general auto-dispel is off for this fight because of it. Setup: the raid spot.",
+  "named": [
+    {
+      "name": "Vyrakaz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Spiral of Vul [Contested]",
+  "setup": [
+    {
+      "_comment": "Setup: the raid spot.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -350.697083,
+        169.273834,
+        264.625427
+      ]
+    },
+    {
+      "_comment": "General auto-dispel off for this fight.",
+      "do": "abilities",
+      "op": "dispels",
+      "enabled": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Enchanters, dispel ready, the named within 15m of the raid spot, while engaged: go to the spot, and dispel only if I got there.",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "dispelReady": {}
+        },
+        {
+          "distance": {
+            "to": "Vyrakaz",
+            "from": [
+              -350.697083,
+              169.273834,
+              264.625427
+            ],
+            "compare": "<=",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -338.849243,
+            164.13179,
+            277.685608
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "dispel",
+          "mob": "Vyrakaz",
+          "op": "ability",
+          "when": [
+            {
+              "atCampSpot": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Vyrakaz": [
+      {
+        "_comment": "General auto-dispel back on.",
+        "do": "abilities",
+        "op": "dispels",
+        "enabled": true
+      }
+    ]
+  }
+}

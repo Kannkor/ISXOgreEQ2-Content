@@ -1,0 +1,151 @@
+{
+  "_status": "[Heroic] only. A mage, when an 'omni focus' is up and 3s have passed since its last one, camps onto it, waits to arrive, double-clicks it three times 0.2s apart while it is still there, and comes back. If a double-click does not drain it, the other way is to camp onto 'boss_05_black_hole_red' and use the verb 'Drain' on 'omni focus' every 0.4s while the zone's lines say it is up ('Eye of Mozal opens' / 'sphere of influence increases' / 'omni focus rises' / 'another omni focus' on, 'sphere of influence vanishes' / 'decreases' off). Not handled: the 'eyes without a face' adds, 'Freeze!' (the group goes behind him), and cutting the target list to the named under 25%.",
+  "named": [
+    {
+      "name": "Mozal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Heroic]",
+  "onPulse": [
+    {
+      "_comment": "Mages only, not within 3s of the last one, an omni focus up.",
+      "id": "mz.focus",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "mozalFocus"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name =- \"omni focus\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name =- \"omni focus\""
+          },
+          "as": "focus",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name =- \"omni focus\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "Camp onto it.",
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.focus.id}}"
+        },
+        {
+          "_comment": "0.2s, then until at the camp spot (bounded).",
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Three double-clicks 0.2s apart, while it is still there.",
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "The 3s starts at the end.",
+          "do": "timer",
+          "name": "mozalFocus",
+          "set": 3000
+        },
+        {
+          "_comment": "Back to the group camp spot.",
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Mozal": [
+      {
+        "_comment": "A focus run still in flight is let go.",
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "mage"
+      }
+    ]
+  }
+}

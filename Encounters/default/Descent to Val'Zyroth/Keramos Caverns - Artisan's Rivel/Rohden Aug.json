@@ -1,0 +1,97 @@
+{
+  "_status": "Solo. Auto target only.",
+  "named": [
+    {
+      "name": "Rohden Aug",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Keramos Caverns: Artisan's Rivel [Solo]",
+    "Keramos Caverns: Artisan's Rivel [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Rohden Aug",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Sculpt (Rohden Aug, icons 315/594, arcane - a toon's Cure Magic relieves it, also Channeled Cleansing, Brood Cure, Mail of Souls). Lands on 3 random toons every ~25 s. Left on for its 12 s it becomes Shape (315/1089: stifle, 30% max health a second). While I carry it: drink an arcane potion if one is ready, otherwise ask the group for a cure every 3 s.",
+      "id": "ra.sculptPotion",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Rohden Aug"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 594,
+            "back": 315
+          }
+        },
+        {
+          "curePotionReady": {
+            "type": "arcane"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "op": "cure",
+          "type": "arcane"
+        }
+      ]
+    },
+    {
+      "id": "ra.sculptAsk",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Rohden Aug"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 594,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "curePotionReady": {
+                "type": "arcane"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3602 @@
+{
+  "_status": "Setup: camp at the raid spot; cures off; a bard takes flag 1 (it sees the levers), an enchanter flag 2 (it clicks them), anyone else drops both; the group leader explains the two flags; a fighter turns AutoTarget on with bloodthirsty colony and Liegess Lavalle. \"You have become Liegess Lavalle's arch enemy!\" / \"You take over as ...\": a console message. Arch Enemy on me (every 1s, not during a Blood In / Blood Out move, and only once \"arch 1 1\" is up): for each arch row 1-7 while the detriment lasts, every \"symbol arch\" within 30m whose name carries the row number, in order: its colour (red 1 / yellow 2 / blue 3) and the next side (1, 2, 1, 2 ...) name the door \"arch <colour> <side>\"; none = an alert message; farther than 5m = camp at that colour and side's spot for up to 3s until I am there; click the door, 0.5s. Then back to my camp spot. Blood In on me (every 5s): offense off, camp on Liegess, up to 2s to get there; still on me = my group casts Cure on me. Gone: back, offense on. Blood Out on me (every 5s, the same clock): the same, at whichever joust spot is farther from Liegess. Flag 1, every pulse: for walls 1-3 (not re-announced within 5s), when \"boss 5 portal symbol <wall>\" is lit, the \"boss 5 add symbol\" with that wall's heading (180 / 270 / 0) and the same tint marks a spot; the \"boss 5 lever <wall>\" under it is sent to my group's flag 2 - one lever per pass. Flag 2 (not during a blood move): the first queued lever - camp half a metre in front of it, up to 2s, then a moment; click it twice 0.7s apart; come back. Liegess killed: cures on. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Liegess Lavalle",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "spotTables": {
+    "liegJoust": [
+      [
+        -277.554749,
+        -4.438884,
+        55.322903
+      ],
+      [
+        -291.84549,
+        -4.438884,
+        39.000759
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Liegess_AddLever"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -277.922974,
+        -4.438884,
+        43.439034
+      ]
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "bard",
+      "flag": 1
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "enchanter+notbard",
+      "flag": 2
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "notbard+notenchanter",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "notbard+notenchanter",
+      "flag": 2,
+      "value": false
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "FlagToon 1 is for seeing levers - a scout.",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Flagtoon 2 is for clicking levers - a non-scout.",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "setVar",
+      "op": "unsetPrefix",
+      "scope": "encounter",
+      "name": "liegLever."
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "bloodthirsty colony",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "not": [
+            {
+              "zone": {
+                "is": "The Merchant's Den [Heroic I]"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "zone": {
+                "is": "The Merchant's Den [Heroic I]"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Not in [Heroic I], where the fighters take only the named."
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Liegess Lavalle",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "onKilled": {
+    "Liegess Lavalle": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Arch enemy: a console line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have become Liegess Lavalle's arch enemy!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Arch ENEMY"
+        }
+      ]
+    },
+    {
+      "_comment": "Arch enemy taken over: a console line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You take over as Liegess Lavaelle's arch enemy, and must pass through the arches from the beginning in the time remaining!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Arch ENEMY Take ove"
+        }
+      ]
+    },
+    {
+      "_comment": "Queue a lever once.",
+      "on": "Liegess_AddLever",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegLever.{{event.arg1}}",
+          "value": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The arches.",
+      "id": "lieg.arches",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 736,
+            "back": -1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "liegArches"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegIn",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegOut",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegArching",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "liegArches",
+          "set": 1000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "arch 1 1"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegArching",
+          "value": "",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "arch 1 1"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "arch 1 1"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"1\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"2\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"3\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"4\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"5\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"6\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegStop",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 736,
+                    "back": -1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegSide",
+          "value": "0"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Distance<30 && Name=-\"symbol arch\" && Name=-\"7\""
+            },
+            "as": "sym"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegStop",
+                "value": ""
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "1",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "red"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "2",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "yellow"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegColor",
+              "value": "3",
+              "when": [
+                {
+                  "textContains": {
+                    "text": "{{seq.sym.name}}",
+                    "value": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "1"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegNext",
+              "value": "2",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "liegSide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegSide",
+              "value": "{{encounter.liegNext}}"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} ALERT: Unable to find which door to click for {{seq.sym.name}}. {{encounter.liegColor}} {{encounter.liegSide}}.",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name==\"arch {{encounter.liegColor}} {{encounter.liegSide}}\" && Distance>5"
+                },
+                "as": "far",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.259766,
+                    -4.438884,
+                    49.567043
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -273.011902,
+                    -4.438884,
+                    49.602203
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "2"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -278.082336,
+                    -4.438884,
+                    44.809822
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "do": "campSpot",
+                  "op": "setRelativeLoc",
+                  "forwho": "all",
+                  "loc": [
+                    -272.998352,
+                    -4.438883,
+                    44.835796
+                  ],
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegColor",
+                        "value": "3"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegSide",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 200,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "enable",
+                  "forwho": "all",
+                  "keepSpot": true
+                },
+                {
+                  "wait": "atCampSpot",
+                  "limitMs": 3000,
+                  "onTimeout": "proceed"
+                },
+                {
+                  "do": "campSpot",
+                  "op": "disable",
+                  "forwho": "all"
+                }
+              ]
+            },
+            {
+              "forEach": {
+                "find": {
+                  "name": "arch {{encounter.liegColor}} {{encounter.liegSide}}"
+                },
+                "as": "door",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "announce",
+                  "console": true,
+                  "message": "{{me}} clicking {{seq.door.name}} for {{seq.sym.name}}"
+                },
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.door.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "timer",
+          "name": "liegArches",
+          "set": 1000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegArching",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Blood In: onto Liegess.",
+      "id": "lieg.bloodIn",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1126,
+            "back": 933
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "liegScan"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegArching",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Liegess"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegIn",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Liegess Lavalle"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "liegScan",
+          "set": 5000
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}",
+          "when": [
+            {
+              "hasDet": {
+                "main": 1126,
+                "back": 933
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blood In is gone: back.",
+      "id": "lieg.bloodInGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegIn",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1126,
+                "back": 933
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegIn",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Liegess"
+        }
+      ]
+    },
+    {
+      "_comment": "Blood Out: to the farther joust spot.",
+      "id": "lieg.bloodOut",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 1107,
+            "back": 933
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "liegScan"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegArching",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Liegess"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegOut",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "liegJoust",
+          "pick": "farthest",
+          "from": "Liegess Lavalle",
+          "relative": true
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "liegScan",
+          "set": 5000
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}",
+          "when": [
+            {
+              "hasDet": {
+                "main": 1107,
+                "back": 933
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Blood Out is gone: back.",
+      "id": "lieg.bloodOutGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 1107,
+                "back": 933
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegOut",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Liegess"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1: find the lit symbols and send the levers.",
+      "id": "lieg.symbols",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "liegFound",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "boss 5 portal symbol 1"
+            },
+            "as": "portal",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegFound",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "liegAnnounced1"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegTint",
+              "value": {
+                "actorField": {
+                  "id": "{{seq.portal.id}}",
+                  "field": "TintFlags"
+                }
+              }
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name=-\"boss 5 add symbol\" && Type==\"Special\" && Heading=180 && TintFlags={{encounter.liegTint}}"
+                },
+                "as": "sym",
+                "max": 1
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "steps": [
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"boss 5 lever 1\" && Type==\"Special\""
+                    },
+                    "as": "lever"
+                  },
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegFound",
+                        "value": ""
+                      }
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": ""
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegFound",
+                            "value": ""
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "{{seq.lever.id}}",
+                            "from": [
+                              "{{seq.sym.x}}",
+                              "{{seq.sym.y}}",
+                              "{{seq.sym.z}}"
+                            ],
+                            "2d": true,
+                            "compare": "<",
+                            "value": 0.5
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "broadcast",
+                      "event": "Liegess_AddLever",
+                      "sendTo": "igw:{{me}}+ToonFlagged:2",
+                      "args": [
+                        "{{seq.lever.id}}"
+                      ],
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "timer",
+                      "name": "liegAnnounced1",
+                      "set": 5000,
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegFound",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "boss 5 portal symbol 2"
+            },
+            "as": "portal",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegFound",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "liegAnnounced2"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegTint",
+              "value": {
+                "actorField": {
+                  "id": "{{seq.portal.id}}",
+                  "field": "TintFlags"
+                }
+              }
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name=-\"boss 5 add symbol\" && Type==\"Special\" && Heading=270 && TintFlags={{encounter.liegTint}}"
+                },
+                "as": "sym",
+                "max": 1
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "steps": [
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"boss 5 lever 2\" && Type==\"Special\""
+                    },
+                    "as": "lever"
+                  },
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegFound",
+                        "value": ""
+                      }
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": ""
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegFound",
+                            "value": ""
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "{{seq.lever.id}}",
+                            "from": [
+                              "{{seq.sym.x}}",
+                              "{{seq.sym.y}}",
+                              "{{seq.sym.z}}"
+                            ],
+                            "2d": true,
+                            "compare": "<",
+                            "value": 0.5
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "broadcast",
+                      "event": "Liegess_AddLever",
+                      "sendTo": "igw:{{me}}+ToonFlagged:2",
+                      "args": [
+                        "{{seq.lever.id}}"
+                      ],
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "timer",
+                      "name": "liegAnnounced2",
+                      "set": 5000,
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegFound",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "boss 5 portal symbol 3"
+            },
+            "as": "portal",
+            "max": 1
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "liegFound",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "liegAnnounced3"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegTint",
+              "value": {
+                "actorField": {
+                  "id": "{{seq.portal.id}}",
+                  "field": "TintFlags"
+                }
+              }
+            },
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name=-\"boss 5 add symbol\" && Type==\"Special\" && Heading=0 && TintFlags={{encounter.liegTint}}"
+                },
+                "as": "sym",
+                "max": 1
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegTint",
+                        "value": "0"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "steps": [
+                {
+                  "forEach": {
+                    "find": {
+                      "query": "Name==\"boss 5 lever 3\" && Type==\"Special\""
+                    },
+                    "as": "lever"
+                  },
+                  "when": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "liegFound",
+                        "value": ""
+                      }
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": ""
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegHit",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegFound",
+                            "value": ""
+                          }
+                        },
+                        {
+                          "distance": {
+                            "to": "{{seq.lever.id}}",
+                            "from": [
+                              "{{seq.sym.x}}",
+                              "{{seq.sym.y}}",
+                              "{{seq.sym.z}}"
+                            ],
+                            "2d": true,
+                            "compare": "<",
+                            "value": 0.5
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "broadcast",
+                      "event": "Liegess_AddLever",
+                      "sendTo": "igw:{{me}}+ToonFlagged:2",
+                      "args": [
+                        "{{seq.lever.id}}"
+                      ],
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "timer",
+                      "name": "liegAnnounced3",
+                      "set": 5000,
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": "setVar",
+                      "scope": "encounter",
+                      "name": "liegFound",
+                      "value": "1",
+                      "when": [
+                        {
+                          "varEquals": {
+                            "scope": "encounter",
+                            "name": "liegHit",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 2: the first queued lever.",
+      "id": "lieg.levers",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 2
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegIn",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "liegOut",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "liegLever.",
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "liegLever."
+            },
+            "as": "lev",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.lev.value}}",
+              "angle": 180,
+              "dist": 0.5,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "liegLeverName",
+              "value": {
+                "actorField": {
+                  "id": "{{seq.lev.value}}",
+                  "field": "name"
+                }
+              }
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} clicking {{encounter.liegLeverName}} -> {{seq.lev.value}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.lev.value}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 700,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.lev.value}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 700,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative",
+              "forwho": "all"
+            },
+            {
+              "do": "setVar",
+              "op": "unset",
+              "scope": "encounter",
+              "name": "liegLever.{{seq.lev.name}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

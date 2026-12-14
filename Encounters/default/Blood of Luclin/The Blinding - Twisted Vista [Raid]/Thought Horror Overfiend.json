@@ -1,0 +1,213 @@
+{
+  "_status": "Setup: fighters camp at tank spot 1, everyone else at the raid spot (all three raid spots are the same point). While engaged: Thought Gaze (60/316) on me with between 4s and 12s left, once per gaze - the next of the three pairs (1, 2, 3, then 1; the first gaze is pair 2): fighters to its tank spot, the rest to the raid spot. The gaze counts as over when it is gone or under 4s. The challenge-only Thought Horror Aberration is not in this [Raid] file.",
+  "named": [
+    {
+      "name": "Thought Horror Overfiend",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Blinding: Twisted Vista [Raid]",
+    "The Blinding: Twisted Vista [Challenge Raid]"
+  ],
+  "spotTables": {
+    "thoughtHorrorTank": [
+      [
+        -525.445496,
+        61.28545,
+        276.889771
+      ],
+      [
+        -555.500854,
+        62.112694,
+        259.744568
+      ],
+      [
+        -524.757935,
+        61.28548,
+        244.156082
+      ]
+    ],
+    "thoughtHorrorRaid": [
+      [
+        -533.106506,
+        62.432205,
+        259.947235
+      ],
+      [
+        -533.106506,
+        62.432205,
+        259.947235
+      ],
+      [
+        -533.106506,
+        62.432205,
+        259.947235
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "thJoust",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -525.445496,
+        61.28545,
+        276.889771
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -533.106506,
+        62.432205,
+        259.947235
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A new gaze.",
+      "id": "thoughthorror.gaze",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thGaze",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 60,
+            "back": 316
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 60,
+            "back": 316,
+            "compare": ">",
+            "value": 4
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 60,
+            "back": 316,
+            "compare": "<",
+            "value": 12
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thGaze",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thJoust",
+          "value": {
+            "calc": {
+              "add": [
+                "{{encounter.thJoust}}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thJoust",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "thJoust",
+                "compare": ">=",
+                "value": 4
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "thoughtHorrorTank",
+          "index": "{{encounter.thJoust}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "thoughtHorrorRaid",
+          "index": "{{encounter.thJoust}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The gaze is over.",
+      "id": "thoughthorror.over",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thGaze",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 60,
+                    "back": 316
+                  }
+                }
+              ]
+            },
+            {
+              "detTimeLeft": {
+                "main": 60,
+                "back": 316,
+                "compare": "<",
+                "value": 4
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thGaze",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

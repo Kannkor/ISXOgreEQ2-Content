@@ -1,0 +1,560 @@
+{
+  "_status": "Setup: everyone on the raid spot. Paralyze on me: no offence, camp spot off, and a \"Paralyze -> <me>\" message; when it is gone: camp spot back on, offence, and \"Freed -> <me>\". A Telekinetic Stasis spawns: a coercer targets it (three tries), dismisses its pet, and charms it (up to ten casts, 6s each, until it has a pet). An orb (dpo_invisible_cube) spawns while Karith'Ta is engaged: fighters camp just outside whichever of the two orb spots it is at, and go back to the raid spot when that orb despawns; a raid leader who is a fighter also announces \"Orb Spawned\".",
+  "named": [
+    {
+      "name": "Karith'Ta",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Hive Mind [Raid]",
+  "initialize": {
+    "events": [
+      "KarithTa_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        52.642448,
+        -1.916366,
+        -59.593422
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Telekinetic Stasis spawns: coercers charm it.",
+      "on": "spawn",
+      "match": {
+        "name": "Telekinetic Stasis",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{actor.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{actor.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{actor.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "KarithTa_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} unable to acquire target -> {{target.id}} vs {{actor.id}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{actor.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{actor.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "pet",
+          "op": "getLost",
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "pet",
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "times": 10
+          },
+          "steps": [
+            {
+              "do": "castAbility",
+              "ability": "Charm",
+              "target": "{{actor.id}}",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "myStat": {
+                    "stat": "pet",
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
+              "wait": {
+                "not": [
+                  {
+                    "myStat": {
+                      "stat": "pet",
+                      "compare": "==",
+                      "value": 0
+                    }
+                  }
+                ]
+              },
+              "limitMs": 6000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "KarithTa_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} unable to charm target."
+          ],
+          "when": [
+            {
+              "myStat": {
+                "stat": "pet",
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "coercer"
+    },
+    {
+      "_comment": "An orb spawns (fighters).",
+      "on": "spawn",
+      "match": {
+        "name": "dpo_invisible_cube",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Karith'Ta"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "KarithTa_Relay",
+          "sendTo": "all",
+          "args": [
+            "Orb Spawned"
+          ],
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Orb Spawned",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaLast",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  54.510002,
+                  -0.43,
+                  -78.839996
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            54.510002,
+            -0.43,
+            -82.839996
+          ],
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  54.510002,
+                  -0.43,
+                  -78.839996
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaLast",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      54.510002,
+                      -0.43,
+                      -78.839996
+                    ],
+                    "to": "{{actor.id}}",
+                    "compare": "<",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            {
+              "distance": {
+                "from": [
+                  54.630001,
+                  -0.57,
+                  -40.529999
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            54.510002,
+            -0.43,
+            -36.529999
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": [
+                      54.510002,
+                      -0.43,
+                      -78.839996
+                    ],
+                    "to": "{{actor.id}}",
+                    "compare": "<",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            {
+              "distance": {
+                "from": [
+                  54.630001,
+                  -0.57,
+                  -40.529999
+                ],
+                "to": "{{actor.id}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "fighter"
+    },
+    {
+      "_comment": "That orb is gone: fighters back to the raid spot.",
+      "on": "despawn",
+      "match": {
+        "name": "dpo_invisible_cube",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Karith'Ta"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            52.642448,
+            -1.916366,
+            -59.593422
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kaLast",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "fighter"
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "KarithTa_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Paralyze on me.",
+      "id": "ka.para",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Karith'Ta"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kaPara",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 815,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "reason": "Paralyze",
+          "value": true
+        },
+        {
+          "do": "campSpot",
+          "op": "disable",
+          "forwho": "all"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Paralyze -> {{me}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaPara",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...freed.",
+      "id": "ka.free",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kaPara",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 815,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "keepSpot": true
+        },
+        {
+          "do": "noOffensive",
+          "reason": "Paralyze",
+          "value": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kaPara",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "Freed -> {{me}}"
+        }
+      ]
+    }
+  ]
+}

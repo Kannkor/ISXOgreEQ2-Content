@@ -1,0 +1,1486 @@
+{
+  "_status": "Setup: Quick Tempo off the cast stack, fighters on the tank spot, everyone else on the raid spot. \"Get off me\" shouted by the Nova: the last word is the toon; the raid leader says who, and a \"GET OFF ME: <toon>\" timer (90s). A Suppressor XXVI spawns: bards cast Quick Tempo; the called toon (not a fighter) runs it down - finds which of the four suppressor spots it is at (Top/Bottom/North/South, within 5m), camp spot off, Sprint, target it, move there, say so if it did not make it (still up and more than 15m off), ranged auto-attack on, up to 5s for it to die, \"Returning to spot...\", drop the target, move back, \"Resuming!\", camp spot on, Sprint off. \"Back up off the hardware! You'll dent it!\": a \"Dent! Joust out \" timer (20s); raid group 1 (or no raid) back to the raid spot, fighters 2m further along X, and at 10% or less a fighter tells everyone \"Dent! Joust!\" with a sound. \"Woah... So, dizzy...\": \"Next Dent Joust out in: \" (44s); group 1 fighters to the joust spot, 6s later the tank spot. A Charging Pylon spawns: \"Pylon spawned!\" (60s), and at 10% the second set of spots takes over. A Pylon despawns: \"Next Pylon @ N%\" (180s). Mach VIII spawns while the Nova is engaged: \"Next adds @ N%\" (180s) and \"Mach's spawned!\" (20s). Zone: \"Maldura: Bhoughbh's Folly [X2 Raid]\".",
+  "named": [
+    {
+      "name": "Bhoughbh Nova-Prime",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Bhoughbh's Folly [X2 Raid]",
+  "initialize": {
+    "events": [
+      "Nova_KillSuppressor",
+      "Nova_Relay"
+    ]
+  },
+  "spotTables": {
+    "nvTank": [
+      [
+        268.410828,
+        65.695084,
+        -0.405664
+      ],
+      [
+        290.877777,
+        68.684921,
+        -5.742013
+      ]
+    ],
+    "nvJoust": [
+      [
+        259.76944,
+        64.201279,
+        -0.639012
+      ],
+      [
+        281.069427,
+        67.937027,
+        -0.53566
+      ]
+    ],
+    "nvRaid": [
+      [
+        287.429413,
+        68.676514,
+        -0.5878
+      ],
+      [
+        299.126129,
+        68.706566,
+        -23.531244
+      ]
+    ],
+    "nvSup": [
+      [
+        344.933624,
+        83.326485,
+        -0.300247
+      ],
+      [
+        343.579987,
+        68.437759,
+        -0.979996
+      ],
+      [
+        284.389984,
+        69.12674,
+        -110.43
+      ],
+      [
+        286.922211,
+        69.125084,
+        106.756859
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Quick Tempo",
+      "value": false
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "nvPhase",
+      "value": "1"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "nvTank",
+      "index": "{{encounter.nvPhase}}"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "nvRaid",
+      "index": "{{encounter.nvPhase}}"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Get off me"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Bhoughbh Nova-Prime shouts"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvPerson",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": -1,
+              "sep": " ",
+              "dropEnd": 2
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "GET OFF ME! --> {{encounter.nvPerson}}",
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "GET OFF ME: {{encounter.nvPerson}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 90000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Suppressor XXVI",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvSup",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "bard",
+          "ability": "Quick Tempo"
+        },
+        {
+          "do": "fireEvent",
+          "event": "Nova_KillSuppressor",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.nvPerson}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The called toon runs down the Suppressor.",
+      "on": "Nova_KillSuppressor",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvGo",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvGo",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  344.933624,
+                  83.326485,
+                  -0.300247
+                ],
+                "to": "{{encounter.nvSup}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvGo",
+          "value": "2",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  343.579987,
+                  68.437759,
+                  -0.979996
+                ],
+                "to": "{{encounter.nvSup}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvGo",
+          "value": "3",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  284.389984,
+                  69.12674,
+                  -110.43
+                ],
+                "to": "{{encounter.nvSup}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvGo",
+          "value": "4",
+          "when": [
+            {
+              "distance": {
+                "from": [
+                  286.922211,
+                  69.125084,
+                  106.756859
+                ],
+                "to": "{{encounter.nvSup}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Unable to determine TBNS",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvHx",
+          "value": "{{me.x}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvHy",
+          "value": "{{me.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvHz",
+          "value": "{{me.z}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable",
+          "forwho": "all"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Sprint"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.nvSup}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "move",
+          "loc": [
+            344.933624,
+            83.326485,
+            -0.300247
+          ],
+          "await": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            343.579987,
+            68.437759,
+            -0.979996
+          ],
+          "await": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            284.389984,
+            69.12674,
+            -110.43
+          ],
+          "await": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "move",
+          "loc": [
+            286.922211,
+            69.125084,
+            106.756859
+          ],
+          "await": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Didn't make it to where we were trying to get too...  Likely need some assistance!",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "1"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        344.933624,
+                        83.326485,
+                        -0.300247
+                      ]
+                    ],
+                    "within": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Didn't make it to where we were trying to get too...  Likely need some assistance!",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "2"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        343.579987,
+                        68.437759,
+                        -0.979996
+                      ]
+                    ],
+                    "within": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Didn't make it to where we were trying to get too...  Likely need some assistance!",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "3"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        284.389984,
+                        69.12674,
+                        -110.43
+                      ]
+                    ],
+                    "within": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Didn't make it to where we were trying to get too...  Likely need some assistance!",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvGo",
+                "value": "4"
+              }
+            },
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            },
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        286.922211,
+                        69.125084,
+                        106.756859
+                      ]
+                    ],
+                    "within": 15
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.nvSup}}",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            }
+          ]
+        },
+        {
+          "do": "gameCommand",
+          "command": "togglerangedattack",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{encounter.nvSup}}",
+                "dead": false
+              }
+            },
+            {
+              "myStat": {
+                "stat": "RangedAutoAttackOn",
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "actorIs": {
+                  "id": "{{encounter.nvSup}}",
+                  "dead": false
+                }
+              }
+            ]
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Returning to spot..."
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "move",
+          "x": "{{encounter.nvHx}}",
+          "y": "{{encounter.nvHy}}",
+          "z": "{{encounter.nvHz}}",
+          "await": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} - Resuming!"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "keepSpot": true
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Sprint"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Dent: joust out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Back up off the hardware! You'll dent it!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 2,
+          "message": "Dent! Joust out ",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud2",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "nvRaid",
+          "index": "{{encounter.nvPhase}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "fighter",
+          "by": [
+            -2,
+            0,
+            0
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Nova_Relay",
+          "sendTo": "all",
+          "args": [
+            "Dent! Joust!"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "nvRg",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<=",
+                "value": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Dent: joust back in.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Woah... So, dizzy... I think I am going to hurl!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 44,
+          "slot": 2,
+          "message": "Next Dent Joust out in: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nvRg",
+                        "value": "1"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "nvRg",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "nvJoust",
+          "index": "{{encounter.nvPhase}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "nvTank",
+          "index": "{{encounter.nvPhase}}"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Charging Pylon",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Pylon spawned!",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 60000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvPhase",
+          "value": "2",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 5
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 15
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "nvTank",
+          "index": 2,
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 5
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 15
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "nvRaid",
+          "index": 2,
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 5
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 15
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Charging Pylon",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvNext",
+          "value": "60",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 75
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 85
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvNext",
+          "value": "40",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 55
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 65
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvNext",
+          "value": "20",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 35
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 45
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvNext",
+          "value": "10",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 15
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 25
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Next Pylon @ {{encounter.nvNext}}%.",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Mach VIII",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Bhoughbh Nova-Prime"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvAdds",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvAdds",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 90
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 110
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvAdds",
+          "value": "55",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 70
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 90
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvAdds",
+          "value": "35",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 50
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 70
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nvAdds",
+          "value": "15",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": ">=",
+                "value": 30
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Bhoughbh Nova-Prime",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "nvAdds",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 4,
+          "message": "Next adds @ {{encounter.nvAdds}}%.",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 5,
+          "message": "Mach's spawned!",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud5",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud5On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Nova_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud1.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud1On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud2.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud2On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud2"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 2
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud4.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud4On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud4"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud5.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud5On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud5"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 5
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud5On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

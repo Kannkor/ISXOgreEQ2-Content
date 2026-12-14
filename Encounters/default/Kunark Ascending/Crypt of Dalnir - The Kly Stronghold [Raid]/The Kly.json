@@ -1,0 +1,374 @@
+{
+  "_status": "\"draws power from his collection of orbs!\", a \"Power Orb\" spawning, or the set up says \"Orb spawned!\" on my console and reads the Active Power Orb's colour once a second, up to 10 times, until it is one of the four colours (Purple = Violet Power Orb, Red = Crimson, Blue = Azure, Green = Emerald); then a waypoint to that orb and its colour in HUD slot 1 for 30s. The Special button does the same without the \"Orb spawned!\" message, in the [Raid] zone only, not [Expert-Raid].",
+  "named": [
+    {
+      "name": "The Kly",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Crypt of Dalnir: The Kly Stronghold [Raid]",
+    "Crypt of Dalnir: The Kly Stronghold [Expert-Raid]"
+  ],
+  "initialize": {
+    "events": [
+      "Kly_Orbs"
+    ]
+  },
+  "routines": {
+    "orbs": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klColour",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klColour",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klColour",
+              "value": "Purple",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==3691"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klOrb",
+              "value": "Violet Power Orb",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==3691"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klColour",
+              "value": "Red",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28744"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klOrb",
+              "value": "Crimson Power Orb",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28744"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klColour",
+              "value": "Blue",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28745"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klOrb",
+              "value": "Azure Power Orb",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28745"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klColour",
+              "value": "Green",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28746"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "klOrb",
+              "value": "Emerald Power Orb",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Active Power Orb\" && TintFlags==28746"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "{{encounter.klOrb}}"
+            },
+            "as": "o",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "waypoint",
+              "x": "{{seq.o.x}}",
+              "y": "{{seq.o.y}}",
+              "z": "{{seq.o.z}}"
+            }
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klColour",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 0,
+          "slot": 1,
+          "message": "{{encounter.klColour}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klColour",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "klHud",
+          "set": 30000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klColour",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klHud",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "klColour",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "announce",
+      "message": "Orb spawned!"
+    },
+    {
+      "use": "orbs"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "draws power from his collection of orbs!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "message": "Orb spawned!"
+        },
+        {
+          "use": "orbs"
+        }
+      ]
+    },
+    {
+      "_comment": "A name with \"Power Orb\" in it (\"Active Power Orb\" included) spawning.",
+      "on": "spawn",
+      "match": {
+        "name": "Power Orb",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "message": "Orb spawned!"
+        },
+        {
+          "use": "orbs"
+        }
+      ]
+    },
+    {
+      "_comment": "The Special button: the same, without \"Orb spawned!\".",
+      "on": "Kly_Orbs",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "orbs"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The colour goes 30s after it was shown.",
+      "id": "kl.hudGone",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "klHud",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "klHud"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "klHud",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ]
+}

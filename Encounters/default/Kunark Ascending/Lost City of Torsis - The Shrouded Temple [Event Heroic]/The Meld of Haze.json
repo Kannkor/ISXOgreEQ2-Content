@@ -1,0 +1,388 @@
+{
+  "_status": "Set up: the raid spot. My mirage - \"A mirage of yourself has appeared somewhere within the fog\" (looked for 1s, 3.5s and 7s later), \"<me>'s mirage\" spawning, or the Special button: unless I am already on it, the ignore-target-health check goes on, camping stops, and I move to it. More than 20m short: the fleet console hears \"<me> tried to get to loc x y z to get my mirage but failed. Likely needs mapped.\" and I go back. Otherwise it goes on auto-target (when that is on) or stays my target. When it despawns: auto-target cleared, back to the raid spot, no target, camping back on. The Mist Reaver is not handled.",
+  "named": [
+    {
+      "name": "The Meld of Haze",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: The Shrouded Temple [Event Heroic]",
+    "Lost City of Torsis: The Shrouded Temple [Expert Event]"
+  ],
+  "initialize": {
+    "events": [
+      "Haze_Mirage"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -177.555161,
+        3.612629,
+        -361.673065
+      ]
+    }
+  ],
+  "routines": {
+    "back": {
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "move",
+          "loc": [
+            -177.555161,
+            3.612629,
+            -361.673065
+          ],
+          "await": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hzMirage",
+          "value": ""
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hzRun",
+          "value": ""
+        }
+      ]
+    },
+    "go": {
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hzRun",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "{{me}}'s mirage"
+            },
+            "as": "m",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "hzRun",
+              "value": "1"
+            },
+            {
+              "do": "ogreBotUIOption",
+              "forwho": "all",
+              "id": "checkbox_settings_ignoretargettoattackhealthcheck",
+              "value": true
+            },
+            {
+              "do": "campSpot",
+              "op": "disable"
+            },
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{me}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "move",
+              "x": "{{seq.m.x}}",
+              "y": "{{seq.m.y}}",
+              "z": "{{seq.m.z}}",
+              "await": true
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "hzFar",
+              "value": ""
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "hzFar",
+              "value": "1",
+              "when": [
+                {
+                  "distance": {
+                    "to": "{{seq.m.id}}",
+                    "compare": ">",
+                    "value": 20
+                  }
+                }
+              ]
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} tried to get to loc {{seq.m.x}} {{seq.m.y}} {{seq.m.z}} to get my mirage but failed. Likely needs mapped.",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hzFar",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "use": "back",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hzFar",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "hzFar",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "clear",
+              "when": [
+                {
+                  "option": {
+                    "id": "checkbox_autotarget_enabled",
+                    "value": true
+                  }
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "name": "{{me}}'s mirage",
+              "when": [
+                {
+                  "option": {
+                    "id": "checkbox_autotarget_enabled",
+                    "value": true
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "hzMirage",
+              "value": "{{seq.m.id}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "option": {
+                        "id": "checkbox_autotarget_enabled",
+                        "value": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Look for my mirage 1s, 3.5s and 7s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "A mirage of yourself has appeared somewhere within the fog. Find and destroy it!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "go"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "go"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3500,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "go"
+        }
+      ]
+    },
+    {
+      "_comment": "My mirage spawned (mine only).",
+      "on": "spawn",
+      "match": {
+        "name": "'s mirage",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.name}}",
+                    "value": "{{me}}'s mirage"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "go"
+        }
+      ]
+    },
+    {
+      "_comment": "My mirage despawned: back to the camp spot (mine only).",
+      "on": "despawn",
+      "match": {
+        "name": "'s mirage",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.name}}",
+                    "value": "{{me}}'s mirage"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "back"
+        }
+      ]
+    },
+    {
+      "_comment": "The Special button: look for my mirage.",
+      "on": "Haze_Mirage",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "go"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Keep my mirage targeted while it stands (auto-target off).",
+      "id": "hz.assist",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "hzMirage",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.hzMirage}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.hzMirage}}"
+        }
+      ]
+    }
+  ]
+}

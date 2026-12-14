@@ -1,0 +1,2672 @@
+{
+  "_status": "Set up: a fighter camps at the tank spot, anyone else at the raid spot. \"The NORTHERN claws must mirror the SOUTHERN claws!\" (the northern pillar, 2, is set - the southern, 1, is read) / \"The SOUTHERN claws must mirror the NORTHERN claws!\" (1 set, 2 read): while I am in control of my own targeting and So'Valiz is above 10% health, I target myself; a claw toon (a bard, or a marked toon) 5s later reads the claws of the pillar it is copying and, for every claw that is down, clicks the same-numbered claw of its own pillar, one after another: the camp spot off, target myself, move to the claw, and within 10m double-click it (2s), else say it is too far. The first time in a fight it reads the first-round claws and says \"<me> - Attempting to do the first round automatically. Sit back and hope.\"; after that the regular ones and \"<me> - Automatically doing the claws. Sit back and watch.\". After the clicks (1s): target myself, move to the middle of the room, camp spot back on there, and - in control - target So'Valiz. So'Valiz's five \"claws done\" messages: in control, target So'Valiz. The Special button's pillar report (pillar 1-2 / claw 1-10): a claw toon jousts out, camps on that claw, and once there (up to 60s) double-clicks it (0.5s before, 2s after); 1s later it camps at the north end (pillar 2) or the south end (pillar 1). This file is [Heroic] and [Expert]; the [Solo] zone has its own file. The zone's braziers and So'Valiz's pillar report are on the Special button, not in any fight.",
+  "named": [
+    {
+      "name": "So'Valiz",
+      "distance": 150
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Solusek Ro's Tower: Monolith of Fire [Heroic]",
+    "Solusek Ro's Tower: Monolith of Fire [Expert]"
+  ],
+  "initialize": {
+    "events": [
+      "SoValiz_ClawToBeClicked",
+      "MonolithFire_Message"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -175.781952,
+        102.289429,
+        -82.431831
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -157.081406,
+        102.289551,
+        -81.138168
+      ]
+    }
+  ],
+  "routines": {
+    "svClickNav": {
+      "_comment": "One claw on my own pillar.",
+      "params": [
+        "name"
+      ],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "disable",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name == \"{{name}}\""
+            },
+            "as": "c",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "move",
+              "x": "{{seq.c.x}}",
+              "y": "{{seq.c.y}}",
+              "z": "{{seq.c.z}}",
+              "await": true
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.c.id}}",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"{{name}}\" && Distance <= 10"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"{{name}}\" && Distance <= 10"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "broadcast",
+              "event": "MonolithFire_Message",
+              "sendTo": "all",
+              "args": [
+                "{{me}} * {{name}} too far away."
+              ],
+              "when": [
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name == \"{{name}}\" && Distance <= 10"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "svClicked",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "MonolithFire_Message",
+          "sendTo": "all",
+          "args": [
+            "{{me}} * Can't find {{name}}."
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"{{name}}\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "svCheck": {
+      "_comment": "Check for claws to click, then back to the middle.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svRound",
+          "value": "regular"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svRound",
+          "value": "first",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svFirst",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svFirst",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svClicked",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - Attempting to do the first round automatically. Sit back and hope.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - Automatically doing the claws. Sit back and watch.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 1"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.067551,
+                      105.0,
+                      -34.143635
+                    ],
+                    "to": [
+                      -134.677109,
+                      105.0,
+                      -34.271801
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 2"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -119.5214,
+                      104.7,
+                      -28.903711
+                    ],
+                    "to": [
+                      -122.094017,
+                      104.7,
+                      -31.03747
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 3"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -112.292953,
+                      105.0,
+                      -18.214506
+                    ],
+                    "to": [
+                      -113.982834,
+                      105.0,
+                      -21.644663
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 4"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -113.603424,
+                      105.0,
+                      -5.947627
+                    ],
+                    "to": [
+                      -112.498756,
+                      105.0,
+                      -8.881815
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 5"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -119.494591,
+                      104.9,
+                      2.495767
+                    ],
+                    "to": [
+                      -122.356499,
+                      104.9,
+                      4.144897
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 6"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.309387,
+                      104.9,
+                      6.986472
+                    ],
+                    "to": [
+                      -134.479202,
+                      104.9,
+                      6.970045
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 7"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -143.715607,
+                      104.9,
+                      4.01031
+                    ],
+                    "to": [
+                      -146.67691,
+                      104.9,
+                      1.727307
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 8"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -152.033936,
+                      104.8,
+                      -5.737949
+                    ],
+                    "to": [
+                      -152.914566,
+                      104.8,
+                      -9.749371
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 9"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -153.006805,
+                      104.9,
+                      -18.414455
+                    ],
+                    "to": [
+                      -151.614349,
+                      104.9,
+                      -21.517012
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 10"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -146.27478,
+                      104.7,
+                      -29.081211
+                    ],
+                    "to": [
+                      -143.010178,
+                      104.7,
+                      -31.459755
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 1"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.170975,
+                      105.5,
+                      -129.613556
+                    ],
+                    "to": [
+                      -134.549576,
+                      105.5,
+                      -129.566299
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 2"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -119.620461,
+                      104.6,
+                      -134.77417
+                    ],
+                    "to": [
+                      -122.178024,
+                      104.6,
+                      -133.223999
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 3"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -112.772209,
+                      104.8,
+                      -145.873398
+                    ],
+                    "to": [
+                      -113.972412,
+                      104.8,
+                      -142.21138
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 4"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -113.483147,
+                      105.4,
+                      -158.994446
+                    ],
+                    "to": [
+                      -112.303986,
+                      105.4,
+                      -155.102585
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 5"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -121.741577,
+                      105.4,
+                      -168.590683
+                    ],
+                    "to": [
+                      -119.159111,
+                      105.4,
+                      -166.27623
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 6"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -134.17244,
+                      105.2,
+                      -171.31366
+                    ],
+                    "to": [
+                      -131.41188,
+                      105.2,
+                      -171.264023
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 7"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -143.036819,
+                      105.2,
+                      -168.465317
+                    ],
+                    "to": [
+                      -146.759567,
+                      105.2,
+                      -166.334152
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 8"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -151.973923,
+                      105.0,
+                      -158.088699
+                    ],
+                    "to": [
+                      -152.90097,
+                      105.0,
+                      -155.610245
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 9"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -152.601105,
+                      104.9,
+                      -146.162292
+                    ],
+                    "to": [
+                      -152.198441,
+                      104.9,
+                      -142.357269
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 10"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "first"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -146.459061,
+                      104.7,
+                      -135.164505
+                    ],
+                    "to": [
+                      -143.024307,
+                      104.7,
+                      -132.640503
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 1"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.448563,
+                      102.289856,
+                      -31.703369
+                    ],
+                    "to": [
+                      -134.179184,
+                      102.289856,
+                      -31.8473
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 2"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -120.822052,
+                      102.390207,
+                      -27.458054
+                    ],
+                    "to": [
+                      -123.137947,
+                      102.290207,
+                      -29.219288
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 3"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -114.725578,
+                      102.390123,
+                      -17.672401
+                    ],
+                    "to": [
+                      -115.86042,
+                      102.290123,
+                      -20.762466
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 4"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -114.954308,
+                      102.290092,
+                      -9.301595
+                    ],
+                    "to": [
+                      -115.896675,
+                      102.29007,
+                      -6.512366
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 5"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -120.885612,
+                      102.290161,
+                      0.425461
+                    ],
+                    "to": [
+                      -123.08532,
+                      102.290138,
+                      2.204389
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 6"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.325592,
+                      102.390138,
+                      4.797924
+                    ],
+                    "to": [
+                      -134.340881,
+                      102.290138,
+                      4.746561
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 7"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -142.407623,
+                      102.390131,
+                      2.290181
+                    ],
+                    "to": [
+                      -144.822891,
+                      102.290131,
+                      0.355343
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 8"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -149.820572,
+                      102.290184,
+                      -6.382016
+                    ],
+                    "to": [
+                      -150.688049,
+                      102.290192,
+                      -9.204084
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 9"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -150.708435,
+                      102.390176,
+                      -17.916016
+                    ],
+                    "to": [
+                      -149.858536,
+                      102.290176,
+                      -20.453196
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 2 Claw 10"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -144.811066,
+                      102.390222,
+                      -27.630232
+                    ],
+                    "to": [
+                      -142.628662,
+                      102.290222,
+                      -29.091074
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 1"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -131.143951,
+                      102.390039,
+                      -132.113937
+                    ],
+                    "to": [
+                      -134.576813,
+                      102.290039,
+                      -132.159927
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 2"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -120.761902,
+                      102.390207,
+                      -136.521011
+                    ],
+                    "to": [
+                      -123.250893,
+                      102.290207,
+                      -134.68103
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 3"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -114.875809,
+                      102.390207,
+                      -146.37294
+                    ],
+                    "to": [
+                      -115.757401,
+                      102.290207,
+                      -143.538574
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 4"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -115.769447,
+                      102.290169,
+                      -157.372345
+                    ],
+                    "to": [
+                      -114.928696,
+                      102.289856,
+                      -154.740021
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 5"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -123.0737,
+                      102.290039,
+                      -166.102203
+                    ],
+                    "to": [
+                      -121.017334,
+                      102.290169,
+                      -164.633011
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 6"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -134.078583,
+                      102.289856,
+                      -168.873901
+                    ],
+                    "to": [
+                      -131.469421,
+                      102.289848,
+                      -168.810669
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 7"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -144.811066,
+                      102.290131,
+                      -164.541946
+                    ],
+                    "to": [
+                      -142.500519,
+                      102.290047,
+                      -166.120224
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 8"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -150.685272,
+                      102.289856,
+                      -154.839355
+                    ],
+                    "to": [
+                      -149.826126,
+                      102.289894,
+                      -157.481705
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 9"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -149.874146,
+                      102.389955,
+                      -143.535446
+                    ],
+                    "to": [
+                      -150.698837,
+                      102.289955,
+                      -146.264633
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "svClickNav",
+          "with": {
+            "name": "Pillar 1 Claw 10"
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svRound",
+                "value": "regular"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svOpp",
+                "value": "2"
+              }
+            },
+            {
+              "not": [
+                {
+                  "collision": {
+                    "from": [
+                      -142.4767,
+                      102.290207,
+                      -134.892746
+                    ],
+                    "to": [
+                      -144.703201,
+                      102.290199,
+                      -136.550003
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svClicked",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "do": "move",
+          "loc": [
+            -147.253,
+            102.29,
+            -81.878
+          ],
+          "await": true
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Every session shows the message.",
+      "on": "MonolithFire_Message",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Northern claws: target myself.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The NORTHERN claws must mirror the SOUTHERN claws!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "mobHealthPct": {
+                "named": "So'Valiz",
+                "compare": ">",
+                "value": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A claw toon (a bard) checks the claws 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The NORTHERN claws must mirror the SOUTHERN claws!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "svCheck"
+        }
+      ],
+      "forwho": "bard"
+    },
+    {
+      "_comment": "A claw toon (a marked toon that is not a bard) checks the claws 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The NORTHERN claws must mirror the SOUTHERN claws!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "2"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "svCheck"
+        }
+      ],
+      "forwho": "-bard",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Southern claws: target myself.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The SOUTHERN claws must mirror the NORTHERN claws!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "2"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            },
+            {
+              "mobHealthPct": {
+                "named": "So'Valiz",
+                "compare": ">",
+                "value": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A claw toon (a bard) checks the claws 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The SOUTHERN claws must mirror the NORTHERN claws!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "2"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "svCheck"
+        }
+      ],
+      "forwho": "bard"
+    },
+    {
+      "_comment": "A claw toon (a marked toon that is not a bard) checks the claws 5s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The SOUTHERN claws must mirror the NORTHERN claws!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svP",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svOpp",
+          "value": "2"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "use": "svCheck"
+        }
+      ],
+      "forwho": "-bard",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Claws done: target So'Valiz.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Hmph...so you are smarter than you look."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Claws done: target So'Valiz.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I'll have to make it harder next time!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Claws done: target So'Valiz.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I don't like waiting!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Claws done: target So'Valiz.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You won't make it past the next round!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Claws done: target So'Valiz.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Impossible!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "So'Valiz",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Pillar report from the Special button: a claw toon clicks that claw.",
+      "on": "SoValiz_ClawToBeClicked",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCP",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCC",
+          "value": "{{event.arg2}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCP",
+                    "compare": "<",
+                    "value": 1
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCP",
+                    "compare": ">",
+                    "value": 2
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCC",
+                    "compare": "<",
+                    "value": 1
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCC",
+                    "compare": ">",
+                    "value": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "forwho": "all",
+          "value": 5
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 150
+        },
+        {
+          "do": "broadcast",
+          "event": "MonolithFire_Message",
+          "sendTo": "all",
+          "args": [
+            "{{me}} * Can't find Pillar {{encounter.svCP}} Claw {{encounter.svCC}}."
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+            },
+            "as": "k",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.k.id}}",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.721863,
+            102.29007,
+            -120.037933
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svP",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -141.050812,
+            102.28997,
+            -46.791225
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "svP",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "forwho": "bard"
+    },
+    {
+      "_comment": "Pillar report from the Special button: a claw toon clicks that claw.",
+      "on": "SoValiz_ClawToBeClicked",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCP",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCC",
+          "value": "{{event.arg2}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCP",
+                    "compare": "<",
+                    "value": 1
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCP",
+                    "compare": ">",
+                    "value": 2
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCC",
+                    "compare": "<",
+                    "value": 1
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "svCC",
+                    "compare": ">",
+                    "value": 10
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "forwho": "all",
+          "value": 5
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowFar",
+          "forwho": "all",
+          "value": 150
+        },
+        {
+          "do": "broadcast",
+          "event": "MonolithFire_Message",
+          "sendTo": "all",
+          "args": [
+            "{{me}} * Can't find Pillar {{encounter.svCP}} Claw {{encounter.svCC}}."
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "all",
+          "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name == \"Pillar {{encounter.svCP}} Claw {{encounter.svCC}}\""
+            },
+            "as": "k",
+            "max": 1
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.k.id}}",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -142.721863,
+            102.29007,
+            -120.037933
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svP",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -141.050812,
+            102.28997,
+            -46.791225
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "svP",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "forwho": "-bard",
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        }
+      ]
+    }
+  ]
+}

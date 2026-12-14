@@ -1,0 +1,141 @@
+{
+  "_status": "Setup: fighters at tank spot 1, everyone else at raid spot 1. \"Something is amiss as Pyronis begins to expand rapidly!\": the spot pair whose raid spot is farther from Pyronis - fighters its tank spot, the rest its raid spot.",
+  "named": [
+    {
+      "name": "Pyronis",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Doomfire: The Molten Caldera [Raid]",
+    "Doomfire: The Molten Caldera [Mythic Raid]"
+  ],
+  "spotTables": {
+    "pyronisRaid": [
+      [
+        -329.862366,
+        38.803715,
+        109.014915
+      ],
+      [
+        -284.836304,
+        40.623695,
+        137.172562
+      ]
+    ],
+    "pyronisTank": [
+      [
+        -340.091492,
+        38.724201,
+        102.048019
+      ],
+      [
+        -274.7948,
+        41.036491,
+        142.455658
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -340.091492,
+        38.724201,
+        102.048019
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -329.862366,
+        38.803715,
+        109.014915
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Something is amiss as Pyronis begins to expand rapidly!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pyNear",
+          "value": {
+            "spotIndex": {
+              "spots": "pyronisRaid",
+              "nearestTo": "Pyronis"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pyNear",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pyGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pyNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pyGo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pyNear",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "pyronisTank",
+          "index": "{{encounter.pyGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "pyronisRaid",
+          "index": "{{encounter.pyGo}}"
+        }
+      ]
+    }
+  ]
+}

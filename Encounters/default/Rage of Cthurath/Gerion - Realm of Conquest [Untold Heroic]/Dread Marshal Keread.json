@@ -1,0 +1,497 @@
+{
+  "_status": "Singled Out: 15s after it lands the cursed toon sets up the cure - a scout alone on the joust spot, a fighter keeps scout 1 and sends the rest of the group to the joust spot, anyone else takes scout 1 to the joust spot - and asks for the curse cure once the count of players near it is right; when the curse is gone the whole group comes back. Outmaneuvered: every 8s the group is asked for an Escape - scout 1 casts it, or passes the ask to the next scout.",
+  "named": [
+    {
+      "name": "Dread Marshal Keread",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Realm of Conquest [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Keread_Outmaneuvered"
+    ]
+  },
+  "dets": {
+    "singledOut": {
+      "_comment": "Singled Out - cured safely only with exactly the right company within 6m.",
+      "main": 570,
+      "back": 315
+    },
+    "outmaneuvered": {
+      "_comment": "Outmaneuvered - 'Escape is your only escape!'",
+      "main": 832,
+      "back": 315
+    }
+  },
+  "routines": {
+    "keAsk": {
+      "_comment": "Ask my group for the curse cure, once.",
+      "params": [],
+      "steps": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "name": "keState",
+          "value": "3"
+        }
+      ]
+    },
+    "keEscape": {
+      "_comment": "On the scout the ask names: Escape if it is ready, otherwise pass the ask on.",
+      "params": [
+        "idx"
+      ],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "keEscape",
+          "set": 5000
+        },
+        {
+          "do": "castAbility",
+          "ability": "Escape",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Escape"
+              }
+            }
+          ]
+        },
+        {
+          "use": "keEscapePass",
+          "with": {
+            "idx": "{{idx}}"
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "abilityReady": {
+                    "ability": "Escape"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "keEscapePass": {
+      "_comment": "No Escape here - the next scout in the group, until every scout was asked.",
+      "params": [
+        "idx"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "keIdx",
+          "value": "{{idx}}"
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "name": "keIdx"
+        },
+        {
+          "do": "broadcast",
+          "event": "Keread_Outmaneuvered",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            {
+              "rosterPick": {
+                "among": "scout",
+                "scope": "group",
+                "after": "{{me}}"
+              }
+            },
+            "{{encounter.keIdx}}"
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "roster",
+                "scope": "group",
+                "by": "archetype",
+                "is": "scout",
+                "compare": ">=",
+                "value": "{{encounter.keIdx}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The raid spot and tank spot are the same point.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -458.276886,
+        4.913497,
+        128.192413
+      ]
+    },
+    {
+      "_comment": "Priests do not cure curses on their own - the cursed toon asks when the company is right.",
+      "do": "ogreBotUIOption",
+      "forwho": "priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "_comment": "Releases any joust left from before; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The curse is gone - my whole group back from the joust spot.",
+      "id": "ke.reset",
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "keState",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "singledOut"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "keState"
+        }
+      ]
+    },
+    {
+      "_comment": "15s before anything moves.",
+      "id": "ke.start",
+      "when": [
+        {
+          "hasDet": {
+            "det": "singledOut"
+          }
+        },
+        {
+          "not": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "keState",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "keState",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "keSingled",
+          "set": 15000
+        }
+      ]
+    },
+    {
+      "_comment": "The positions, set once.",
+      "id": "ke.move",
+      "when": [
+        {
+          "hasDet": {
+            "det": "singledOut"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "keState",
+            "value": "1"
+          }
+        },
+        {
+          "timerLeft": {
+            "name": "keSingled",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "A scout goes to the joust spot alone.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "scout",
+          "loc": [
+            -449.468048,
+            0.631567,
+            141.793106
+          ]
+        },
+        {
+          "_comment": "A fighter stays; everyone in the group but me and scout 1 goes to the joust spot.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "sendTo": "igw:{{me}}+-{{me}}+-@Scout1",
+          "loc": [
+            -449.468048,
+            0.631567,
+            141.793106
+          ]
+        },
+        {
+          "_comment": "Anyone else takes scout 1 to the joust spot.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notscout+notfighter",
+          "loc": [
+            -449.468048,
+            0.631567,
+            141.793106
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notscout+notfighter",
+          "sendTo": "@Scout1",
+          "loc": [
+            -449.468048,
+            0.631567,
+            141.793106
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "keState",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "_comment": "A scout: on the spot (or the camp spot cannot be used) and no other player within 10m.",
+      "id": "ke.askScout",
+      "forwho": "scout",
+      "when": [
+        {
+          "hasDet": {
+            "det": "singledOut"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "keState",
+            "value": "2"
+          }
+        },
+        {
+          "or": [
+            {
+              "atCampSpot": {}
+            },
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"PC\" && Distance<10"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "keAsk"
+        }
+      ]
+    },
+    {
+      "_comment": "Anyone else: exactly one other player within 10m - scout 1.",
+      "id": "ke.askOther",
+      "forwho": "notscout",
+      "when": [
+        {
+          "hasDet": {
+            "det": "singledOut"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "keState",
+            "value": "2"
+          }
+        },
+        {
+          "or": [
+            {
+              "atCampSpot": {}
+            },
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"PC\" && Distance<10"
+            },
+            "compare": "==",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "keAsk"
+        }
+      ]
+    },
+    {
+      "_comment": "Every 8s while Outmaneuvered is on me, ask the group for an Escape - scout 1 first.",
+      "id": "ke.outmaneuvered",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "outmaneuvered"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Keread_Outmaneuvered",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "@Scout1",
+            "1"
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The ask names the scout asked (scout 1 first) and how many scouts were asked so far; only the named scout acts.",
+      "on": "Keread_Outmaneuvered",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "timerLeft": {
+            "name": "keEscape",
+            "compare": "<=",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "keEscape",
+          "with": {
+            "idx": "{{event.arg2}}"
+          },
+          "forwho": "{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Knocked down -> stand, again 1s later. In every file of this zone. The message comes only to the fallen toon, so it is that session that stands.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have fallen to the ground."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "stand",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Dread Marshal Keread": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      },
+      {
+        "do": "setVar",
+        "op": "unset",
+        "name": "keState"
+      }
+    ]
+  }
+}

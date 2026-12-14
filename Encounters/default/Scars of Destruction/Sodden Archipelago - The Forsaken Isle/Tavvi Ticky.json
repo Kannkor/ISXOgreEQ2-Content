@@ -1,0 +1,227 @@
+{
+  "_status": "Solo, Heroic I and Heroic II. On the stomp: when the chat text 'stomps towards you' is heard, wait 3s, go back to the group's kill spot, wait to arrive, and target Tavvi Ticky again. Keep the camp spot on him: in combat, every 5s the camp spot goes onto him - fighters 1.5m in front of him, everyone else 1.5m behind; if he is not within 7m, wait 10s and go to him anyway. The stomp pauses this while it runs. Every player does this for itself. Not known yet: what 'stomps towards you' does, who sees the line, and whether he moves enough for the camp spot part to matter.",
+  "named": [
+    {
+      "name": "Tavvi Ticky",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": [
+    "Sodden Archipelago: The Forsaken Isle [Solo]",
+    "Sodden Archipelago: The Forsaken Isle [Heroic I]",
+    "Sodden Archipelago: The Forsaken Isle [Heroic II]"
+  ],
+  "setup": [
+    {
+      "_comment": "The stomp flag starts clear every fight - a fight that ended mid-stomp must not leave the camp-spot part blocked for the next one.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tvStomp",
+      "value": "0"
+    },
+    {
+      "_comment": "At the start he is given 10s to come to me before I go to him.",
+      "do": "timer",
+      "name": "tvFarWait",
+      "set": 10000
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "3s after the stomp I walk back to the kill spot, then target him again. Keeping the camp spot on him waits meanwhile.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "stomps towards you"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tvStomp",
+          "value": "1"
+        },
+        {
+          "_comment": "Wait 3s.",
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "Back to the group's kill spot. Only while he is still up - dead, the group moves on from wherever it stands.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "nav": true,
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "_comment": "Wait for the trip back to end. No trip, no wait.",
+          "stepId": "tavvi.stompBack",
+          "wait": "moveFinished",
+          "limitMs": 15000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "_comment": "Target Tavvi Ticky.",
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Tavvi Ticky",
+          "when": [
+            {
+              "engaged": {}
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tvStomp",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "He is within 7m of me: the camp spot goes onto him - 1.5m behind him for everyone but fighters, 1.5m in front of him for fighters - then 5s before the next move. The 10s wait is re-armed for the far case below.",
+      "id": "tv.near",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tvStomp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Tavvi Ticky",
+            "compare": "<=",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "name": "Tavvi Ticky",
+          "angle": 0,
+          "dist": 1.5,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "name": "Tavvi Ticky",
+          "angle": 180,
+          "dist": 1.5,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "do": "timer",
+          "name": "tvFarWait",
+          "set": 10000
+        }
+      ]
+    },
+    {
+      "_comment": "He is not within 7m of me: the 10s wait ran out, so go to him anyway.",
+      "id": "tv.far",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tvStomp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "distance": {
+                "to": "Tavvi Ticky",
+                "compare": "<=",
+                "value": 7
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "tvFarWait"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "name": "Tavvi Ticky",
+          "angle": 0,
+          "dist": 1.5,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "name": "Tavvi Ticky",
+          "angle": 180,
+          "dist": 1.5,
+          "includeNpcSize": false,
+          "relative": true
+        },
+        {
+          "do": "timer",
+          "name": "tvFarWait",
+          "set": 10000
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Tavvi Ticky": [
+      {
+        "_comment": "Named killed: the camp spot on him is let go, and the group moves on from its own kill spot.",
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

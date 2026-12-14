@@ -1,0 +1,3022 @@
+{
+  "_status": "The biggest fight in the zone. THE PADS: every toon owns a hover pad, identified by its colour and not by its number - the colour is read off the pad you are standing on at set-up (or taken from a per-class table) and the pad wearing it moves between the six platforms. Between adds everyone jumps out to their own pad and back to the centre again, along four-point jump routes. A toon whose colour is nowhere to be found has had its pad eaten by an add: it says so, asks a fighter to kill one and holds still for 15s. THE ADDS: an add that spawns while my pad is bad is mine. A duplicate keeps it (it cannot be killed); the primary of an archetype hands the primary flag to its duplicate when there is only one add up and a duplicate exists, and otherwise puts the add on the tank's kill list, which drives the tank's auto-target list newest-first. An enchanter dispels any add that is holding a non-fighter (checked twice, a second apart). THE HOs: nobody moves at all without Extended Reach (317/832) - the first scout opens a solo HO for it. Vaporize puts the first priest on watch: it waits for the named to start that cast, opens the HO with the start left open, and holds the priests' cure-curse HO open for 4s. The stagger is the fighters' (wheel left open, finished when the named starts the stagger cast or the wheel is nearly out), and the tail is the first scout's (start left open, cancelled 4s later). A priest with nothing to cure, or no Cure Curse up, drops its own starter rather than leave one hanging. Spit Decision asks for an intercept every 5s. A fresh encounter reads the pad colour again. The cast-stack entries turned off at set-up are all restored at the kill.",
+  "named": [
+    {
+      "name": "Goldan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Aether Wroughtlands: Native Mettle [Heroic III]",
+  "initialize": {
+    "events": [
+      "Goldan_CSJumpMovement",
+      "Goldan_CSJumpMovement_All",
+      "Goldan_PadFailure2",
+      "Goldan_AddAddInfo",
+      "Goldan_AddKillableAdd",
+      "Goldan_DuplicateArchetype",
+      "Goldan_TailCancelHO",
+      "Goldan_StaggerIncoming"
+    ]
+  },
+  "routines": {
+    "gdMyPadByTint": {
+      "_comment": "The platform currently wearing my colour. Its name carries the number (hover_pad_01..06), which chooses the jump route. Nothing found = my pad has been eaten.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdPad",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name=-\"hover_pad_0\" && TintFlags=={{encounter.gdTint}}"
+            },
+            "as": "p",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gdPad",
+              "value": "{{seq.p.name}}"
+            }
+          ]
+        }
+      ]
+    },
+    "gdPadUnderMe": {
+      "_comment": "The pad I am standing on (within 7), used on the way back to the centre - by then the colour does not matter, only which platform I am leaving. Nothing within 7 usually means I am already in the centre, and nothing is done.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdPad",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name=-\"hover_pad_0\" && Distance < 7"
+            },
+            "as": "p",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gdPad",
+              "value": "{{seq.p.name}}"
+            }
+          ]
+        }
+      ]
+    },
+    "gdToPads": {
+      "_comment": "Centre -> my pad, along that pad's own three points.",
+      "params": [],
+      "steps": [
+        {
+          "use": "gdMyPadByTint"
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            645.170837,
+            270.297516,
+            912.695435
+          ],
+          "jump": [
+            638.549744,
+            270.514313,
+            913.531067
+          ],
+          "end": [
+            627.799988,
+            270.570007,
+            915.37262
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_01"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            646.759949,
+            270.297485,
+            903.537903
+          ],
+          "jump": [
+            641.965332,
+            270.56073,
+            902.428406
+          ],
+          "end": [
+            631.253418,
+            270.570007,
+            899.180481
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_02"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            649.625061,
+            270.297516,
+            897.710327
+          ],
+          "jump": [
+            645.823792,
+            270.56073,
+            893.120178
+          ],
+          "end": [
+            639.616577,
+            270.570007,
+            883.451477
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_03"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            671.399536,
+            270.297485,
+            906.885254
+          ],
+          "jump": [
+            681.322876,
+            270.552063,
+            904.918274
+          ],
+          "end": [
+            692.061096,
+            270.563232,
+            903.593811
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_04"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            670.611084,
+            270.297485,
+            899.485718
+          ],
+          "jump": [
+            673.82843,
+            270.56073,
+            896.099426
+          ],
+          "end": [
+            682.585876,
+            270.570007,
+            888.617676
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_05"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            665.293762,
+            270.297516,
+            894.52417
+          ],
+          "jump": [
+            666.526245,
+            270.551727,
+            888.673706
+          ],
+          "end": [
+            669.180725,
+            270.570007,
+            877.589722
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_06"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The colour is nowhere on the floor: an add spawned from my pad and it has to be killed before I can stand there again. Say so, ask the fighters, and hold still.",
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - was supposed to go to my pad but it is unusable. Need to kill an add that spawned from it.",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdPad",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gdPadFail"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The newest add is killed whatever the archetype; this carries who is stuck, which shows in the console message.",
+          "do": "broadcast",
+          "event": "Goldan_PadFailure2",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdPad",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gdPadFail"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gdPadFail",
+          "set": 15000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdPad",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 15000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdPad",
+                "value": ""
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "gdMove",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gdFromPads": {
+      "_comment": "My pad -> the centre, landing on the camp spot for my role (the tank spot for fighters).",
+      "params": [],
+      "steps": [
+        {
+          "use": "gdPadUnderMe"
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            627.799988,
+            270.570007,
+            915.37262
+          ],
+          "jump": [
+            633.636475,
+            270.563232,
+            914.599609
+          ],
+          "end": [
+            645.170837,
+            270.297516,
+            912.695435
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_01"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            627.799988,
+            270.570007,
+            915.37262
+          ],
+          "jump": [
+            633.636475,
+            270.563232,
+            914.599609
+          ],
+          "end": [
+            645.170837,
+            270.297516,
+            912.695435
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_01"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            631.253418,
+            270.570007,
+            899.180481
+          ],
+          "jump": [
+            636.465637,
+            270.563202,
+            900.913025
+          ],
+          "end": [
+            646.759949,
+            270.297485,
+            903.537903
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_02"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            631.253418,
+            270.570007,
+            899.180481
+          ],
+          "jump": [
+            636.465637,
+            270.563202,
+            900.913025
+          ],
+          "end": [
+            646.759949,
+            270.297485,
+            903.537903
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_02"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            639.616577,
+            270.570007,
+            883.451477
+          ],
+          "jump": [
+            643.409973,
+            270.41806,
+            888.704529
+          ],
+          "end": [
+            649.625061,
+            270.297516,
+            897.710327
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_03"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            639.616577,
+            270.570007,
+            883.451477
+          ],
+          "jump": [
+            643.409973,
+            270.41806,
+            888.704529
+          ],
+          "end": [
+            649.625061,
+            270.297516,
+            897.710327
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_03"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            692.061096,
+            270.563232,
+            903.593811
+          ],
+          "jump": [
+            687.222473,
+            270.563202,
+            904.533936
+          ],
+          "end": [
+            674.241272,
+            270.297485,
+            906.740845
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_04"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            692.061096,
+            270.563232,
+            903.593811
+          ],
+          "jump": [
+            687.222473,
+            270.563202,
+            904.533936
+          ],
+          "end": [
+            674.241272,
+            270.297485,
+            906.740845
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_04"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            682.585876,
+            270.570007,
+            888.617676
+          ],
+          "jump": [
+            678.820251,
+            270.563232,
+            892.098206
+          ],
+          "end": [
+            670.611084,
+            270.297485,
+            899.485718
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_05"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            682.585876,
+            270.570007,
+            888.617676
+          ],
+          "jump": [
+            678.820251,
+            270.563232,
+            892.098206
+          ],
+          "end": [
+            670.611084,
+            270.297485,
+            899.485718
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_05"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            669.180725,
+            270.570007,
+            877.589722
+          ],
+          "jump": [
+            667.876831,
+            270.563202,
+            883.023132
+          ],
+          "end": [
+            665.293762,
+            270.297516,
+            894.52417
+          ],
+          "completed": [
+            659.783142,
+            270.297424,
+            901.184631
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_06"
+              }
+            }
+          ]
+        },
+        {
+          "do": "movement",
+          "op": "jumpRoute",
+          "start": [
+            669.180725,
+            270.570007,
+            877.589722
+          ],
+          "jump": [
+            667.876831,
+            270.563202,
+            883.023132
+          ],
+          "end": [
+            665.293762,
+            270.297516,
+            894.52417
+          ],
+          "completed": [
+            658.892456,
+            270.297333,
+            910.93689
+          ],
+          "forwho": "notfighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdPad}}",
+                "value": "hover_pad_06"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gdMove": {
+      "_comment": "Remember where we are meant to be, then go - unless a jump is already running, in which case wait rather than start a second one on top of it.",
+      "params": [
+        "to"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdNeedPads",
+          "value": "{{to}}"
+        },
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 2000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdMove",
+                "compare": "<",
+                "value": 2000
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "jumpRoute": {
+                "is": "running"
+              }
+            }
+          ]
+        },
+        {
+          "use": "gdToPads",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{to}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "use": "gdFromPads",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{to}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdOnPads",
+          "value": "{{to}}"
+        },
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 5000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdMove",
+                "compare": "<",
+                "value": 5000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gdRetarget": {
+      "_comment": "Fighters: the kill list drives the auto-target list, newest add first - their aggro is the problem - with the named last. An entry whose actor has gone is dropped.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "gdKill.",
+              "order": "descending"
+            },
+            "as": "k"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gdKill.{{seq.k.name}}",
+              "value": "",
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.k.name}}"
+                    },
+                    "compare": "<",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "forwho": "fighter",
+              "id": "{{seq.k.name}}",
+              "byId": true,
+              "hp": 0,
+              "checkCollision": false,
+              "aggroOnNotMe": true,
+              "when": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{seq.k.name}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Goldan",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnNotMe": true
+        }
+      ]
+    },
+    "gdAddKillable": {
+      "_comment": "Put one add on the kill list, newest first.",
+      "params": [
+        "id"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "gdKillSeq",
+          "value": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdKill.{{id}}",
+          "value": "{{encounter.gdKillSeq}}"
+        },
+        {
+          "use": "gdRetarget",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Single-target cures off (the group cure covers the fleck), dispels off until an add needs one.",
+      "do": "abilities",
+      "op": "dispels",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disable_singletarget_cures",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "priest",
+      "ability": "Cure Curse",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Unholy Stampede",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Holy Stampede",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Torpor",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Deadly dance",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Quick Tempo",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Shadow Escape",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Sanctuary of Darkness",
+      "value": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        659.783142,
+        270.297424,
+        901.184631
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        658.892456,
+        270.297333,
+        910.93689
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdOnPads",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdNeedPads",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdKillSeq",
+      "value": "0"
+    },
+    {
+      "_comment": "The first of each archetype is that archetype's primary (flag 1); everybody else is a duplicate and says so, so the primaries know who can take an add for them.",
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Fighter1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Priest1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Mage1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@Scout1",
+      "flag": 1,
+      "value": true
+    },
+    {
+      "do": "broadcast",
+      "event": "Goldan_DuplicateArchetype",
+      "sendTo": "igw:{{me}}",
+      "args": [
+        "{{me}}"
+      ],
+      "forwho": "-@Fighter1+-@Priest1+-@Mage1+-@Scout1"
+    },
+    {
+      "_comment": "My pad's colour. Standing on it at set-up is the way to learn it; the per-class table below is the fallback for a toon that set up somewhere else.",
+      "forEach": {
+        "find": {
+          "query": "Name=-\"hover_pad_0\" && Distance < 5"
+        },
+        "as": "p",
+        "max": 1
+      },
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdTint",
+          "value": {
+            "actorField": {
+              "id": "{{seq.p.id}}",
+              "field": "TintFlags"
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} pad colour {{encounter.gdTint}}"
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15547",
+      "forwho": "guardian",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15545",
+      "forwho": "dirge",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15554",
+      "forwho": "ranger",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15542",
+      "forwho": "coercer",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15551",
+      "forwho": "mystic",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gdTint",
+      "value": "15546",
+      "forwho": "fury",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}} -> Unable to find platform information. Get me to the platform and do another setup!",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdTint",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "abilities",
+      "op": "setUpForIntercept",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "fighter",
+      "radius": 50
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Goldan",
+      "hp": 0,
+      "checkCollision": true,
+      "aggroOnNotMe": false
+    }
+  ],
+  "onKilled": {
+    "Goldan": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disable_singletarget_cures",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "priest",
+        "ability": "Cure Curse",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Unholy Stampede",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Holy Stampede",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Torpor",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Deadly dance",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Quick Tempo",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Shadow Escape",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Sanctuary of Darkness",
+        "value": true
+      },
+      {
+        "do": "abilities",
+        "op": "resetForIntercept",
+        "forwho": "all"
+      },
+      {
+        "do": "abilities",
+        "op": "dispels",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "silent": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "op": "restore",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "silent": true
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "An add is on its way - everybody off the pads, now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The maedjinn often wish to test their mettle against fighters!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        },
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "0"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "An add is on its way - everybody off the pads, now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The maedjinn are attracted to magic and mages."
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        },
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "0"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "An add is on its way - everybody off the pads, now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The maedjinn think themselves more divine than priests."
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        },
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "0"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "An add is on its way - everybody off the pads, now.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The maedjinn keep their secrets, much like scouts."
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        },
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "0"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The fighters own this one. A priest HO still held open would collide with it, so this waits until that clock runs out and tries again.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is about to stagger you all!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdStaggerRetry",
+          "after": "2",
+          "event": "Goldan_StaggerIncoming",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdKeepPriestHo",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdKeepPriestHo",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "priest"
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 6000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 6000
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "timer",
+          "name": "gdStagger",
+          "set": 10000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan",
+          "leaveWheelOpen": true
+        }
+      ]
+    },
+    {
+      "_comment": "The fighters own this one. A priest HO still held open would collide with it, so this waits until that clock runs out and tries again.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I need some space!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdStaggerRetry",
+          "after": "2",
+          "event": "Goldan_StaggerIncoming",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdKeepPriestHo",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdKeepPriestHo",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "priest"
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 6000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 6000
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "timer",
+          "name": "gdStagger",
+          "set": 10000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan",
+          "leaveWheelOpen": true
+        }
+      ]
+    },
+    {
+      "_comment": "The retry above, once the priest HO clock is out.",
+      "on": "Goldan_StaggerIncoming",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "priest"
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 6000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 6000
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "timer",
+          "name": "gdStagger",
+          "set": 10000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan",
+          "leaveWheelOpen": true
+        }
+      ]
+    },
+    {
+      "_comment": "The first scout opens one with the start left open, and cancels it 4s later if it is still sitting there.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I should use my tail!"
+      },
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "priest"
+        },
+        {
+          "do": "stop",
+          "forwho": "-@Scout1"
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 4000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 4000
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan",
+          "leaveStartOpen": true
+        },
+        {
+          "do": "timer",
+          "name": "gdTailCancel",
+          "after": "4",
+          "event": "Goldan_TailCancelHO"
+        }
+      ]
+    },
+    {
+      "on": "Goldan_TailCancelHO",
+      "allowConcurrentRuns": true,
+      "forwho": "scout",
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "stopSolo",
+          "forwho": "all",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "reason": "Goldan_TailCancelHO",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "myStart"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Hold the priests HO open for 5s, and put the first priest on watch for the Vaporize cast.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "I can vaporize you where you stand!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdKeepPriestHo",
+          "set": 5000
+        },
+        {
+          "do": "stop",
+          "forwho": "-@Priest1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - monitoring to do priest HO"
+        },
+        {
+          "do": "timer",
+          "name": "gdMonitorPriestHo",
+          "set": 15000
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 4000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 4000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Hold the priests HO open for 5s, and put the first priest on watch for the Vaporize cast.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Vaporize!"
+      },
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdKeepPriestHo",
+          "set": 5000
+        },
+        {
+          "do": "stop",
+          "forwho": "-@Priest1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} - monitoring to do priest HO"
+        },
+        {
+          "do": "timer",
+          "name": "gdMonitorPriestHo",
+          "set": 15000
+        },
+        {
+          "do": "timer",
+          "name": "gdNoMoveHo",
+          "set": 4000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdNoMoveHo",
+                "compare": "<",
+                "value": 4000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody ate it - whatever HO we were running is over.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "What an unlucky break! You get the fearing Tail Slap!"
+      },
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "stopSolo",
+          "forwho": "all",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody ate it - whatever HO we were running is over.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Goldan staggers you, and you go flying!"
+      },
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "stopSolo",
+          "forwho": "all",
+          "when": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fight start: the primaries hold still for the first 15s - only duplicates belong on the pads then.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "If you choose death, so be it."
+      },
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 15000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdMove",
+                "compare": "<",
+                "value": 15000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "An add died, so the pads may be usable again shortly.",
+      "on": "despawn",
+      "match": {
+        "name": "a maedjinn disruptor",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 2000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdMove",
+                "compare": "<",
+                "value": 2000
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdAddMine.{{actor.id}}",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdKill.{{actor.id}}",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "A second after an add spawns it has picked somebody. An add that spawned while my pad is still on the floor is not mine.",
+      "on": "spawnDelayed",
+      "match": {
+        "name": "a maedjinn disruptor",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "gdMyPadByTint"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gdPad",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "My pad is gone - but if it was already gone before this add, this one is not mine either.",
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "gdAddMine.",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdAddMine.{{actor.id}}",
+          "value": "1"
+        },
+        {
+          "_comment": "A duplicate keeps its add: it cannot be killed while the pad it came from is still mine.",
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} this add [{{actor.id}}] came from me (duplicate - nonkillable add)",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The primary: with only this one add up and a duplicate of my archetype to take over, hand the primary flag across and the add lives.",
+          "do": "flagToon",
+          "op": "set",
+          "flag": 1,
+          "value": false,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a maedjinn disruptor"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdHaveDuplicate",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Goldan_DuplicateArchetype",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a maedjinn disruptor"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdHaveDuplicate",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} becoming a duplicate and handing the primary flag over",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a maedjinn disruptor"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdHaveDuplicate",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "a maedjinn disruptor"
+                },
+                "compare": "==",
+                "value": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdHaveDuplicate",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} KILLABLE add [{{actor.id}}] came from me"
+        },
+        {
+          "do": "broadcast",
+          "event": "Goldan_AddKillableAdd",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{actor.id}}",
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Who owns which add.",
+      "on": "Goldan_AddAddInfo",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdAddMine.{{event.arg1}}",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg2}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The tank puts it on the kill list.",
+      "on": "Goldan_AddKillableAdd",
+      "allowConcurrentRuns": true,
+      "forwho": "fighter",
+      "do": [
+        {
+          "use": "gdAddKillable",
+          "with": {
+            "id": "{{event.arg1}}"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody else of my archetype is a duplicate, so a primary has somebody to hand its flag to.",
+      "on": "Goldan_DuplicateArchetype",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdHaveDuplicate",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody is locked out of their pad - put the newest add (the highest id) on the kill list so the fighters clear it.",
+      "on": "Goldan_PadFailure2",
+      "allowConcurrentRuns": true,
+      "forwho": "fighter",
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdKillPick",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "a maedjinn disruptor"
+            },
+            "as": "a"
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "gdKillPick",
+              "value": "{{seq.a.id}}"
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} adding killable add {{encounter.gdKillPick}} for {{event.arg1}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gdKillPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "gdAddKillable",
+          "with": {
+            "id": "{{encounter.gdKillPick}}"
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "gdKillPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "Goldan_CSJumpMovement",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "{{event.arg1}}"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Primaries go either way; a duplicate only goes out if its own pad is actually there to stand on.",
+      "on": "Goldan_CSJumpMovement_All",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "{{event.arg1}}"
+          },
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "gdMyPadByTint",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdPad",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "{{event.arg1}}"
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Without Extended Reach nothing else in this fight runs, so the first scout opens a solo HO to get it and everybody waits.",
+      "id": "gd.reach",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 832,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "solo"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "heroicOpportunity": {
+                "state": "wheel"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} doing a solo HO for extended reach"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan"
+        }
+      ]
+    },
+    {
+      "_comment": "The watching priest waits for the Vaporize cast, starts the HO itself, and sets one up with the start left open for the others to finish.",
+      "id": "gd.priestHo",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerLeft": {
+            "name": "gdMonitorPriestHo",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": {
+            "or": [
+              {
+                "namedCasting": {
+                  "named": "Goldan",
+                  "abilityId": 1866544000
+                }
+              },
+              {
+                "timerExpired": {
+                  "name": "gdMonitorPriestHo"
+                }
+              }
+            ]
+          },
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "gdMonitorPriestHo",
+          "set": 0
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "target": "Goldan",
+          "skipTimer": true
+        },
+        {
+          "do": "timer",
+          "name": "gdKeepPriestHo",
+          "set": 4000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "solo",
+          "target": "Goldan",
+          "leaveStartOpen": true,
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The stagger HO is finished when the named starts the stagger cast, or when the wheel that is up has under 2s left.",
+      "id": "gd.fighterHo",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerLeft": {
+            "name": "gdStagger",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gdFighterHo"
+          }
+        },
+        {
+          "heroicOpportunity": {
+            "state": "wheel"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": {
+            "or": [
+              {
+                "namedCasting": {
+                  "named": "Goldan",
+                  "abilityId": 575447584
+                }
+              },
+              {
+                "heroicOpportunity": {
+                  "state": "wheel",
+                  "timeLeft": "ho",
+                  "compare": "<",
+                  "value": 2
+                }
+              },
+              {
+                "timerExpired": {
+                  "name": "gdStagger"
+                }
+              }
+            ]
+          },
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} HO time!"
+        },
+        {
+          "do": "timer",
+          "name": "gdFighterHo",
+          "set": 6000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "set",
+          "start": false,
+          "silent": true
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "set",
+          "wheel": true,
+          "forwho": "igw:{{me}}",
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Spit Decision: ask somebody to intercept it, every 5s while it is on me.",
+      "id": "gd.spit",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 233,
+            "back": 856
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Intercept my Spit Decision"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Priests: the starter this toon opened is dropped the moment there is nothing to cure or no Cure Curse to do it with, rather than left hanging over the group.",
+      "id": "gd.cureCurseDrop",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdMonitorPriestHo"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gdKeepPriestHo"
+          }
+        },
+        {
+          "heroicOpportunity": {
+            "state": "solo"
+          }
+        },
+        {
+          "or": [
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "heroicOpportunity": {
+                        "state": "myStart"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "heroicOpportunity": {
+                    "timeLeft": "myWheel",
+                    "compare": "<",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "abilityReady": {
+                    "name": "Cure Curse"
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "cursed",
+                "scope": "group",
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "gdKeepPriestHo",
+          "set": 1000
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "cancelStarter",
+          "reason": "Goldan_CancelStarter"
+        },
+        {
+          "do": "heroicOpportunity",
+          "op": "stopSolo",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...and the curing itself.",
+      "id": "gd.cure",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdMonitorPriestHo"
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Cure Curse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gdCureId",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "fighter",
+                "priest",
+                "mage",
+                "scout"
+              ],
+              "groupOnly": true
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdCureId",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "ability": "Cure Curse",
+          "target": "{{encounter.gdCureId}}",
+          "await": true
+        },
+        {
+          "do": "timer",
+          "name": "gdKeepPriestHo",
+          "set": 1000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "gdKeepPriestHo",
+                "compare": "<",
+                "value": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Enchanters: an add holding a non-fighter is on the wrong toon. It is confirmed a second later before spending the dispel, because aggro flickers.",
+      "id": "gd.dispel",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdDispel"
+          }
+        },
+        {
+          "dispelReady": {}
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "name": "a maedjinn disruptor"
+            },
+            "as": "a",
+            "max": 1
+          },
+          "steps": [
+            {
+              "_comment": "A KILLABLE add is the tank's problem, not a dispel target.",
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "gdKill.{{seq.a.id}}",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "actor": "{{seq.a.id}}",
+                        "main": 879,
+                        "back": 33649
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "actorTarget": {
+                    "id": "{{seq.a.id}}",
+                    "archetype": "fighter"
+                  }
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "actorTarget": {
+                    "id": "{{seq.a.id}}",
+                    "archetype": "fighter"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} dispelling {{seq.a.id}}"
+            },
+            {
+              "do": "dispel",
+              "op": "any",
+              "mob": "{{seq.a.id}}"
+            },
+            {
+              "do": "timer",
+              "name": "gdDispel",
+              "set": 10000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The tank: no add worth killing means everyone can go out to the pads; one there means the primaries come back to the centre.",
+      "id": "gd.padsOut",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdMove"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gdNoMoveHo"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 832,
+            "back": 317
+          }
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "gdKill.",
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdOnPads",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} get to pads!"
+        },
+        {
+          "do": "broadcast",
+          "event": "Goldan_CSJumpMovement_All",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        }
+      ]
+    },
+    {
+      "id": "gd.padsIn",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdMove"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gdNoMoveHo"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 832,
+            "back": 317
+          }
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "gdKill.",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gdOnPads",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} get to center!"
+        },
+        {
+          "do": "broadcast",
+          "event": "Goldan_CSJumpMovement",
+          "sendTo": "igw:{{me}}+ToonFlagged:1",
+          "args": [
+            "0"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gdMove",
+          "set": 10000
+        }
+      ]
+    },
+    {
+      "_comment": "A duplicate manages its own pad, and only while there is no add up at all.",
+      "id": "gd.padsDup",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gdMove"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gdNoMoveHo"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 832,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a maedjinn disruptor"
+            },
+            "compare": "<",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdOnPads",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Where we are is not where we were told to be, and no jump is running - go.",
+      "id": "gd.padStatus",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "jumpRoute": {
+                "is": "running"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "gdMove"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gdNeedPads",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{encounter.gdNeedPads}}",
+                "value": "{{encounter.gdOnPads}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "gdMove",
+          "with": {
+            "to": "{{encounter.gdNeedPads}}"
+          }
+        }
+      ]
+    }
+  ]
+}

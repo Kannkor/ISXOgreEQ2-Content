@@ -1,0 +1,60 @@
+{
+  "_status": "Brain Fog: a fighter holding it reports its stack count, and everyone gets a 'Next Brain Fog in' on-screen timer. The tank joust is off and not handled. No spots.",
+  "named": [
+    {
+      "name": "Court Sorcerer Viranor",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Exploration Determination [Raid]",
+  "initialize": {
+    "events": [
+      "Viranor_IncrementChange"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_directassisttargeting",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Brain Fog (drains max power within 15m, stacks): a fighter holding it reports each stack change.",
+      "on": "detUpdated",
+      "match": {
+        "main": 476,
+        "back": 509
+      },
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "forwho": "fighter",
+          "list": "viranorBrainFog",
+          "broadcast": true,
+          "event": "Viranor_IncrementChange",
+          "who": "{{me}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Brain Fog stack reported: a 30s on-screen countdown to the next Brain Fog for everyone.",
+      "on": "Viranor_IncrementChange",
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Next Brain Fog in: ",
+          "minUpdate": 15
+        }
+      ]
+    }
+  ]
+}

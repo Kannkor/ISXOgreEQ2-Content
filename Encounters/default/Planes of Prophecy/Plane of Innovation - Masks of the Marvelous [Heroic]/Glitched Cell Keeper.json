@@ -1,0 +1,166 @@
+{
+  "_status": "Set up: everyone camps at spot 1. A nameless red circle settling within 15m of me while the Keeper is up within 75m and has a target: leave the joust and camp at whichever spot is farther from where I stand. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "Glitched Cell Keeper",
+      "distance": 75
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Masks of the Marvelous [Solo]",
+    "Plane of Innovation: Masks of the Marvelous [Heroic]",
+    "Plane of Innovation: Masks of the Marvelous [Expert]"
+  ],
+  "spotTables": {
+    "keeperTank": [
+      [
+        122.607849,
+        9.893292,
+        -213.965469
+      ],
+      [
+        173.136841,
+        9.893293,
+        -212.053284
+      ]
+    ],
+    "keeperRaid": [
+      [
+        122.607849,
+        9.893292,
+        -213.965469
+      ],
+      [
+        173.136841,
+        9.893293,
+        -212.053284
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "keeperTank",
+      "index": 1
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "keeperRaid",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The red circle by me.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}} && Name = \"\" && Type = \"NoKill NPC\" && CollisionRadius = 1 && Distance < 15"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "name": "Glitched Cell Keeper"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Glitched Cell Keeper",
+                "targetName": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "keNear",
+          "value": {
+            "spotIndex": {
+              "spots": "keeperTank",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "keGo",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "keGo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "keNear",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "keeperTank",
+          "index": "{{encounter.keGo}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "keeperRaid",
+          "index": "{{encounter.keGo}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "_status": "One mechanic: every \"a mostly drained corpse\" within 20m that is down gets \"Destroy Corpse\".",
+  "named": [
+    {
+      "name": "Vethilot the Corpsemonger",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Tower of Frozen Shadow",
+    "Tower of Frozen Shadow: Shadowed Corridors"
+  ],
+  "onPulse": [
+    {
+      "_comment": "Destroy the corpses that are down.",
+      "id": "cp.destroy",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a mostly drained corpse\" && Health==0 && Distance<20"
+            },
+            "as": "c",
+            "max": 6
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "id": "{{seq.c.id}}",
+              "verb": "Destroy Corpse"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

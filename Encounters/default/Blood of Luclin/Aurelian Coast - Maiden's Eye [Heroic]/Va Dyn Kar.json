@@ -1,0 +1,103 @@
+{
+  "_status": "Words of Shadow (236/315) landing on me: everyone is asked to cure-curse me, once per curse. The other curse on this fight is deliberately left alone. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse. The curse check runs in [Heroic], not in [Solo].",
+  "named": [
+    {
+      "name": "Va Dyn Kar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Aurelian Coast: Maiden's Eye [Heroic]",
+    "Aurelian Coast: Maiden's Eye [Solo]"
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "vadynkar.curse",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 236,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaAsked",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The curse is gone.",
+      "id": "vadynkar.curseGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vaAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 236,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vaAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

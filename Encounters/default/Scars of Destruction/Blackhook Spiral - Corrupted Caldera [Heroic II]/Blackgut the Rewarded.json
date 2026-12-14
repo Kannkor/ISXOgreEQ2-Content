@@ -1,0 +1,225 @@
+{
+  "_status": "Each player runs to the add summoned for its archetype (fighter: destroyer, mage: headbanger, scout: Splinter, priest: corruptor), except the first healer; walks until the add is gone, is no longer a NoKill NPC, or is within 10m (gives up after 60s); double-clicks it if it is still a NoKill NPC, and never walks to the same add twice.",
+  "named": [
+    {
+      "name": "Blackgut the Rewarded",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Corrupted Caldera [Heroic II]",
+  "routines": {
+    "blackgutClick": {
+      "_comment": "For one archetype's add.",
+      "params": [
+        "add"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"{{add}}\" && ID != {{encounter.blackgutLast}}"
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.add.id}}"
+        },
+        {
+          "_comment": "while it exists, is still a NoKill NPC and is further than 10m: wait",
+          "wait": {
+            "or": [
+              {
+                "not": [
+                  {
+                    "actorPresent": {
+                      "id": "{{seq.add.id}}"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "actorIs": {
+                      "id": "{{seq.add.id}}",
+                      "type": "NoKill NPC"
+                    }
+                  }
+                ]
+              },
+              {
+                "distance": {
+                  "to": "{{seq.add.id}}",
+                  "compare": "<=",
+                  "value": 10
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "blackgutLast",
+          "value": "{{seq.add.id}}",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{seq.add.id}}",
+                "type": "NoKill NPC"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.add.id}}",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{seq.add.id}}",
+                "type": "NoKill NPC"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        169.796646,
+        131.153595,
+        -42.517105
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "blackgutLast",
+      "value": "0"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "My add (fighter): \"a summoned destroyer\", not the one already clicked; not the first healer.",
+      "forwho": "fighter+-@Healer1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a summoned destroyer\" && ID != {{encounter.blackgutLast}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "blackgutClick",
+          "with": {
+            "add": "a summoned destroyer"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My add (mage): \"a summoned headbanger\", not the one already clicked; not the first healer.",
+      "forwho": "mage+-@Healer1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a summoned headbanger\" && ID != {{encounter.blackgutLast}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "blackgutClick",
+          "with": {
+            "add": "a summoned headbanger"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My add (scout): \"a summoned Splinter\", not the one already clicked; not the first healer.",
+      "forwho": "scout+-@Healer1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a summoned Splinter\" && ID != {{encounter.blackgutLast}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "blackgutClick",
+          "with": {
+            "add": "a summoned Splinter"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "My add (priest): \"a summoned corruptor\", not the one already clicked; not the first healer.",
+      "forwho": "priest+-@Healer1",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a summoned corruptor\" && ID != {{encounter.blackgutLast}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "blackgutClick",
+          "with": {
+            "add": "a summoned corruptor"
+          }
+        }
+      ]
+    }
+  ]
+}

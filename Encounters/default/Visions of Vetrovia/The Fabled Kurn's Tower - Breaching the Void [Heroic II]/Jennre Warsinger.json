@@ -1,0 +1,476 @@
+{
+  "_status": "Be near the lift and do a setup. Handles the entire fight. Setup: camp at the raid spot; a fighter turns AutoTarget on with the flesh reaper (group-only off) and Jennre. \"plays a cannibalistic tune.\" (only those who speak Sathirian see it): whichever of the two joust spots is farther from Jennre goes to my whole group. \"leads his band in a/another Song of War\": camp at the add spot. A spectral minstrel spawns (fighters, at most once per 3s): 3.5s later read Jennre's aura - the weapon he holds; a void aura or none means the read failed, so try once more 3.5s later and then give up. Otherwise the fighter clears its AutoTarget list, has the group ignore encounter nukes and PBAoEs, and adds every minstrel wearing that aura (group-only off), then the reaper and Jennre. \"stops leading his band\": the setup again, and the group stops ignoring nukes and PBAoEs.",
+  "named": [
+    {
+      "name": "Jennre Warsinger",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Kurn's Tower: Breaching the Void [Heroic II]",
+  "initialize": {
+    "events": [
+      "Jennre_IgnoreAoE"
+    ]
+  },
+  "spotTables": {
+    "jennreJoust": [
+      [
+        58.935535,
+        -1.505958,
+        -20.881294
+      ],
+      [
+        58.882122,
+        -1.505958,
+        20.970716
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        58.935535,
+        -1.505958,
+        -20.881294
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a resurrected burynai flesh reaper",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Jennre Warsinger",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Cannibalistic tune: my group to the joust spot farther from Jennre.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "plays a cannibalistic tune."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "pick": "farthest",
+          "from": "Jennre Warsinger",
+          "spots": "jennreJoust",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Song of War: the add spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Jennre leads his band in a Song of War"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            57.399895,
+            -1.505958,
+            1.51451
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Song of War: the add spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Jennre leads his band in another Song of War"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            57.399895,
+            -1.505958,
+            1.51451
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Song of War ends: the setup again, and the two ignores off.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "stops leading his band"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            58.935535,
+            -1.505958,
+            -20.881294
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "a resurrected burynai flesh reaper",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Jennre Warsinger",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignoreencounternukes",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": false,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "A spectral minstrel spawns (fighters): read Jennre's aura, twice at most.",
+      "on": "spawn",
+      "forwho": "fighter",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "a spectral minstrel",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "jScan"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "jScan",
+          "set": 3000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jAura",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jTry",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 2,
+            "until": {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": "result_void_fx_alt"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": "NULL"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 3500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "jAura",
+              "value": {
+                "actorField": {
+                  "id": "Jennre Warsinger",
+                  "field": "aura"
+                }
+              }
+            },
+            {
+              "do": "announce",
+              "message": "Jennre: Scan for weapon failed. Trying again.",
+              "when": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": "result_void_fx_alt"
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "jAura",
+                        "value": "NULL"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jTry",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "jTry",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jTry",
+          "value": ""
+        },
+        {
+          "do": "announce",
+          "message": "Jennre: Scan for weapon failed twice. You're on your own!",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": "result_void_fx_alt"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": "NULL"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": "result_void_fx_alt"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": ""
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "jAura",
+                    "value": "NULL"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "broadcast",
+          "event": "Jennre_IgnoreAoE",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "TRUE"
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a spectral minstrel\" && Aura==\"{{encounter.jAura}}\""
+            },
+            "as": "m"
+          },
+          "steps": [
+            {
+              "do": "autotarget",
+              "op": "addActor",
+              "forwho": "all",
+              "name": "{{seq.m.id}}",
+              "hp": 0,
+              "checkCollision": false,
+              "aggroOnGroupOnly": false
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a resurrected burynai flesh reaper",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Jennre Warsinger",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true
+        }
+      ]
+    },
+    {
+      "_comment": "Each box of the group sets its own ignore options.",
+      "on": "Jennre_IgnoreAoE",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignoreencounternukes",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamicignorepbae",
+          "value": true,
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

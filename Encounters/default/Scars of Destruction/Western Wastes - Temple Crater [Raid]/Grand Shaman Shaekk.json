@@ -1,0 +1,102 @@
+{
+  "_status": "Setup: camp at the first joust spot. A lightning pillar spawning: the raid jousts to the next joust spot, pets off. Killing the named turns Balanced Synergy off.",
+  "named": [
+    {
+      "name": "Grand Shaman Shaekk",
+      "distance": 150
+    }
+  ],
+  "spotTables": {
+    "shaekkJoust": [
+      [
+        166.299088,
+        -22.469761,
+        -610.007996
+      ],
+      [
+        198.534439,
+        -18.847742,
+        -596.810913
+      ],
+      [
+        192.878967,
+        -27.830872,
+        -633.407043
+      ]
+    ]
+  },
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Temple Crater [Raid]",
+  "setup": [
+    {
+      "_comment": "Setup: camp here.",
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        166.299088,
+        -22.469761,
+        -610.007996
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless spawn, checked 1s later; only one wearing the blue lightning pillar counts. Then, at most every 5s: camp on the joust spot after the one nearest the pillar, wrapping (the raid rotates as a body), and pet off.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "aura": "design_lightning_pillar_blue"
+          }
+        }
+      ],
+      "throttleMs": 5000,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "shaekkJoust",
+          "pick": "nextAfterNearest",
+          "from": "{{actor.id}}"
+        },
+        {
+          "do": "pet",
+          "op": "off",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Grand Shaman Shaekk": [
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "fighter",
+        "ability": "Balanced Synergy",
+        "value": false,
+        "match": "entry"
+      }
+    ]
+  }
+}

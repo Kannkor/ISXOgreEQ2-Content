@@ -1,0 +1,125 @@
+{
+  "_status": "\"a blistered soul sphere\" appearing: a fighter takes it and camps the sphere spot, everyone else camps their own; when it goes, the fighter goes back to Ovilas. Comets in this zone: a comet landing within 10m of my camp spot moves the spot clear of it, and one landing on me jousts out.",
+  "named": [
+    {
+      "name": "Ovilas Ironwing",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Lyceum of the Recondite",
+    "Lyceum of the Recondite [Challenge]"
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a blistered soul sphere",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            175.021561,
+            6.071673,
+            345.135132
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            179.74,
+            6.1,
+            330.93
+          ]
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a blistered soul sphere",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Ovilas Ironwing",
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A comet landed on my camp spot: move the spot to the nearest clear point.",
+      "id": "cm.spot",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "campSpot",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearOf",
+          "forwho": "all",
+          "avoid": {
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          },
+          "step": 5,
+          "maxDistance": 15
+        }
+      ]
+    },
+    {
+      "_comment": "...and if it landed on ME, joust out of it.",
+      "id": "cm.me",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "me",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    }
+  ]
+}

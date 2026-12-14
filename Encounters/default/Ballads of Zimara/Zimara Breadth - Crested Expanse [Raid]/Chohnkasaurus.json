@@ -1,0 +1,374 @@
+{
+  "_status": "Camp: the challenge-mode spot when Chohnkanon is engaged, else joust spot 1. When Chohnkasaurus feigns death, joust (7s between jousts): in challenge mode (Chohnkanon engaged, or within 150 of the challenge-mode spot) to whichever of the two challenge-mode spots is farther from him, otherwise to the joust spot farther from him. Back in when he stops feigning, or once he has turned red (aura result_forced_shader_rock_red) while feigning and the red is gone: in challenge mode to the challenge-mode spot nearer him. In challenge mode, while not jousted and more than 35 from him, there is no joust.",
+  "named": [
+    {
+      "name": "Chohnkasaurus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Zimara Breadth: Crested Expanse [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "when": [
+        {
+          "engaged": {
+            "named": "Chohnkanon"
+          }
+        }
+      ],
+      "loc": [
+        799.685974,
+        185.291779,
+        296.553558
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "when": [
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Chohnkanon"
+              }
+            }
+          ]
+        }
+      ],
+      "loc": [
+        551.256592,
+        276.001831,
+        602.502625
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "cs.red",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "csJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "csRed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "Chohnkasaurus",
+            "feignDeath": true
+          }
+        },
+        {
+          "actorIs": {
+            "id": "Chohnkasaurus",
+            "aura": "result_forced_shader_rock_red"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csRed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "cs.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "csJousted",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "Chohnkasaurus",
+                    "feignDeath": true
+                  }
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "csRed",
+                    "value": "1"
+                  }
+                },
+                {
+                  "actorIs": {
+                    "id": "Chohnkasaurus",
+                    "feignDeath": true
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "actorIs": {
+                        "id": "Chohnkasaurus",
+                        "aura": "result_forced_shader_rock_red"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "csJoust",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csJousted",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csRed",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              799.685974,
+              185.291779,
+              296.553558
+            ],
+            [
+              758.009827,
+              181.535034,
+              270.739014
+            ]
+          ],
+          "pick": "nearest",
+          "from": "Chohnkasaurus",
+          "when": [
+            {
+              "or": [
+                {
+                  "engaged": {
+                    "named": "Chohnkanon"
+                  }
+                },
+                {
+                  "distance": {
+                    "to": "me",
+                    "from": [
+                      799.685974,
+                      185.291779,
+                      296.553558
+                    ],
+                    "compare": "<",
+                    "value": 150
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cs.out",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "csJousted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "csJoust"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "Chohnkasaurus",
+            "feignDeath": true
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "engaged": {
+                        "named": "Chohnkanon"
+                      }
+                    },
+                    {
+                      "distance": {
+                        "to": "me",
+                        "from": [
+                          799.685974,
+                          185.291779,
+                          296.553558
+                        ],
+                        "compare": "<",
+                        "value": 150
+                      }
+                    }
+                  ]
+                },
+                {
+                  "distance": {
+                    "to": "Chohnkasaurus",
+                    "compare": ">",
+                    "value": 35
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "csJousted",
+          "value": "1"
+        },
+        {
+          "do": "timer",
+          "name": "csJoust",
+          "set": 7000
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              799.685974,
+              185.291779,
+              296.553558
+            ],
+            [
+              758.009827,
+              181.535034,
+              270.739014
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Chohnkasaurus",
+          "when": [
+            {
+              "or": [
+                {
+                  "engaged": {
+                    "named": "Chohnkanon"
+                  }
+                },
+                {
+                  "distance": {
+                    "to": "me",
+                    "from": [
+                      799.685974,
+                      185.291779,
+                      296.553558
+                    ],
+                    "compare": "<",
+                    "value": 150
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": [
+            [
+              551.256592,
+              276.001831,
+              602.502625
+            ],
+            [
+              519.560242,
+              279.52359,
+              637.494446
+            ]
+          ],
+          "pick": "farthest",
+          "from": "Chohnkasaurus",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "engaged": {
+                        "named": "Chohnkanon"
+                      }
+                    },
+                    {
+                      "distance": {
+                        "to": "me",
+                        "from": [
+                          799.685974,
+                          185.291779,
+                          296.553558
+                        ],
+                        "compare": "<",
+                        "value": 150
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

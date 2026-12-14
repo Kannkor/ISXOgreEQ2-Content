@@ -1,0 +1,1429 @@
+{
+  "_status": "Every player runs this while engaged. Drag Beneath cannot be cured: its holder has to get within 5m of 'a frenzied Skulker'. The holder jousts out and back first; then walks the whole group to a Skulker it can see, or asks the group and walks them to a location a group-mate reports.",
+  "named": [
+    {
+      "name": "Biethimut, Deepwater Titan",
+      "distance": 150
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Operation Cooperation [Raid]",
+  "dets": {
+    "dragBeneath": {
+      "main": 928,
+      "back": 212
+    },
+    "corpseFlower": {
+      "_comment": "Corpse Flower's Protection: the 30 minute buff from a decomposing corpse.",
+      "main": 488,
+      "back": 53
+    }
+  },
+  "routines": {
+    "bietJoustAwayAndBack": {
+      "_comment": "Joust away and back: my relative spot to the away spot, 4s, then clear the relative spot of my whole group, and nothing moves me for 6s while I walk back.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -528.116211,
+            45.028805,
+            749.250244
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "sendTo": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 6000
+        }
+      ]
+    },
+    "bietDragEnd": {
+      "_comment": "The end of one Drag Beneath turn: the next may run now.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 0
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "bietWaitForCure": {
+      "_comment": "Already waiting on a cure? Then do not move me (a curse cure is on its way), look again in 1s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 1000
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietFirstJoust": {
+      "_comment": "The first thing tried, once per Drag Beneath.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "bietTriedJoust",
+          "value": "1"
+        },
+        {
+          "use": "bietJoustAwayAndBack"
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietWentToFind": {
+      "_comment": "The group already went to a Skulker: joust again next time, in 4s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietTriedJoust"
+        },
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 4000
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietReportedTooClose": {
+      "_comment": "A group-mate reported a Skulker and I am already within 5m of that spot: joust out and back instead.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietDoingFind"
+        },
+        {
+          "use": "bietJoustAwayAndBack"
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietGoToReported": {
+      "_comment": "Walk my whole group to the reported spot, then go on to look for a Skulker of my own.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "bietWentToFind",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{encounter.bietFindX}}",
+          "y": "{{encounter.bietFindY}}",
+          "z": "{{encounter.bietFindZ}}"
+        },
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 5000
+        }
+      ]
+    },
+    "bietAskGroup": {
+      "_comment": "I cannot see a Skulker: ask my group for one, and look again in 2s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "bietNeedSkulker",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Biethimut_SpewAddInfo",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 2000
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietOwnSkulker": {
+      "_comment": "My own Skulker (the nearest): walk my whole group to it, or joust out and back if I am already within 5m of it.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"a frenzied Skulker\"",
+            "nth": "nearest"
+          },
+          "as": "skulker",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietNeedSkulker"
+        },
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "name": "bietWentToFind",
+          "value": "1"
+        },
+        {
+          "use": "bietOwnSkulkerTooClose",
+          "when": [
+            {
+              "distance": {
+                "to": "{{seq.skulker.id}}",
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "sendTo": "igw:{{me}}",
+          "x": "{{seq.skulker.x}}",
+          "y": "{{seq.skulker.y}}",
+          "z": "{{seq.skulker.z}}"
+        }
+      ]
+    },
+    "bietOwnSkulkerTooClose": {
+      "params": [],
+      "steps": [
+        {
+          "use": "bietJoustAwayAndBack"
+        },
+        {
+          "use": "bietDragEnd"
+        }
+      ]
+    },
+    "bietReportSkulker": {
+      "_comment": "I can see a Skulker: tell IRC, and send its location to the one who asked, only them.",
+      "params": [
+        "to"
+      ],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"a frenzied Skulker\"",
+            "nth": "nearest"
+          },
+          "as": "skulker",
+          "onMissing": "fail"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} can see add: ID: {{seq.skulker.id}} Distance: {{seq.skulker.distance}}"
+        },
+        {
+          "do": "broadcast",
+          "event": "Biethimut_ReportAddLoc",
+          "sendTo": "{{to}}",
+          "args": [
+            "{{seq.skulker.x}}",
+            "{{seq.skulker.y}}",
+            "{{seq.skulker.z}}"
+          ]
+        }
+      ]
+    },
+    "bietClearTargetSkulker": {
+      "_comment": "Nobody targets a Skulker; everyone but fighters stops auto-targeting; a fighter targets the Fiend if it is up, else itself.",
+      "params": [],
+      "steps": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "fighter",
+          "name": "a Monstrous Fiend",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a Monstrous Fiend\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "forwho": "fighter",
+          "name": "{{me}}",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a Monstrous Fiend\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "bietDrinkRound": {
+      "_comment": "Drink a round: 3 drinks of the chosen alcohol.",
+      "params": [],
+      "steps": [
+        {
+          "do": "useItem",
+          "op": "drinkAlcohol",
+          "item": "{{global.Biethimut_AlcoholName}}"
+        },
+        {
+          "do": "useItem",
+          "op": "drinkAlcohol",
+          "item": "{{global.Biethimut_AlcoholName}}"
+        },
+        {
+          "do": "useItem",
+          "op": "drinkAlcohol",
+          "item": "{{global.Biethimut_AlcoholName}}"
+        }
+      ]
+    },
+    "bietPreDrink": {
+      "_comment": "15 drinks of the chosen alcohol before the pull.",
+      "params": [],
+      "steps": [
+        {
+          "repeat": {
+            "times": 15
+          },
+          "steps": [
+            {
+              "do": "useItem",
+              "op": "drinkAlcohol",
+              "item": "{{global.Biethimut_AlcoholName}}"
+            }
+          ]
+        }
+      ]
+    },
+    "bietHaveCorpseBuff": {
+      "_comment": "Corpse Flower's Protection is on me: the run is over.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietGettingCorpse"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "bietClickCorpse": {
+      "_comment": "A random corpse: my relative spot on it; wait until I am there; double-click; 0.5s; my relative spot cleared; look again in 4s. Corpses come and go, so it only runs when one is up.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 30000
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"a decomposing corpse\"",
+            "nth": "random"
+          },
+          "as": "corpse",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.corpse.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.corpse.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "timer",
+          "name": "bietCorpseLook",
+          "set": 4000
+        },
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 0
+        }
+      ]
+    },
+    "bietNoTotem": {
+      "params": [],
+      "steps": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} ** SKIPPING clicking totem because no totems."
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    },
+    "bietClickTotem": {
+      "_comment": "The nearest totem: my relative spot on it; wait until I am there (up to 20s); two double-clicks (the first is not always taken); my relative spot cleared.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 30000
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"Special\" && TintFlags==1854",
+            "nth": "nearest"
+          },
+          "as": "totem",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.totem.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.totem.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.totem.id}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} ** Finished clicking totem ** {{seq.totem.id}}"
+        },
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "These options are set for everyone, only when unset, so an operator's change survives the next pull. 3 drinks at a time, 3s apart. Unless told not to move for a Skulker, the holder moves.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Biethimut_TankSpot",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_TankSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Biethimut_PriestSpot",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_PriestSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Biethimut_RaidSpot",
+      "value": "TRUE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_RaidSpot",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Biethimut_DrinkExtraIfPowerUnder",
+      "value": "80",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_DrinkExtraIfPowerUnder",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Biethimut_AlcoholName",
+      "value": "Pickleback (Alcoholic)",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_AlcoholName",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "15 drinks before the pull, out of combat only.",
+      "use": "bietPreDrink",
+      "when": [
+        {
+          "not": [
+            {
+              "inCombat": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A fresh setup forgets who has Drag Beneath and any corpse-buff run.",
+      "do": "setVar",
+      "op": "unsetPrefix",
+      "name": "bietDrag."
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "bietGettingCorpse"
+    },
+    {
+      "use": "bietClearTargetSkulker"
+    },
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters, priest spot for priests.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -528.967041,
+        40.441166,
+        773.225403
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -553.542603,
+        43.494938,
+        775.145203
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "priest",
+      "loc": [
+        -533.885681,
+        41.027107,
+        773.597046
+      ]
+    },
+    {
+      "_comment": "Then everyone goes on one spot, chosen by option, in this order. The raid spot option is on by default, so out of the box the whole raid stacks on the raid spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -528.967041,
+        40.441166,
+        773.225403
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_RaidSpot",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -533.885681,
+        41.027107,
+        773.597046
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_PriestSpot",
+            "value": "TRUE"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "loc": [
+        -553.542603,
+        43.494938,
+        775.145203
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Biethimut_TankSpot",
+            "value": "TRUE"
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Drinking: every 3s a round of drinks, and a second round when my power is under the set level. Runs beside a Drag Beneath turn rather than waiting for it.",
+      "id": "biet.drink",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "bietDrank"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "bietDrank",
+          "set": 3000
+        },
+        {
+          "use": "bietDrinkRound"
+        },
+        {
+          "use": "bietDrinkRound",
+          "when": [
+            {
+              "myStat": {
+                "stat": "power",
+                "compare": "<",
+                "value": "{{global.Biethimut_DrinkExtraIfPowerUnder}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "While I have Drag Beneath and my group's list of who has it is empty, put me on it (every player keeps the list). Sent again once a second until it shows up.",
+      "id": "biet.dragAdd",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "dragBeneath"
+          }
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "bietDrag.",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Biethimut_Set_GroupDoingDragBeneath",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "add",
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The first pulse with Drag Beneath: a fresh start, and IRC hears about it.",
+      "id": "biet.dragAnnounce",
+      "when": [
+        {
+          "hasDet": {
+            "det": "dragBeneath"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bietAnnounced",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "bietAnnounced",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietWentToFind"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietTriedJoust"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Drag Beneath! *** {{me}} ***"
+        }
+      ]
+    },
+    {
+      "_comment": "One Drag Beneath turn. With the option not to move for a Skulker on, never move for it. The corpse and totem runs wait while a turn runs.",
+      "id": "biet.dragTurn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "det": "dragBeneath"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bietAnnounced",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Biethimut_DoNotMoveForSkulker",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "bietMoved"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "bietBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 12000
+        },
+        {
+          "use": "bietWaitForCure",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{me}}",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietFirstJoust",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bietTriedJoust",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "bietWentToFind",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bietWentToFind",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietReportedTooClose",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bietDoingFind",
+                "value": "1"
+              }
+            },
+            {
+              "distance": {
+                "to": "{{me}}",
+                "from": [
+                  "{{encounter.bietFindX}}",
+                  "{{encounter.bietFindY}}",
+                  "{{encounter.bietFindZ}}"
+                ],
+                "compare": "<",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietGoToReported",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bietDoingFind",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietAskGroup",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a frenzied Skulker\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietOwnSkulker",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a frenzied Skulker\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "bietBusy",
+          "set": 0
+        }
+      ]
+    },
+    {
+      "_comment": "Drag Beneath is gone: IRC, off my group's list, and my group's relative spot cleared.",
+      "id": "biet.dragCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "dragBeneath"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bietAnnounced",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietAnnounced"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} ** cleared Drag Beneath! *** {{me}} ***"
+        },
+        {
+          "do": "broadcast",
+          "event": "Biethimut_Set_GroupDoingDragBeneath",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "remove",
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "When asked, and nobody in my group has Drag Beneath: go click a random decomposing corpse (so the group does not all go to one) until Corpse Flower's Protection is on me. Looks every 1s, and 4s after a click.",
+      "id": "biet.corpse",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bietGettingCorpse",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "bietDrag.",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "dragBeneath"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "bietCorpseLook"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "bietBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "bietHaveCorpseBuff",
+          "when": [
+            {
+              "hasDet": {
+                "det": "corpseFlower"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "bietCorpseLook",
+          "set": 1000
+        },
+        {
+          "use": "bietClickCorpse",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a decomposing corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "When asked: go to the totem and click it twice. Not while I have Drag Beneath.",
+      "id": "biet.totem",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bietNeedTotem",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "dragBeneath"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "bietBusy"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietNeedTotem"
+        },
+        {
+          "use": "bietNoTotem",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && TintFlags==1854"
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "bietClickTotem"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Every player keeps who in the group has Drag Beneath.",
+      "on": "Biethimut_Set_GroupDoingDragBeneath",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "name": "bietDrag.{{event.arg2}}",
+          "value": "1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "add"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietDrag.{{event.arg2}}",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "remove"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody cannot see a Skulker. If I can, send them where it is.",
+      "on": "Biethimut_SpewAddInfo",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "bietReportSkulker",
+          "with": {
+            "to": "{{event.arg1}}"
+          },
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a frenzied Skulker\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A Skulker's location came back. Only if I still have Drag Beneath and asked; several may answer and the first wins.",
+      "on": "Biethimut_ReportAddLoc",
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "hasDet": {
+            "det": "dragBeneath"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "bietNeedSkulker",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "bietMoved",
+          "set": 1000
+        },
+        {
+          "do": "setVar",
+          "name": "bietFindX",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "name": "bietFindY",
+          "value": "{{event.arg2}}"
+        },
+        {
+          "do": "setVar",
+          "name": "bietFindZ",
+          "value": "{{event.arg3}}"
+        },
+        {
+          "do": "setVar",
+          "name": "bietDoingFind",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietNeedSkulker"
+        }
+      ]
+    },
+    {
+      "_comment": "A request from the console to get the corpse buff (on by default; FALSE / 0 stops it).",
+      "on": "Biethimut_GetCorpseBuff",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "name": "bietGettingCorpse",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "FALSE"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "bietGettingCorpse",
+          "when": [
+            {
+              "or": [
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "FALSE"
+                  }
+                },
+                {
+                  "textEquals": {
+                    "text": "{{event.arg1}}",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A request from the console to handle the totem.",
+      "on": "Biethimut_HandleTotem",
+      "do": [
+        {
+          "do": "setVar",
+          "name": "bietNeedTotem",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Target a Skulker - kept for the console.",
+      "on": "Biethimut_TargetSkulker",
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "a frenzied Skulker",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "Stop targeting a Skulker - kept for the console.",
+      "on": "Biethimut_ClearTargetSkulker",
+      "do": [
+        {
+          "use": "bietClearTargetSkulker"
+        }
+      ]
+    },
+    {
+      "_comment": "Two on-screen countdowns for the required totem click.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Deepwater Titan confronts you with the power from the island's many graves! While this effect is active, he will get stronger."
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 1,
+          "message": "TOTEM CLICK REQUIRED!:",
+          "minUpdate": 0
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 2,
+          "message": "Next Totem in:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "_comment": "The confrontation ends: reset the on-screen timer.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Deepwater Titan is forced to end the confrontation and no longer gains in strength"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Biethimut, Deepwater Titan": [
+      {
+        "_comment": "Named killed: the totem timer is cleared, and so is the relative spot a Drag Beneath turn sent to the group - a group left walking to a Skulker after the kill is no use to anyone.",
+        "do": "onScreenTimer",
+        "op": "clear",
+        "slot": 1
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative"
+      }
+    ]
+  }
+}

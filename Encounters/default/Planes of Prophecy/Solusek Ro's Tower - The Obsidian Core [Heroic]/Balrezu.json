@@ -1,0 +1,1072 @@
+{
+  "_status": "Set up (in the named's room - within 20m of its middle): camp at the raid spot. \"summons Balrezu!\": cancel my waypoint. In the room, \"a scorched fiend\" spawning at one of the six braziers (within 1m of it) is remembered against that brazier and counted; a fighter targets the one at brazier 5 (\"the bugged out mob\"). When a remembered fiend despawns and it was the last one alive, that brazier is the one to light: a fighter, a bard or a marked toon gets a waypoint to it, and a bard or a marked toon camps at its click spot, and once there (up to 60s) double-clicks the \"- Boss 3\" brazier within 9m every 0.5s while it is interactable, then camps back at the raid spot; not getting there says \"<me> failed to get to campspot to click. Manually click to the brazier please!\" to every console and camps back. The same fight runs in [Heroic], [Expert] and [Solo].",
+  "named": [
+    {
+      "name": "Balrezu",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Solusek Ro's Tower: The Obsidian Core [Heroic]",
+    "Solusek Ro's Tower: The Obsidian Core [Expert]",
+    "Solusek Ro's Tower: The Obsidian Core [Solo]"
+  ],
+  "spotTables": {
+    "bzRoom": [
+      [
+        36.456249,
+        -137.863815,
+        54.236938
+      ]
+    ],
+    "bzFrom": [
+      [
+        27.655806,
+        -136.944031,
+        55.605484
+      ],
+      [
+        34.021183,
+        -137.955734,
+        63.809361
+      ],
+      [
+        39.458801,
+        -137.967346,
+        72.147766
+      ],
+      [
+        52.913555,
+        -137.969925,
+        60.308754
+      ],
+      [
+        45.019928,
+        -137.959641,
+        53.035088
+      ],
+      [
+        38.98241,
+        -136.946671,
+        46.725857
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "stop",
+      "when": [
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": "bzRoom",
+                "index": 1,
+                "within": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        36.239544,
+        -137.861984,
+        54.818859
+      ]
+    }
+  ],
+  "routines": {
+    "bzClick": {
+      "_comment": "To the click spot, click while it is lit, back to the raid spot.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "bzFrom",
+          "index": "{{encounter.bzHit}}"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} failed to get to campspot to click. Manually click to the brazier please!",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name =- \"- Boss 3\" && Interactable && Distance < 9"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "max": 120
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name =- \"- Boss 3\" && Interactable && Distance < 9"
+                },
+                "as": "b",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.b.id}}",
+                  "when": [
+                    {
+                      "atCampSpot": {}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            36.239544,
+            -137.861984,
+            54.818859
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "Balrezu summoned: cancel my waypoint.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "summons Balrezu!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "gameCommand",
+          "command": "waypoint_cancel"
+        }
+      ]
+    },
+    {
+      "_comment": "A scorched fiend spawned at a brazier.",
+      "on": "spawn",
+      "match": {
+        "name": "a scorched fiend",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "bzRoom",
+                    "index": 1,
+                    "within": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz1",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  23.804096,
+                  -134.850006,
+                  58.545837
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  23.804096,
+                  -134.850006,
+                  58.545837
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz2",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  30.637907,
+                  -134.860001,
+                  66.188889
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  30.637907,
+                  -134.860001,
+                  66.188889
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz3",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  37.316067,
+                  -134.970001,
+                  73.851669
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  37.316067,
+                  -134.970001,
+                  73.851669
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz4",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  55.148697,
+                  -134.839996,
+                  58.043064
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  55.148697,
+                  -134.839996,
+                  58.043064
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz5",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  48.289818,
+                  -134.809998,
+                  50.254669
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  48.289818,
+                  -134.809998,
+                  50.254669
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bz6",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  41.784504,
+                  -135.029999,
+                  42.767597
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "ID=={{actor.id}}"
+                },
+                "ofLoc": [
+                  41.784504,
+                  -135.029999,
+                  42.767597
+                ],
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "bzAlive"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A scorched fiend despawned: if it was the last one, light its brazier.",
+      "on": "despawn",
+      "match": {
+        "name": "a scorched fiend",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": "bzRoom",
+                    "index": 1,
+                    "within": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz1",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz2",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz3",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "4",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz4",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "5",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz5",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bzHit",
+          "value": "6",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bz6",
+                "value": "{{actor.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "bzAlive",
+          "value": -1
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "bzAlive",
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            23.804096,
+            -134.850006,
+            58.545837
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            23.804096,
+            -134.850006,
+            58.545837
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            30.637907,
+            -134.860001,
+            66.188889
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            30.637907,
+            -134.860001,
+            66.188889
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "2"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            37.316067,
+            -134.970001,
+            73.851669
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            37.316067,
+            -134.970001,
+            73.851669
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "3"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            55.148697,
+            -134.839996,
+            58.043064
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "4"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            55.148697,
+            -134.839996,
+            58.043064
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "4"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            48.289818,
+            -134.809998,
+            50.254669
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "5"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            48.289818,
+            -134.809998,
+            50.254669
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "5"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            41.784504,
+            -135.029999,
+            42.767597
+          ],
+          "forwho": "fighter|bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "6"
+              }
+            }
+          ]
+        },
+        {
+          "do": "waypoint",
+          "loc": [
+            41.784504,
+            -135.029999,
+            42.767597
+          ],
+          "forwho": "-fighter+-bard",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "bzHit",
+                "value": "6"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        },
+        {
+          "use": "bzClick",
+          "forwho": "bard"
+        },
+        {
+          "use": "bzClick",
+          "forwho": "-bard",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 24
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

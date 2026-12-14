@@ -1,0 +1,244 @@
+{
+  "_status": "Priests cure curses: group first, then the raid with fighters last, starting from a random archetype; offensive casting holds while someone is cursed. Setup: curse cures off the cast stack, move-to-area on, fighters target the add and the named.",
+  "named": [
+    {
+      "name": "Barlsbit the Scavenger",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "setup": [
+    {
+      "_comment": "Setup: curse cures off the cast stack, move-to-area on, fighters target the add and the named.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a small scavenger"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Barlsbit the Scavenger"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Priests: not while a curse cure is already called for. Start the three archetypes at a random one, ask the group in that order, then the raid in that order with fighters last; the first cursed member is cured, and offensive casting holds while there is one. Nobody cursed: the hold is released.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "cureCalled": {
+                "kind": "curse"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "barlsStart",
+          "value": {
+            "random": [
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "barlsPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "scout",
+                "priest",
+                "mage"
+              ],
+              "startAt": "{{encounter.barlsStart}}",
+              "groupOnly": true
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "barlsPick",
+          "value": {
+            "cursedMember": {
+              "order": [
+                "scout",
+                "priest",
+                "mage"
+              ],
+              "startAt": "{{encounter.barlsStart}}",
+              "append": [
+                "fighter"
+              ]
+            }
+          },
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "barlsPick",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Barlsbit",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "barlsPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "barlsHold",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "barlsHold",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "barlsPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "all",
+          "target": "{{encounter.barlsPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "barlsPick",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Barlsbit",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "barlsPick",
+                "value": "0"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "barlsHold",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "barlsHold",
+          "value": "0",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "barlsPick",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Barlsbit the Scavenger": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "noOffensive",
+        "forwho": "all",
+        "value": false,
+        "reason": "Barlsbit",
+        "_comment": "Named killed: release the offensive hold."
+      }
+    ]
+  }
+}

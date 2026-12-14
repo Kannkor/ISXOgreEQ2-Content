@@ -1,0 +1,122 @@
+{
+  "_status": "HOs on - [Solo]: start, starter and wheel for the whole group; [Heroic]: start for fighters only, starter and wheel for the group. Positioning: once he is within 20m (15s at most), 3s, then fighters camp 3m in front of him and everyone else 3m behind, and again 8s later for a mob still settling. The HO options go back to what the player had when the fight ends.",
+  "named": [
+    {
+      "name": "The Exhumed Executioner",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "Gerion: Dominion of Pain [Solo]",
+    "Gerion: Dominion of Pain [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "[Solo]: the whole group may open, add to and finish HOs.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "start": true,
+      "starter": true,
+      "wheel": true,
+      "when": [
+        {
+          "zone": {
+            "is": "Gerion: Dominion of Pain [Solo]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "[Heroic]: only fighters open an HO.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "fighter",
+      "start": true,
+      "when": [
+        {
+          "zone": {
+            "is": "Gerion: Dominion of Pain [Heroic]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "[Heroic]: starter and wheel for the whole group.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "starter": true,
+      "wheel": true,
+      "when": [
+        {
+          "zone": {
+            "is": "Gerion: Dominion of Pain [Heroic]"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Up to 15 tries 1s apart for him to be within 20m.",
+      "wait": {
+        "distance": {
+          "to": "The Exhumed Executioner",
+          "compare": "<=",
+          "value": 20
+        }
+      },
+      "limitMs": 15000,
+      "onTimeout": "proceed"
+    },
+    {
+      "wait": "ms",
+      "limitMs": 3000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Everyone but fighters 3m behind him.",
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "notfighter",
+      "name": "The Exhumed Executioner",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "_comment": "...and fighters 3m in front of him.",
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "fighter",
+      "name": "The Exhumed Executioner",
+      "angle": 180,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 8000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "The same positioning again.",
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "notfighter",
+      "name": "The Exhumed Executioner",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "fighter",
+      "name": "The Exhumed Executioner",
+      "angle": 180,
+      "dist": 3,
+      "includeNpcSize": false
+    }
+  ]
+}

@@ -1,0 +1,944 @@
+{
+  "_status": "Setup: fighters 2m in front of Drinal, everyone else on the raid spot. The raid's first member watches Drinal for effect 818 and tells the raid, at most every 5s, and enchanters dispel him. In order: his curse (914/315) with under 21s left asks the raid for a cure, once; Soul#4 Transfiguration (8/313, or 231/315 on a priest) while an Encasing Drinal's Light is up - tell everyone, no defensives, and hold the Light targeted until it goes; Soul#2 Spiritual Exhaustion (16/313) with under 10s left stops a fighter attacking; an uncurable elemental sends fighters to the elemental spot (offence off, Recapture, and the raid told once) and everyone else to it too; an uncurable noxious sends the first afflicted toon to nox spot 1 and the others to nox spot 2 while Drinal is above 50%; and clean again, fighters attack once more and take their spot in front, everyone else the raid spot.",
+  "named": [
+    {
+      "name": "Drinal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": [
+    "Harrow's End",
+    "Harrow's End [Raid]"
+  ],
+  "initialize": {
+    "events": [
+      "Drinal_Relay",
+      "Drinal_Dispell",
+      "Drinal_Nox"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        2.672842,
+        19.234924,
+        -4.704446
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocToActor",
+      "forwho": "fighter",
+      "name": "Drinal"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocBy",
+      "forwho": "fighter",
+      "by": [
+        0,
+        0,
+        -2
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Drinal_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "The call to dispel him (enchanters).",
+      "on": "Drinal_Dispell",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "dispel",
+          "forwho": "enchanter",
+          "op": "any",
+          "mob": "Drinal"
+        }
+      ]
+    },
+    {
+      "_comment": "Report-in for the noxious order.",
+      "on": "Drinal_Nox",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "drinalNox",
+          "who": "{{event.arg1}}",
+          "skipCureCheckboxes": true
+        }
+      ]
+    },
+    {
+      "_comment": "Red text joust (fighters): behind him at 3s, in front again at 7.5s.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Drinal begins to channel his energy in preparation for a massive smite!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "fighter"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "fighter",
+          "name": "Drinal"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "fighter",
+          "by": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "fighter",
+          "name": "Drinal"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "fighter",
+          "by": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Red text naming me while he is not on me: get aggro.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "You need to gain Drinal's attention or your fighter allies will pay the price!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Drinal",
+                "targetName": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "firstReady": [
+            "Sneering Assault",
+            "Rescue",
+            "Cry of the Warrior"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Red text (fighters): drop aggro, offence back after 9s.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "needs to gain Drinal's attention or their fellow fighters will pay the price!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNoOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "Drinal"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter",
+          "when": [
+            {
+              "actorIs": {
+                "id": "Drinal",
+                "targetName": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Drinal"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNoOff",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The raid's first member watches Drinal for effect 818 and calls the dispel, at most every 5s.",
+      "id": "dr.dispelCall",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Drinal",
+            "maxEffects": 30,
+            "main": 818,
+            "back": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Drinal_Dispell",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "The curse with under 21s left: ask the raid, once.",
+      "id": "dr.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 914,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 914,
+            "back": 315,
+            "compare": "<",
+            "value": 21
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drCurse",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drCurse",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "id": "dr.curseGone",
+      "_comment": "...and the next curse asks again.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drCurse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 914,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drCurse",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Soul#4 with an Encasing Drinal's Light up: hold the Light, no defensives.",
+      "id": "dr.light",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 8,
+                "back": 313
+              }
+            },
+            {
+              "hasDet": {
+                "main": 231,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Encasing Drinal's Light\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drLight",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drLight",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Drinal_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Encasing Drinal's Light Targeting Engaged."
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Drinal"
+        }
+      ]
+    },
+    {
+      "_comment": "...hold it targeted while it stands.",
+      "id": "dr.lightHold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drLight",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"Encasing Drinal's Light\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "Encasing Drinal's Light"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Encasing Drinal's Light"
+        }
+      ]
+    },
+    {
+      "_comment": "The Light is gone: defensives back.",
+      "id": "dr.lightGone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drLight",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Encasing Drinal's Light\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drLight",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Drinal_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Encasing Drinal's Light Targeting REMOVED."
+          ]
+        },
+        {
+          "do": "noDefensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Drinal"
+        }
+      ]
+    },
+    {
+      "_comment": "Soul#2 with under 10s left: a fighter stops attacking.",
+      "id": "dr.soul2",
+      "everyPulse": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 16,
+            "back": 313
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 16,
+            "back": 313,
+            "compare": "<",
+            "value": 10
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drSoul2",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drSoul2",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Drinal"
+        }
+      ]
+    },
+    {
+      "id": "dr.soul2Gone",
+      "_comment": "...and back when it has gone.",
+      "everyPulse": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drSoul2",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 16,
+                "back": 313
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drSoul2",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Drinal",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "drNoOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The uncurable elemental: the elemental spot (fighters stop attacking and Recapture).",
+      "id": "dr.elem",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 16,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "elemental",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drElem",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drElem",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "Drinal"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Recapture",
+          "forwho": "fighter"
+        },
+        {
+          "do": "broadcast",
+          "event": "Drinal_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} ** HAS ELEMENTAL ***"
+          ],
+          "forwho": "fighter"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} *** HAS ELEMENTAL ***",
+          "forwho": "fighter"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            19.4,
+            19.234955,
+            -17.9
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The uncurable noxious: the first afflicted toon takes nox spot 1, the rest spot 2 while he is above 50%.",
+      "id": "dr.nox",
+      "everyPulse": true,
+      "forwho": "notfighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 16,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "elemental",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "myStat": {
+            "stat": "noxious",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "drNox",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNox",
+          "value": "1"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "drinalNox",
+          "broadcast": true,
+          "event": "Drinal_Nox",
+          "skipCureCheckboxes": true
+        },
+        {
+          "wait": {
+            "roster": {
+              "list": "drinalNox",
+              "state": "windowOver"
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "rosterOrder",
+          "list": "drinalNox",
+          "var": "drNoxIdx"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -20.253429,
+            19.234955,
+            -20.490702
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "drNoxIdx",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            3.284395,
+            19.581921,
+            2.553782
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "drNoxIdx",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "mobHealthPct": {
+                "named": "Drinal",
+                "compare": ">",
+                "value": 50
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Clean again: fighters attack and take their spot in front, the rest the raid spot.",
+      "id": "dr.clean",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Drinal"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "elemental",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "myStat": {
+            "stat": "noxious",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "drElem",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "drNox",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drElem",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "drNox",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "Drinal",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "drNoOff",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            2.672842,
+            19.234924,
+            -4.704446
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "fighter",
+          "name": "Drinal"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "fighter",
+          "by": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ]
+    }
+  ]
+}

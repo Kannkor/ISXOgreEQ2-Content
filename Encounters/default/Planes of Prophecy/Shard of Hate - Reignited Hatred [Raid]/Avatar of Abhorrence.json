@@ -1,0 +1,89 @@
+{
+  "_status": "No set up. Seething Abhorrence on me: once it has under 9s left, ask the raid to cure my curse - once per landing.",
+  "named": [
+    {
+      "name": "Avatar of Abhorrence",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": "Shard of Hate: Reignited Hatred [Raid]",
+  "triggers": [
+    {
+      "_comment": "Under 9s left - ask everyone to cure me.",
+      "on": "detAdded",
+      "match": {
+        "main": 891,
+        "back": 315
+      },
+      "do": [
+        {
+          "wait": {
+            "or": [
+              {
+                "detTimeLeft": {
+                  "main": 891,
+                  "back": 315,
+                  "compare": "<",
+                  "value": 9
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 891,
+                      "back": 315
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 300000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 891,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "detTimeLeft": {
+                    "main": 891,
+                    "back": 315,
+                    "compare": "<",
+                    "value": 9
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ],
+      "allowConcurrentRuns": false
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "_status": "Casting while moving is allowed while Irdul of the Glacier is engaged, and put back after. Setup (\"Set up for Irdul\"): the raid spot. \"Irdul of the Glacier's Icy Barrage\": on-screen timer \"Barrage in: \" 55s. \"...Freezing Rain\": \"AE non-swiped (swiped 15s later) in: \" 30s. \"...is frozen in a block of ice!\": \"Ice explodes in: \" 60s; if it is you (\"YOU ...\"), tell everyone and say \"PORTED\" on IRC. Someone iced (and \"Set up for UpdateIrdul\" = the last one again): \"Next Ice Cube thing: \" 75s and everyone camps on the corner spot nearest that player.",
+  "named": [
+    {
+      "name": "Irdul of the Glacier",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: The Dreadscale's Maw [Raid]",
+  "initialize": {
+    "events": [
+      "Irdul_Iced"
+    ]
+  },
+  "spotTables": {
+    "irCorners": [
+      [
+        -1179.780884,
+        236.13324,
+        2779.000244
+      ],
+      [
+        -1217.444702,
+        236.131424,
+        2776.952393
+      ],
+      [
+        -1216.405273,
+        236.131027,
+        2858.979004
+      ],
+      [
+        -1183.989746,
+        236.130829,
+        2857.505371
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -1179.891724,
+        236.13324,
+        2818.88623
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 250
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowClose",
+      "forwho": "all",
+      "value": 5
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Icy Barrage.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Irdul of the Glacier's Icy Barrage"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 55,
+          "slot": 2,
+          "message": "Barrage in: ",
+          "minUpdate": 30
+        }
+      ]
+    },
+    {
+      "_comment": "Freezing Rain.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Irdul of the Glacier's Freezing Rain"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 4,
+          "message": "AE non-swiped (swiped 15s later) in: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "_comment": "Frozen in a block of ice.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "frozen in a block of ice!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Ice explodes in: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "broadcast",
+          "event": "Irdul_Iced",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token1}}",
+                "value": "YOU"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ------> PORTED ***** {{me}} *****",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token1}}",
+                "value": "YOU"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A player was iced: camp on the corner nearest them.",
+      "on": "Irdul_Iced",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irLast",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 3,
+          "message": "Next Ice Cube thing: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irWho",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": {
+            "spotIndex": {
+              "spots": "irCorners",
+              "nearestTo": "{{encounter.irWho}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "irN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "irCorners",
+          "index": "{{encounter.irN}}",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "'Set up for UpdateIrdul': the last iced player again.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for UpdateIrdul"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 3,
+          "message": "Next Ice Cube thing: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irWho",
+          "value": "{{encounter.irLast}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": {
+            "spotIndex": {
+              "spots": "irCorners",
+              "nearestTo": "{{encounter.irWho}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "irN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "irCorners",
+          "index": "{{encounter.irN}}",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "'Set up for UpdateIrdul': the last iced player again.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for UpdateIrdul"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 3,
+          "message": "Next Ice Cube thing: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irWho",
+          "value": "{{encounter.irLast}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": {
+            "spotIndex": {
+              "spots": "irCorners",
+              "nearestTo": "{{encounter.irWho}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "irN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "irCorners",
+          "index": "{{encounter.irN}}",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "'Set up for UpdateIrdul': the last iced player again.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for UpdateIrdul"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 75,
+          "slot": 3,
+          "message": "Next Ice Cube thing: ",
+          "minUpdate": 30
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irWho",
+          "value": "{{encounter.irLast}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": {
+            "spotIndex": {
+              "spots": "irCorners",
+              "nearestTo": "{{encounter.irWho}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irN",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "irN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "irCorners",
+          "index": "{{encounter.irN}}",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cast while moving while Irdul of the Glacier is in combat.",
+      "id": "ir.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Irdul of the Glacier"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "irCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "ir.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "irCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Irdul of the Glacier"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "irCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

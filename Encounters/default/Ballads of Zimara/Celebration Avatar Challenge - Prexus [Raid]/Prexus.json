@@ -1,0 +1,139 @@
+{
+  "_status": "This avatar is not currently in the game; the zone name is a guess and needs confirming if the fight comes back. Take position on him. Tidal Ebb (347/511) is answered with the conch: if I am carrying a Dropped Conch Shell and one is on the ground, the cast stack goes quiet, my spot moves onto the shell, and I click it up to three times - stopping the moment the det is gone - then the spot and the cast stack come back.",
+  "named": [
+    {
+      "name": "Prexus",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Celebration Avatar Challenge: Prexus [Raid]",
+  "setup": [
+    {
+      "do": "assist",
+      "op": "anchor",
+      "who": "{{me}}",
+      "sendTo": "irw:{{me}}",
+      "when": [
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "notfighter",
+      "name": "Prexus",
+      "angle": 0,
+      "dist": 3,
+      "includeNpcSize": false
+    },
+    {
+      "do": "campSpot",
+      "op": "atAngleFromActor",
+      "forwho": "fighter",
+      "name": "Prexus",
+      "angle": 180,
+      "dist": 3,
+      "includeNpcSize": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Tidal Ebb on me and a conch to clear it with.",
+      "id": "px.conch",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 347,
+            "back": 511
+          }
+        },
+        {
+          "hasItem": {
+            "item": "Dropped Conch Shell"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "a Dropped Conch Shell"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "a Dropped Conch Shell"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 3,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 347,
+                    "back": 511
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "a Dropped Conch Shell"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,492 @@
+{
+  "_status": "\"a summoned shadowbeast\" spawning: HUD slot 1 \"brazier in: \" from 60s; raid slot 1 says \"Braizer spawned!\" with a sound; raid group 4's troubador charms it onto the brazier - target it (10 tries), dismiss its own pet, wait for it within 25m, Bria's Entrancing Sonnet until it is charmed (10 tries, 6s each), target \"a shadowy brazier\" (10 tries), and send the pet until it is gone (10 tries, 5s each); each failure is told to everyone with a sound and ends the run. \"Echo of Shadows\": slot 2 from 105s. \"a shadowy cultist\": slot 3 \"SHADOWY CULTIST UP!!!\" for 15s.",
+  "named": [
+    {
+      "name": "Tserrina Syl'tor",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: The Altar of Malice [Raid]",
+  "initialize": {
+    "events": [
+      "Tserrina_Relay"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a summoned shadowbeast",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "brazier in: ",
+          "minUpdate": 15
+        },
+        {
+          "do": "announce",
+          "message": "Braizer spawned!",
+          "noise": true,
+          "when": [
+            {
+              "raidSlot": {
+                "slot": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Raid group 4's troubador charms the shadowbeast onto the brazier.",
+      "on": "spawn",
+      "match": {
+        "name": "a summoned shadowbeast",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsBeast",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "tsRg",
+                    "value": "4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.tsBeast}}"
+              }
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{encounter.tsBeast}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Tserrina_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} unable to acquire target -> {{target.id}} vs {{encounter.tsBeast}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{encounter.tsBeast}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{encounter.tsBeast}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "gameCommand",
+          "command": "pet",
+          "args": [
+            "getlost"
+          ],
+          "when": [
+            {
+              "myStat": {
+                "stat": "pet",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "myStat": {
+                "stat": "pet",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "distance": {
+                  "to": "{{encounter.tsBeast}}",
+                  "compare": "<=",
+                  "value": 25
+                }
+              },
+              {
+                "not": [
+                  {
+                    "count": {
+                      "of": "actors",
+                      "find": {
+                        "query": "ID=={{encounter.tsBeast}}"
+                      },
+                      "compare": ">=",
+                      "value": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "myStat": {
+                "stat": "pet",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{encounter.tsBeast}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "castAbility",
+              "ability": "Bria's Entrancing Sonnet"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 6000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Tserrina_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} unable to charm target."
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "pet",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "pet",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a shadowy brazier\""
+            },
+            "as": "bz",
+            "max": 1
+          },
+          "steps": [
+            {
+              "repeat": {
+                "max": 10,
+                "until": {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{seq.bz.id}}"
+                  }
+                }
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "target",
+                  "id": "{{seq.bz.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 500,
+                  "onTimeout": "proceed"
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "tsBrazier",
+              "value": "1",
+              "when": [
+                {
+                  "textEquals": {
+                    "text": "{{target.id}}",
+                    "value": "{{seq.bz.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Tserrina_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} unable to acquire brazier as target"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBrazier",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tsBrazier",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "not": [
+                {
+                  "myStat": {
+                    "stat": "pet",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "gameCommand",
+              "command": "pet",
+              "args": [
+                "attack"
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 5000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Tserrina_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} Sent pet to kill brazier but I still have a pet?"
+          ],
+          "when": [
+            {
+              "myStat": {
+                "stat": "pet",
+                "compare": "==",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "forwho": "troubador"
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "Echo of Shadows",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 105,
+          "slot": 2,
+          "message": "Echo of Shadows in: ",
+          "minUpdate": 15
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "a shadowy cultist",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "SHADOWY CULTIST UP!!!",
+          "minUpdate": 0
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The message, with a sound, on every box.",
+      "on": "Tserrina_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

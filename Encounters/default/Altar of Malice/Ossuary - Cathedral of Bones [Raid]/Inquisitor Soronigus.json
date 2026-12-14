@@ -1,0 +1,105 @@
+{
+  "_status": "No cast-stack curse curing. While he is in combat: cursed with Palpitation (900/315) under 10s left -> ask everyone for a curse cure, once; clean re-arms. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Inquisitor Soronigus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Cathedral of Bones [Raid]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Cursed with it under 10s left: one curse cure request to everyone.",
+      "id": "iq.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Inquisitor Soronigus"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "iqCalled",
+            "value": ""
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 900,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 900,
+            "back": 315,
+            "compare": "<",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "iqCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...clean: re-armed.",
+      "id": "iq.curseOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "iqCalled",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "iqCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

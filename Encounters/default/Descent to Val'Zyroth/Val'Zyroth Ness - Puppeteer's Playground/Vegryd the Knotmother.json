@@ -1,0 +1,564 @@
+{
+  "_status": "Solo. Auto target only.",
+  "named": [
+    {
+      "name": "Vegryd the Knotmother",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Val'Zyroth Ness: Puppeteer's Playground [Solo]",
+    "Val'Zyroth Ness: Puppeteer's Playground [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Vegryd the Knotmother",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Waste Knot, Want Knot. At ~80/60/40/20% the emote 'A number of silknots appear around the midden! Remove only enough to match <Name>'s Waste Knot, Want Knot!' names the cursed player ('your' for the cursed toon itself); 1.1-1.6 s later that player gets det 1060/1060 whose increments N = how many silkknot actors must remain alive zone-wide when it ends 33-39 s later. N never changes; knots are removed by double-clicking and the count only goes down, so only the first active curse can be met. The name is taken only while no curse is being tracked; then N, the alive count and the surplus are tracked, and the clickers (scout, then enchanter, then sorcerer) walk to a knot and double-click it only while there are enough spare knots. It comes as a text message, not chat.",
+      "on": "text",
+      "match": {
+        "chatType": 12,
+        "mode": "substring",
+        "needle": "Remove only enough to match"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vgTracking",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgName",
+          "value": {
+            "textAfter": {
+              "text": "{{chat.message}}",
+              "after": "enough to match ",
+              "trimSuffix": "'s Waste Knot, Want Knot!"
+            }
+          }
+        },
+        {
+          "_comment": "The cursed toon's own message says 'your', not its name.",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgName",
+          "value": "me",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{chat.message}}",
+                "value": "match your Waste Knot"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vgArm",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSeen",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgN",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSurplus",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgPrev",
+          "value": "-1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgTracking",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Waste Knot, Want Knot on {{encounter.vgName}} - tracking"
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "vgClear": {
+      "_comment": "Stop tracking the curse (the next emote is taken again).",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgTracking",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgName",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgN",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSurplus",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSeen",
+          "value": ""
+        }
+      ]
+    }
+  },
+  "onPulse": [
+    {
+      "_comment": "The curse is over - its increments read 0 after having been above 0 - so drop the tracked name, N and surplus; the next emote is then taken.",
+      "id": "vg.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgSeen",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "vgN",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Waste Knot, Want Knot over - tracking cleared"
+        },
+        {
+          "use": "vgClear"
+        }
+      ]
+    },
+    {
+      "_comment": "Failsafe: the det never showed up within 15 s of the emote, so stop tracking rather than wait for ever.",
+      "id": "vg.giveUp",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vgSeen",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "vgArm"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Waste Knot, Want Knot - no 1060/1060 on {{encounter.vgName}} within 15 s, tracking dropped"
+        },
+        {
+          "use": "vgClear"
+        }
+      ]
+    },
+    {
+      "_comment": "Every 0.5 s while a curse is tracked: N = the curse's increments (1060/1060 on the cursed player), alive = silkknot actors up zone-wide, surplus = alive - N (how many may still be removed).",
+      "id": "vg.stage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgN",
+          "value": {
+            "detIncrements": {
+              "main": 1060,
+              "back": 1060,
+              "actor": "{{encounter.vgName}}",
+              "maxEffects": 30
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgAlive",
+          "value": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "name": "silkknot"
+              }
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSurplus",
+          "value": {
+            "calc": {
+              "sub": [
+                "{{encounter.vgAlive}}",
+                "{{encounter.vgN}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The curse has landed (N above 0). Until then the surplus is meaningless (N still reads 0), so nobody clicks.",
+      "id": "vg.seen",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "vgN",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgSeen",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Waste Knot, Want Knot on {{encounter.vgName}}: must keep {{encounter.vgN}}, alive {{encounter.vgAlive}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The 'last change' clock for the endgame: every time the alive count changes, restart a 3 s countdown, so the scout's last clicks only go out once no other click can still be in flight (a knot despawns 0.24-0.5 s after its click).",
+      "id": "vg.change",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "vgAlive",
+            "compare": "!=",
+            "value": "{{encounter.vgPrev}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "vgChange",
+          "set": 3000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vgPrev",
+          "value": "{{encounter.vgAlive}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Scout = rank 1. Clicks one knot when surplus >= 3 (safe while up to two other trips are in flight), and in the endgame (surplus 1-2) only once the alive count has not changed for 3 s. Never when surplus <= 0. Nearest silkknot to this toon, then back to the camp spot.",
+      "id": "vg.clickScout",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Vegryd the Knotmother"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgSeen",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "vgSurplus",
+                "compare": ">=",
+                "value": 3
+              }
+            },
+            {
+              "and": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "vgSurplus",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "vgSurplus",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                },
+                {
+                  "timerExpired": {
+                    "name": "vgChange"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "name": "silkknot"
+          },
+          "mode": "nav",
+          "interact": "doubleClick",
+          "clickCount": 1,
+          "onMissing": "skip",
+          "limitMs": 10000
+        }
+      ]
+    },
+    {
+      "_comment": "Enchanter = rank 2. Same click as the scout, but only while the surplus is 4 or more.",
+      "id": "vg.clickEnchanter",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Vegryd the Knotmother"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgSeen",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "vgSurplus",
+            "compare": ">=",
+            "value": 4
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "name": "silkknot"
+          },
+          "mode": "nav",
+          "interact": "doubleClick",
+          "clickCount": 1,
+          "onMissing": "skip",
+          "limitMs": 10000
+        }
+      ]
+    },
+    {
+      "_comment": "Sorcerer = rank 3. Same click, only while the surplus is 5 or more.",
+      "id": "vg.clickSorcerer",
+      "forwho": "sorcerer",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Vegryd the Knotmother"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgTracking",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vgSeen",
+            "value": "1"
+          }
+        },
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "vgSurplus",
+            "compare": ">=",
+            "value": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "name": "silkknot"
+          },
+          "mode": "nav",
+          "interact": "doubleClick",
+          "clickCount": 1,
+          "onMissing": "skip",
+          "limitMs": 10000
+        }
+      ]
+    }
+  ]
+}

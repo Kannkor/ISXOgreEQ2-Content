@@ -1,0 +1,364 @@
+{
+  "_status": "A Soulshard appearing: IRC it and say \"Soulshard\". \"You are now attuned to <colour>\": say the colour, and once per 10s IRC it and put \"Colour:: <colour>\" on HUD slot 1 for 12s. \"K'zan's Unbearable Force hits <toon>\" (not me, and not while I carry it myself - 508/315): cancel what I am casting and use a Mental Shield on the other member of my group. Anyone who does carry it tells the group (the event AotA_MentalShield), once per affliction. \"an innovative mechanic ... Get over here!\": cancel the cast and use a Soulshatterer on the mechanic.",
+  "named": [
+    {
+      "name": "K'zan",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Antechamber of the Automaton [Challenge Duo]",
+  "initialize": {
+    "events": [
+      "AotA_MentalShield"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "A Soulshard appearing.",
+      "on": "spawn",
+      "match": {
+        "name": "Soulshard",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} *** SOULSHARD SPAWNED ***"
+        },
+        {
+          "do": "tts",
+          "message": "Soulshard"
+        }
+      ]
+    },
+    {
+      "_comment": "\"You are now attuned to <colour>\": the colour.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You are now attuned to"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "tts",
+          "message": "{{chat.token6}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "kzColour",
+                    "compare": "<",
+                    "value": 10000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} {{chat.token6}}"
+        },
+        {
+          "do": "timer",
+          "name": "kzColour",
+          "set": 10000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "Colour:: {{chat.token6}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud1",
+          "set": 12000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud1On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Unbearable Force hits somebody else: Mental Shield on them.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "K'zan's Unbearable Force"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{chat.token5}}",
+                "value": "YOU"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 508,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kzMate",
+          "value": {
+            "rosterPick": {
+              "among": "-{{me}}",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kzMate",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Mental Shield",
+          "target": "{{encounter.kzMate}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Mental Shield"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"Get over here!\": Soulshatterer on the mechanic.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "an innovative mechanic:an innovative mechanic"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Get over here!"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Soulshatterer"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "an innovative mechanic"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Soulshatterer"
+        }
+      ]
+    },
+    {
+      "_comment": "The group is told: Mental Shield on every box.",
+      "on": "AotA_MentalShield",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 508,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kzMate",
+          "value": {
+            "rosterPick": {
+              "among": "-{{me}}",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kzMate",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Mental Shield",
+          "target": "{{encounter.kzMate}}",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Mental Shield"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "I have Unbearable Force: ask the group for a Mental Shield, once.",
+      "id": "kz.call",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "K'zan"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 508,
+            "back": 315
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kzCalled",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "AotA_MentalShield",
+          "sendTo": "all",
+          "args": []
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kzCalled",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: the next one calls again.",
+      "id": "kz.clear",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kzCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 508,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kzCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

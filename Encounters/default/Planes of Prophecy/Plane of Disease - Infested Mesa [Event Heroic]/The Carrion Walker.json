@@ -1,0 +1,271 @@
+{
+  "_status": "No set up. \"Your organs will soon begin failing unless you cancel the effects in the correct order!\": 5s later, and then every 1s until none of the three is left on me, cancel ONE organ failure - Brain if the Brain actor is up and it is on me, else Heart, else Stomach - so they come off in that order. A second warning while the check is running is ignored. The same fight runs in all three versions of this zone.",
+  "named": [
+    {
+      "name": "The Carrion Walker",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: Infested Mesa [Duo]",
+    "Plane of Disease: Infested Mesa [Event Heroic]",
+    "Plane of Disease: Infested Mesa [Expert Event]"
+  ],
+  "triggers": [
+    {
+      "_comment": "Organs failing: check 5s later, then every 1s.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Your organs will soon begin failing unless you cancel the effects in the correct order!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "times": 60
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cwDone",
+              "value": ""
+            },
+            {
+              "do": "cures",
+              "op": "cancelDetrimental",
+              "forwho": "all",
+              "main": 262,
+              "back": 315,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Brain\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 262,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cwDone",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Brain\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 262,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "cures",
+              "op": "cancelDetrimental",
+              "forwho": "all",
+              "main": 496,
+              "back": 315,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Heart\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cwDone",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Heart\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 496,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "cures",
+              "op": "cancelDetrimental",
+              "forwho": "all",
+              "main": 196,
+              "back": 315,
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Stomach\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 196,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "cwDone",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cwDone",
+                    "value": ""
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type = \"Special\" && Name = \"Stomach\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 196,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "hasDet": {
+                            "main": 262,
+                            "back": 315
+                          }
+                        },
+                        {
+                          "hasDet": {
+                            "main": 496,
+                            "back": 315
+                          }
+                        },
+                        {
+                          "hasDet": {
+                            "main": 196,
+                            "back": 315
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "_status": "Endless Suffering: the 'X begins to suffer' emote names the player and everyone hears it, so all build the same list; the player with Endless Suffering moves to its own spot (one of 5) and asks for a cure, for up to 22s.",
+  "named": [
+    {
+      "name": "Vul Lord Tarinax",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Spiritual Terror [Raid]",
+  "initialize": {
+    "events": [
+      "Tarinax_GATC_Complete"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "all",
+      "value": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowClose",
+      "forwho": "all",
+      "value": 2
+    },
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        34.377758,
+        91.808243,
+        -25.06135
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowFar",
+      "forwho": "fighter",
+      "value": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setHowClose",
+      "forwho": "fighter",
+      "value": 2
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        27.475832,
+        91.808243,
+        -20.046808
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The emote '<name> begins to suffer.' is seen by every player, which adds the name to the list. Cures wait until the player is in place.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "begins to suffer"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "report",
+          "op": "in",
+          "list": "tarinaxEndlessSuffering",
+          "who": "{{chat.name1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Endless Suffering on me: go to my spot (one of 5) and ask for a cure; up to 22s.",
+      "on": "detAdded",
+      "match": {
+        "main": 160,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "tarinaxEndlessSuffering",
+          "reportIn": false,
+          "mode": "absolute",
+          "timeout": 22000,
+          "spots": [
+            [
+              42.037876,
+              93.177254,
+              -7.281172
+            ],
+            [
+              53.388084,
+              93.453217,
+              -22.739824
+            ],
+            [
+              47.725719,
+              93.50132,
+              -38.91716
+            ],
+            [
+              32.149315,
+              93.592667,
+              -44.202415
+            ],
+            [
+              16.928083,
+              92.359283,
+              -33.117321
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My Endless Suffering was cured: leave the spot and report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 160,
+        "back": 313
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "tarinaxEndlessSuffering",
+          "completeEvent": "Tarinax_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Tarinax_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "tarinaxEndlessSuffering",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ]
+}

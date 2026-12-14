@@ -1,0 +1,1479 @@
+{
+  "_status": "Two mechanics. (1) THE ARCHETYPE CALLOUT: two chat messages decide which fighter archetype tanks. The warning message names the outgoing archetype first - 'focusing on a brawler, choosing to instead test a CRUSADER!' - so only the archetype after 'choosing to instead' counts. The landing message normally agrees. A fighter of the called archetype keeps the named; every other fighter sheds it and comes back when its own archetype is called. Non-fighters are untouched. The callout is fast ('You have but a moment to react'), so each fighter's threat changes come first and the announcements after. A guardian's Recapture stays off for the whole pull; only the kill restores it. (2) FORCED ISOLATION AND THE STONE RING: only the carrier can see the det on itself, so the carrier tells the raid and the raid jousts clear - except the carrier, who is rooted, and whichever fighter still holds the named. An uncurable curse on any raid member in the raid window also sends everyone but the active tank out, and nobody comes back until no raid member is cursed at all: Forced Isolation turns curable once everyone is away, and a priest cures it. Any other curse on a raid member also holds the raid out meanwhile. The cure is a stone ring an off-duty fighter runs over and clicks. The ring is a nameless object with no aura and cannot be read the moment it spawns, so it is checked once a second. The run ends on the joust spot, not at home, because the cycle is not over; nobody goes home while anyone is still carrying the det. Before the first callout, the fighter tanking (targeted, or top of the hate list) does not run to the ring. A ring left standing after the cure does not count as a new ring. The 90s countdown is a guess, not a measurement.",
+  "named": [
+    {
+      "name": "Cthurath, the Consumer",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Throne of Contention [Raid]",
+  "initialize": {
+    "events": [
+      "Cthurath_Isolated",
+      "Cthurath_IsolationCured"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Everyone to the raid spot and the fighters to the tank spot; then tank swapping is armed, the enchanters autotarget him, and power drain goes on for everyone.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -102.979286,
+        993.652405,
+        16.236914
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -84.659042,
+        993.652405,
+        13.756884
+      ]
+    },
+    {
+      "do": "template",
+      "use": "tankSwap",
+      "op": "prepare",
+      "reason": "Cthurath"
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Cthurath, the Consumer",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Everyone, not just the enchanters - this really is raid-wide.",
+      "do": "castStack",
+      "forwho": "all",
+      "match": "tag",
+      "ability": "PowerDrain",
+      "value": true
+    }
+  ],
+  "onKilled": {
+    "Cthurath, the Consumer": [
+      {
+        "do": "template",
+        "use": "tankSwap",
+        "op": "remove",
+        "reason": "Cthurath"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "enchanter"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "enchanter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "forwho": "all",
+        "match": "tag",
+        "ability": "PowerDrain",
+        "value": false
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": [
+          1,
+          2
+        ]
+      },
+      {
+        "use": "cthReset"
+      }
+    ]
+  },
+  "routines": {
+    "cthReset": {
+      "_comment": "Back to a clean slate.",
+      "params": [],
+      "steps": [
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthStopped",
+                "value": "1"
+              }
+            }
+          ],
+          "_comment": "Reset: the named comes off everyone's ignore list; the kill undoes the rest of the tank swap."
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthStopped"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthCalled"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthMine"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthIso"
+        },
+        {
+          "do": "setVar",
+          "op": "unsetPrefix",
+          "scope": "encounter",
+          "name": "cthIso."
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthRingUp"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthMovedForRing"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthDidRingRun"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthIsoRaid"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    "cthHome": {
+      "_comment": "Go home. Held while anyone is still isolated; a stood-down fighter goes to the raid spot rather than clearing, because its own camp spot is the tank spot.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "vars",
+                    "prefix": "cthIso.",
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthIsoRaid",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ],
+          "_comment": "Nobody goes home while anyone is isolated: a carrier on this PC, or the raid window still showing a curse (a carrier on another PC never tells us)."
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "me",
+          "loc": [
+            -102.979286,
+            993.652405,
+            16.236914
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthStopped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthStopped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    "cthJoust": {
+      "_comment": "Joust: everyone clear except the carrier (rooted) and whoever is actually holding him.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthIso",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a fighter still holding him does not joust",
+          "do": "stop",
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthStopped",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "me",
+          "loc": [
+            -90.696365,
+            993.463623,
+            29.911127
+          ]
+        }
+      ]
+    },
+    "cthCallout": {
+      "_comment": "The callout. The threat changes come first: the message itself says 'You have but a moment to react', so a fighter's threat state changes within about 1.5s; the announcements follow.",
+      "params": [],
+      "steps": [
+        {
+          "use": "cthResume",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "use": "cthStandDown",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthMine",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "forwho": "all",
+          "message": "Cthurath is focusing on {{encounter.cthCalled}} - every other fighter stops tanking."
+        },
+        {
+          "do": "tts",
+          "forwho": "is1",
+          "message": "{{encounter.cthCalled}}s tank"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 180,
+          "slot": 2,
+          "message": "TANK: {{encounter.cthCalled}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "forwho": "fighter",
+          "message": {
+            "concat": [
+              "** {{me}} [{{me.SubClass}}] swap to {{encounter.cthCalled}} - Cthurath, the Consumer at ",
+              {
+                "mobHealthPct": {
+                  "named": "Cthurath, the Consumer"
+                }
+              },
+              "% **"
+            ]
+          }
+        }
+      ]
+    },
+    "cthRingRun": {
+      "_comment": "The off-duty fighters' ring run: walk up to 25s, then click every second for up to 5s, stopping the moment the ring is gone, and end on the joust spot rather than home.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthDidRingRun",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "me",
+          "loc": [
+            -93.81739,
+            993.652405,
+            17.789215
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 25000,
+          "onTimeout": "proceed"
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46569"
+            },
+            "as": "ring",
+            "max": 1
+          },
+          "steps": [
+            {
+              "repeat": {
+                "max": 5,
+                "until": {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Type==\"Special\" && TintFlags==46569"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.ring.id}}"
+                },
+                {
+                  "wait": "ms",
+                  "limitMs": 1000,
+                  "onTimeout": "proceed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "me",
+          "loc": [
+            -90.696365,
+            993.463623,
+            29.911127
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} clicked the stone ring - back out to the joust spot. **"
+        }
+      ]
+    },
+    "cthResume": {
+      "_comment": "Resume tanking: the called archetype takes the named back. The threat changes come first (offensive back on, Subtle Strikes cancelled, off the ignore lists), then force targets and the bruiser threat procs come back. Recapture stays off all pull.",
+      "params": [],
+      "steps": [
+        {
+          "do": "template",
+          "use": "tankSwap",
+          "op": "swapIn",
+          "reason": "Cthurath"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is a {{encounter.cthCalled}} - resuming tanking. **",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthStopped",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthStopped"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "vars",
+                        "prefix": "cthIso.",
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "cthIsoRaid",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": true
+        }
+      ]
+    },
+    "cthStandDown": {
+      "_comment": "Stand down: every other fighter sheds the named. The threat changes come first (offensive off, Subtle Strikes on, onto the ignore lists), no force targets, the call-out, then home (a stood-down fighter's home is the raid spot, unless someone is isolated), then Recapture and the bruiser threat procs go off.",
+      "params": [],
+      "steps": [
+        {
+          "do": "template",
+          "use": "tankSwap",
+          "op": "swapOut",
+          "reason": "Cthurath"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} is not a {{encounter.cthCalled}} - stopping tanking. **",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthStopped",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "tts",
+          "message": "Stop tanking",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthStopped",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthStopped",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "me",
+          "loc": [
+            -102.979286,
+            993.652405,
+            16.236914
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "vars",
+                        "prefix": "cthIso.",
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "cthIsoRaid",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castStack",
+          "forwho": "Guardian",
+          "ability": "Recapture",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "forwho": "bruiser",
+          "ability": "Hostility",
+          "value": false
+        },
+        {
+          "do": "castStack",
+          "forwho": "bruiser",
+          "ability": "Alternate: Shiftiness",
+          "value": false
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "bruiser",
+          "args": [
+            "Hostility",
+            "Alternate: Shiftiness"
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "_comment": "The warning message naming CRUSADER. The warning names the outgoing archetype first ('focusing on a brawler, choosing to instead test a CRUSADER!'), so only an archetype after 'choosing to instead' matches. Only while engaged and not already called.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "choosing to instead.*crusader"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "crusader"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "crusader"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "crusader",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "The landing message naming CRUSADER. Only while engaged and not already called (it normally agrees with the warning message).",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "puts his plan into effect.*crusader"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "crusader"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "crusader"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "crusader",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "The warning message naming WARRIOR. The warning names the outgoing archetype first ('focusing on a brawler, choosing to instead test a CRUSADER!'), so only an archetype after 'choosing to instead' matches. Only while engaged and not already called.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "choosing to instead.*warrior"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "warrior"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "warrior"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "warrior",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "The landing message naming WARRIOR. Only while engaged and not already called (it normally agrees with the warning message).",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "puts his plan into effect.*warrior"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "warrior"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "warrior"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "warrior",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "The warning message naming BRAWLER. The warning names the outgoing archetype first ('focusing on a brawler, choosing to instead test a CRUSADER!'), so only an archetype after 'choosing to instead' matches. Only while engaged and not already called.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "choosing to instead.*brawler"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "brawler"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "brawler"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "brawler",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "The landing message naming BRAWLER. Only while engaged and not already called (it normally agrees with the warning message).",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "puts his plan into effect.*brawler"
+      },
+      "when": [
+        {
+          "engaged": {
+            "named": "Cthurath, the Consumer"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthCalled",
+                "value": "brawler"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthCalled",
+          "value": "brawler"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "0",
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMine",
+          "value": "1",
+          "forwho": "brawler",
+          "_comment": "The called archetype's fighters."
+        },
+        {
+          "use": "cthCallout"
+        }
+      ]
+    },
+    {
+      "_comment": "Forced Isolation on someone: runs on every toon, including the carrier's. No announcement here: every toon would say it.",
+      "on": "Cthurath_Isolated",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthIso.{{event.arg1}}",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "Forced Isolation on {{event.arg1}}."
+        },
+        {
+          "use": "cthJoust"
+        }
+      ]
+    },
+    {
+      "_comment": "Isolation cured: hold position while anyone else is still carrying it. A ring still standing after the cure is not treated as a new ring; only the ring despawning resets it.",
+      "on": "Cthurath_IsolationCured",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthIso.{{event.arg1}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "vars",
+                "prefix": "cthIso.",
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "cthHome"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Forced Isolation lands on me. Only the carrier can see it, so the raid learns about it from the carrier.",
+      "id": "cth.isoOn",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "hasDet": {
+            "main": 86,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthIso",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthIso",
+          "value": "1"
+        },
+        {
+          "do": "tts",
+          "message": "Forced isolation"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Forced Isolation - rooted. Everyone onto the fighter spot. **"
+        },
+        {
+          "do": "broadcast",
+          "event": "Cthurath_Isolated",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and when it falls off.",
+      "id": "cth.isoOff",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cthIso",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 86,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthIso"
+        },
+        {
+          "do": "broadcast",
+          "event": "Cthurath_IsolationCured",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Raid-wide Forced Isolation: a carrier on another PC cannot be read directly. Forced Isolation is uncurable until everyone else is away, and an uncurable curse shows in the raid window for every raid member. So the moment the raid shows one, everyone but the active tank (and the carrier, who is rooted) jousts clear.",
+      "id": "cth.isoRaidOn",
+      "when": [
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "raid",
+            "uncurable": true,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthIsoRaid",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "Forced Isolation in the raid (an uncurable curse) - everyone out until it is cured."
+        },
+        {
+          "use": "cthJoust"
+        }
+      ]
+    },
+    {
+      "_comment": "...and stay out until nobody in the raid is cursed at all: the curse turns curable once everyone is away, and a priest still has to cure it; walking back early would make it uncurable again. If the raid can't be read, stay out.",
+      "id": "cth.isoRaidOff",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cthIsoRaid",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "raid",
+            "uncurable": true,
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "raid",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthIsoRaid"
+        },
+        {
+          "use": "cthHome"
+        }
+      ]
+    },
+    {
+      "_comment": "The stone ring has no name and no aura and cannot be read the moment it spawns, so it is checked once a second. The 90s countdown is a guess, not a measured cycle.",
+      "id": "cth.ringUp",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46569"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthRingUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthRingUp",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthMovedForRing"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthDidRingRun"
+        },
+        {
+          "do": "announce",
+          "message": "STONE RING SPAWNED."
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 90,
+          "slot": 1,
+          "message": "Forced Isolation in:"
+        },
+        {
+          "_comment": "An off-duty fighter goes to the click spot, everyone else jousts clear. Fighters only: otherwise every non-fighter would walk to the click spot (about 9m from the raid spot, inside the 10m kill radius) and never joust.",
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            -93.81739,
+            993.652405,
+            17.789215
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthMine",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "cthCalled",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "name": "Cthurath, the Consumer",
+                              "targetingMe": true
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "threatToMe": {
+                            "named": "Cthurath, the Consumer",
+                            "compare": ">=",
+                            "value": 100
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Non-fighters joust clear; the carrier stays put.",
+          "use": "cthJoust",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "cthMovedForRing",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The ring is gone, so the cycle is over.",
+      "id": "cth.ringGone",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cthRingUp",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"Special\" && TintFlags==46569"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthRingUp"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthMovedForRing"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "scope": "encounter",
+          "name": "cthDidRingRun"
+        },
+        {
+          "use": "cthHome"
+        }
+      ]
+    },
+    {
+      "_comment": "One run per ring, off-duty fighters only: a fighter who is not the called archetype, or - before any callout - a fighter the named is not looking at.",
+      "id": "cth.ringRun",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "cthRingUp",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthDidRingRun",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"Special\" && TintFlags==46569"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "cthMine",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cthCalled",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "name": "Cthurath, the Consumer",
+                          "targetingMe": true
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "threatToMe": {
+                        "named": "Cthurath, the Consumer",
+                        "compare": ">=",
+                        "value": 100
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "use": "cthRingRun"
+        }
+      ]
+    }
+  ]
+}

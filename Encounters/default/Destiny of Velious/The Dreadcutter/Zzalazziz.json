@@ -1,0 +1,207 @@
+{
+  "_status": "Setup: the raid spot. \"a tempest mage\" appearing is the troubadors' job, and they split by their own raid order: the even-numbered ones take the west mage spot and the odd-numbered the east one, but only if the mage that just appeared is within 5m of that spot - then back to the raid spot 4s later.",
+  "named": [
+    {
+      "name": "Zzalazziz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "The Dreadcutter: The Pirate Kings [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        0.109434,
+        11.862997,
+        0.269979
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"a tempest mage\" appearing: the even troubadors' side.",
+      "on": "spawn",
+      "match": {
+        "name": "a tempest mage",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zzRank",
+          "value": {
+            "rank": {
+              "among": "troubador",
+              "scope": "raid",
+              "wrap": 2
+            }
+          },
+          "forwho": "troubador"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "zzRank",
+                    "compare": "==",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      -18.638397,
+                      15.348752,
+                      1.741952
+                    ],
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "within": 5,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -18.638397,
+            15.348752,
+            1.741952
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.109434,
+            11.862997,
+            0.269979
+          ]
+        }
+      ],
+      "forwho": "troubador"
+    },
+    {
+      "_comment": "...and the ODD troubadors' side.",
+      "on": "spawn",
+      "match": {
+        "name": "a tempest mage",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "zzRank",
+          "value": {
+            "rank": {
+              "among": "troubador",
+              "scope": "raid",
+              "wrap": 2
+            }
+          },
+          "forwho": "troubador"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "zzRank",
+                    "compare": "==",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      18.549435,
+                      15.30444,
+                      1.592809
+                    ],
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "within": 5,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            18.549435,
+            15.30444,
+            1.592809
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            0.109434,
+            11.862997,
+            0.269979
+          ]
+        }
+      ],
+      "forwho": "troubador"
+    }
+  ]
+}

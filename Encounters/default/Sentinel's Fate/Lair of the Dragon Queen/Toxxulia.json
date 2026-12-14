@@ -1,0 +1,116 @@
+{
+  "_status": "Only her swallow is handled: \"The gigantic dragon has swallowed\" puts the 60s countdown on screen, and a coercer carrying \"staff of calling\" uses it and then recalls the swallowed raider with the crystal it summons (\"Recall lost party member\", twice).",
+  "named": [
+    {
+      "name": "Toxxulia",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "Lair of the Dragon Queen",
+  "triggers": [
+    {
+      "_comment": "The swallow, and the coercer's staff of calling.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The gigantic dragon has swallowed"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Toxx Blowjob in: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "staff of calling"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "itemReady": {
+                    "item": "staff of calling"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "myStat": {
+                  "stat": "IsMoving",
+                  "compare": "==",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed",
+          "forwho": "coercer"
+        },
+        {
+          "do": "useItem",
+          "item": "staff of calling",
+          "forwho": "coercer"
+        },
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name==\"crystal of calling\""
+              },
+              "compare": ">=",
+              "value": 1
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed",
+          "forwho": "coercer"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "crystal of calling",
+          "verb": "Recall lost party member",
+          "forwho": "coercer"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed",
+          "forwho": "coercer"
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "crystal of calling",
+          "verb": "Recall lost party member",
+          "forwho": "coercer"
+        }
+      ]
+    }
+  ]
+}

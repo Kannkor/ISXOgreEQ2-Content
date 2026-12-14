@@ -1,0 +1,770 @@
+{
+  "_status": "Camp on the circle near his spawn yourself (there is no setup). \"...will only give you one chance to defeat him!\": the Evade and Dispell timers. \"Kyrus of the Old Ways focuses his gaze on <toon>,\": \"Next Gaze in: \" (90s) and \"Get OUT before: \" (10s); that toon moves its camp spot 17m out, and a fighter so called says so, tells everyone with a loud sound and casts Recapture. \"...again focuses his gaze on <toon>,\": \"Get IN before: \" (10s), and that toon comes back. \"...turns his gaze back...\": \"Gaze Done!\" (5s). \"...ENRAGES and will reflect any spells until dispelled!\": no offence for up to 15s and the Dispell timer; while engaged enchanters dispel it, and once it is gone (or 15s pass without it) offence resumes. \"YOU will not evade me, <toon>!\": the Evade timer. The Evade run-back (back to the spot, then click \"<me>'s soulshard\") is not done here.",
+  "named": [
+    {
+      "name": "Kyrus of the Old Ways",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Forge of Ashes [Raid]",
+  "initialize": {
+    "events": [
+      "Kyrus_Relay",
+      "Kyrus_EvadeHud",
+      "Kyrus_DispellHud"
+    ]
+  },
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kyrus of the Old Ways will only give you one chance to defeat him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "fireEvent",
+          "event": "Kyrus_EvadeHud"
+        },
+        {
+          "do": "fireEvent",
+          "event": "Kyrus_DispellHud"
+        }
+      ]
+    },
+    {
+      "_comment": "Gaze on me: get out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kyrus of the Old Ways focuses his gaze on"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 10,
+              "sep": " ",
+              "dropEnd": 1
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            -17,
+            0,
+            -17
+          ],
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kyWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "*** {{me}} called to Joust!!!! ***",
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kyWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Kyrus_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}} got called to joust!"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kyWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Recapture",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kyWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 90,
+          "slot": 1,
+          "message": "Next Gaze in: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 2,
+          "message": "Get OUT before: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Gaze again: get back in.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kyrus of the Old Ways again focuses his gaze on"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyWhoIn",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 11,
+              "sep": " ",
+              "dropEnd": 1
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kyWhoIn}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 2,
+          "message": "Get IN before: ",
+          "minUpdate": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kyrus of the Old Ways turns his gaze back to what is left of the raid force!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 2,
+          "message": "Gaze Done!",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud2",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The reflect enrage: no offence until it is dispelled.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kyrus of the Old Ways ENRAGES and will reflect any spells until dispelled!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "noOffensive",
+          "reason": "KyrusReflect",
+          "value": true
+        },
+        {
+          "do": "timer",
+          "name": "kyReflectT",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyReflect",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kySeen",
+          "value": ""
+        },
+        {
+          "do": "fireEvent",
+          "event": "Kyrus_DispellHud"
+        }
+      ]
+    },
+    {
+      "_comment": "The Evade timer (the run-back is not done here).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "YOU will not evade me,"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "fireEvent",
+          "event": "Kyrus_EvadeHud"
+        }
+      ]
+    },
+    {
+      "on": "Kyrus_EvadeHud",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyEvade",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyEvade",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 87.5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyEvade",
+          "value": "25",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 62.5
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": "<",
+                "value": 87.5
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyEvade",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyEvade",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyEvade",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 4,
+          "message": "Next Evade @ {{encounter.kyEvade}}%.",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud4",
+          "set": 360000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "Kyrus_DispellHud",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyDisp",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyDisp",
+          "value": "70",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 85
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": "<",
+                "value": 95
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyDisp",
+          "value": "50",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 65
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": "<",
+                "value": 75
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyDisp",
+          "value": "30",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 45
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": "<",
+                "value": 55
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyDisp",
+          "value": "10",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": ">=",
+                "value": 25
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Kyrus of the Old Ways",
+                "compare": "<",
+                "value": 35
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyDisp",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyDisp",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kyDisp",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Next Dispell @ {{encounter.kyDisp}}%.",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 180000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a loud sound, on every box.",
+      "on": "Kyrus_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true,
+          "noiseToPlay": "Loud"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Reflecting: the detriment is up -> enchanters dispel it.",
+      "id": "ky.dispel",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kyrus of the Old Ways"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kyReflect",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Kyrus of the Old Ways",
+            "main": 86,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kySeen",
+          "value": "1"
+        },
+        {
+          "do": "dispel",
+          "forwho": "enchanter",
+          "op": "any",
+          "mob": "Kyrus of the Old Ways",
+          "main": 86,
+          "back": 33084,
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...no det: once it was seen, or 15s passed -> offence again.",
+      "id": "ky.done",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kyrus of the Old Ways"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kyReflect",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "actor": "Kyrus of the Old Ways",
+                "main": 86,
+                "back": 33084
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "kySeen",
+                "value": "1"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "kyReflectT"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "noOffensive",
+          "reason": "KyrusReflect",
+          "value": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kyReflect",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kySeen",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud2.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud2On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud2"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 2
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "hud4.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud4On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud4"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud4On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

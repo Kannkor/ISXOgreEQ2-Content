@@ -1,0 +1,119 @@
+{
+  "_status": "Set up: fighters camp at the tank spot, everyone else at the raid spot. \"Hoof Rot takes hold. Do not linger near Blighthorn!\": move the camp 20m along Z and leave the joust. \"You lingered too close to Blighthorn. Hoof Rot takes your life!\", \"You successfully cure the effects of hoof rot!\", or Blighthorn despawning: back to the normal spot. The same fight runs in both versions of this zone.",
+  "named": [
+    {
+      "name": "Blighthorn",
+      "distance": 75
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Disease: The Source [Heroic]",
+    "Plane of Disease: The Source [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -251.443726,
+        33.29528,
+        255.660812
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -266.166565,
+        33.855206,
+        255.126205
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Hoof Rot: move away.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Hoof Rot takes hold. Do not linger near Blighthorn!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeBy",
+          "forwho": "all",
+          "by": [
+            0,
+            0,
+            20
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Back to the normal spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You lingered too close to Blighthorn. Hoof Rot takes your life!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Back to the normal spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You successfully cure the effects of hoof rot!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Blighthorn despawned: back to the normal spot.",
+      "on": "despawn",
+      "match": {
+        "name": "Blighthorn",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

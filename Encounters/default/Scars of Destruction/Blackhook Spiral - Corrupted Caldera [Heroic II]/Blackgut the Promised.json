@@ -1,0 +1,82 @@
+{
+  "_status": "Setup: the first joust spot. A nameless NoKill NPC spawning while engaged: 1s later, if it is the one to avoid, move to the joust spot farthest from it.",
+  "named": [
+    {
+      "name": "Blackgut the Promised",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Corrupted Caldera [Heroic II]",
+  "spotTables": {
+    "blackgutJS": [
+      [
+        -149.689453,
+        158.408234,
+        7.162517
+      ],
+      [
+        -126.295303,
+        158.586105,
+        7.791863
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Setup: the first joust spot.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "blackgutJS",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A nameless NoKill NPC spawns while engaged: 1s later, if it is the one to avoid, camp on the joust spot farthest from it. Each spawn is handled on its own.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "ID == {{actor.id}} && Type == \"NoKill NPC\""
+          },
+          "as": "avoid",
+          "onMissing": "fail"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "ID == {{actor.id}} && TintFlags == 2306"
+          },
+          "as": "avoid",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "blackgutJS",
+          "pick": "farthest",
+          "from": "{{seq.avoid.id}}"
+        }
+      ]
+    }
+  ]
+}

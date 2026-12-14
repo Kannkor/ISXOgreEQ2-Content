@@ -1,0 +1,190 @@
+{
+  "_status": "The named in ice shackles is double-clicked free, at most every 5s. Non-fighters take the Geomagus add at once. At 6 to 10 Void connection stacks on the named, walk the five add spots purging soulchained Geomagi, then return.",
+  "named": [
+    {
+      "name": "Lord Tarinax",
+      "distance": 100
+    }
+  ],
+  "spotTables": {
+    "tarinaxAdds": [
+      [
+        7.124558,
+        93.619347,
+        12.115796
+      ],
+      [
+        48.884102,
+        93.106079,
+        7.740204
+      ],
+      [
+        55.029705,
+        93.193398,
+        -33.54557
+      ],
+      [
+        16.795673,
+        93.106079,
+        -54.016598
+      ],
+      [
+        -13.96771,
+        93.741806,
+        -23.032051
+      ]
+    ]
+  },
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Corrupted Caldera [Heroic II]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -12.572442,
+        93.286263,
+        6.547277
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 20
+    },
+    {
+      "_comment": "Non-fighters take the add at once.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "notfighter",
+      "name": "a soulchained Geomagus",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Lord Tarinax",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The named wears ice shackles -> double-click it free, at most every 5s.",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "actorIs": {
+            "id": "Lord Tarinax",
+            "aura": "result_ice_shackles_2"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Lord Tarinax"
+        }
+      ]
+    },
+    {
+      "_comment": "6 to 10 Void connection stacks on the named: walk the five add spots purging soulchained Geomagi, then home. If the stacks are still in range when the rounds end, it starts again.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 390,
+            "back": 33082,
+            "actor": "Lord Tarinax",
+            "value": 6,
+            "compare": ">="
+          }
+        },
+        {
+          "hasDet": {
+            "main": 390,
+            "back": 33082,
+            "actor": "Lord Tarinax",
+            "value": 10,
+            "compare": "<="
+          }
+        }
+      ],
+      "do": [
+        {
+          "_comment": "For each add spot in order: camp there, wait 5s, then wait up to 60s while a soulchained Geomagus is within 15m; afterwards camp the raid spot.",
+          "forEach": {
+            "spots": "tarinaxAdds",
+            "as": "addSpot"
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setLoc",
+              "x": "{{seq.addSpot.x}}",
+              "y": "{{seq.addSpot.y}}",
+              "z": "{{seq.addSpot.z}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 5000,
+              "onTimeout": "proceed"
+            },
+            {
+              "_comment": "Wait until no soulchained Geomagus is within 15m, at most 60s.",
+              "wait": {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Name =- \"a soulchained Geomagus\" && Distance < 15"
+                  },
+                  "compare": "==",
+                  "value": 0
+                }
+              },
+              "limitMs": 60000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "_comment": "Then back to the raid spot.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "x": -12.572442,
+          "y": 93.286263,
+          "z": 6.547277
+        }
+      ],
+      "everyPulse": true
+    }
+  ],
+  "onKilled": {
+    "Lord Tarinax": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      }
+    ]
+  }
+}

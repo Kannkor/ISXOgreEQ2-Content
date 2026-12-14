@@ -1,0 +1,329 @@
+{
+  "_status": "Setup (jousts side to side, the tank too): everyone camps mid-room. A nameless actor spawning at the bone wall at -147,6,-75 while Praetor Pheris is engaged: joust out and run north - the north half-way spot, 6s, behind the north wall, 9s, half-way again, 4s, then mid-room; the wall at -147,6,26 does the same to the south. The actor counts when within 1m of the wall's point. While Pheris is in combat: cursed with Cursed Resonation (618/315) 10s or less from expiring: tell everyone once, with a sound - \"* <me> Curse Expiring in N..\" (N whole seconds) - again only after I am clean. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Praetor Pheris",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Resonance of Malice [Heroic]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -135.172302,
+        6.066514,
+        -23.482208
+      ]
+    }
+  ],
+  "initialize": {
+    "events": [
+      "Praetor_CurseExpiring"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "A nameless actor spawning: the north wall.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "engaged": {
+            "named": "Praetor Pheris"
+          }
+        },
+        {
+          "distance": {
+            "to": "{{actor.id}}",
+            "from": [
+              -147,
+              6,
+              -75
+            ],
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -137.049011,
+            6.066514,
+            -65.868927
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -148.031769,
+            6.680879,
+            -81.908478
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -137.049011,
+            6.066514,
+            -65.868927
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -135.172302,
+            6.066514,
+            -23.482208
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A nameless actor spawning: the south wall.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "when": [
+        {
+          "engaged": {
+            "named": "Praetor Pheris"
+          }
+        },
+        {
+          "distance": {
+            "to": "{{actor.id}}",
+            "from": [
+              -147,
+              6,
+              26
+            ],
+            "compare": "<",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -136.615829,
+            6.066514,
+            17.008415
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -147.97113,
+            6.59625,
+            34.434219
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 9000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -136.615829,
+            6.066514,
+            17.008415
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -135.172302,
+            6.066514,
+            -23.482208
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The message, with a sound, on every box.",
+      "on": "Praetor_CurseExpiring",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "My curse 10s or less from expiring -> tell everyone, once.",
+      "id": "pr.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Praetor Pheris"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "prCalled",
+            "value": ""
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 618,
+            "back": 315,
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prCalled",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prLeft",
+          "value": {
+            "calc": {
+              "add": [
+                {
+                  "detTimeLeft": {
+                    "main": 618,
+                    "back": 315
+                  }
+                },
+                0
+              ],
+              "round": "down"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Praetor_CurseExpiring",
+          "sendTo": "all",
+          "args": [
+            "* {{me}} Curse Expiring in {{encounter.prLeft}}.."
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Clean again -> the next curse is told too.",
+      "id": "pr.clean",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "prCalled",
+            "value": "1"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "prCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

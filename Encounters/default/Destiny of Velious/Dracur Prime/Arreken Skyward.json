@@ -1,0 +1,285 @@
+{
+  "_status": "Setup: the raid spot. Either of his two calls - the tail thrash and the massive bite - jousts out and swaps the raid between the two spots: whichever of them I am not on is where I go. The zone's comets: a comet landing within 10m of my camp spot moves the spot clear of it, and one landing on me jousts out.",
+  "named": [
+    {
+      "name": "Arreken Skyward",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": [
+    "Dracur Prime",
+    "Dracur Prime [Challenge]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -222.436493,
+        0.0025,
+        257.400391
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "arAt",
+      "value": "raid"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The tail thrash call.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Arreken Skyward begins to thrash his tail around wildly!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -243.048843,
+            0.0025,
+            277.210266
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "arAt",
+                "value": "raid"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -222.436493,
+            0.0025,
+            257.400391
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "arAt",
+                    "value": "raid"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arNext",
+          "value": "joust",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "arAt",
+                "value": "raid"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arNext",
+          "value": "raid",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "arAt",
+                    "value": "raid"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arAt",
+          "value": "{{encounter.arNext}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The massive bite call.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Arreken Skyward prepares himself to unleash a massive bite!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -243.048843,
+            0.0025,
+            277.210266
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "arAt",
+                "value": "raid"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -222.436493,
+            0.0025,
+            257.400391
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "arAt",
+                    "value": "raid"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arNext",
+          "value": "joust",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "arAt",
+                "value": "raid"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arNext",
+          "value": "raid",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "arAt",
+                    "value": "raid"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "arAt",
+          "value": "{{encounter.arNext}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A comet landed on my camp spot: move the spot to the nearest clear point.",
+      "id": "cm.spot",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "campSpot",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearOf",
+          "forwho": "all",
+          "avoid": {
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          },
+          "step": 5,
+          "maxDistance": 15
+        }
+      ]
+    },
+    {
+      "_comment": "...and if it landed on ME, joust out of it.",
+      "id": "cm.me",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorNear": {
+            "of": "me",
+            "find": {
+              "name": "comet"
+            },
+            "within": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    }
+  ]
+}

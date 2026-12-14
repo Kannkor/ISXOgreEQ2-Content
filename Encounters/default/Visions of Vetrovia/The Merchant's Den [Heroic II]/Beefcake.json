@@ -1,0 +1,2441 @@
+{
+  "_status": "Handles jousting and intercepting. Setup: camp at the direction's side spot (North until a direction is known); curse cures off; HO start on for fighters, HO starter on for mages, HO wheel on; dispels allowed; Absorb Magic on, a defiler's Scourge on, Intercept off, a guardian's Guardian off the cast stack (and cancelled); no dazes, no fears; stuns off; cures off; the Death's Head intercept cleared; flags 1-3 dropped, then (1s) bards, enchanters and healer 1 take flag 1 and (1.5s) DPS 1 flag 2; the group leader explains flags 1 and 2 two seconds later. Directional Reflection (a fighter, while it is up): read the name of the direction detriment on Beefcake (its second word is North/South/East/West; not readable yet = try again in 2s), tell my group the direction (each box camps on that side from then on) and, unless a joust is under way, have my group set up again; then 4s. After 20s it is treated as gone. \"gains Directional Reflection\": offensive off for everyone; a fighter turns combat arts off for its group's non-fighters, non-priests. \"loses Directional Reflection\" (or its 20s): unless the cat is up, offensive back on, and a fighter turns those combat arts back on. A fighter with a curse asks its group for a cure curse, every 4s. \"<name>'s damage must be intercepted to transfer death's Head\": a fighter intercepts <name> every 4s for up to 15s, until \"Death's Head has successfully been cured!\". \"You hear a meow\": the first member of my archetype in my group takes flag 3 (and says so); \"Beefcake's frenzy subsides\": flag 3 dropped. Flag 3, every 5s, with \"a crone's familiar\" up: offensive off, combat arts off for my group's non-fighters, non-priests, \"CAT CAT CAT\" to every box and a waypoint to the cat; target it, stop camping, and wait until I am within 10m (the player walks, up to 5 minutes); click it; waypoint to \"an old crone\", target her, wait until within 10m, click her; camp and offense back on, combat arts back on, 3s. \"feels a bit crowded up here\": a fighter uses a defensive (guardian Tower Of Stone / Perfect Counter / Last Man Standing, monk Outward Calm); everyone camps at their side's joust spot (never North - East instead), 7s joust. \"feels a bit lonely, and wants ONLY 3 nearby\" / \"lonely again!\": with Chew Toy on me, flag 1 asks flag 2 in my group to go instead; otherwise flag 1 camps at its side's joust spot, 7s joust. \"You find safety from Three's a Crowd\" / \"feels better knowing he's got 3 others nearby\": camp on Beefcake. Beefcake killed: dazes, fears, stuns back on; curse cures, HO start / starter / wheel, dispels and combat arts back to their defaults; cures on; Guardian back on the cast stack. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Beefcake",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "spotTables": {
+    "beefSides": [
+      [
+        -237.236877,
+        0.352652,
+        51.213898
+      ],
+      [
+        -236.650467,
+        0.353068,
+        65.087906
+      ],
+      [
+        -243.675751,
+        0.353068,
+        58.685631
+      ],
+      [
+        -230.03566,
+        0.353068,
+        58.520401
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Beefcake_Direction",
+      "Beefcake_SetUpFor",
+      "Beefcake_ForceJoust",
+      "Beefcake_CA"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -237.236877,
+        0.352652,
+        51.213898
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefSide",
+            "value": "North"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -236.650467,
+        0.353068,
+        65.087906
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefSide",
+            "value": "South"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -243.675751,
+        0.353068,
+        58.685631
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefSide",
+            "value": "East"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -230.03566,
+        0.353068,
+        58.520401
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefSide",
+            "value": "West"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -237.236877,
+        0.352652,
+        51.213898
+      ],
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefSide",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_ho_start",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "defiler",
+      "ability": "Scourge",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Intercept",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "guardian",
+      "ability": "Guardian",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "guardian",
+      "args": [
+        "Guardian"
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodazes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nofears",
+      "value": true
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "beefIntercept",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "beefRefl",
+      "value": "1"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 2,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 3,
+      "value": false
+    },
+    {
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "bard|enchanter|@Healer1",
+      "flag": 1
+    },
+    {
+      "wait": "ms",
+      "limitMs": 500,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@DPS1",
+      "flag": 2
+    },
+    {
+      "wait": "ms",
+      "limitMs": 500,
+      "onTimeout": "proceed"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Challenge mode only: Flagtoon 1 should be applied to 3 people. These 3 people will joust away. Default is bard, enchanter and @Healer1.",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "Challenge mode only: Flagtoon 2 is used when one of the above 3 people have chew toy during a joust. Default is @DPS1.",
+      "forwho": "groupleader"
+    }
+  ],
+  "onKilled": {
+    "Beefcake": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodazes",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nofears",
+        "value": false
+      },
+      {
+        "do": "abilities",
+        "op": "stuns",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_start",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_nodispels",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_namedca",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_ca",
+        "value": false
+      },
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "guardian",
+        "ability": "Guardian",
+        "value": true
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The direction: this box's side from now on.",
+      "on": "Beefcake_Direction",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefSide",
+          "value": "North",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{event.arg1}}",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefSide",
+          "value": "South",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{event.arg1}}",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefSide",
+          "value": "East",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{event.arg1}}",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefSide",
+          "value": "West",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{event.arg1}}",
+                "value": "West"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Set up again: camp on my side.",
+      "on": "Beefcake_SetUpFor",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -237.236877,
+            0.352652,
+            51.213898
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefSide",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.650467,
+            0.353068,
+            65.087906
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefSide",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -243.675751,
+            0.353068,
+            58.685631
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefSide",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -230.03566,
+            0.353068,
+            58.520401
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefSide",
+                "value": "West"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -237.236877,
+            0.352652,
+            51.213898
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefSide",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Combat arts off for the group's non-fighters, non-priests.",
+      "on": "Beefcake_CA",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_ca",
+          "value": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": true,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_ca",
+          "value": false,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "FALSE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_namedca",
+          "value": false,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "FALSE"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 2 goes instead: the lonely joust.",
+      "on": "Beefcake_ForceJoust",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 739,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "",
+          "forwho": "all",
+          "when": []
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 1,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "South",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 2,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 3,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "West",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 4,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.58931,
+            0.494737,
+            32.441181
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.73938,
+            -4.446928,
+            81.461174
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -257.611298,
+            -4.44692,
+            58.67345
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -214.981888,
+            -4.446924,
+            58.57156
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "West"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "gains Directional Reflection"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "beefReflMax",
+          "set": 20000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRefl",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true,
+          "reason": "Beefcake"
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_CA",
+          "sendTo": "igw:{{me}}+notfighter+notpriest",
+          "args": [
+            "TRUE"
+          ],
+          "forwho": "fighter"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "loses Directional Reflection"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRefl",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Beefcake",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a crone's familiar\" && Interactable"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_CA",
+          "sendTo": "igw:{{me}}+notfighter+notpriest",
+          "args": [
+            "FALSE"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a crone's familiar\" && Interactable"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "You hear a meow: the first of my archetype takes flag 3.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You hear a meow, and are drawn to it"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRank",
+          "value": {
+            "rank": {
+              "among": "fighter"
+            }
+          },
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRank",
+          "value": {
+            "rank": {
+              "among": "priest"
+            }
+          },
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRank",
+          "value": {
+            "rank": {
+              "among": "mage"
+            }
+          },
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRank",
+          "value": {
+            "rank": {
+              "among": "scout"
+            }
+          },
+          "forwho": "scout"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "beefRank",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: CatPersonActive"
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 3
+        }
+      ]
+    },
+    {
+      "_comment": "The frenzy subsides: flag 3 dropped.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Beefcake's frenzy subsides as the old crone's familiar was returned!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 3,
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "Crowded: everyone to their side's joust spot.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Beefcake feels a bit crowded up here"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDef",
+          "value": "",
+          "forwho": "guardian"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDef",
+          "value": "Last Man Standing",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Last Man Standing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDef",
+          "value": "Perfect Counter",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Perfect Counter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDef",
+          "value": "Tower Of Stone",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tower Of Stone"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "{{encounter.beefDef}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "beefDef",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "monk",
+          "ability": "Outward Calm",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Outward Calm"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "",
+          "forwho": "all",
+          "when": []
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 1,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "South",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 2,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 3,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "West",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 4,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.58931,
+            0.494737,
+            32.441181
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.73938,
+            -4.446928,
+            81.461174
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -257.611298,
+            -4.44692,
+            58.67345
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -214.981888,
+            -4.446924,
+            58.57156
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "West"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Lonely: flag 1 jousts out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Beefcake feels a bit lonely, and wants ONLY 3 nearby"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Beefcake_ForceJoust",
+          "sendTo": "igw:{{me}}+ToonFlagged:2",
+          "args": [],
+          "when": [
+            {
+              "hasDet": {
+                "main": 739,
+                "back": 317
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 739,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 1,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "South",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 2,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 3,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "West",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 4,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.58931,
+            0.494737,
+            32.441181
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.73938,
+            -4.446928,
+            81.461174
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -257.611298,
+            -4.44692,
+            58.67345
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -214.981888,
+            -4.446924,
+            58.57156
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "West"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Lonely: flag 1 jousts out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Beefcake feels a bit lonely again!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Beefcake_ForceJoust",
+          "sendTo": "igw:{{me}}+ToonFlagged:2",
+          "args": [],
+          "when": [
+            {
+              "hasDet": {
+                "main": 739,
+                "back": 317
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "hasDet": {
+                "main": 739,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 7000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 1,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "South",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 2,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "East",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 3,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "West",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "beefSides",
+                "index": 4,
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefJoustTo",
+          "value": "North",
+          "forwho": "all",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.58931,
+            0.494737,
+            32.441181
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "North"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -236.73938,
+            -4.446928,
+            81.461174
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "South"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -257.611298,
+            -4.44692,
+            58.67345
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "East"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -214.981888,
+            -4.446924,
+            58.57156
+          ],
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefJoustTo",
+                "value": "West"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Safe again: camp on Beefcake.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You find safety from Three's a Crowd below Beefcake's platform"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -235.795746,
+            0.61884,
+            58.43647
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Safe again: camp on Beefcake.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Beefcake feels better knowing he's got 3 others nearby. You may disperse now."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "beefJoust",
+          "set": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -235.795746,
+            0.61884,
+            58.43647
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Death's Head: fighters intercept.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "damage must be intercepted to transfer death's Head to be"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefIntercept",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "sep": "'",
+              "dropStart": 8
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "beefInterceptMax",
+          "set": 15000
+        },
+        {
+          "do": "timer",
+          "name": "beefInterceptRecent",
+          "set": 0
+        }
+      ],
+      "forwho": "fighter"
+    },
+    {
+      "_comment": "Death's Head cured: stop intercepting.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Death's Head has successfully been cured!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefIntercept",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "A fighter with a curse asks its group.",
+      "id": "beef.curse",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "beefCurse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "beefCurse",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "Death's Head - intercept, every 4s, up to 15s.",
+      "id": "beef.intercept",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefIntercept",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefIntercept",
+          "value": "",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "beefInterceptMax"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefIntercept",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "beefInterceptRecent"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Intercept",
+          "target": "{{encounter.beefIntercept}}"
+        },
+        {
+          "do": "timer",
+          "name": "beefInterceptRecent",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "Directional Reflection - past its 20s it is gone.",
+      "id": "beef.reflMax",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefRefl",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "beefReflMax"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefRefl",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Beefcake",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a crone's familiar\" && Interactable"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_CA",
+          "sendTo": "igw:{{me}}+notfighter+notpriest",
+          "args": [
+            "FALSE"
+          ],
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"a crone's familiar\" && Interactable"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Read the direction off Beefcake's detriment and send the group there.",
+      "id": "beef.direction",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "beefRefl",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "beefReflMax"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "beefReflMoved"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "beefReflChecked"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDetName",
+          "value": {
+            "detName": {
+              "main": 546,
+              "back": 33817,
+              "actor": "Beefcake"
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "beefReflChecked",
+          "set": 2000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefDetName",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "beefDetName",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "beefDir",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.beefDetName}}",
+              "index": 2,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_Direction",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{encounter.beefDir}}"
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_SetUpFor",
+          "sendTo": "igw:{{me}}",
+          "args": [],
+          "when": [
+            {
+              "timerExpired": {
+                "name": "beefJoust"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefReflMoved",
+          "set": 4000
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 3 walks the cat home.",
+      "id": "beef.cat",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 3
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "beefCat"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a crone's familiar\" && Interactable"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "beefCat",
+          "set": 5000
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"a crone's familiar\" && Interactable"
+            },
+            "as": "cat",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "noOffensive",
+              "forwho": "all",
+              "value": true,
+              "reason": "BeefcakeCat"
+            },
+            {
+              "do": "broadcast",
+              "event": "Beefcake_CA",
+              "sendTo": "igw:{{me}}+notfighter+notpriest",
+              "args": [
+                "TRUE"
+              ]
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} -> CAT CAT CAT"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} -> CAT CAT CAT"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} -> CAT CAT CAT"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} can see cat. Waypoint set to where the cat is."
+            },
+            {
+              "do": "waypoint",
+              "forwho": "all",
+              "x": "{{seq.cat.x}}",
+              "y": "{{seq.cat.y}}",
+              "z": "{{seq.cat.z}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{seq.cat.id}}"
+            },
+            {
+              "do": "campSpot",
+              "op": "disable",
+              "forwho": "all"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "myStat": {
+                      "stat": "health",
+                      "compare": "<=",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "distance": {
+                      "to": "{{seq.cat.id}}",
+                      "compare": "<=",
+                      "value": 10
+                    }
+                  }
+                ]
+              },
+              "limitMs": 300000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.cat.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "name": "an old crone"
+            },
+            "as": "crone",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} now to the cat lady. Waypoint set."
+            },
+            {
+              "do": "waypoint",
+              "forwho": "all",
+              "x": "{{seq.crone.x}}",
+              "y": "{{seq.crone.y}}",
+              "z": "{{seq.crone.z}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{seq.crone.id}}"
+            },
+            {
+              "wait": {
+                "or": [
+                  {
+                    "myStat": {
+                      "stat": "health",
+                      "compare": "<=",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "distance": {
+                      "to": "{{seq.crone.id}}",
+                      "compare": "<=",
+                      "value": 10
+                    }
+                  }
+                ]
+              },
+              "limitMs": 300000,
+              "onTimeout": "proceed"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.crone.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} is all done. Cat should be completed."
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "forwho": "all",
+          "keepSpot": true
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "BeefcakeCat"
+        },
+        {
+          "do": "broadcast",
+          "event": "Beefcake_CA",
+          "sendTo": "igw:{{me}}+notfighter+notpriest",
+          "args": [
+            "FALSE"
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "beefCat",
+          "set": 3000
+        }
+      ]
+    }
+  ]
+}

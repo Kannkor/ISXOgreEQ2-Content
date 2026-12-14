@@ -1,0 +1,154 @@
+{
+  "_status": "Prepared Stare drives the mechanic: the det is the source of truth, no chat trigger needed. While a toon holds it, it stops tanking. The two callouts go to the IRC channel. Subtle Strikes is a fighter ability, cast only by fighters.",
+  "named": [
+    {
+      "name": "Veru the Combiner",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Voidborn Emergence [Raid]",
+  "setup": [
+    {
+      "_comment": "Tank swapping prepared for everyone.",
+      "do": "template",
+      "use": "tankSwap"
+    },
+    {
+      "_comment": "Mages autotarget the named (once it has aggro on the group) and turn on power drain.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "mage"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "mage",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "mage",
+      "name": "Veru the Combiner",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "mage",
+      "match": "tag",
+      "ability": "PowerDrain",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Prepared Stare landed on ME. While I hold it I stop tanking: no offense, detaunt, and tell the raid to ignore my threat.",
+      "on": "detAdded",
+      "match": {
+        "main": 1138,
+        "back": 883
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has been committed to memory! **"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "VeruPreparedStare"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Subtle Strikes",
+          "forwho": "fighter"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "add",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Prepared Stare gone -> resume tanking. The kill repeats the same three reversals.",
+      "on": "detRemoved",
+      "match": {
+        "main": 1138,
+        "back": 883
+      },
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} returning to tanking. **"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "VeruPreparedStare"
+        },
+        {
+          "do": "threatIgnoreList",
+          "op": "remove",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Veru the Combiner": [
+      {
+        "do": "template",
+        "use": "removeTankSwap"
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "mage"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "mage",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "forwho": "mage",
+        "match": "tag",
+        "ability": "PowerDrain",
+        "value": false
+      },
+      {
+        "_comment": "On the kill, resume tanking: all three are reversals that do nothing on a toon that never stopped tanking.",
+        "do": "cancelMaintained",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "VeruPreparedStare"
+      },
+      {
+        "do": "threatIgnoreList",
+        "op": "remove",
+        "sendTo": "irw:{{me}}"
+      }
+    ]
+  }
+}

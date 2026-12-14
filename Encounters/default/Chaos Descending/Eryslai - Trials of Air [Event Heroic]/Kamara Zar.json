@@ -1,0 +1,124 @@
+{
+  "_status": "Setup: the group leader sends its group a monkey-in-the-middle formation, 10m, round where the leader stands with the leader in the middle. While Kamara Zar is engaged: Air Pocket (584/315) on me - \"<me> -> Have air pocket!\" to everyone, camp at the Xegony spot until it is gone, then \"<me> -> Air pocket gone.\".",
+  "named": [
+    {
+      "name": "Kamara Zar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Eryslai: Trials of Air [Expert Event]",
+    "Eryslai: Trials of Air [Event Heroic]",
+    "Eryslai: Trials of Air [Solo]"
+  ],
+  "initialize": {
+    "events": [
+      "KamaraZar_Formation"
+    ]
+  },
+  "setup": [
+    {
+      "do": "broadcast",
+      "forwho": "groupleader",
+      "event": "KamaraZar_Formation",
+      "sendTo": "igw:{{me}}",
+      "args": [
+        "{{me.x}}",
+        "{{me.y}}",
+        "{{me.z}}",
+        "{{me}}"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Every box in the group forms the ring round the leader's spot.",
+      "on": "KamaraZar_Formation",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "formation",
+          "kind": "monkey",
+          "dist": 10,
+          "x": "{{event.arg1}}",
+          "y": "{{event.arg2}}",
+          "z": "{{event.arg3}}",
+          "middle": "{{event.arg4}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "kamara.airPocket",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 584,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Have air pocket!"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -251.877716,
+            -490.705994,
+            691.863647
+          ]
+        },
+        {
+          "repeat": {
+            "max": 2400,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 584,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Air pocket gone."
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    }
+  ]
+}

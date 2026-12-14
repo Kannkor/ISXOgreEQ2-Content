@@ -1,0 +1,282 @@
+{
+  "_status": "Setup: the raid spot, fighters on the tank spot, and the group 1/2 fighters on their own one - the same place as the Priestess tank spot. A curse on me: a priest cures it. Crippled Armor (icon 376): a fighter carrying more than 3 stacks stops attacking, and attacks again when it falls back to 3 or fewer. Two buttons dispel him and Persecutor Barid; an enchanter who is not cursed does it, groups 1-2 on him and 3-4 on Barid. The same two dispels also run by themselves: each mob is watched for Psionic Aura (icon 270), 5s between calls, so the buttons are the manual override.",
+  "named": [
+    {
+      "name": "Diviner Gelerin",
+      "distance": 100
+    },
+    {
+      "name": "Persecutor Barid",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Siren's Grotto: Dissension [Raid]",
+  "initialize": {
+    "events": [
+      "SGDiviner_Dispel",
+      "SGDiviner_DispelBarid"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        585.145081,
+        -5.105004,
+        -844.925476
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        582.41687,
+        -5.668772,
+        -854.225586
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter+groups:1|fighter+groups:2",
+      "loc": [
+        -280.301208,
+        6.412029,
+        -351.96106
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The button: groups 1-2 dispel him.",
+      "on": "SGDiviner_Dispel",
+      "forwho": "enchanter+groups:1|enchanter+groups:2",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Diviner Gelerin"
+        }
+      ]
+    },
+    {
+      "_comment": "The button: groups 3-4 dispel Persecutor Barid.",
+      "on": "SGDiviner_DispelBarid",
+      "forwho": "enchanter+groups:3|enchanter+groups:4",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Persecutor Barid"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "He wears Psionic Aura: groups 1-2 strip it.",
+      "id": "dv.watch",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "enchanter+groups:1|enchanter+groups:2",
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Diviner Gelerin",
+            "main": 270,
+            "back": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Diviner Gelerin"
+        }
+      ]
+    },
+    {
+      "_comment": "The same watch on Barid, for groups 3-4.",
+      "id": "dv.barid",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "forwho": "enchanter+groups:3|enchanter+groups:4",
+      "when": [
+        {
+          "hasDet": {
+            "actor": "Persecutor Barid",
+            "main": 270,
+            "back": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Persecutor Barid"
+        }
+      ]
+    },
+    {
+      "_comment": "A priest cures its own curse.",
+      "id": "dv.curse",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "forwho": "priest",
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "now",
+          "kinds": [
+            "Curse"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Too many stacks of Crippled Armor: stop attacking.",
+      "id": "ca.on",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "hasDet": {
+            "main": 376,
+            "back": -1,
+            "compare": ">",
+            "value": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "caOff",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to attacking once they drop.",
+      "id": "ca.off",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "forwho": "fighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "caOff",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 376,
+                "back": -1,
+                "compare": ">",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "caOff",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

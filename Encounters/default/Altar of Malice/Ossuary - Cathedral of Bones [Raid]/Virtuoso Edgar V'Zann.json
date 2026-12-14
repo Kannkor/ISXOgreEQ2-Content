@@ -1,0 +1,2245 @@
+{
+  "_status": "You need 6 bards in the raid. Setup (\"Set up for edgar\"): the song count back to 0, each bard learns its turn (its place among the raid's bards by actor id) and the organ keys; bards whose turn has not come stand at the organ, everyone else in the raid spot. \"begins to play his song of water / ice / flame!\": HUD slot 1 \"*Water* called. Play *Glacial*: *Water* within: \" (10s; Ice -> Conflag, Flame -> Fluidic), slot 3 \"Next piano lesson @ N%\" from his health (90/75/60/45/30 +-4 -> the next) for 310s, and the bards count the song - the one whose turn it is plays the answer on the keys (Water DDCBCDDF, Ice AGAGABCB, Flame CDDFGGFF - within 6m of key A), then turns its camp spot off and stands still. The Pipe Organ Cleaner spawning: that bard targets it and holds it (a retarget each second); gone: bards' camp spot back on and movement free, and that bard back to its setup spot. \"...a protective veil of notes!\": slot 2 \"Reflect up! Next one in: \" 40s. While he is in combat: Malicious Chord (767/312, uncurable) on me - a bard that has not played yet stays; anyone else with another uncurable member in the raid jousts to spot 1 when its id is the lower, else spot 2; gone -> the setup spot. Enchanters dispel 39/33084 off him when Absorb Magic is off cooldown. The play-music button is the event Edgar_PlayMusic <tune|auto>: the current tune is played at once when it matches or is \"auto\" (no turn check). The keys are the NoKill NPCs nearest each key spot; 0.15s either side of each key.",
+  "named": [
+    {
+      "name": "Virtuoso Edgar V'Zann",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ossuary: Cathedral of Bones [Raid]",
+  "spotTables": {
+    "edJoust": [
+      [
+        -491.491943,
+        -0.036718,
+        -13.473767
+      ],
+      [
+        -491.820831,
+        0.001665,
+        -26.471247
+      ]
+    ]
+  },
+  "routines": {
+    "edKeys": {
+      "_comment": "The organ keys A-G are the NoKill NPCs standing on their spots.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.625549,
+                1.11047,
+                -24.881676
+              ]
+            }
+          },
+          "as": "kA",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.533569,
+                1.161096,
+                -24.712883
+              ]
+            }
+          },
+          "as": "kB",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.695007,
+                1.110474,
+                -24.642687
+              ]
+            }
+          },
+          "as": "kC",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.738525,
+                1.110474,
+                -24.455763
+              ]
+            }
+          },
+          "as": "kD",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.638855,
+                1.161096,
+                -24.330866
+              ]
+            }
+          },
+          "as": "kE",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.791382,
+                1.11047,
+                -24.237471
+              ]
+            }
+          },
+          "as": "kF",
+          "onMissing": "skip"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NoKill NPC\"",
+            "nth": {
+              "nearestTo": [
+                -512.668335,
+                1.161096,
+                -24.1178
+              ]
+            }
+          },
+          "as": "kG",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKA",
+          "value": "{{seq.kA.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKB",
+          "value": "{{seq.kB.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKC",
+          "value": "{{seq.kC.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKD",
+          "value": "{{seq.kD.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKE",
+          "value": "{{seq.kE.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKF",
+          "value": "{{seq.kF.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edKG",
+          "value": "{{seq.kG.id}}"
+        }
+      ]
+    },
+    "edWater": {
+      "_comment": "At the keys (within 6m of A), the water tune DDCBCDDF, then no camp spot and still.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        -512.625549,
+                        1.11047,
+                        -24.881676
+                      ]
+                    ],
+                    "within": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKC}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKB}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKC}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKF}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "movement",
+          "op": "block"
+        }
+      ]
+    },
+    "edIce": {
+      "_comment": "At the keys (within 6m of A), the ice tune AGAGABCB, then no camp spot and still.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        -512.625549,
+                        1.11047,
+                        -24.881676
+                      ]
+                    ],
+                    "within": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKA}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKG}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKA}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKG}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKA}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKB}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKC}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKB}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "movement",
+          "op": "block"
+        }
+      ]
+    },
+    "edFlame": {
+      "_comment": "At the keys (within 6m of A), the flame tune CDDFGGFF, then no camp spot and still.",
+      "params": [],
+      "steps": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "nearSpot": {
+                    "of": "me",
+                    "spots": [
+                      [
+                        -512.625549,
+                        1.11047,
+                        -24.881676
+                      ]
+                    ],
+                    "within": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKC}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKD}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKF}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKG}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKG}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKF}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{encounter.edKF}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 150,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "disable"
+        },
+        {
+          "do": "movement",
+          "op": "block"
+        }
+      ]
+    }
+  },
+  "initialize": {
+    "events": [
+      "Edgar_PlayMusic"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "edTurn",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "edMine",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "edMine",
+      "value": {
+        "rank": {
+          "among": "bard",
+          "scope": "raid"
+        }
+      },
+      "forwho": "bard"
+    },
+    {
+      "use": "edKeys",
+      "forwho": "bard",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NoKill NPC\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "bard",
+      "loc": [
+        -511.171417,
+        -0.084868,
+        -23.599287
+      ],
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "edMine",
+            "compare": ">=",
+            "value": "{{encounter.edTurn}}"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -504.132111,
+        -0.084868,
+        -18.89497
+      ],
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "edMine",
+                "compare": "<",
+                "value": "{{encounter.edTurn}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to play his song of water!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "*Water* called. Play *Glacial*: *Water* within: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edTune",
+          "value": "DDCBCDDF"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 86
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 95
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "60",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 71
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 80
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "45",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 56
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 65
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "30",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 41
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "15",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 26
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 35
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Next piano lesson @ {{encounter.edNext}}%",
+          "minUpdate": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 310000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "edTurn",
+          "value": 1,
+          "forwho": "bard"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.edTurn}}",
+                    "value": "{{encounter.edMine}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "edKeys",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edKA",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "edWater"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to play his song of ice!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "*Ice* called. Play *Conflag*: *Ice* within: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edTune",
+          "value": "AGAGABCB"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 86
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 95
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "60",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 71
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 80
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "45",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 56
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 65
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "30",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 41
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "15",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 26
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 35
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Next piano lesson @ {{encounter.edNext}}%",
+          "minUpdate": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 310000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "edTurn",
+          "value": 1,
+          "forwho": "bard"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.edTurn}}",
+                    "value": "{{encounter.edMine}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "edKeys",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edKA",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "edIce"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "begins to play his song of flame!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 10,
+          "slot": 1,
+          "message": "*Flame* called. Play *Fluidic*: *Flame* within: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edTune",
+          "value": "CDDFGGFF"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "75",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 86
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 95
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "60",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 71
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 80
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "45",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 56
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 65
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "30",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 41
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edNext",
+          "value": "15",
+          "when": [
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": ">=",
+                "value": 26
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Virtuoso Edgar V'Zann",
+                "compare": "<",
+                "value": 35
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edNext",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 3,
+          "message": "Next piano lesson @ {{encounter.edNext}}%",
+          "minUpdate": 1,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "hud3",
+          "set": 310000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": "1",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "add",
+          "name": "edTurn",
+          "value": 1,
+          "forwho": "bard"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.edTurn}}",
+                    "value": "{{encounter.edMine}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "edKeys",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edKA",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "edFlame"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Virtuoso Edgar V'Zann focuses his energy into a protective veil of notes!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 40,
+          "slot": 2,
+          "message": "Reflect up! Next one in: ",
+          "minUpdate": 10
+        }
+      ]
+    },
+    {
+      "_comment": "The play-music button: play the current tune now (a tune or auto).",
+      "on": "Edgar_PlayMusic",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edTune",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "textEquals": {
+                        "text": "{{event.arg1}}",
+                        "value": "auto"
+                      }
+                    },
+                    {
+                      "textEquals": {
+                        "text": "{{event.arg1}}",
+                        "value": "{{encounter.edTune}}"
+                      }
+                    },
+                    {
+                      "textEquals": {
+                        "text": "{{event.arg1}}",
+                        "value": ""
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "edKeys",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edKA",
+                "value": ""
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NoKill NPC\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "use": "edWater",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edTune",
+                "value": "DDCBCDDF"
+              }
+            }
+          ]
+        },
+        {
+          "use": "edIce",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edTune",
+                "value": "AGAGABCB"
+              }
+            }
+          ]
+        },
+        {
+          "use": "edFlame",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edTune",
+                "value": "CDDFGGFF"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "The Pipe Organ Cleaner",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.edTurn}}",
+                    "value": "{{encounter.edMine}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edPipe",
+          "value": "{{actor.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "The Pipe Organ Cleaner",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edPipe",
+          "value": ""
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edMine",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "movement",
+          "op": "unblock"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.edTurn}}",
+                    "value": "{{encounter.edMine}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "bard",
+          "loc": [
+            -511.171417,
+            -0.084868,
+            -23.599287
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "edMine",
+                "compare": ">=",
+                "value": "{{encounter.edTurn}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -504.132111,
+            -0.084868,
+            -18.89497
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "compare": "<",
+                    "value": "{{encounter.edTurn}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Malicious Chord on me: joust apart from the other one.",
+      "id": "ed.chord",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Virtuoso Edgar V'Zann"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "edCalled",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 767,
+            "back": 312
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edCalled",
+          "value": "1"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "and": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "edMine",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "compare": ">=",
+                    "value": "{{encounter.edTurn}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edUnc",
+          "value": {
+            "count": {
+              "of": "cursed",
+              "scope": "raid",
+              "uncurable": true
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "edUnc",
+                "compare": "<",
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid",
+              "uncurable": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "edJoust",
+          "index": 1,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edRank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "edJoust",
+          "index": 2,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "edRank",
+                "compare": ">",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...elseif: gone -> the setup spot.",
+      "id": "ed.chordGone",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "edCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 767,
+                "back": 312
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "edCalled",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "bard",
+          "loc": [
+            -511.171417,
+            -0.084868,
+            -23.599287
+          ],
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "edMine",
+                "compare": ">=",
+                "value": "{{encounter.edTurn}}"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -504.132111,
+            -0.084868,
+            -18.89497
+          ],
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "edMine",
+                    "compare": "<",
+                    "value": "{{encounter.edTurn}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Enchanters: Absorb Magic off cooldown and the mob carrying 39/33084 -> dispel it.",
+      "id": "ed.dispel",
+      "forwho": "enchanter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Virtuoso Edgar V'Zann"
+          }
+        },
+        {
+          "abilityReady": {
+            "name": "Absorb Magic"
+          }
+        },
+        {
+          "hasDet": {
+            "actor": "Virtuoso Edgar V'Zann",
+            "main": 39,
+            "back": 33084
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "any",
+          "mob": "Virtuoso Edgar V'Zann",
+          "main": 39,
+          "back": 33084
+        }
+      ]
+    },
+    {
+      "_comment": "Keep the Pipe Organ Cleaner targeted.",
+      "id": "ed.pipe",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "edPipe",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{encounter.edPipe}}"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.id}}",
+                "value": "{{encounter.edPipe}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.edPipe}}"
+        }
+      ]
+    },
+    {
+      "id": "hud3.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "hud3On",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "hud3"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud3On",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

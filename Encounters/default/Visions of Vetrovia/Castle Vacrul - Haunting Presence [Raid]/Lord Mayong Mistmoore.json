@@ -1,0 +1,1051 @@
+{
+  "_status": "Juxtaposed Hex on me, at most once per 4s: read its text; if it says \"be cancelled\", cancel it (\"Hex: Must cancel\"), otherwise let it expire (\"Hex: Must expire naturally\"). Setup (also re-run when an eternal joust ends): Absorb Magic on the cast stack; within 50m of the fight's centre, a fighter camps at the tank spot and everyone else at the raid spot. The settings Mayong_JoustDelay (9) and Mayong_Fighter_NoMoreJousting (FALSE) are written only when unset. Seeing Red on a non-fighter: a curse-cure request to my raid, every 10s while it lasts. Vampiric Emblement on me: camp at the far-away spot; when it goes, come back. Call of Blood on me: camp on Mayong, renewed every 5s; dropped when it goes. Eternal Night (unless Mayong_Fighter_NoMoreJousting is TRUE): a nameless actor within 10m of me and of my camp spot - my camp moves to whichever spot of my side's pair is farther from it (the raid side: raid spot / eternal joust spot; the far side: far-away spot / far-away eternal joust spot; the side is the one my camp spot is nearer); once no such actor is within 30m, the setup runs again. The royal adds (a named of guild Royal Mirmadon / Bloodcaster / Bloodpriest spawns, at most once per 5s): a 120s \"Next adds in:\" timer; flag 3 targets it and remembers it. When that add despawns (flag 3): at the blood joust spot, target another royal add within 50m if in control of assisting; otherwise target Mayong. \"Bringing your blood filled husk\": a 70s \"Next Joust out in:\" timer; then (not a fighter once NoMoreJousting is TRUE) flag 3 targets a royal add, and if Mayong is within 35m of my camp spot - flag 1 fighter stays, flag 2 fighter camps at the flag joust spot, other fighters at the tank joust spot, everyone else at the blood joust spot. \"bites into all nearby\": back from the joust; flag 3 in control of assisting targets Mayong within 65m.",
+  "named": [
+    {
+      "name": "Lord Mayong Mistmoore",
+      "distance": 175
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Castle Vacrul: Haunting Presence [Raid]",
+  "spotTables": {
+    "maySides": [
+      [
+        43.000736,
+        -50.316227,
+        444.960785
+      ],
+      [
+        -26.079529,
+        -57.967228,
+        493.420593
+      ]
+    ],
+    "mayRaidPair": [
+      [
+        43.000736,
+        -50.316227,
+        444.960785
+      ],
+      [
+        56.497997,
+        -50.252445,
+        446.700165
+      ]
+    ],
+    "mayFarPair": [
+      [
+        -26.079529,
+        -57.967228,
+        493.420593
+      ],
+      [
+        -53.440632,
+        -58.118443,
+        499.937012
+      ]
+    ],
+    "mayBloodJoust": [
+      [
+        43.507824,
+        -50.316227,
+        489.422974
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Mayong_JoustDelay",
+      "value": "9",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Mayong_JoustDelay",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Mayong_Fighter_NoMoreJousting",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Mayong_Fighter_NoMoreJousting",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "mayEternal",
+      "value": ""
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        43.508747,
+        -50.316223,
+        431.857788
+      ],
+      "when": [
+        {
+          "nearSpot": {
+            "spots": [
+              [
+                43.916195,
+                -50.152954,
+                448.775146
+              ]
+            ],
+            "within": 50
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        43.000736,
+        -50.316227,
+        444.960785
+      ],
+      "when": [
+        {
+          "nearSpot": {
+            "spots": [
+              [
+                43.916195,
+                -50.152954,
+                448.775146
+              ]
+            ],
+            "within": 50
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Juxtaposed Hex - cancel it if its text says so, every 4s.",
+      "id": "may.hex",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 569,
+            "back": 317
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "mayHex"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "mayHex",
+          "set": 4000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayHexText",
+          "value": {
+            "detEffectString": {
+              "main": 569,
+              "back": 317,
+              "line": 1
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mayHexText",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "cancelDetrimental",
+          "forwho": "all",
+          "main": 569,
+          "back": 317,
+          "when": [
+            {
+              "textContains": {
+                "text": "{{encounter.mayHexText}}",
+                "value": "be cancelled"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "Hex: Must cancel",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{encounter.mayHexText}}",
+                "value": "be cancelled"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "Hex: Must expire naturally",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{encounter.mayHexText}}",
+                    "value": "be cancelled"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Seeing Red - ask my raid for a curse cure, every 10s.",
+      "id": "may.seeingRed",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 127,
+            "back": 8
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "maySR"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "maySR",
+          "set": 10000
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Vampiric Emblement - far away.",
+      "id": "may.vamp",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mayVamp",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 849,
+            "back": 314
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -26.079529,
+            -57.967228,
+            493.420593
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayVamp",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: back, if I am still on that spot.",
+      "id": "may.vampGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mayVamp",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 849,
+                "back": 314
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayVamp",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    -26.079529,
+                    -57.967228,
+                    493.420593
+                  ]
+                ],
+                "within": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Call of Blood - onto him, every 5s.",
+      "id": "may.blood",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 483,
+            "back": 315
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "mayBlood"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "mayBlood",
+          "set": 5000
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Lord Mayong Mistmoore"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayBloodOn",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: back.",
+      "id": "may.bloodGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mayBloodOn",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 483,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayBloodOn",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Eternal Night at my camp - to the farther spot of my side's pair.",
+      "id": "may.eternal",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Mayong_Fighter_NoMoreJousting",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"\" && TintFlags==5987 && Distance<10"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"\" && TintFlags==5987 && Distance<10",
+              "nth": "nearest"
+            },
+            "as": "night",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "stop",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "distance": {
+                        "from": "campSpot",
+                        "to": "{{seq.night.id}}",
+                        "compare": "<",
+                        "value": 10
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "maySide",
+              "value": {
+                "spotIndex": {
+                  "spots": "maySides",
+                  "nearestTo": "campSpot"
+                }
+              }
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "forwho": "all",
+              "pick": "farthest",
+              "from": "{{seq.night.id}}",
+              "spots": "mayRaidPair",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "maySide",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "campSpot",
+              "op": "bestOf",
+              "forwho": "all",
+              "pick": "farthest",
+              "from": "{{seq.night.id}}",
+              "spots": "mayFarPair",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "maySide",
+                    "value": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "mayEternal",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...no Eternal Night within 30m any more: set up again.",
+      "id": "may.eternalGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Mayong_Fighter_NoMoreJousting",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "mayEternal",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"\" && TintFlags==5987 && Distance<30"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayEternal",
+          "value": ""
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "all",
+          "ability": "Absorb Magic",
+          "value": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            43.508747,
+            -50.316223,
+            431.857788
+          ],
+          "when": [
+            {
+              "nearSpot": {
+                "spots": [
+                  [
+                    43.916195,
+                    -50.152954,
+                    448.775146
+                  ]
+                ],
+                "within": 50
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            43.000736,
+            -50.316227,
+            444.960785
+          ],
+          "when": [
+            {
+              "nearSpot": {
+                "spots": [
+                  [
+                    43.916195,
+                    -50.152954,
+                    448.775146
+                  ]
+                ],
+                "within": 50
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A royal add spawns.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "mayAddSpawn"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "ID=={{actor.id}} && Type==\"NamedNPC\" && (Guild==\"Royal Mirmadon\" || Guild==\"Royal Bloodcaster\" || Guild==\"Royal Bloodpriest\")"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "mayAddSpawn",
+          "set": 5000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 120,
+          "slot": 2,
+          "message": "Next adds in:",
+          "minUpdate": 5
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{actor.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayAdd",
+          "value": "{{actor.id}}"
+        }
+      ]
+    },
+    {
+      "_comment": "My royal add is gone.",
+      "on": "despawn",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mayAdd",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "textEquals": {
+            "text": "{{actor.id}}",
+            "value": "{{encounter.mayAdd}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayAdd",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayTargeted",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayAtBlood",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayAtBlood",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": "mayBloodJoust",
+                "within": 1
+              }
+            }
+          ]
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "(Guild==\"Royal Mirmadon\" || Guild==\"Royal Bloodcaster\" || Guild==\"Royal Bloodpriest\") && Distance<50"
+            },
+            "as": "radd",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{seq.radd.id}}",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "mayAtBlood",
+                    "value": "1"
+                  }
+                },
+                {
+                  "assistInControl": {}
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "mayTargeted",
+              "value": "1",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "mayAtBlood",
+                    "value": "1"
+                  }
+                },
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "mayTargeted",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Lord Mayong Mistmoore"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Bringing your blood filled husk"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 70,
+          "slot": 1,
+          "message": "Next Joust out in:",
+          "minUpdate": 5
+        },
+        {
+          "do": "stop",
+          "forwho": "fighter",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Mayong_Fighter_NoMoreJousting",
+                "value": "TRUE"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "mayTargeted",
+          "value": ""
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "(Guild==\"Royal Mirmadon\" || Guild==\"Royal Bloodcaster\" || Guild==\"Royal Bloodpriest\") && Distance<50"
+            },
+            "as": "radd",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{seq.radd.id}}",
+              "when": [
+                {
+                  "toonFlagged": {
+                    "flag": 3
+                  }
+                },
+                {
+                  "assistInControl": {}
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "mayTargeted",
+              "value": "1",
+              "when": [
+                {
+                  "toonFlagged": {
+                    "flag": 3
+                  }
+                },
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "from": "campSpot",
+                    "to": "Lord Mayong Mistmoore",
+                    "compare": "<",
+                    "value": 35
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            80.453247,
+            -49.984459,
+            451.570892
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "toonFlagged": {
+                "flag": 2
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "fighter",
+          "loc": [
+            1.549726,
+            -50.0956,
+            444.164551
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 1
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "toonFlagged": {
+                    "flag": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "notfighter",
+          "loc": [
+            43.507824,
+            -50.316227,
+            489.422974
+          ]
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "bites into all nearby"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Lord Mayong Mistmoore",
+          "when": [
+            {
+              "toonFlagged": {
+                "flag": 3
+              }
+            },
+            {
+              "assistInControl": {}
+            },
+            {
+              "distance": {
+                "to": "Lord Mayong Mistmoore",
+                "compare": "<",
+                "value": 65
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

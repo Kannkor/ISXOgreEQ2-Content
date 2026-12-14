@@ -1,0 +1,331 @@
+{
+  "_status": "The totem click: Bone Chilling Curse OR more than 8 Heat of Battle stacks -> no totem: say so, 2s; the totem further than 7m: 1s; else click it, 1s. Draconic Release: the 'prepares to purge physical' emote names the player, and each moves to its own spot (one of 6) to be cured.",
+  "named": [
+    {
+      "name": "Amalgus the Many",
+      "distance": 200
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Dragon Necropolis: Ancient Tombs [Raid]",
+  "initialize": {
+    "events": [
+      "Amalgus_GATC_Complete"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -14.361167,
+        89.74231,
+        -22.384954
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Prepares to purge (only while engaged): the purge on-screen timer, and the named player is added to the cure list.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to purge physical damage"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 65,
+          "slot": 1,
+          "message": "Next Purge in: ",
+          "minUpdate": 15
+        },
+        {
+          "do": "report",
+          "op": "in",
+          "list": "amalgus",
+          "who": "{{chat.name1}}"
+        }
+      ],
+      "when": [
+        {
+          "engaged": {}
+        }
+      ]
+    },
+    {
+      "_comment": "Draconic Release landed on me: get away to my spot (one of 6), then ask for a cure.",
+      "on": "detAdded",
+      "match": {
+        "main": 895,
+        "back": 217
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "getAwayToCure",
+          "list": "amalgus",
+          "spots": [
+            [
+              -16.25103,
+              95.147362,
+              -39.586918
+            ],
+            [
+              -30.685003,
+              93.317375,
+              -29.003521
+            ],
+            [
+              -27.812786,
+              93.337555,
+              -10.736889
+            ],
+            [
+              -10.738336,
+              94.503342,
+              -5.371864
+            ],
+            [
+              2.424763,
+              95.045937,
+              -18.18161
+            ],
+            [
+              -0.21915,
+              94.695122,
+              -34.48172
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "My Draconic Release was cured: leave the cure spot and report done.",
+      "on": "detRemoved",
+      "match": {
+        "main": 895,
+        "back": 217
+      },
+      "do": [
+        {
+          "do": "template",
+          "use": "returnFromCure",
+          "list": "amalgus",
+          "completeEvent": "Amalgus_GATC_Complete"
+        }
+      ]
+    },
+    {
+      "_comment": "A cured player is done: every player takes it off the list; the last one turns cures back on.",
+      "on": "Amalgus_GATC_Complete",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "report",
+          "op": "complete",
+          "list": "amalgus",
+          "who": "{{event.arg1}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Amalgus the Many": [
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  },
+  "onPulse": [
+    {
+      "_comment": "I need the totem and there is none: say so, and look again in 2s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 374,
+                "back": 316
+              }
+            },
+            {
+              "hasDet": {
+                "main": 190,
+                "back": 168,
+                "compare": ">",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "amalgusTotem"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Aura = \"cast_giant_flame_column_blast\""
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}} can't find the totem."
+        },
+        {
+          "do": "timer",
+          "name": "amalgusTotem",
+          "set": 2000
+        }
+      ]
+    },
+    {
+      "_comment": "I need the totem (Bone Chilling Curse, or Heat of Battle above 8) and have not looked recently. The totem is up: further than 7m -> look again in 1s; else wait 0.5s, click it, 1s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 374,
+                "back": 316
+              }
+            },
+            {
+              "hasDet": {
+                "main": 190,
+                "back": 168,
+                "compare": ">",
+                "value": 8
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "amalgusTotem"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type == \"Special\" && Aura = \"cast_giant_flame_column_blast\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type == \"Special\" && Aura = \"cast_giant_flame_column_blast\""
+          },
+          "as": "totem",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "totemFar",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "totemFar",
+          "value": "1",
+          "when": [
+            {
+              "distance": {
+                "to": "{{seq.totem.id}}",
+                "compare": ">",
+                "value": 7
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amalgusTotem",
+          "set": 1000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "totemFar",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "totemFar",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.totem.id}}",
+          "awaitCastBar": true,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "totemFar",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "amalgusTotem",
+          "set": 1000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "totemFar",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

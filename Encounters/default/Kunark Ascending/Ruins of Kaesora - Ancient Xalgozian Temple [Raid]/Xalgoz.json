@@ -1,0 +1,257 @@
+{
+  "_status": "Who may tank is an archetype, fighters to start. \"Xalgoz seeks the blood of a <archetype>, ...\": that archetype now (an unknown word: nobody); everyone's console gets \"--> <archetype> <---\" with a sound and HUD 1 \"** <archetype>s ** need to tank!\" for 480s; fighters hold offence unless it is theirs, and when it is theirs everyone drops Subtle Strikes and lets offence go. While he fights, the marked toon of that archetype uses Xalgoz's Staff of Control (from the bags) when it is ready. He despawns: offence back, Subtle Strikes off, fighters again, HUD 1 gone.",
+  "named": [
+    {
+      "name": "Xalgoz",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Ruins of Kaesora: Ancient Xalgozian Temple [Raid]",
+    "Ruins of Kaesora: Ancient Xalgozian Temple [Expert-Raid]"
+  ],
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "xgType",
+      "value": "fighter"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Xalgoz seeks the blood of a"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgType",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 7,
+              "dropEnd": 1
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgType",
+          "value": "",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "|scout|fighter|mage|priest|",
+                    "value": "|{{encounter.xgType}}|"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgType",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgType",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Xalgoz",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgType",
+                "value": "fighter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "message": "--> \\ao{{encounter.xgType}} \\aw<---",
+          "noise": true
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "Xalgoz",
+          "forwho": "fighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "xgType",
+                    "value": "fighter"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 0,
+          "slot": 1,
+          "message": "** {{encounter.xgType}}s ** need to tank!"
+        },
+        {
+          "do": "timer",
+          "name": "xgHud",
+          "set": 480000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgHud",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Xalgoz",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "Xalgoz"
+        },
+        {
+          "do": "cancelMaintained",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgType",
+          "value": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgHud",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The marked toon of the tanking archetype uses the staff when it is ready.",
+      "id": "xg.staff",
+      "forwho": "{{encounter.xgType}}",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "xgType",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "toonFlagged": {
+            "flag": 24
+          }
+        },
+        {
+          "hasItem": {
+            "item": "Xalgoz's Staff of Control"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Xalgoz's Staff of Control"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "item": "Xalgoz's Staff of Control"
+        }
+      ]
+    },
+    {
+      "_comment": "The who-tanks HUD message goes after 480s.",
+      "id": "xg.hudGone",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "xgHud",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "xgHud"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "xgHud",
+          "value": ""
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ]
+}

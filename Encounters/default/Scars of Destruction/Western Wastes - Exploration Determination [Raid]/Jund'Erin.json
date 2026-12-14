@@ -1,0 +1,411 @@
+{
+  "_status": "Setup: the raid spot. Prepares to Protect (Glacial Reflection): stop attacking for 15s, pets off, and the player in control of assisting targets itself; then all is put back. The raid-slot-1 player calls the crystal on a nameless spawn; a player with Crystallizing Compression clicks the first crystal 1s after a call; low time left is spoken. There is no crystal assignment, so two players may race for one crystal.",
+  "named": [
+    {
+      "name": "Jund'Erin",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Western Wastes: Exploration Determination [Raid]",
+  "setup": [
+    {
+      "_comment": "Setup: the raid spot. In Kael Drakkel the named is Frostking Jund'Erin; in Western Wastes it is Jund'Erin.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -865.079834,
+        286.88623,
+        -494.731079
+      ]
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "defiler",
+      "ability": "Defile",
+      "value": false,
+      "match": "entry"
+    },
+    {
+      "_comment": "The no-attack hold (15s) can be changed by the operator. Set only when unset, so a value changed by hand before the pull is kept.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "Jund_NoAttackTime",
+      "value": "15",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Jund_NoAttackTime",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Prepares to Protect (while engaged): Glacial Reflection is coming - stop attacking for the hold time, pets off, and the player in control of assisting targets itself and points its targeting at itself.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "prepares to protect himself."
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "event": "Jund_Followup_PreparesToProtect",
+          "after": "{{global.Jund_NoAttackTime}}s"
+        },
+        {
+          "do": "noOffensive",
+          "value": true,
+          "reason": "JundGlacialReflection"
+        },
+        {
+          "do": "pet",
+          "op": "off",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "{{me}}",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "After the hold: attack again, pets back in, and the player in control drops its target and puts the adds and the named back on its target list.",
+      "on": "Jund_Followup_PreparesToProtect",
+      "do": [
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "JundGlacialReflection"
+        },
+        {
+          "do": "pet",
+          "op": "attack",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Warring Frostgiant Blitzstomper",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Jund'Erin",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A nameless spawn while engaged, and I am raid slot 1 - at most once per 5s, 2s later tell the raid to go to the crystal.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "raidSlot": {
+            "slot": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "jundCrystalCall"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "jundCrystalCall",
+          "set": 5000
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Jund_AtCrystal",
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "At the crystal (also the operator's button): click a crystal in 1s; a player with Crystallizing Compression stops casting now.",
+      "on": "Jund_AtCrystal",
+      "do": [
+        {
+          "do": "timer",
+          "name": "jundWaitToClick",
+          "set": 1000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jundClickNow",
+          "value": "1"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "when": [
+            {
+              "hasDet": {
+                "main": 505,
+                "back": 348
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Crystallizing Compression has 1-20s left - say so once and tell the raid's fighters by text-to-speech.",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "jundLowTime",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 505,
+            "back": 348,
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 505,
+            "back": 348,
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jundLowTime",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "*** {{me}} ** Det!"
+        },
+        {
+          "do": "tts",
+          "sendTo": "irw:{{me}}+fighter",
+          "message": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The detriment is gone - re-arm.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "jundLowTime",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 505,
+                "back": 348
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jundLowTime",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "A crystal call, I have Compression and the 1s is up - click the first crystal, once. There is no assignment, so two players may go for the same crystal.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "jundClickNow",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 505,
+            "back": 348
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "jundWaitToClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jundClickNow",
+          "value": "0"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name = \"\" && Type = \"Special\" && TintFlags == 42937"
+          },
+          "as": "crystal",
+          "onMissing": "fail"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.crystal.id}}",
+          "awaitCastBar": true
+        }
+      ]
+    },
+    {
+      "_comment": "A crystal call but no Compression - drop it once the 1s is up.",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "jundClickNow",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 505,
+                "back": 348
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "jundWaitToClick"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "jundClickNow",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "The follow-up timer is cancelled when the encounter ends, so a kill inside Glacial Reflection must release the hold here or the raid stays unable to attack.",
+      "do": "noOffensive",
+      "value": false,
+      "reason": "JundGlacialReflection"
+    }
+  ]
+}

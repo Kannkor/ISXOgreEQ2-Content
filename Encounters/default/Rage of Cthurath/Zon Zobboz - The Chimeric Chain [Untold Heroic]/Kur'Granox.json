@@ -1,0 +1,146 @@
+{
+  "_status": "Full auto. Every group member but the tank owns one vat cube, by place in the group; when my cube's beam is up I stand 70% of the way from it to Kur'Granox (in the beam), re-worked every 3s. Fighters use Bulwark while Aegis of Bloodshed is on the named.",
+  "named": [
+    {
+      "name": "Kur'Granox",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Untold Heroic]",
+  "dets": {
+    "aegisOfBloodshed": {
+      "_comment": "Aegis of Bloodshed - on the named.",
+      "main": 932,
+      "back": 33700
+    }
+  },
+  "routines": {
+    "kgVat": {
+      "_comment": "70% of the way from my lit vat cube to the named; left alone when the camp spot is already within 0.5m of it.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name=-\"boss_04_vat_spell_cube_0{{encounter.kgOrder}}\" && Overlay==\"mystic_field_yellow\""
+          },
+          "as": "cube",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "towardLoc",
+          "id": "{{seq.cube.id}}",
+          "towardActor": "Kur'Granox",
+          "fraction": 0.7,
+          "minMove": 0.5
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot for everyone else, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -777.362366,
+        49.21204,
+        193.271835
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -776.70575,
+        48.188183,
+        182.395157
+      ]
+    },
+    {
+      "_comment": "My place among the group's players, with the tank left out, picks my vat cube (1-5). Every box works out the same order. The tank has no cube.",
+      "do": "setVar",
+      "name": "kgOrder",
+      "value": {
+        "rank": {
+          "among": "-@Tank",
+          "playersOnly": true
+        }
+      }
+    },
+    {
+      "_comment": "Releases any joust movement left over; it moves nobody.",
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters use Bulwark of Order while the named has Aegis of Bloodshed, every 7s.",
+      "id": "kg.aegis",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 7000,
+      "when": [
+        {
+          "hasDet": {
+            "det": "aegisOfBloodshed",
+            "actor": "Kur'Granox"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Bulwark of Order"
+        }
+      ]
+    },
+    {
+      "_comment": "Every 3s: my cube's beam is up and the named is there.",
+      "id": "kg.vat",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "varCompare": {
+            "scope": "encounter",
+            "name": "kgOrder",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name=-\"boss_04_vat_spell_cube_0{{encounter.kgOrder}}\" && Overlay==\"mystic_field_yellow\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Kur'Granox"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "kgVat"
+        }
+      ]
+    }
+  ]
+}

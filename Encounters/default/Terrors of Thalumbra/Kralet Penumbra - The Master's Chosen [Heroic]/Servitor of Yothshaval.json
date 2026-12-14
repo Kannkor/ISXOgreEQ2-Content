@@ -1,0 +1,444 @@
+{
+  "_status": "Setup: the four options on, Singular Focus for everyone but fighters, templars drop Mana Cure from the cast stack and cancel it. While engaged and alive: without Servitude, keep on the living tutor with the most health; with it, keep on the Servitor - each switch also moves AutoTarget to that mob when AutoTarget is on. With Servitude under 10s the first time: the priests cast their group cure. When it dies, the options, Singular Focus and Mana Cure go back.",
+  "named": [
+    {
+      "name": "Servitor of Yothshaval",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Kralet Penumbra: The Master's Chosen [Heroic]",
+  "initialize": {
+    "events": [
+      "Servitor_GroupCure"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_other_donotcancelgroupcures",
+      "value": true
+    },
+    {
+      "do": "castAbility",
+      "forwho": "notfighter",
+      "ability": "Singular Focus"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "templar",
+      "ability": "Mana Cure",
+      "value": false
+    },
+    {
+      "do": "cancelMaintained",
+      "forwho": "templar",
+      "args": [
+        "Mana Cure"
+      ]
+    }
+  ],
+  "onKilled": {
+    "Servitor of Yothshaval": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_cure",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignorepbae",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_donotsave_dynamicignoreencounternukes",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_other_donotcancelgroupcures",
+        "value": false
+      },
+      {
+        "do": "cancelMaintained",
+        "args": [
+          "Singular Focus"
+        ]
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "templar",
+        "ability": "Mana Cure",
+        "value": true
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The priests' group cure, on every box.",
+      "on": "Servitor_GroupCure",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "cures",
+          "op": "castGroup",
+          "forwho": "priest"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Without Servitude: unless I am already on a living tutor, the tutor with the most health.",
+      "id": "sv.tutor",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Servitor of Yothshaval"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 267,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{encounter.svTarget}}",
+                "name": "a Serving tutor",
+                "dead": false
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "name": "a Serving tutor",
+            "nth": {
+              "most": "health"
+            }
+          },
+          "as": "t",
+          "onMissing": "skip"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"a Serving tutor\" && Type!=\"Corpse\""
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svTarget",
+          "value": "{{seq.t.id}}"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "a Serving tutor",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "With Servitude: unless I am already on the living Servitor, the Servitor.",
+      "id": "sv.servitor",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Servitor of Yothshaval"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 267,
+            "back": 316
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{encounter.svTarget}}",
+                "name": "Servitor of Yothshaval",
+                "dead": false
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "name": "Servitor of Yothshaval"
+            },
+            "as": "s",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "svTarget",
+              "value": "{{seq.s.id}}"
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all",
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "Servitor of Yothshaval",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": true,
+          "when": [
+            {
+              "option": {
+                "id": "checkbox_autotarget_enabled",
+                "value": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Hold my target on the chosen mob while it lives.",
+      "id": "sv.hold",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Servitor of Yothshaval"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svTarget",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.svTarget}}",
+            "dead": false
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.svTarget}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Servitude under 10s, not yet called -> the priests' group cure.",
+      "id": "sv.cure",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Servitor of Yothshaval"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "svCurse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 267,
+            "back": 316,
+            "compare": "<",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCurse",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Servitor_GroupCure",
+          "sendTo": "all",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "Servitude with 10s or more left -> the call re-arms.",
+      "id": "sv.rearm",
+      "everyPulse": true,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "svCurse",
+            "value": "1"
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 267,
+            "back": 316,
+            "compare": ">=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "svCurse",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

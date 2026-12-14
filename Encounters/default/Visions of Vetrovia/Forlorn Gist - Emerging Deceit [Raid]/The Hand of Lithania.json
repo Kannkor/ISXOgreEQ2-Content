@@ -1,0 +1,573 @@
+{
+  "_status": "Hand of Judgement on me: keep myself targeted while it lasts (up to 5 minutes), then back to the old target if it is still there. \"executes a massive face slap to those in front of her!\" (not while paused): position on her; a guardian also uses its first ready defensive (Tower Of Stone / Perfect Counter / Last Man Standing), a monk Outward Calm. \"a way too hard slap to the wrist to those behind her!\" (not while paused): engaged - everyone camps 3m in front of her, back after Hand_TailJoust seconds (8) and repositioned; not engaged - everyone but the fighters camps on the raid's first fighter for those seconds; and 25s later a guardian/monk uses a defensive.",
+  "named": [
+    {
+      "name": "The Hand of Lithania",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Emerging Deceit [Raid]",
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Hand_TailJoust",
+      "value": "8",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Hand_TailJoust",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Hand of Judgement - target myself until it is gone.",
+      "id": "hand.judge",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 180,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "selfOld",
+          "value": "{{target.id}}"
+        },
+        {
+          "repeat": {
+            "max": 600,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 180,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "target",
+              "id": "{{me}}",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{target.name}}",
+                        "value": "{{me}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.selfOld}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "selfOld",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "ID=={{encounter.selfOld}}"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The frontal slap: position on her.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "executes a massive face slap to those in front of her!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "The Hand of Lithania",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "The Hand of Lithania",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "",
+          "forwho": "guardian"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Last Man Standing",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Last Man Standing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Perfect Counter",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Perfect Counter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Tower Of Stone",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tower Of Stone"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "{{encounter.defPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "defPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "",
+          "forwho": "monk"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Outward Calm",
+          "forwho": "monk",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Outward Calm"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "monk",
+          "ability": "{{encounter.defPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "defPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The tail slap: in front of her, then back in position.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "executes a way too hard slap to the wrist to those behind her!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "handFighter",
+          "value": {
+            "rosterPick": {
+              "among": "fighter",
+              "scope": "raid"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "all",
+          "name": "The Hand of Lithania",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false,
+          "relative": true,
+          "when": [
+            {
+              "engaged": {
+                "named": "The Hand of Lithania"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "notfighter",
+          "name": "{{encounter.handFighter}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "The Hand of Lithania"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "handFighter",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} Hand - can't find a fighter to move too",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "The Hand of Lithania"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "handFighter",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "The Hand of Lithania"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "handFighter",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "handBack",
+          "set": "{{global.Hand_TailJoust}}000"
+        },
+        {
+          "wait": {
+            "timerExpired": {
+              "name": "handBack"
+            }
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "The Hand of Lithania"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "notfighter",
+          "id": "The Hand of Lithania",
+          "angle": 0,
+          "dist": 3,
+          "includeNpcSize": false
+        },
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "forwho": "fighter",
+          "id": "The Hand of Lithania",
+          "angle": 180,
+          "dist": 3,
+          "includeNpcSize": false
+        }
+      ]
+    },
+    {
+      "_comment": "The tail slap: the fighters' defensive, 25s later.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "executes a way too hard slap to the wrist to those behind her!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "botPaused": {}
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 25000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "",
+          "forwho": "guardian"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Last Man Standing",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Last Man Standing"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Perfect Counter",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Perfect Counter"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Tower Of Stone",
+          "forwho": "guardian",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tower Of Stone"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "{{encounter.defPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "defPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "",
+          "forwho": "monk"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "defPick",
+          "value": "Outward Calm",
+          "forwho": "monk",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Outward Calm"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "monk",
+          "ability": "{{encounter.defPick}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "defPick",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

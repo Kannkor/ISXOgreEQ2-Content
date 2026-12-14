@@ -1,0 +1,114 @@
+{
+  "_status": "\"a Reanimated Hobgoblin Fearfiend\" despawning while Raenha is up and in combat: one more add killed, and the raid HUD text (slot 1) reads \"# of adds killed: <n>\". \"Destroying enough of Raenha, Sister of Remorse's allies has prevented her from greatly heal herself!\": the count back to 0 and the text cleared; Raenha despawning: the same 6s later. The count is per fight.",
+  "named": [
+    {
+      "name": "Raenha, Sister of Remorse",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chaos Descending",
+  "zone": [
+    "Vaedenmoor, Realm of Despair [Raid]",
+    "Vaedenmoor, Realm of Despair [Expert-Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "despawn",
+      "match": {
+        "name": "a Reanimated Hobgoblin Fearfiend",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name==\"Raenha, Sister of Remorse\" && InCombatMode"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "raKilled"
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "# of adds killed: {{encounter.raKilled}}",
+          "minUpdate": 0
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Destroying enough of Raenha, Sister of Remorse's allies has prevented her from greatly heal herself!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "raKilled",
+          "value": "0"
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Raenha despawns: reset the count 6s later.",
+      "on": "despawn",
+      "match": {
+        "name": "Raenha, Sister of Remorse",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "raKilled",
+          "value": "0"
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "_status": "Penda United and Kendis United. Either of them raising a retributive aura stops the raid attacking until the raid blocks the energies in the right order and it drops; a sorcerer also drops its current cast the moment Penda's aura goes up (hers is the arcane one).",
+  "named": [
+    {
+      "name": "Penda United",
+      "distance": 100
+    },
+    {
+      "name": "Kendis United",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "The Palace of Roehn Theer",
+  "triggers": [
+    {
+      "_comment": "Penda's aura goes up.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "invokes a retributive aura through the use of arcane relics"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Penda"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "sorcerer"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "Kendis' aura goes up.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "invokes a retributive aura through the use of arcane relics"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "Kendis"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "Penda's aura drops.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Energies blocked in the correct order, Penda loses her Aura of Arcane Retribution!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "Kendis' aura drops.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Energies blocked in the correct order, Kendis loses his aura of physical retribution!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

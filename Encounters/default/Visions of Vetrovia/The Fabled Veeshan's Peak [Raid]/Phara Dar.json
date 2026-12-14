@@ -1,0 +1,140 @@
+{
+  "_status": "Phara Dar's Gaze on me: auto-target on and pointed at myself, wait (up to 60s) until Phara Dar is no longer on me, then run to the joust point; when the gaze is gone, come back, clear the auto-target list and drop the target. No setup.",
+  "named": [
+    {
+      "name": "Phara Dar",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Veeshan's Peak [Raid]",
+  "onPulse": [
+    {
+      "_comment": "The gaze - shed him, then run.",
+      "id": "pd.gaze",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pdOut",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 245,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pdOut",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "name": "Phara Dar",
+                    "targetingMe": true
+                  },
+                  "compare": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -549.397339,
+            -590.305115,
+            81.515839
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The gaze is gone - back.",
+      "id": "pd.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "pdOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 245,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pdOut",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

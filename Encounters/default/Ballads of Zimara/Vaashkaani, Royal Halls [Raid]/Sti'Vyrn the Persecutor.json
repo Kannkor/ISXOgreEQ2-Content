@@ -1,0 +1,508 @@
+{
+  "_status": "Setup: fighters stop forcing targets and threat positions, and one autotarget list for everyone - the Persecution Chambers, the Metallic Mindmelter, the Vicar of Alloys and the named (enchanters and fighters get the named too), scan radius 30. A Persecution Chamber spawning calls \"Chamber\" to the fighters, and under 50% health starts the 150s next-chamber countdown; a Mindmelter or Vicar spawning starts the 60s countdown for the other one. Persecution Chamber on me: say so on IRC and tell the raid where I am - a fighter in my group draws a waypoint to me; when it goes, my relative spot is dropped. Ambitious Defamation on me: say so and put \"BAD DET: <name>\" on the raid HUD (slot 3, or 4 when 3 is taken), cleared when it goes.",
+  "named": [
+    {
+      "name": "Sti'Vyrn the Persecutor",
+      "distance": 100
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Vaashkaani, Royal Halls [Raid]",
+  "initialize": {
+    "events": [
+      "Sti_Persecution_Added",
+      "Sti_Persecution_Removed",
+      "Sti_Ambitious_Added",
+      "Sti_Ambitious_Removed"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_forcetargets",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_settings_no_threatpositionincreases",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 30
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Sti'Vyrn the Persecutor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Persecution Chamber",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Sti'Vyrn the Persecutor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Metallic Mindmelter",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Vicar of Alloys",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Sti'Vyrn the Persecutor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "Persecution Chamber",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Chamber"
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 150,
+          "slot": 1,
+          "message": "Next Chamber in:",
+          "when": [
+            {
+              "mobHealthPct": {
+                "compare": "<",
+                "value": 50
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A Mindmelter spawning: the next Vicar is 60s out.",
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "Metallic Mindmelter",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 60,
+          "slot": 2,
+          "message": "Next Vicar in:"
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "Vicar of Alloys",
+        "mode": "exact"
+      },
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "time": 60,
+          "slot": 2,
+          "message": "Next Mindmelter in:"
+        }
+      ]
+    },
+    {
+      "_comment": "A fighter draws a waypoint to its own group's chambered toon.",
+      "on": "Sti_Persecution_Added",
+      "allowConcurrentRuns": true,
+      "forwho": "fighter",
+      "when": [
+        {
+          "inMyGroup": {
+            "who": "{{event.arg1}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "waypoint",
+          "x": "{{event.arg2}}",
+          "y": "{{event.arg3}}",
+          "z": "{{event.arg4}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The raid HUD names who has the bad det - slot 3, or 4 when 3 is taken.",
+      "on": "Sti_Ambitious_Added",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiHud3",
+          "value": "{{event.arg1}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stiHud3",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 45,
+          "slot": 3,
+          "message": "BAD DET: {{event.arg1}}",
+          "minUpdate": 20,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud3}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiHud4",
+          "value": "{{event.arg1}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.stiHud3}}",
+                    "value": "{{event.arg1}}"
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stiHud4",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "time": 45,
+          "slot": 4,
+          "message": "BAD DET: {{event.arg1}}",
+          "minUpdate": 20,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud4}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Clear whichever slot names them.",
+      "on": "Sti_Ambitious_Removed",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 3,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud3}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiHud3",
+          "value": "",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud3}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 4,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud4}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiHud4",
+          "value": "",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.stiHud4}}",
+                "value": "{{event.arg1}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "I am in a Persecution Chamber - say so and tell the raid where I am.",
+      "id": "sti.chamberOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 223,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stiChamber",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiChamber",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Persecution Chamber"
+        },
+        {
+          "do": "broadcast",
+          "event": "Sti_Persecution_Added",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}",
+            "{{me.x}}",
+            "{{me.y}}",
+            "{{me.z}}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sti.chamberOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 223,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "stiChamber",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiChamber",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Sti_Persecution_Removed",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "id": "sti.ambitiousOn",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 86,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stiAmbitious",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiAmbitious",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Sti_Ambitious_Added",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Ambitious Defamation"
+        }
+      ]
+    },
+    {
+      "id": "sti.ambitiousOff",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 86,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "stiAmbitious",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stiAmbitious",
+          "value": ""
+        },
+        {
+          "do": "broadcast",
+          "event": "Sti_Ambitious_Removed",
+          "sendTo": "irw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    }
+  ]
+}

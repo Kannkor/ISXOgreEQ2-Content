@@ -1,0 +1,155 @@
+{
+  "_status": "Set up: the raid spot nearer me (there are two Black Reavers - one drops loot, the other becomes the tier-2 named). While it is engaged: Black Heart on me - the joust spot paired with the raid spot nearer me; when it is gone, the set up again. The joust spot is set once per Black Heart, so a hand-moved camp is left alone.",
+  "named": [
+    {
+      "name": "A Black Reaver",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: Ashiirian Court [Raid]",
+    "Lost City of Torsis: Ashiirian Court [Expert-Raid]"
+  ],
+  "spotTables": {
+    "brRaid": [
+      [
+        -178.28302,
+        29.2332,
+        -339.321503
+      ],
+      [
+        17.333988,
+        -5.374262,
+        -689.747437
+      ]
+    ],
+    "brJoust": [
+      [
+        -177.837296,
+        29.526823,
+        -319.785553
+      ],
+      [
+        17.524746,
+        -4.80239,
+        -670.399109
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "brN",
+      "value": {
+        "spotIndex": {
+          "spots": "brRaid",
+          "nearestTo": "{{me}}"
+        }
+      }
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "brRaid",
+      "index": "{{encounter.brN}}"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Black Heart on me - the joust spot of the nearer pair.",
+      "id": "br.joust",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brJousted",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 496,
+            "back": 312
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brJousted",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brN",
+          "value": {
+            "spotIndex": {
+              "spots": "brRaid",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "brJoust",
+          "index": "{{encounter.brN}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Black Heart is gone - the set up again.",
+      "id": "br.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "brJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 496,
+                "back": 312
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brJousted",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "brN",
+          "value": {
+            "spotIndex": {
+              "spots": "brRaid",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "brRaid",
+          "index": "{{encounter.brN}}"
+        }
+      ]
+    }
+  ]
+}

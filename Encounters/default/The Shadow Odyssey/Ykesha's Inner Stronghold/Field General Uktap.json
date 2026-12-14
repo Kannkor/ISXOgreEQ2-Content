@@ -1,0 +1,103 @@
+{
+  "_status": "Acute Vision: say so, and hold \"a ykeshan sapper\" targeted (while it is alive) until the mark goes.",
+  "named": [
+    {
+      "name": "Field General Uktap",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Ykesha's Inner Stronghold",
+  "onPulse": [
+    {
+      "_comment": "Cursed: take the sapper and say so.",
+      "id": "uk.take",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 4,
+            "back": -1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"a ykeshan sapper\" && Health>0"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{target.id}}",
+                "name": "a ykeshan sapper"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} *** Cursed! Targeting the sapper. ***"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} *** Cursed! Targeting the sapper. ***"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "a ykeshan sapper"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ukHeld",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...and let it go when the mark does.",
+      "id": "uk.drop",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ukHeld",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 4,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ukHeld",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

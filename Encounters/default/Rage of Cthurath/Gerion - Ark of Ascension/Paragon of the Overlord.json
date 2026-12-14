@@ -1,0 +1,114 @@
+{
+  "_status": "Set up: the autotarget list is rebuilt with \"thrall\" first and Paragon after it; \"thrall\" matches both adds, \"a fortified thrall\" and \"an advancing thrall\". Breathless Fealty: curing it would be fatal. Cures are off for every box for the fight, and each box asks for a cure for itself, 10s apart, only while it carries trauma, arcane or noxious and carries neither Breathless Fealty nor any elemental - a cure takes everything with it. Cures back on at the kill (and when leaving the zone). This one file covers [Solo] and [Heroic].",
+  "named": [
+    {
+      "name": "Paragon of the Overlord",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "Gerion: Ark of Ascension [Solo]",
+    "Gerion: Ark of Ascension [Heroic]"
+  ],
+  "dets": {
+    "breathlessFealty": {
+      "main": 612,
+      "back": 612
+    }
+  },
+  "setup": [
+    {
+      "_comment": "The list is cleared so the add comes first.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "The \"thrall\" adds first - they need to be killed. \"a fortified thrall\" and \"an advancing thrall\" both match.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "thrall",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The named, after the add.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Paragon of the Overlord",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Breathless Fealty - curing this would be fatal. Auto-cures off for every box for the fight: a cure takes everything with it, so nothing may cure a toon that carries it. Cures are turned back on after the kill.",
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The cures the fight still wants, asked for by each box for itself: while I carry trauma, arcane or noxious, ask, 10s apart - but never while I carry Breathless Fealty or any elemental. Everything is cured except elemental.",
+      "id": "par.cure",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "breathlessFealty"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "afflicted": {
+                "kind": "Elemental"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "afflicted": {
+                "kind": "Trauma"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "Arcane"
+              }
+            },
+            {
+              "afflicted": {
+                "kind": "Noxious"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Paragon of the Overlord": [
+      {
+        "_comment": "Cures back on after the kill; leaving the zone does the same.",
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      }
+    ]
+  }
+}

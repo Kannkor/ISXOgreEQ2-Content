@@ -1,0 +1,1911 @@
+{
+  "_status": "Setup: the side is the one I stand nearer (Ashenfell left, Graybeard right); raid groups 1-2 (and out of a raid) on that side's spot, groups 3-4 on its curse spot, except priests and enchanters, who stay on the spot. While engaged: Overwhelming Golden Light -> \"<me> --> Yellow\" and the yellow portal; Azure Light -> \"<me> --> Blue\", Tower of Stone and the blue portal; a fighter also says the colour aloud and jousts everyone out; with neither any more, back to my spot. A non-fighter with Touch of Maldura holds its target on the Sureshot until the touch or the Sureshot is gone. A Sureshot spawns: priests take Cure Curse off the cast stack, and two \"Sureshot Intercept in: \" timers (30s, 45s); it despawns: back on. A Royal Guard spawns: joust out. \"Sureshot draws his bow directly at your head!\": \"*** <me> Sureshot wanting to kill me! **\", 1s later group 1's fighters Intercept me, 3s later everyone's. \"Sureshot's arrow has been deflected\": \"<me> has been saved!\".",
+  "named": [
+    {
+      "name": "Captain Ashenfell",
+      "distance": 100
+    },
+    {
+      "name": "Captain Graybeard",
+      "distance": 100
+    }
+  ],
+  "expansion": "Terrors of Thalumbra",
+  "zone": "Maldura: Forge of Ashes [Raid]",
+  "initialize": {
+    "events": [
+      "Forge_JoustOut"
+    ]
+  },
+  "spotTables": {
+    "asSides": [
+      [
+        312.278809,
+        68.984291,
+        49.120144
+      ],
+      [
+        312.218811,
+        68.981026,
+        -50.789349
+      ]
+    ],
+    "asTank": [
+      [
+        317.298798,
+        68.870087,
+        46.054684
+      ],
+      [
+        318.445343,
+        68.897163,
+        -47.285069
+      ]
+    ],
+    "asCurseSpot": [
+      [
+        320.267059,
+        69.134827,
+        61.569691
+      ],
+      [
+        318.533142,
+        69.134827,
+        -63.995716
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asSide",
+      "value": {
+        "spotIndex": {
+          "spots": "asSides",
+          "nearestTo": "{{me}}"
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asRg",
+      "value": "{{me.RaidGroupNum}}"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asTouch",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asTarget",
+      "value": ""
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asCurse",
+      "value": ""
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "fighter",
+      "spots": "asTank",
+      "index": "{{encounter.asSide}}",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asRg",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "asRg",
+                "compare": "<=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asMine",
+      "value": "tank",
+      "forwho": "fighter",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asRg",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "asRg",
+                "compare": "<=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "notfighter",
+      "spots": "asTank",
+      "index": "{{encounter.asSide}}",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asRg",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "asRg",
+                "compare": "<=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asMine",
+      "value": "tank",
+      "forwho": "notfighter",
+      "when": [
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asRg",
+                "value": ""
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "asRg",
+                "compare": "<=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "priest|enchanter",
+      "spots": "asTank",
+      "index": "{{encounter.asSide}}",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asMine",
+      "value": "tank",
+      "forwho": "priest|enchanter",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "-priest+-enchanter",
+      "spots": "asCurseSpot",
+      "index": "{{encounter.asSide}}",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "asMine",
+      "value": "curse",
+      "forwho": "-priest+-enchanter",
+      "when": [
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Overwhelming Golden Light: the yellow portal.",
+      "id": "as.yellow",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asCurse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 263,
+            "back": 317
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    333.199524,
+                    68.134193,
+                    24.219412
+                  ]
+                ],
+                "within": 2
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} --> Yellow"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "yellow"
+        },
+        {
+          "do": "broadcast",
+          "event": "Forge_JoustOut",
+          "sendTo": "all",
+          "args": [],
+          "forwho": "fighter"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            333.199524,
+            68.134193,
+            24.219412
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Azure Light: the blue portal.",
+      "id": "as.blue",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asCurse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 263,
+            "back": 313
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "campSpot",
+                "spots": [
+                  [
+                    332.915894,
+                    68.134628,
+                    -25.863125
+                  ]
+                ],
+                "within": 2
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} --> Blue"
+        },
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "blue"
+        },
+        {
+          "do": "broadcast",
+          "event": "Forge_JoustOut",
+          "sendTo": "all",
+          "args": [],
+          "forwho": "fighter"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Tower of Stone"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            332.915894,
+            68.134628,
+            -25.863125
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Neither light any more -> back to my spot.",
+      "id": "as.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "asCurse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 263,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 263,
+                "back": 313
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asMine",
+                        "value": "tank"
+                      }
+                    },
+                    {
+                      "nearSpot": {
+                        "of": "campSpot",
+                        "spots": "asTank",
+                        "index": "{{encounter.asSide}}",
+                        "within": 2
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asMine",
+                        "value": "curse"
+                      }
+                    },
+                    {
+                      "nearSpot": {
+                        "of": "campSpot",
+                        "spots": "asCurseSpot",
+                        "index": "{{encounter.asSide}}",
+                        "within": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asMine",
+                "value": "tank"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "all",
+          "spots": "asCurseSpot",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asMine",
+                "value": "curse"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Touch of Maldura (not a fighter) -> hold my target on the Sureshot.",
+      "id": "as.touch",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asTouch",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 258,
+            "back": 317
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"NamedNPC\" && Name=-\"Sureshot\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type==\"NamedNPC\" && Name=-\"Sureshot\""
+          },
+          "as": "s",
+          "onMissing": "skip"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTarget",
+          "value": "{{seq.s.id}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTouch",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "...released when the touch or the Sureshot is gone.",
+      "id": "as.untouch",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "asTouch",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 258,
+                    "back": 317
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Type==\"NamedNPC\" && Name=-\"Sureshot\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTouch",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTarget",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Keep the Sureshot targeted.",
+      "id": "as.hold",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "asTouch",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "asTarget",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "{{encounter.asTarget}}",
+            "dead": false
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{encounter.asTarget}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A Sureshot was up and is gone: Cure Curse back on.",
+      "id": "as.sureGone",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "asShot",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type==\"NamedNPC\" && Name=-\"Sureshot\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asShot",
+          "value": ""
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "priest",
+          "ability": "cure curse",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "spawn",
+      "match": {
+        "name": "An Ashenfell Sureshot",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asShot",
+          "value": "1",
+          "forwho": "priest"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "priest",
+          "ability": "cure curse",
+          "value": false
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Sureshot Intercept in: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 2,
+          "message": "Sureshot Intercept in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "spawn",
+      "match": {
+        "name": "A Graybeard Sureshot",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asShot",
+          "value": "1",
+          "forwho": "priest"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "priest",
+          "ability": "cure curse",
+          "value": false
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Sureshot Intercept in: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 45,
+          "slot": 2,
+          "message": "Sureshot Intercept in: ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "An Ashenfell Sureshot",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asShot",
+          "value": "",
+          "forwho": "priest"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "priest",
+          "ability": "cure curse",
+          "value": true
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "A Graybeard Sureshot",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asShot",
+          "value": "",
+          "forwho": "priest"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "priest",
+          "ability": "cure curse",
+          "value": true
+        }
+      ]
+    },
+    {
+      "_comment": "A Royal Guard spawns: joust out.",
+      "on": "spawn",
+      "match": {
+        "name": "An Ashenfell Royal Guard",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "A Royal Guard spawns: joust out.",
+      "on": "spawn",
+      "match": {
+        "name": "A Graybeard Royal Guard",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "Sureshot aims at me: say so, then group 1's fighters and then everyone's cast Intercept on me.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sureshot draws his bow directly at your head!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "*** {{me}} Sureshot wanting to kill me! **"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "g1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "The arrow was deflected: say I have been saved.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Sureshot's arrow has been deflected"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has been saved!"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone jousts out.",
+      "on": "Forge_JoustOut",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Captain\" covers Ashenfell and Graybeard.",
+      "on": "chat",
+      "match": {
+        "chatType": 15,
+        "mode": "substring",
+        "needle": "Set up for Captain"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asSide",
+          "value": {
+            "spotIndex": {
+              "spots": "asSides",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTouch",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTarget",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "fighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "priest|enchanter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "priest|enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "-priest+-enchanter",
+          "spots": "asCurseSpot",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "curse",
+          "forwho": "-priest+-enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Captain\" covers Ashenfell and Graybeard.",
+      "on": "chat",
+      "match": {
+        "chatType": 16,
+        "mode": "substring",
+        "needle": "Set up for Captain"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asSide",
+          "value": {
+            "spotIndex": {
+              "spots": "asSides",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTouch",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTarget",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "fighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "priest|enchanter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "priest|enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "-priest+-enchanter",
+          "spots": "asCurseSpot",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "curse",
+          "forwho": "-priest+-enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "\"Set up for Captain\" covers Ashenfell and Graybeard.",
+      "on": "chat",
+      "match": {
+        "chatType": 28,
+        "mode": "substring",
+        "needle": "Set up for Captain"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asSide",
+          "value": {
+            "spotIndex": {
+              "spots": "asSides",
+              "nearestTo": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asRg",
+          "value": "{{me.RaidGroupNum}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTouch",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asTarget",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asCurse",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "fighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "fighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "notfighter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "notfighter",
+          "when": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "value": ""
+                  }
+                },
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "asRg",
+                    "compare": "<=",
+                    "value": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "priest|enchanter",
+          "spots": "asTank",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "tank",
+          "forwho": "priest|enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "forwho": "-priest+-enchanter",
+          "spots": "asCurseSpot",
+          "index": "{{encounter.asSide}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "asMine",
+          "value": "curse",
+          "forwho": "-priest+-enchanter",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "varCompare": {
+                        "scope": "encounter",
+                        "name": "asRg",
+                        "compare": "<=",
+                        "value": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "_status": "Setup: raid spot 1. Him staring at me jousts out, tells the raid, and sends me to the joust spot. A nameless NoKill NPC appearing is a patch of goo: it lands on one of the three raid spots, and the raid takes one of the other two - the one the previous goo was not on. A goo more than 12m from all three spots is not the mechanic and moves nobody.",
+  "named": [
+    {
+      "name": "Ikatiar the Ancient",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine: Betrayal in the Underdepths",
+  "initialize": {
+    "events": [
+      "Skyshrine_Relay"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -119.337845,
+        -415.400513,
+        -15.431427
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "ikPrev",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Ikatiar stares intently your way"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "broadcast",
+          "event": "Skyshrine_Relay",
+          "sendTo": "all",
+          "args": [
+            "{{me}}: Ikatiar wants to eat me!"
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -121.673508,
+            -416.671204,
+            -52.956676
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "A patch of goo: a NoKill NPC with no name at all.",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikG",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikG",
+          "value": "1",
+          "when": [
+            {
+              "actorNear": {
+                "ofLoc": [
+                  -119.337845,
+                  -415.400513,
+                  -15.431427
+                ],
+                "find": {
+                  "query": "ID=={{actor.id}} && Type==\"NoKill NPC\""
+                },
+                "within": 12,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikG",
+          "value": "2",
+          "when": [
+            {
+              "actorNear": {
+                "ofLoc": [
+                  -100.478561,
+                  -417.546356,
+                  -1.744951
+                ],
+                "find": {
+                  "query": "ID=={{actor.id}} && Type==\"NoKill NPC\""
+                },
+                "within": 12,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikG",
+          "value": "3",
+          "when": [
+            {
+              "actorNear": {
+                "ofLoc": [
+                  -92.420021,
+                  -416.059387,
+                  -23.424627
+                ],
+                "find": {
+                  "query": "ID=={{actor.id}} && Type==\"NoKill NPC\""
+                },
+                "within": 12,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikPrev",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "3",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "2"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikPrev",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikTo",
+          "value": "2",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikG",
+                "value": "3"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikPrev",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -119.337845,
+            -415.400513,
+            -15.431427
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikTo",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -100.478561,
+            -417.546356,
+            -1.744951
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikTo",
+                "value": "2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            -92.420021,
+            -416.059387,
+            -23.424627
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ikTo",
+                "value": "3"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ikPrev",
+          "value": "{{encounter.ikG}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every box.",
+      "on": "Skyshrine_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    }
+  ]
+}

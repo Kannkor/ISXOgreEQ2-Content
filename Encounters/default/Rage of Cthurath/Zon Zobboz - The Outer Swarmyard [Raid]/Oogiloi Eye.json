@@ -1,0 +1,269 @@
+{
+  "_status": "Void Bubble of Protection on the named makes him immune; it is stripped with the Voidborne Spear (used by whoever has it, at most every 5s). When the Eye locks his attention on a fighter, that fighter keeps threat on; every other fighter drops threat at once, stops attacking and detaunts.",
+  "named": [
+    {
+      "name": "Oogiloi Eye",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Outer Swarmyard [Raid]",
+  "setup": [
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "\"The Oogiloi Eye locks his attention to <name> for 15s; all others fall to his gaze.\" Fighters only. The locked fighter turns threat back on; every other fighter drops threat, stops attacking and detaunts (Subtle Strikes). The other fighters' steps run first, so they drop threat at once.",
+      "on": "text",
+      "allowConcurrentRuns": true,
+      "match": {
+        "mode": "substring",
+        "needle": "The Oogiloi Eye locks his attention to"
+      },
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+-{{chat.name8}}",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+-{{chat.name8}}",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+-{{chat.name8}}",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": true
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter+-{{chat.name8}}",
+          "value": true,
+          "reason": "OogiloiGaze"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter+-{{chat.name8}}",
+          "ability": "Subtle Strikes"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatpositionincreases_ifmetanking",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatpositionincreases_iffightertanking",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_forcetargets_ifmetanking",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_forcetargets_iffightertanking",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatincreases_ifmetanking",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter+{{chat.name8}}",
+          "id": "checkbox_settings_no_threatincreases_iffightertanking",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "The Oogiloi Eye is no longer locked to a fighter -> reset: attacking back on, Subtle Strikes cancelled, threat options restored. Fighters only.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is no longer locked to a specific fighter"
+      },
+      "do": [
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": false,
+          "reason": "OogiloiGaze"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "fighter",
+          "args": [
+            "Subtle Strikes"
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatpositionincreases_iffightertanking",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets_iffightertanking",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatpositionincreases",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_threatincreases",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Void Bubble of Protection is a buff on the named (Oogiloi Eye) - he is immune while it is up; you must strip it. Fighters are told 'Void Protection' when it rises.",
+      "when": [
+        {
+          "hasDet": {
+            "main": 680,
+            "back": 65535,
+            "actor": "Oogiloi Eye"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "tts",
+          "forwho": "fighter",
+          "message": "Void Protection"
+        }
+      ]
+    },
+    {
+      "_comment": "While the bubble is up, use the Voidborne Spear to strip it - only if it is in my bags and off cooldown, at most every 5s. The spear is used on the current target (the named).",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 680,
+            "back": 65535,
+            "actor": "Oogiloi Eye"
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Voidborne Spear"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "oogiloiSpear"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "oogiloiSpear",
+          "set": 5000
+        },
+        {
+          "do": "useItem",
+          "item": "Voidborne Spear"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Oogiloi Eye": [
+      {
+        "do": "noOffensive",
+        "forwho": "all",
+        "value": false,
+        "reason": "OogiloiGaze"
+      },
+      {
+        "do": "cancelMaintained",
+        "forwho": "fighter",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatpositionincreases_iffightertanking",
+        "value": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets_iffightertanking",
+        "value": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatpositionincreases",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_forcetargets",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "fighter",
+        "id": "checkbox_settings_no_threatincreases",
+        "value": false
+      }
+    ]
+  }
+}

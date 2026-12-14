@@ -1,0 +1,113 @@
+{
+  "_status": "Set up: fighters at tank spot 1, everyone else at raid spot 1. \"prepares to spray gunk to those around him!\": everyone to the pair whose raid spot is farther from the slime.",
+  "named": [
+    {
+      "name": "A Gyrating Green Slime",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: Ashiirian Court [Raid]",
+    "Lost City of Torsis: Ashiirian Court [Expert-Raid]"
+  ],
+  "spotTables": {
+    "gsRaid": [
+      [
+        41.885124,
+        -6.055752,
+        -440.037445
+      ],
+      [
+        18.539652,
+        -5.75059,
+        -436.612701
+      ]
+    ],
+    "gsTank": [
+      [
+        52.507862,
+        -6.055523,
+        -441.935089
+      ],
+      [
+        7.82985,
+        -5.75059,
+        -435.041626
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        52.507862,
+        -6.055523,
+        -441.935089
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        41.885124,
+        -6.055752,
+        -440.037445
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Spray gunk: pair 1 when raid spot 1 is farther from him, else pair 2.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "a gyrating green slime prepares to spray gunk to those around him!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsFarN",
+          "value": {
+            "spotIndex": {
+              "spots": "gsRaid",
+              "nearestTo": "A Gyrating Green Slime"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsFar",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.gsFarN}}"
+              ]
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "gsTank",
+          "index": "{{encounter.gsFar}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "gsRaid",
+          "index": "{{encounter.gsFar}}",
+          "forwho": "notfighter"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "_status": "The Warcurse (the purple screen): use \"Ykeshan Warbeads\". If I end up ported - within 10m of the port spot - say so once (\"Handle this manually\"); \"You return to the main corridors of the dungeon\" re-arms that.",
+  "named": [
+    {
+      "name": "Ykesha",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Ykesha's Inner Stronghold",
+  "triggers": [
+    {
+      "_comment": "\"You return to the main corridors of the dungeon\": re-arm.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You return to the main corridors of the dungeon"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ykPorted",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The purple screen: the beads.",
+      "id": "yk.beads",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 857,
+            "back": -1
+          }
+        },
+        {
+          "itemReady": {
+            "item": "Ykeshan Warbeads"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "useItem",
+          "item": "Ykeshan Warbeads",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...otherwise: ported out, say so once.",
+      "id": "yk.ported",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 857,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                65,
+                -18,
+                -86
+              ]
+            ],
+            "within": 10
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ykPorted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ykPorted",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} *** Ported - Handle this manually. ***"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} *** Ported - Handle this manually. ***"
+        }
+      ]
+    }
+  ]
+}

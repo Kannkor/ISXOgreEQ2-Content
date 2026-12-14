@@ -1,0 +1,1138 @@
+{
+  "_status": "This is the [Challenge Raid] fight; the [Raid] fight has its own file. Setup: move-to-area on, a camp here (1/200), then the tank spot for fighters and the raid spot for everyone else; cast-stack cure curse off for the fight. SCATTERSTORM on me: I am the Nth cursed raid member, so I walk to joust spot N of the four challenge spots and wait it out there - no cure - then come back. GHASTLY STRANGLE on me: ask for a curse cure, with the time remaining. \"The challengers have been chosen...\" puts a 20s countdown on the HUD. THE PORTALS: an unnamed actor 2.5s after it spawns, while he is engaged, is a portal; its tint says whose - priest 37085, scout 37086, mage 37087, fighter 37088 - and everybody of that archetype takes it. A fighter first has the other fighters Rescue and Cry of the Warrior; if he is still on me a guardian Recaptures, and it waits up to 5s for him to let go. Then: walk onto the portal, stop the dynamic camp, click it (up to five times while within 5m), switch off buffs/cures/heals/combat/debuffs/named debuffs/collision checks, wait up to 5s for my archetype's add (Deliverer / Empowerment / Bringer / Guardian of Solace) to be within 20m, autotarget it and target it; then Scepter of Illumination twice, 2s apart, unless Emperor_NoScepter is set. When that add despawns everything is put back. While a player is off doing its add, the Scatterstorm and Ghastly handling pauses.",
+  "named": [
+    {
+      "name": "Emperor Ssraeshza",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": "Vex Thal: Beyond the Veil [Challenge Raid]",
+  "spotTables": {
+    "emJoust": [
+      [
+        -3.3,
+        333.88,
+        -33.76
+      ],
+      [
+        21.95,
+        333.88,
+        22.88
+      ],
+      [
+        -9.07,
+        333.88,
+        21.18
+      ],
+      [
+        -20.35,
+        333.87,
+        -8.35
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Cast-stack cure curse is off for this fight; it goes back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "_comment": "Settings you can tune, written only when unset so a change survives the next pull. DXV_FailController is set TRUE only on raid slot 1 - see Diabo Xi Va.",
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MinIncrements",
+      "value": "4",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MinIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "DXV_MaxIncrements",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DXV_MaxIncrements",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Akhessa_Increments",
+      "value": "5",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Akhessa_Increments",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Emperor_NoScepter",
+      "value": "FALSE",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Emperor_NoScepter",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 1,
+      "howFar": 200
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        23.352623,
+        333.879822,
+        -18.044796
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        13.142124,
+        333.862,
+        -6.95211
+      ]
+    }
+  ],
+  "routines": {
+    "emReset": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emDoingAdd",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamiccampspot",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_buffs",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_heal",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_combat",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_debuff",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_nameddebuff",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disableabilitycollisionchecks",
+          "value": false
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "notfighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        }
+      ]
+    },
+    "emHandleAdd": {
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAdd",
+          "value": "Deliverer of Solace",
+          "forwho": "priest"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAdd",
+          "value": "Empowerment of Solace",
+          "forwho": "scout"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAdd",
+          "value": "Bringer of Solace",
+          "forwho": "mage"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAdd",
+          "value": "Guardian of Solace",
+          "forwho": "fighter"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 30000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "never got there: put everything back",
+          "use": "emReset",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "atCampSpot": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_donotsave_dynamiccampspot",
+          "value": false
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> HandleAdd {{actor.id}} - portal - does not exist.",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "emReset",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "ID=={{actor.id}}"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "click it, up to five times, while within 5m",
+          "repeat": {
+            "max": 5,
+            "until": {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{actor.id}}",
+                    "compare": "<",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{actor.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_buffs",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_cure",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_heal",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_combat",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_debuff",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disablecaststack_nameddebuff",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_disableabilitycollisionchecks",
+          "value": true
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "{{encounter.emAdd}}",
+              "compare": "<=",
+              "value": 20
+            }
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{encounter.emAdd}}",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> HandleAdd {{encounter.emAdd}} - not up, or more than 20m away",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{encounter.emAdd}}",
+                    "compare": "<=",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "emReset",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{encounter.emAdd}}",
+                    "compare": "<=",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "distance": {
+                    "to": "{{encounter.emAdd}}",
+                    "compare": "<=",
+                    "value": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "{{encounter.emAdd}}"
+          },
+          "as": "add",
+          "onMissing": "fail"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAddId",
+          "value": "{{seq.add.id}}"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "{{encounter.emAdd}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{target.name}}",
+                    "value": "{{encounter.emAdd}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Above 30%: half a second and two seconds before the scepter.",
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "mobHealthPct": {
+                    "named": "Emperor Ssraeshza",
+                    "compare": "<",
+                    "value": 30
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "The same scepter twice, the second one 2s later. The whole block is skipped with Emperor_NoScepter set.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Scepter of Illumination",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Emperor_NoScepter}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Emperor_NoScepter}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Scepter of Illumination",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{global.Emperor_NoScepter}}",
+                    "value": "TRUE"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The challengers have been chosen and you have [20] seconds to complete all challenges or pay the price of failure."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 1,
+          "message": "20 seconds ends in:",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "_comment": "A portal spawned - is it mine?",
+      "on": "spawn",
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Emperor Ssraeshza"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "still nameless, and a Special - the actor is used in other fights too",
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{actor.id}}",
+                    "name": "",
+                    "type": "Special"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "a tint that is nobody's",
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "actorIs": {
+                        "id": "{{actor.id}}",
+                        "tintFlags": "37085"
+                      }
+                    },
+                    {
+                      "actorIs": {
+                        "id": "{{actor.id}}",
+                        "tintFlags": "37086"
+                      }
+                    },
+                    {
+                      "actorIs": {
+                        "id": "{{actor.id}}",
+                        "tintFlags": "37087"
+                      }
+                    },
+                    {
+                      "actorIs": {
+                        "id": "{{actor.id}}",
+                        "tintFlags": "37088"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "a priest's portal is only for a priest",
+          "do": "stop",
+          "forwho": "-priest",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tintFlags": "37085"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a scout's portal is only for a scout",
+          "do": "stop",
+          "forwho": "-scout",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tintFlags": "37086"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a mage's portal is only for a mage",
+          "do": "stop",
+          "forwho": "-mage",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tintFlags": "37087"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "a fighter's portal is only for a fighter",
+          "do": "stop",
+          "forwho": "-fighter",
+          "when": [
+            {
+              "actorIs": {
+                "id": "{{actor.id}}",
+                "tintFlags": "37088"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "**** {{me}} - Portal spawned and I'm going for it!"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emDoingAdd",
+          "value": "1"
+        },
+        {
+          "_comment": "a fighter below 30%: shed the named first",
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Rescue",
+          "sendTo": "not:{{me}}"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Cry of the Warrior",
+          "sendTo": "not:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "**** OMG {{me}} HAS AGGRO!!!! GET IT OFF ME! ****",
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Emperor Ssraeshza",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "guardian",
+          "ability": "Recapture",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Emperor Ssraeshza",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "name": "Emperor Ssraeshza",
+                    "targetingMe": true
+                  },
+                  "compare": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 5000,
+          "onTimeout": "proceed",
+          "forwho": "fighter",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Emperor Ssraeshza",
+                  "targetingMe": true
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "id": "{{actor.id}}"
+        },
+        {
+          "use": "emHandleAdd"
+        }
+      ]
+    },
+    {
+      "_comment": "My add is gone - put everything back.",
+      "on": "despawn",
+      "match": {
+        "name": "of Solace",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{actor.id}}",
+                    "value": "{{encounter.emAddId}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "use": "emReset"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} -> Add is gone - resetting"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emAddId",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Scatterstorm here is not cured - take your own spot among the cursed and sit there until it falls off, then come back. No cure is asked for, and there is no 'somebody is already here' retry.",
+      "id": "em.scatter",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emDoingAdd",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emScatter",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 542,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emScatter",
+          "value": "1"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "raid",
+              "cursed": true
+            }
+          }
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "emJoust",
+          "index": "{{encounter.emRank}}",
+          "relative": true,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "emRank",
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "emRank",
+                "compare": "<=",
+                "value": 4
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_comment": "the wait-it-out loop",
+          "wait": {
+            "not": [
+              {
+                "hasDet": {
+                  "main": 542,
+                  "back": 317
+                }
+              }
+            ]
+          },
+          "limitMs": 120000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emScatter",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "Ghastly is still a cure call, with the time remaining added to the line.",
+      "id": "em.ghastly",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emDoingAdd",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emScatter",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emGhastly",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 867,
+            "back": 3
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 542,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emGhastly",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "{{me}} Ghastly - Time remaining: ",
+              {
+                "detTimeLeft": {
+                  "main": 867,
+                  "back": 3,
+                  "actor": "me"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "em.ghastlyGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emDoingAdd",
+            "value": ""
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "emGhastly",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 867,
+                "back": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "emGhastly",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "_status": "One mechanic: his curse asks my group for a cure curse, once. Automatic curse curing is switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Dagarn the Destroyer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Skyshrine",
+  "onPulse": [
+    {
+      "_comment": "His curse: ask the group, once.",
+      "id": "dg.call",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 912,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dgCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dgCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it goes.",
+      "id": "dg.clear",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dgCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 912,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dgCalled",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "_comment": "No curse cures are cast automatically during this fight; the setting is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ]
+}

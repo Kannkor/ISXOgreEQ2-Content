@@ -1,0 +1,94 @@
+{
+  "_status": "Curse of the Thet - and only that one; Mark of the Serpent is the one not to cure: ask for a cure curse, once per curse. Curse cures from the cast stack are switched off for this fight and turned back on when it ends.",
+  "named": [
+    {
+      "name": "Thet-em-aua",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Tomb of the Mad Crusader",
+  "onPulse": [
+    {
+      "_comment": "The curse lands: ask for a cure, once.",
+      "id": "th.call",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 857,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it is gone.",
+      "id": "th.clear",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 857,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thCalled",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure during this fight; it is turned back on when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "_status": "Setup: fighters on the tank spot, everyone else on the raid spot. \"Kradon the Drake Lord's Seething Zephyr\": HUD slot 1 \"Elemental KB AE: \" 42s, restarted only when the last has under 20s left. An uncurable curse: non-fighters joust out to the joust spot (a fighter holds its ground); clean again - offence back on and non-fighters return to the raid spot.",
+  "named": [
+    {
+      "name": "Kradon the Drake Lord",
+      "distance": 100
+    }
+  ],
+  "expansion": "Chains of Eternity",
+  "zone": "Wurmbone's End",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -50.307407,
+        -70.34285,
+        -44.149525
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -64.157349,
+        -71.201897,
+        -29.820545
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Kradon the Drake Lord's Seething Zephyr"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 42,
+          "slot": 1,
+          "message": "Elemental KB AE: ",
+          "minUpdate": 1,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "krAE",
+                "compare": "<",
+                "value": 20000
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "krAE",
+          "set": 42000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "krAE",
+                "compare": "<",
+                "value": 20000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Uncurable: the joust spot (non-fighters).",
+      "id": "kr.out",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kradon the Drake Lord"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "krOut",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krOut",
+          "value": "1"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -91.567886,
+            -75.655525,
+            -24.78166
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...clean: offence back on and the raid spot.",
+      "id": "kr.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Kradon the Drake Lord"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "krOut",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "krOut",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "all",
+          "value": false,
+          "reason": "Kradon"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "notfighter",
+          "loc": [
+            -64.157349,
+            -71.201897,
+            -29.820545
+          ]
+        }
+      ]
+    }
+  ]
+}

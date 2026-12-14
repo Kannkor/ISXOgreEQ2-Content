@@ -1,0 +1,126 @@
+{
+  "_status": "No set up. While Toa is engaged, while I am in control of my own targeting: with 3 or more curses in my group, target myself (once), and once the group is back under 3, target Toa again. Toa despawning: drop the target, again only while in control. The same fight runs in the Heroic and Expert versions of this zone; Toa is not in the solo version.",
+  "named": [
+    {
+      "name": "Toa The Shiny",
+      "distance": 100
+    }
+  ],
+  "expansion": "Planes of Prophecy",
+  "zone": [
+    "Plane of Innovation: Gears in the Machine [Solo]",
+    "Plane of Innovation: Gears in the Machine [Heroic]",
+    "Plane of Innovation: Gears in the Machine [Expert]"
+  ],
+  "onPulse": [
+    {
+      "_comment": "3+ curses in the group - stop attacking, target myself.",
+      "id": "toa.self",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "assistInControl": {}
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "toSelf",
+            "value": ""
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "compare": ">=",
+            "value": 3
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "toSelf",
+          "value": "1"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Back under 3 - target Toa again.",
+      "id": "toa.back",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "assistInControl": {}
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "toSelf",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "cursed",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "toSelf",
+          "value": ""
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Toa The Shiny"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Toa despawned: drop the target.",
+      "on": "despawn",
+      "match": {
+        "name": "Toa The Shiny",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "assistInControl": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "clearTarget"
+        }
+      ]
+    }
+  ]
+}

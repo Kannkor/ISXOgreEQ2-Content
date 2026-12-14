@@ -1,0 +1,206 @@
+{
+  "_status": "The group leader targets the named. Fighters kite on a 5s move timer (6s at setup): the named more than 5m away and not on you -> pull it back from the raid spot; it is on you while holding a relative spot -> from the raid spot step to the tank joust spot, from anywhere else let go.",
+  "named": [
+    {
+      "name": "Gahilga the Ingrate",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Blackhook Spiral: Corrupted Caldera [Heroic II]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -169.158234,
+        140.284927,
+        247.164291
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        -187.588898,
+        141.492355,
+        250.559814
+      ]
+    },
+    {
+      "_comment": "The group leader clears its targets and takes any named.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "groupleader"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "groupleader",
+      "name": "NamedNPC",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "timer",
+      "name": "gahilgaMoved",
+      "set": 6000
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters: the named is more than 5m away and not on me -> pull it back from the raid spot (relative); 5s.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gahilgaMoved"
+          }
+        },
+        {
+          "distance": {
+            "to": "Gahilga the Ingrate",
+            "compare": ">",
+            "value": 5
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Gahilga the Ingrate",
+              "targetingMe": true
+            },
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -187.588898,
+            141.492355,
+            250.559814
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "gahilgaMoved",
+          "set": 5000
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: it is on me and I am holding a relative spot -> 5s; if that spot is the raid spot, step to the tank joust spot, otherwise let the relative go.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "gahilgaMoved"
+          }
+        },
+        {
+          "campSpotRelative": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Gahilga the Ingrate",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "gahilgaMoved",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atRaidSpot",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "atRaidSpot",
+          "value": "1",
+          "when": [
+            {
+              "nearSpot": {
+                "spots": [
+                  [
+                    -187.588898,
+                    141.492355,
+                    250.559814
+                  ]
+                ],
+                "within": 1,
+                "of": "campSpot"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -160.158234,
+            140.284927,
+            247.164291
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atRaidSpot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "atRaidSpot",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Gahilga the Ingrate": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

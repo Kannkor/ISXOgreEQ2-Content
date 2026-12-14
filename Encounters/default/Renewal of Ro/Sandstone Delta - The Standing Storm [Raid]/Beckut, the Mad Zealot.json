@@ -1,0 +1,695 @@
+{
+  "_status": "Setup: curse cures off; Mystical Hex Ward and Natural Combustion off the cast stack; flag 1 dropped, then @healer1 takes it. \"... is no longer being watched by the Fanatical Follower and can be cured of their ...\": a priest cure-curses that player. \"has successfully protected their group from Beckut\": no epic for 12s. FLAG 1 PRIEST, with an uncurable curse in my group and no epic hold: if my Renewal of Ro epic is off its recast - hold 4s, cast it with \"cancel abilities to group cure\" briefly off; otherwise I drop flag 1 and hand it to the next priest of my group. BECKUT KILLED: curse cures, Mystical Hex Ward and Natural Combustion back on.",
+  "named": [
+    {
+      "name": "Beckut, the Mad Zealot",
+      "distance": 250
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Sandstone Delta: The Standing Storm [Raid]",
+  "initialize": {
+    "events": [
+      "Beckut_TakeFlag"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Mystical Hex Ward",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Natural Combustion",
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "value": false
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "@healer1",
+      "flag": 1
+    }
+  ],
+  "onKilled": {
+    "Beckut, the Mad Zealot": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Mystical Hex Ward",
+        "value": true
+      },
+      {
+        "do": "castStack",
+        "op": "set",
+        "match": "entry",
+        "forwho": "all",
+        "ability": "Natural Combustion",
+        "value": true
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "Priests cure-curse the player named in the line.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "is no longer being watched by the Fanatical Follower and can be cured of their"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkCure",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 1,
+              "sep": " ",
+              "dropStart": 8
+            }
+          }
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{encounter.bkCure}}",
+          "responders": "{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkCure",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "forwho": "priest"
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "has successfully protected their group from Beckut"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "bkNoEpic",
+          "set": 12000
+        }
+      ]
+    },
+    {
+      "_comment": "The next priest takes flag 1.",
+      "on": "Beckut_TakeFlag",
+      "do": [
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Flag 1 priest: the epic, or pass the flag on.",
+      "id": "beckut.epic",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "group",
+            "uncurable": true,
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "bkNoEpic"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Enhanced Ice Comet",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Enhanced Ice Comet",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Enhanced Cataclysm",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Enhanced Cataclysm",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Natural Infusion",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Natural Infusion",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Mindful Melody",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Mindful Melody",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Touch Of Life",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Touch Of Life",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Dastardly Plan",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Dastardly Plan",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Unholy Stampede",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Unholy Stampede",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Tracing Shot",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tracing Shot",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Holy Stampede",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Holy Stampede",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Abominate Undead",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Abominate Undead",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Mystical Hex Ward",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Mystical Hex Ward",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Divine Execution",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Divine Execution",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Touch Of Resistance",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Touch Of Resistance",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Illusionary Mindstorm",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Illusionary Mindstorm",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Saving Grace",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Saving Grace",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Natural Combustion",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Natural Combustion",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Dancing Precession",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Dancing Precession",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Defiling Hex Ward",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Defiling Hex Ward",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Shard Storm",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Shard Storm",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Foretold Prophecy",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Foretold Prophecy",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Forceful Channeling",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Forceful Channeling",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Brutal Execution",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Brutal Execution",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Poisonous Plan",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Poisonous Plan",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Overwhelming Force",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Overwhelming Force",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Animalistic Intent",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Animalistic Intent",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkEpic",
+          "value": "Tracing Wound",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Tracing Wound",
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "bkNoEpic",
+          "set": 4000,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkEpic",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_cancelabilitiestogroupcure",
+          "value": false,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkEpic",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "{{encounter.bkEpic}}",
+          "await": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkEpic",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_cancelabilitiestogroupcure",
+          "value": true,
+          "silent": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkEpic",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkEpic",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "flagToon",
+          "op": "set",
+          "forwho": "all",
+          "flag": 1,
+          "value": false
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "bkNext",
+          "value": {
+            "rosterPick": {
+              "among": "priest",
+              "scope": "group",
+              "after": "{{me}}"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Beckut_TakeFlag",
+          "sendTo": "{{encounter.bkNext}}",
+          "args": [],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "bkNext",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "textEquals": {
+                    "text": "{{encounter.bkNext}}",
+                    "value": "{{me}}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

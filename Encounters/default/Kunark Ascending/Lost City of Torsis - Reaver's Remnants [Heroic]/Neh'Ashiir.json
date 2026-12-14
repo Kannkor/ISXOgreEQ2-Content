@@ -1,0 +1,197 @@
+{
+  "_status": "Set up: the group spot; a fighter 8 south of it. While he is engaged: Shockwave Undercutting on me - joust out, a second later warn my console (with a sound) when I have no camp spot, then camp at joust spot 1 - or spot 2 when another member of my group with an uncurable curse comes before me (the two jousters split). When it is gone: the set up again.",
+  "named": [
+    {
+      "name": "Neh'Ashiir",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Lost City of Torsis: Reaver's Remnants [Heroic]",
+    "Lost City of Torsis: Reaver's Remnants [Expert]",
+    "Lost City of Torsis: Reaver's Remnants [Challenge Heroic]",
+    "Lost City of Torsis: Reaver's Remnants [Expert Challenge]"
+  ],
+  "spotTables": {
+    "nhJoust": [
+      [
+        -9,
+        -4.995481,
+        -1085.719482
+      ],
+      [
+        43,
+        -4.995975,
+        -1085.98645
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        16.714611,
+        -4.743526,
+        -1086.093506
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLocBy",
+      "by": [
+        0,
+        0,
+        -8
+      ],
+      "forwho": "fighter"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The shockwave on me, not jousted yet.",
+      "id": "nh.joust",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nhJousted",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 291,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nhJousted",
+          "value": "1"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} has to joust!",
+          "noise": true,
+          "when": [
+            {
+              "not": [
+                {
+                  "campSpotValid": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nhSpot",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nhRank",
+          "value": {
+            "rank": {
+              "among": "all",
+              "scope": "group",
+              "uncurable": true
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nhSpot",
+          "value": "2",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "nhRank",
+                "compare": ">=",
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "nhJoust",
+          "index": "{{encounter.nhSpot}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The shockwave is gone - the set up again.",
+      "id": "nh.back",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "nhJousted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 291,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "nhJousted",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            16.714611,
+            -4.743526,
+            -1086.093506
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "by": [
+            0,
+            0,
+            -8
+          ],
+          "forwho": "fighter"
+        }
+      ]
+    }
+  ]
+}

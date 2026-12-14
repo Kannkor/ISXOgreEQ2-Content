@@ -1,0 +1,638 @@
+{
+  "_status": "Setup (\"Set up for Tavekalem\"): the raid spot. \"Tavekalem's Draconic Torrent\": on-screen timer 30s / 45s. The first of these on you: Wandering Mind -> the Arcanum Orb, Slime Spray -> the Curing Orb, Deteriorating Funk -> the Ailment Orb, Burning Skin -> the Aquatic Orb: \"---> <orb>\" on screen, camp on that orb's spot, wait to get there (or die, or lose it), then while it is on you: stop moving, double-click the orb, 2s; then back to the raid spot.",
+  "named": [
+    {
+      "name": "Tavekalem",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        1729.997559,
+        117.71698,
+        -140.053314
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Draconic Torrent.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Tavekalem's Draconic Torrent"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 2,
+          "message": "AE non-swiped (swiped 15s later) in: ",
+          "minUpdate": 30
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Wandering Mind: to the Arcanum Orb and click it until the detriment is gone.",
+      "id": "tv.arcanum",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Tavekalem"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 270,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "---> Arcanum Orb",
+          "minUpdate": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1758.935059,
+            119.714409,
+            -112.05587
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      1758.935059,
+                      119.714409,
+                      -112.05587
+                    ]
+                  ],
+                  "within": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 270,
+                      "back": 315
+                    }
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 270,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": {
+                "not": [
+                  {
+                    "myStat": {
+                      "stat": "IsMoving",
+                      "compare": "==",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Arcanum Orb"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1729.997559,
+            117.71698,
+            -140.053314
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Slime Spray: to the Curing Orb and click it until the detriment is gone.",
+      "id": "tv.curing",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Tavekalem"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 270,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 193,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "---> Curing Orb",
+          "minUpdate": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1701.327393,
+            119.629639,
+            -169.969376
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      1701.327393,
+                      119.629639,
+                      -169.969376
+                    ]
+                  ],
+                  "within": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 193,
+                      "back": 315
+                    }
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 193,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": {
+                "not": [
+                  {
+                    "myStat": {
+                      "stat": "IsMoving",
+                      "compare": "==",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Curing Orb"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1729.997559,
+            117.71698,
+            -140.053314
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Deteriorating Funk: to the Ailment Orb and click it until the detriment is gone.",
+      "id": "tv.ailment",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Tavekalem"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 270,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 193,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 75,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "---> Ailment Orb",
+          "minUpdate": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1701.705933,
+            119.629631,
+            -112.288589
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      1701.705933,
+                      119.629631,
+                      -112.288589
+                    ]
+                  ],
+                  "within": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 75,
+                      "back": 315
+                    }
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 75,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": {
+                "not": [
+                  {
+                    "myStat": {
+                      "stat": "IsMoving",
+                      "compare": "==",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Ailment Orb"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1729.997559,
+            117.71698,
+            -140.053314
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "_comment": "Burning Skin: to the Aquatic Orb and click it until the detriment is gone.",
+      "id": "tv.aquatic",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Tavekalem"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 270,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 193,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 75,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 273,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": "---> Aquatic Orb",
+          "minUpdate": 0
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1759.260742,
+            119.696877,
+            -169.978592
+          ]
+        },
+        {
+          "wait": {
+            "or": [
+              {
+                "nearSpot": {
+                  "of": "me",
+                  "spots": [
+                    [
+                      1759.260742,
+                      119.696877,
+                      -169.978592
+                    ]
+                  ],
+                  "within": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "hasDet": {
+                      "main": 273,
+                      "back": 315
+                    }
+                  }
+                ]
+              },
+              {
+                "myStat": {
+                  "stat": "health",
+                  "compare": "<=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "limitMs": 60000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 60,
+            "until": {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 273,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "wait": {
+                "not": [
+                  {
+                    "myStat": {
+                      "stat": "IsMoving",
+                      "compare": "==",
+                      "value": 1
+                    }
+                  }
+                ]
+              },
+              "limitMs": 10000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "name": "Aquatic Orb"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "all",
+          "loc": [
+            1729.997559,
+            117.71698,
+            -140.053314
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ]
+}

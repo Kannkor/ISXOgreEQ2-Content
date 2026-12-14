@@ -1,0 +1,78 @@
+{
+  "_status": "Solo. Auto target only.",
+  "named": [
+    {
+      "name": "Broodbane",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Val'Zyroth Ness: Puppeteer's Playground [Solo]",
+    "Val'Zyroth Ness: Puppeteer's Playground [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Heroic: 'spins silk' spawns a 'coiling silk' and puts Coiling Silk (315/511, 30 counts, ~1 a second, kills at 0) on everyone - 'Destroy it quickly'. It spawns as a NoKill NPC and turns NPC ~1-2 s later, so auto target can take it then. Ahead of the named so the tank switches to it; it never aggroes, so it is taken without aggro.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "coiling silk",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Broodbane",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Heroic: the game clears the tank's target the moment the silk turns NoKill NPC -> NPC, and auto target did not take it back (no target for 31 s, then a wipe). So the tank targets it directly, every second until it is on it; the assisters follow the tank.",
+      "id": "bb.silkTarget",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Broodbane"
+          }
+        },
+        {
+          "actorIs": {
+            "id": "coiling silk",
+            "type": "NPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{me}}",
+                "targetName": "coiling silk"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "coiling silk"
+        }
+      ]
+    }
+  ]
+}

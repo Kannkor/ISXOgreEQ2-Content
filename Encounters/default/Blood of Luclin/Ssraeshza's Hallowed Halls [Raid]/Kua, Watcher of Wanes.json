@@ -1,0 +1,135 @@
+{
+  "_status": "No set up. \"Watcher of Wanes takes notice of <player>, as his victim of his \"Stone Gaze\" spell\": on-screen timer \"<player> can't tank for: \" 60s (slot 1); if the player is me, my gaze lasts 61s. A fighter, all the time: while my gaze lasts and my target is Kua, target myself (0.5s either side); once it is over, if my target is myself, target Kua.",
+  "named": [
+    {
+      "name": "Kua, Watcher of Wanes",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Ssraeshza's Hallowed Halls [Raid]",
+    "Ssraeshza's Hallowed Halls [Challenge Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Watcher of Wanes takes notice of "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kuaWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 8,
+              "sep": " ",
+              "dropEnd": 1
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "kuaGaze",
+          "set": 61000,
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.kuaWho}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "{{encounter.kuaWho}} can't tank for: ",
+          "minUpdate": 5
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters: gazed - off Kua, onto myself.",
+      "id": "kua.selfTarget",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "timerExpired": {
+                "name": "kuaGaze"
+              }
+            }
+          ]
+        },
+        {
+          "textEquals": {
+            "text": "{{target.name}}",
+            "value": "Kua, Watcher of Wanes"
+          }
+        }
+      ],
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters: the gaze is over - back on Kua.",
+      "id": "kua.back",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "kuaGaze"
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{target.name}}",
+            "value": "{{me}}"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Kua, Watcher of Wanes"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}

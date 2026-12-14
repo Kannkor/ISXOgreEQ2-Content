@@ -1,0 +1,539 @@
+{
+  "_status": "Setup (\"Set up for Rarthek\"): each raid group 1-4 has two rows of three spots 8m apart, and rogues share one swiping spot. Priests take the first spots, a rogue the rogue spot, everyone else the spots after the priests (a mercenary counts too). A raptor egg within 5m: double-click it and say so on IRC, every 2.5s. Fighters: Armor Crack or Empowered Chomp on you - IRC it, everyone told on screen with a sound, and your offence off; gone - the same, \"GONE\", offence back on. \"Rarthek the Swiftclaw's Empowered Chomp\": on-screen timer 30s / 45s. A raptor egg appearing: \"Get crack'in!\" for 15s.",
+  "named": [
+    {
+      "name": "Rarthek the Swiftclaw",
+      "distance": 100
+    }
+  ],
+  "expansion": "Tears of Veeshan",
+  "zone": "Temple of Veeshan: Guardian's Edifice [Raid]",
+  "initialize": {
+    "events": [
+      "Rarthek_Relay"
+    ]
+  },
+  "spotTables": {
+    "rk1": [
+      [
+        1238.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1246.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1254.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1238.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1246.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1254.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1234.530762,
+        34.580723,
+        -474.656647
+      ]
+    ],
+    "rk2": [
+      [
+        1238.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1246.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1254.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1238.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1246.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1254.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1234.530762,
+        34.580723,
+        -474.656647
+      ]
+    ],
+    "rk3": [
+      [
+        1228.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1220.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1212.728638,
+        34.580719,
+        -469.118164
+      ],
+      [
+        1228.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1220.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1212.728638,
+        34.580719,
+        -453.118164
+      ],
+      [
+        1234.530762,
+        34.580723,
+        -474.656647
+      ]
+    ],
+    "rk4": [
+      [
+        1228.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1220.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1212.728638,
+        34.580719,
+        -461.118164
+      ],
+      [
+        1228.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1220.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1212.728638,
+        34.580719,
+        -445.118164
+      ],
+      [
+        1234.530762,
+        34.580723,
+        -474.656647
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rkN",
+      "value": {
+        "rank": {
+          "among": "priest",
+          "scope": "group"
+        }
+      }
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rkN",
+      "value": "7",
+      "forwho": "rogue+-priest"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rkNP",
+      "value": {
+        "rank": {
+          "among": "-priest",
+          "scope": "group"
+        }
+      },
+      "forwho": "-priest+-rogue"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rkPC",
+      "value": {
+        "count": {
+          "of": "roster",
+          "scope": "group",
+          "by": "Archetype",
+          "is": "priest"
+        }
+      },
+      "forwho": "-priest+-rogue"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "rkN",
+      "value": {
+        "calc": {
+          "add": [
+            "{{encounter.rkNP}}",
+            "{{encounter.rkPC}}"
+          ]
+        }
+      },
+      "forwho": "-priest+-rogue"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "rk1",
+      "index": "{{encounter.rkN}}",
+      "forwho": "all",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "rk2",
+      "index": "{{encounter.rkN}}",
+      "forwho": "all",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "rk3",
+      "index": "{{encounter.rkN}}",
+      "forwho": "all",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "rk4",
+      "index": "{{encounter.rkN}}",
+      "forwho": "all",
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{me.RaidGroupNum}}",
+            "value": "4"
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Empowered Chomp.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Rarthek the Swiftclaw's Empowered Chomp"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Chomp non-swiped (swiped 15s later) in: ",
+          "minUpdate": 31
+        }
+      ]
+    },
+    {
+      "_comment": "The line, with a sound, on every player's screen.",
+      "on": "Rarthek_Relay",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{event.arg1}}",
+          "noise": true
+        }
+      ]
+    },
+    {
+      "_comment": "A raptor egg spawns.",
+      "on": "spawn",
+      "match": {
+        "name": "raptor egg",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 2,
+          "message": "Get crack'in!",
+          "minUpdate": 1
+        },
+        {
+          "do": "timer",
+          "name": "hud2",
+          "set": 15000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "hud2On",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighters: Armor Crack / Empowered Chomp on me: offence off.",
+      "id": "rk.crack",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Rarthek the Swiftclaw"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 186,
+                "back": 315
+              }
+            },
+            {
+              "hasDet": {
+                "main": 335,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rkCrack",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Armor Crack"
+        },
+        {
+          "do": "broadcast",
+          "event": "Rarthek_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Armor Crack"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rkCrack",
+          "value": "1"
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "{{me}}",
+          "value": true,
+          "reason": "ArmorCrack"
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: offence back on.",
+      "id": "rk.crackGone",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "rkCrack",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "hasDet": {
+                    "main": 186,
+                    "back": 315
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 335,
+                    "back": 315
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Armor crack GONE"
+        },
+        {
+          "do": "broadcast",
+          "event": "Rarthek_Relay",
+          "sendTo": "all",
+          "args": [
+            "** {{me}} ** Armor Crack GONE"
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "rkCrack",
+          "value": ""
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "{{me}}",
+          "value": false,
+          "reason": "ArmorCrack"
+        }
+      ]
+    },
+    {
+      "_comment": "A raptor egg within 5m: double-click it.",
+      "id": "rk.egg",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name==\"raptor egg\""
+            },
+            "of": "me",
+            "within": 5
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Type =- \"special\" && Interactable",
+            "nth": "nearest"
+          },
+          "as": "sp",
+          "onMissing": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Type =- \"special\" && Interactable"
+                },
+                "compare": "<",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.sp.id}}"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} Destroying egg"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        }
+      ]
+    }
+  ]
+}

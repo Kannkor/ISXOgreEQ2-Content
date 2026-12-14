@@ -1,0 +1,131 @@
+{
+  "_status": "Mark of Repulsion on me: say so, remember where I am standing, and run to the joust point; when the mark clears, back to the spot I left. Every toon handles its own mark. No setup.",
+  "named": [
+    {
+      "name": "Trakanon",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "The Fabled Trakanon's Lair [Raid]",
+  "onPulse": [
+    {
+      "_comment": "The mark lands - run.",
+      "id": "trak.mark",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trakMarked",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 759,
+            "back": 317
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trakMarked",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} ----> MARK! Running away"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trakX",
+          "value": "{{me.x}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trakY",
+          "value": "{{me.y}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trakZ",
+          "value": "{{me.z}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 100,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "loc": [
+            -1.726519,
+            82.893677,
+            -435.658813
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The mark is gone - back where I was.",
+      "id": "trak.clear",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "trakMarked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 759,
+                "back": 317
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "trakMarked",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "forwho": "all",
+          "x": "{{encounter.trakX}}",
+          "y": "{{encounter.trakY}}",
+          "z": "{{encounter.trakZ}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    }
+  ]
+}

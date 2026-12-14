@@ -1,0 +1,984 @@
+{
+  "_status": "Setup: camp at the raid spot; curse cures on; cures off; dispels allowed; Absorb Magic on the cast stack; an enchanter AutoTargets Elder Furdock (AutoTarget on), a fighter a stitched henchman at 50% and Elder Furdock; stuns off; every flag dropped, then each non-fighter takes the flag of its place among the group's non-fighters (1-5); the combination is forgotten. Bill of Lading above 7 increments on a priest: a group cure, every 1s. Flag 1, every 2s: \"jewelry box\" (within 30m) - camp half a metre in front of it, up to 2s, click it, come back. Flag 1, once the scroll has unfurled, every 2s and not while the box is to be clicked: \"scroll combination\" (within 30m) - camp at the scroll spot, up to 2s, click it, come back. \"The scroll on Furdock's desk mysteriously unfurls...\" / \"The secret scroll unfurls yet again.\": the scroll is to be read. \"...on the scroll are the numbers: <combination>.\": \"Combination should be: *<combination>*\" on the console; each digit goes to the group member holding the flag of its place; Choice1 on the choice window; the scroll is read. Every box, every 2s, while it holds a slot above 0 and a digit other than 0, and neither the box nor the scroll is to be clicked: \"block <slot> <digit>\" - camp half a metre in front of it, up to 2s, double-click it, 0.7s, come back. A 0 digit is never clicked. \"The complete combination reveals ...\" / \"Completing the combination reveals ...\": the combination is forgotten. Elder killed: cures on, stuns on, an enchanter turns AutoTarget off. The same fight runs in The Merchant's Den [Heroic I], [Heroic II] and [Solo].",
+  "named": [
+    {
+      "name": "Elder Furdock",
+      "distance": 100
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": [
+    "The Merchant's Den [Heroic I]",
+    "The Merchant's Den [Heroic II]",
+    "The Merchant's Den [Solo]"
+  ],
+  "initialize": {
+    "events": [
+      "Elder_Combination"
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -238.819412,
+        0.163303,
+        -7.905339
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": false
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nodispels",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Absorb Magic",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "enchanter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "enchanter",
+      "name": "Elder Furdock",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "enchanter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter+notenchanter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter+notenchanter",
+      "name": "a stitched henchman",
+      "hp": 50,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter+notenchanter",
+      "name": "Elder Furdock",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "abilities",
+      "op": "stuns",
+      "forwho": "all",
+      "enabled": false
+    },
+    {
+      "do": "flagToon",
+      "op": "clearAll",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "elderRank",
+      "value": {
+        "rank": {
+          "among": "notfighter"
+        }
+      }
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 1,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRank",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 2,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRank",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 3,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRank",
+            "value": "3"
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 4,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRank",
+            "value": "4"
+          }
+        }
+      ]
+    },
+    {
+      "do": "flagToon",
+      "op": "set",
+      "forwho": "all",
+      "flag": 5,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRank",
+            "value": "5"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "elderSlot",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "elderValue",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "elderRead",
+      "value": ""
+    }
+  ],
+  "onKilled": {
+    "Elder Furdock": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "abilities",
+        "op": "stuns",
+        "forwho": "all",
+        "enabled": true
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "enchanter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The scroll's numbers.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "on the scroll are the numbers"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderCombo",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 8,
+              "sep": " ",
+              "dropStart": 8,
+              "dropEnd": 9
+            }
+          }
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "Combination should be: *{{encounter.elderCombo}}*"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 1,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:1",
+          "args": [
+            "1",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 2,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:2",
+          "args": [
+            "2",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 3,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:3",
+          "args": [
+            "3",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 4,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:4",
+          "args": [
+            "4",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 5,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:5",
+          "args": [
+            "5",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderDigit",
+          "value": {
+            "textMid": {
+              "text": "{{encounter.elderCombo}}",
+              "start": 6,
+              "length": 1
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Elder_Combination",
+          "sendTo": "igw:{{me}}+ToonFlagged:6",
+          "args": [
+            "6",
+            "{{encounter.elderDigit}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "elderDigit",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "choiceWindow",
+          "op": "accept",
+          "forwho": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderRead",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The scroll unfurls.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The scroll on Furdock's desk mysteriously unfurls..."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderRead",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The scroll unfurls.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The secret scroll unfurls yet again."
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderRead",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The combination is complete.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "The complete combination reveals Elder Furdock's secret stash, and his source of power!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderSlot",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderValue",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderRead",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The combination is complete.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Completing the combination reveals Elder Furdock's secret stash!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderSlot",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderValue",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderRead",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "_comment": "The flagged box keeps its slot and digit.",
+      "on": "Elder_Combination",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderSlot",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "elderValue",
+          "value": "{{event.arg2}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Bill of Lading above 7 on a priest - a group cure.",
+      "id": "elder.groupCure",
+      "forwho": "priest",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 440,
+            "back": 491,
+            "compare": ">",
+            "value": 7
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "elderGC"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "requestGroup",
+          "forwho": "all",
+          "responders": "{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "elderGC",
+          "set": 1000
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1 clicks the jewelry box.",
+      "id": "elder.box",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"jewelry box\" && Interactable && Distance<30"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "elderBox"
+          }
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"jewelry box\" && Interactable && Distance<30"
+            },
+            "as": "box",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.box.id}}",
+              "angle": 180,
+              "dist": 0.5,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} Clicking {{seq.box.name}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.box.id}}",
+              "awaitCastBar": true
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "elderBox",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "Flag 1 clicks the unfurled scroll.",
+      "id": "elder.scroll",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "elderRead",
+            "value": "1"
+          }
+        },
+        {
+          "toonFlagged": {
+            "flag": 1
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name==\"scroll combination\" && Interactable && Distance<30"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "elderScroll"
+          }
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"jewelry box\" && Interactable && Distance<30"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "elderBox"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"scroll combination\" && Interactable && Distance<30"
+            },
+            "as": "scroll",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "setRelativeLoc",
+              "forwho": "all",
+              "loc": [
+                -240.410782,
+                0.163303,
+                10.812299
+              ]
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} Clicking {{seq.scroll.name}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.scroll.id}}",
+              "awaitCastBar": true
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "elderScroll",
+          "set": 2000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "_comment": "My slot's block.",
+      "id": "elder.block",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "elderCombo"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "elderSlot",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "elderSlot",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "elderValue",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "elderValue",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"jewelry box\" && Interactable && Distance<30"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "elderBox"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "elderRead",
+                "value": "1"
+              }
+            },
+            {
+              "toonFlagged": {
+                "flag": 1
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"scroll combination\" && Interactable && Distance<30"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "elderScroll"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "elderCombo",
+          "set": 2000
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Name==\"block {{encounter.elderSlot}} {{encounter.elderValue}}\" && Interactable"
+            },
+            "as": "block",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "campSpot",
+              "op": "atAngleFromActor",
+              "forwho": "all",
+              "id": "{{seq.block.id}}",
+              "angle": 180,
+              "dist": 0.5,
+              "includeNpcSize": false,
+              "relative": true
+            },
+            {
+              "wait": "atCampSpot",
+              "limitMs": 2000,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "announce",
+              "console": true,
+              "message": "{{me}} Clicking {{seq.block.name}}"
+            },
+            {
+              "do": "actorInteract",
+              "op": "doubleClick",
+              "id": "{{seq.block.id}}"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 700,
+              "onTimeout": "proceed"
+            },
+            {
+              "do": "timer",
+              "name": "elderCombo",
+              "set": 2000
+            },
+            {
+              "do": "campSpot",
+              "op": "clearRelative",
+              "forwho": "all"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "_status": "Two parts: a fighter autotarget block, and the mages' omni focus click run. This fight has no camp spots.",
+  "named": [
+    {
+      "name": "Mozal",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Zon Zobboz: The Chimeric Chain [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Fighters: add the eyes on sight, the named group-only.",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "fighter"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "eyes without a face",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Mozal",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "fighter",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Mages: when an omni focus is up and 3s have passed since the last one - camp on it, wait to arrive, double-click it three times 0.2s apart if it is still there, then come back. The 3s starts at the end of the run.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "mozalFocus"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name =- \"omni focus\""
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name =- \"omni focus\""
+          },
+          "as": "focus",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.focus.id}}"
+        },
+        {
+          "_comment": "Wait 0.2s, then until at the camp spot (stops on death).",
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": "{{seq.focus.id}}",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "{{seq.focus.id}}"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "mozalFocus",
+          "set": 3000
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Mozal": [
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "fighter"
+      }
+    ]
+  }
+}

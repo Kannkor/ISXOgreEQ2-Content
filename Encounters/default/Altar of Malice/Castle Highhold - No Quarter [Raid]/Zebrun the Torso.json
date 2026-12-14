@@ -1,0 +1,251 @@
+{
+  "_status": "Setup: fighters on tank spot 1, everyone else raid spot 1. While he is in combat, checked every second: his 353/33085 at 8 stacks or more -> everyone to the side farther from him (fighters to that side's tank spot), bards cast Quick Tempo, and no look again for 30s. For the burn strat use \"no move\" instead of a camp spot. Casting while moving is turned on while Zebrun the Torso is engaged and restored after.",
+  "named": [
+    {
+      "name": "Zebrun the Torso",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Castle Highhold: No Quarter [Raid]",
+  "spotTables": {
+    "ztRaid": [
+      [
+        -3.845295,
+        -109.514938,
+        -40.353737
+      ],
+      [
+        -16.437948,
+        -109.515015,
+        51.244133
+      ]
+    ],
+    "ztTank": [
+      [
+        -4.239071,
+        -109.508339,
+        -51.220978
+      ],
+      [
+        -15.732626,
+        -109.359985,
+        61.540806
+      ]
+    ]
+  },
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "ztTank",
+      "index": 1,
+      "forwho": "fighter"
+    },
+    {
+      "do": "campSpot",
+      "op": "spotAt",
+      "spots": "ztRaid",
+      "index": 1,
+      "forwho": "notfighter"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "8 stacks: the far side, bards Quick Tempo, 30s before the next look.",
+      "id": "zt.stacks",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Zebrun the Torso"
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ztLock",
+                "value": ""
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "ztLockT"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Zebrun the Torso",
+            "compare": ">=",
+            "value": 8,
+            "main": 353,
+            "back": 33085
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "ztLockT",
+          "set": 30000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ztLock",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ztSideN",
+          "value": {
+            "spotIndex": {
+              "spots": "ztRaid",
+              "nearestTo": "Zebrun the Torso"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ztSide",
+          "value": {
+            "calc": {
+              "sub": [
+                3,
+                "{{encounter.ztSideN}}"
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "ztSideN",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ztSideN",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "ztTank",
+          "index": "{{encounter.ztSide}}",
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": "ztRaid",
+          "index": "{{encounter.ztSide}}",
+          "forwho": "notfighter"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "bard",
+          "ability": "Quick Tempo"
+        }
+      ]
+    },
+    {
+      "_comment": "Cast while moving while Zebrun the Torso is in combat.",
+      "id": "zt.cwmOn",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Zebrun the Torso"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "ztCwm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ztCwm",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_castwhilemoving",
+          "value": true,
+          "silent": true
+        }
+      ]
+    },
+    {
+      "_comment": "...and back to what it was once the fight is not engaged.",
+      "id": "zt.cwmOff",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "ztCwm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "engaged": {
+                "named": "Zebrun the Torso"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "ztCwm",
+          "value": ""
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_castwhilemoving",
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

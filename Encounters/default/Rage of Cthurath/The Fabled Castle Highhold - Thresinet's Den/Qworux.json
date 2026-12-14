@@ -1,0 +1,102 @@
+{
+  "_status": "The fight spot is the middle of the platform (95.94, -86.80, -90.88), not the ledge - the spider ended up on the stairs and out of line-of-sight. The pull happens beside him and every toon walks itself to the fight spot (camp spot off for the trip, on where it stops). The kill order puts the adds ahead of him: the protectarach, then the sorcerach, then the enforcerach die before Qworux. The adds are only targeted once they have aggro on the group; Qworux is pulled.",
+  "named": [
+    {
+      "name": "Qworux",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": [
+    "The Fabled Castle Highhold: Thresinet's Den [Solo]",
+    "The Fabled Castle Highhold: Thresinet's Den [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Pets keep pulling aggro away from the group on this fight, so each toon backs its own pet off (/pet backoff) and 'Do not send pet to attack' goes on; the fight's end reverts the option. Heroic only.",
+      "do": "pet",
+      "op": "off",
+      "stayOff": true,
+      "when": [ { "zone": { "contains": "[Heroic]" } } ]
+    },
+    {
+      "_comment": "The group pulls Qworux from beside him, then walks back to the spot where he is killed. Every toon moves itself, so no camp spot drags anyone across the room or off the ledge (a camp spot set while the group was strung out once took four toons off the edge). The camp spot goes off first, so nothing pulls against the trip.",
+      "do": "campSpot",
+      "op": "clear"
+    },
+    {
+      "_comment": "The middle of the platform: the spider occasionally ends up on the stairs, which creates line-of-sight issues. It was the ledge (83.862663, -86.812454, -88.708176), 12.3 m west. The add list below builds while the group travels.",
+      "do": "movement",
+      "op": "navTo",
+      "loc": [95.94, -86.80, -90.88]
+    },
+    {
+      "_comment": "The adds are killed through AutoTarget, so the setup turns it on itself.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "The list is cleared, so the adds come first and Qworux last.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Priority 1: a lair protectarach...",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a lair protectarach",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "...and a lair sorcerach.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a lair sorcerach",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Priority 2: a lair enforcerach.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a lair enforcerach",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "A den guardarach (above the named) - ahead of Qworux, aggro on the group only like the other adds.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a den guardarach",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "_comment": "Qworux LAST.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Qworux",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "The trip back to the ledge has ended (nav stops within its own 3 m of the spot).",
+      "stepId": "qworux.ledge",
+      "wait": "moveFinished",
+      "limitMs": 45000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Camp spot on WHERE I STAND - never a spot set from afar: a toon whose trip failed stays put instead of being pulled in a straight line.",
+      "do": "campSpot",
+      "op": "enable"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "_status": "Both verdicts share the same icon, so the toon reads the detriment's name, once per detriment, and only 'Verdict: Guilty' asks for a cure, every 8s. Mages dispel either posture off the named; fighters start an HO on the named while it holds Up Ward, every 7s. Set up camps the raid spot, and the tank spot for fighters.",
+  "named": [
+    {
+      "name": "The Exhumed Executioner",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Gerion: Dominion of Pain [Untold Heroic]",
+  "setup": [
+    {
+      "_comment": "Everyone camps the raid spot and fighters the tank spot.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        394.330414,
+        -0.740075,
+        349.313019
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        403.557983,
+        -0.600853,
+        351.079071
+      ]
+    },
+    {
+      "do": "cures",
+      "op": "disable",
+      "forwho": "all"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_starter",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_ho_wheel",
+      "value": true
+    },
+    {
+      "_comment": "Heroic Surge is turned off for the fight, so HOs are not started on their own; it is restored when the fight ends.",
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "all",
+      "surge": false
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Both verdicts carry the same icon, so the meaning is the detriment's name. Read it once a second until it says \"Verdict:\"; then not again while that detriment is on me.",
+      "id": "ex.verdictRead",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 129,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "textContains": {
+                "text": "{{encounter.exVerdict}}",
+                "value": "Verdict:"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "exVerdictRetry"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "exVerdict",
+          "value": {
+            "detName": {
+              "main": 129,
+              "back": -1
+            }
+          }
+        },
+        {
+          "do": "timer",
+          "name": "exVerdictRetry",
+          "set": 1000
+        }
+      ]
+    },
+    {
+      "_comment": "Guilty -> ask my group for a cure, every 8s while the detriment is on me.",
+      "id": "ex.guilty",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 129,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "exVerdict",
+            "value": "Verdict: Guilty"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request"
+        }
+      ]
+    },
+    {
+      "_comment": "Mages dispel whichever posture the named is wearing: Upward Offensive or Downward Defensive.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "do": [
+        {
+          "do": "dispel",
+          "forwho": "mage",
+          "mob": "The Exhumed Executioner",
+          "main": 144,
+          "back": 33085
+        },
+        {
+          "do": "dispel",
+          "forwho": "mage",
+          "mob": "The Exhumed Executioner",
+          "main": 924,
+          "back": 33085
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters start an HO on the named while it has Up Ward, every 7s.",
+      "id": "ex.upWard",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 7000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 144,
+            "back": 32912,
+            "actor": "The Exhumed Executioner"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "forwho": "fighter",
+          "target": "The Exhumed Executioner"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The verdict detriment is gone -> forget the verdict, so the next one is read.",
+      "on": "detRemoved",
+      "match": {
+        "main": 129,
+        "back": -1
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "op": "unset",
+          "name": "exVerdict"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "The Exhumed Executioner": [
+      {
+        "do": "cures",
+        "op": "enable",
+        "forwho": "all"
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_starter",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "all",
+        "id": "checkbox_settings_ho_wheel",
+        "value": false
+      }
+    ]
+  }
+}

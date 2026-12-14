@@ -1,0 +1,58 @@
+{
+  "_status": "Setup: Intercept and Guardian off in the cast stack, guardians cancel Guardian; at the kill guardians turn Guardian back on. Test of Magic on me (main 839 / back 315) -> say so on every console and have my group intercept me, every 8s.",
+  "named": [
+    {
+      "name": "Barlanka",
+      "distance": 200
+    }
+  ],
+  "expansion": "Ballads of Zimara",
+  "zone": "Zimara Breadth: Strungstone Ascent [Heroic II]",
+  "setup": [
+    {
+      "_comment": "Intercept and Guardian off in the cast stack, guardians cancel Guardian.",
+      "do": "abilities",
+      "op": "setUpForIntercept",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Test of Magic on me -> say \"Need an intercept for Test of Magic\" and my group casts Intercept on me, then 8s.",
+      "id": "barlanka.intercept",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 839,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Need an intercept for Test of Magic"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Intercept",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Barlanka": [
+      {
+        "_comment": "Guardians turn Guardian back on.",
+        "do": "abilities",
+        "op": "resetForIntercept",
+        "forwho": "all"
+      }
+    ]
+  }
+}

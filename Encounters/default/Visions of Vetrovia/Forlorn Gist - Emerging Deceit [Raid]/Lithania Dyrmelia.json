@@ -1,0 +1,251 @@
+{
+  "_status": "Proximity Hex on me (at most once per 5s): read the hex's text - up to 10 tries half a second apart while it is still on me; the last entry of its text names the raider who must rescue me. That raider uses the \"Rescue from the Hex!\" right-click on me - at most once a second. No setup; the right-click's text is the Lithania_Verb setting, written only when unset.",
+  "named": [
+    {
+      "name": "Lithania Dyrmelia",
+      "distance": 200
+    }
+  ],
+  "expansion": "Visions of Vetrovia",
+  "zone": "Forlorn Gist: Emerging Deceit [Raid]",
+  "initialize": {
+    "events": [
+      "Lithania_RemoveProximityHex"
+    ]
+  },
+  "setup": [
+    {
+      "do": "setVar",
+      "scope": "global",
+      "name": "Lithania_Verb",
+      "value": "Rescue from the Hex!",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "Lithania_Verb",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Read who must rescue me, and tell them.",
+      "id": "lith.hex",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 367,
+            "back": 269
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "lithAsked"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lithText",
+          "value": ""
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "lithText",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "main": 367,
+                        "back": 269
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "lithText",
+              "value": {
+                "detEffectString": {
+                  "main": 367,
+                  "back": 269
+                }
+              }
+            },
+            {
+              "wait": "ms",
+              "limitMs": 500,
+              "onTimeout": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lithText",
+                    "value": ""
+                  }
+                },
+                {
+                  "hasDet": {
+                    "main": 367,
+                    "back": 269
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 367,
+                    "back": 269
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} failed to get EffectInfo",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lithText",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "lithText",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "lithWho",
+          "value": {
+            "textToken": {
+              "text": "{{encounter.lithText}}",
+              "index": 7,
+              "sep": " ",
+              "dropStart": 7,
+              "dropEnd": 7
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Lithania_RemoveProximityHex",
+          "sendTo": "{{encounter.lithWho}}",
+          "args": [
+            "{{me}}"
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "lithWho",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lithAsked",
+          "set": 5000
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The rescuer: the \"Rescue from the Hex!\" right-click on that player, at most once a second.",
+      "on": "Lithania_RemoveProximityHex",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "lithClick"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "lithClick",
+          "set": 1000
+        },
+        {
+          "forEach": {
+            "find": {
+              "query": "Type==\"PC\" && Name==\"{{event.arg1}}\""
+            },
+            "as": "p",
+            "max": 1
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "id": "{{seq.p.id}}",
+              "verb": "{{global.Lithania_Verb}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

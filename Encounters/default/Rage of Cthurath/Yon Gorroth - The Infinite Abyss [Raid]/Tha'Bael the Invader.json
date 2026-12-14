@@ -1,0 +1,1080 @@
+{
+  "_status": "Setup (run again whenever the raid is clear of Void Shackled or Touch): the per-class reposition (fighters/enchanters joust spot 1; others the fighter spot with no crawler up; with the nearest crawler +1.5: priests joust spot 1 inside 20m else the nearer of 2/3, the rest ON it), fighters pull to the reposition spot and return in 5s, fighter + enchanter autotarget. Hit lines: countdowns and the \"home\" moves, one 17s gate. Ancient curse: all but the tank to joust spot 2 for 20s, fighters stop attacking. Void Shackled: the raid counts shackled players (first of a 40s round -> spot 2, later -> spot 3; the shackled toon stays), a cure only with at most two players within 12m, setup again when the count is back to 0. Touch of Tha'Bael: cure at 10s left or when the raid's curses outnumber the players nearby, setup again when nobody in the raid is cursed. Two 'got shackled' calls landing at the same moment can both count as later ones.",
+  "named": [
+    {
+      "name": "Tha'Bael the Invader",
+      "distance": 100
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "Yon Gorroth: The Infinite Abyss [Raid]",
+  "initialize": {
+    "events": [
+      "ThaBael_GotVoidShackled",
+      "ThaBael_LostVoidShackled",
+      "ThaBael_TouchCured",
+      "ThaBael_RepositionToHome",
+      "ThaBael_FighterReturnToRaid"
+    ]
+  },
+  "routines": {
+    "thabaelReposition": {
+      "_comment": "Reposition - nothing while the no-reposition hold runs. Fighters and enchanters: joust spot 1. Everyone else with no Infectious Crawler up: the fighter reposition spot; with one up, the crawler rule.",
+      "params": [],
+      "steps": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            393.081177,
+            72.776817,
+            -480.356354
+          ],
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "enchanter",
+          "loc": [
+            393.081177,
+            72.776817,
+            -480.356354
+          ],
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            385.929291,
+            73.886063,
+            -471.973541
+          ],
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              },
+              "forwho": "notfighter"
+            },
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              },
+              "forwho": "notenchanter"
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Infectious Crawler\" && Type!=\"Corpse\""
+                },
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "use": "thabaelRepositionOnCrawler",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              },
+              "forwho": "notfighter"
+            },
+            {
+              "timerExpired": {
+                "name": "thabaelNoReposition"
+              },
+              "forwho": "notenchanter"
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name==\"Infectious Crawler\" && Type!=\"Corpse\""
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "thabaelRepositionOnCrawler": {
+      "_comment": "The nearest crawler at +1.5 X/Z: a priest takes joust spot 1 if that point is inside 20m of it, else whichever of 2 / 3 is nearer it (2 on a tie); anyone else camps ON that point.",
+      "params": [],
+      "steps": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name==\"Infectious Crawler\" && Type!=\"Corpse\"",
+            "nth": "nearest"
+          },
+          "as": "crawler",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest",
+          "loc": [
+            393.081177,
+            72.776817,
+            -480.356354
+          ],
+          "when": [
+            {
+              "distance": {
+                "to": "{{seq.crawler.id}}",
+                "from": [
+                  391.581177,
+                  72.776817,
+                  -481.856354
+                ],
+                "compare": "<",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "priest",
+          "spots": [
+            [
+              411.18103,
+              73.184662,
+              -488.269287
+            ],
+            [
+              395.134277,
+              72.645309,
+              -499.82785
+            ]
+          ],
+          "pick": "nearest",
+          "from": "{{seq.crawler.id}}",
+          "fromOffset": [
+            1.5,
+            0,
+            1.5
+          ],
+          "when": [
+            {
+              "distance": {
+                "to": "{{seq.crawler.id}}",
+                "from": [
+                  391.581177,
+                  72.776817,
+                  -481.856354
+                ],
+                "compare": ">=",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocToActor",
+          "forwho": "notpriest",
+          "id": "{{seq.crawler.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLocBy",
+          "forwho": "notpriest",
+          "by": [
+            1.5,
+            0,
+            1.5
+          ]
+        }
+      ]
+    },
+    "thabaelSetup": {
+      "_comment": "Setup - run at the pull AND again when the raid is clear of Void Shackled or Touch of Tha'Bael.",
+      "params": [],
+      "steps": [
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "priest",
+          "id": "checkbox_settings_disablecaststack_curecurse",
+          "value": true
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "match": "entry",
+          "forwho": "guardian",
+          "ability": "Recapture",
+          "value": false
+        },
+        {
+          "do": "noOffensive",
+          "value": false,
+          "reason": "ThaBael"
+        },
+        {
+          "use": "thabaelReposition"
+        },
+        {
+          "_comment": "Fighters pull the named to the reposition spot, and go back to joust spot 1 in 5s.",
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            385.929291,
+            73.886063,
+            -471.973541
+          ]
+        },
+        {
+          "do": "timer",
+          "forwho": "fighter",
+          "event": "ThaBael_FighterReturnToRaid",
+          "after": "5s"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_settings_no_forcetargets",
+          "value": true
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "fighter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "fighter"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "fighter",
+          "name": "Tha'Bael the Invader"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "enchanter",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "enchanter"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "enchanter",
+          "name": "Tha'Bael the Invader"
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "use": "thabaelSetup"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "An Infectious Crawler spawns while engaged: reposition.",
+      "on": "spawn",
+      "match": {
+        "name": "Infectious Crawler",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "use": "thabaelReposition"
+        }
+      ]
+    },
+    {
+      "_comment": "An Infectious Crawler despawns while engaged: reposition.",
+      "on": "despawn",
+      "match": {
+        "name": "Infectious Crawler",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "use": "thabaelReposition"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Ferocious Snarl hits\" while engaged, at most every 17s (one gate for all four lines): Corrosive Wounding in countdown",
+      "on": "text",
+      "match": {
+        "needle": "Ferocious Snarl hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelHitLine",
+          "set": 17000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 20,
+          "slot": 2,
+          "message": "Corrosive Wounding in: "
+        }
+      ]
+    },
+    {
+      "_comment": "\"Corrosive Wounding hits\" while engaged, at most every 17s (one gate for all four lines): Void Shackled in countdown",
+      "on": "text",
+      "match": {
+        "needle": "Corrosive Wounding hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelHitLine",
+          "set": 17000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 24,
+          "slot": 2,
+          "message": "Void Shackled in: "
+        },
+        {
+          "do": "timer",
+          "event": "ThaBael_RepositionToHome",
+          "after": "20s"
+        }
+      ]
+    },
+    {
+      "_comment": "\"Void Shackled II hits\" while engaged, at most every 17s (one gate for all four lines): Dissection in countdown",
+      "on": "text",
+      "match": {
+        "needle": "Void Shackled II hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelHitLine",
+          "set": 17000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 24,
+          "slot": 2,
+          "message": "Dissection in: "
+        }
+      ]
+    },
+    {
+      "_comment": "\"Invader's Dissection hits\" while engaged, at most every 17s (one gate for all four lines): Ancient Curse in countdown",
+      "on": "text",
+      "match": {
+        "needle": "Invader's Dissection hits"
+      },
+      "when": [
+        {
+          "engaged": {}
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelHitLine"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelHitLine",
+          "set": 17000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 22,
+          "slot": 2,
+          "message": "Ancient Curse in: "
+        },
+        {
+          "do": "timer",
+          "forwho": "fighter",
+          "event": "ThaBael_RepositionToHome",
+          "after": "18s"
+        }
+      ]
+    },
+    {
+      "_comment": "\"prepares to apply an ancient curse\" while engaged: Touch of Tha'Bael in 7s. Whoever the named is on (or who has 90+ threat) stays; everyone else to joust spot 2, no repositioning for 20s, and a fighter stops attacking.",
+      "on": "text",
+      "match": {
+        "needle": "prepares to apply an ancient curse"
+      },
+      "when": [
+        {
+          "engaged": {}
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 7,
+          "slot": 2,
+          "message": "Touch of Tha'Bael in: "
+        },
+        {
+          "do": "timer",
+          "name": "thabaelNoReposition",
+          "set": 20000,
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Tha'Bael the Invader",
+                  "targetingMe": true
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "not": [
+                {
+                  "threatToMe": {
+                    "compare": ">=",
+                    "value": 90
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            411.18103,
+            73.184662,
+            -488.269287
+          ],
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Tha'Bael the Invader",
+                  "targetingMe": true
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "not": [
+                {
+                  "threatToMe": {
+                    "compare": ">=",
+                    "value": 90
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "forwho": "fighter",
+          "value": true,
+          "reason": "ThaBael",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "name": "Tha'Bael the Invader",
+                  "targetingMe": true
+                },
+                "compare": "==",
+                "value": 0
+              }
+            },
+            {
+              "not": [
+                {
+                  "threatToMe": {
+                    "compare": ">=",
+                    "value": 90
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Home: everyone to joust spot 1, and no repositioning for 30s.",
+      "on": "ThaBael_RepositionToHome",
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelNoReposition",
+          "set": 30000
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            393.081177,
+            72.776817,
+            -480.356354
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters, 5s after setup: back to joust spot 1.",
+      "on": "ThaBael_FighterReturnToRaid",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            393.081177,
+            72.776817,
+            -480.356354
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody got Void Shackled (every box counts): a new round if 40s have passed since the last one started; unless I am the one shackled, the round's first moves the raid to joust spot 2, later ones to joust spot 3.",
+      "on": "ThaBael_GotVoidShackled",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelCursedRound",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelCurseRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelCursed",
+          "value": "0",
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelCurseRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "thabaelCurseRound",
+          "set": 40000,
+          "when": [
+            {
+              "timerExpired": {
+                "name": "thabaelCurseRound"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelCursed",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelCursedRound",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            411.18103,
+            73.184662,
+            -488.269287
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 472,
+                    "back": 119
+                  }
+                }
+              ]
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thabaelCursedRound",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            395.134277,
+            72.645309,
+            -499.82785
+          ],
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 472,
+                    "back": 119
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "thabaelCursedRound",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody lost Void Shackled: one fewer; when nobody is left, the hold ends and setup runs again.",
+      "on": "ThaBael_LostVoidShackled",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelCursed",
+          "op": "add",
+          "value": -1
+        },
+        {
+          "do": "timer",
+          "name": "thabaelNoReposition",
+          "set": 0,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thabaelCursed",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "use": "thabaelSetup",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thabaelCursed",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Somebody was cured of Touch of Tha'Bael: once nobody in the raid is cursed, the hold ends and setup runs again.",
+      "on": "ThaBael_TouchCured",
+      "when": [
+        {
+          "count": {
+            "of": "cursed",
+            "scope": "raid",
+            "compare": "==",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "thabaelNoReposition",
+          "set": 0
+        },
+        {
+          "use": "thabaelSetup"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Void Shackled II on me: tell the raid, once (me included).",
+      "when": [
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 119
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thabaelVS",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelVS",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "ThaBael_GotVoidShackled"
+        }
+      ]
+    },
+    {
+      "_comment": "Void Shackled II on me, cursed, and at most two players within 12m (curing spreads it within 10m): ask the raid for a curse cure, every 5s.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 472,
+            "back": 119
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelVSCure"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Type==\"PC\" && Distance<12"
+            },
+            "compare": "<=",
+            "value": 2
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "thabaelVSCure",
+          "set": 5000
+        }
+      ]
+    },
+    {
+      "_comment": "Void Shackled II gone: tell the raid.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thabaelVS",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 472,
+                "back": 119
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelVS",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "ThaBael_LostVoidShackled"
+        }
+      ]
+    },
+    {
+      "when": [
+        {
+          "hasDet": {
+            "main": 893,
+            "back": 849
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "thabaelTouch",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelTouch",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Touch of Tha'Bael on me and cursed: ask for a curse cure, every 5s, once it has 10s or less left OR the raid has at least as many cursed as there are players within 12m plus me.",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 893,
+            "back": 849
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "member": "{{me}}",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "thabaelTouchCure"
+          }
+        },
+        {
+          "or": [
+            {
+              "detTimeLeft": {
+                "main": 893,
+                "back": 849,
+                "compare": "<=",
+                "value": 10
+              }
+            },
+            {
+              "count": {
+                "of": "cursed",
+                "scope": "raid",
+                "compare": ">=",
+                "valueOf": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Type==\"PC\" && Distance<12"
+                  }
+                },
+                "plus": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "responders": "irw:{{me}}"
+        },
+        {
+          "do": "timer",
+          "name": "thabaelTouchCure",
+          "set": 5000
+        }
+      ]
+    },
+    {
+      "_comment": "Touch of Tha'Bael gone: tell the raid.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "thabaelTouch",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 893,
+                "back": 849
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "thabaelTouch",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "sendTo": "irw:{{me}}",
+          "event": "ThaBael_TouchCured"
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Tha'Bael the Invader": [
+      {
+        "_comment": "On the kill: autotarget cleared, offensive on, the countdown cleared. Curse curing, no-forced-targets and autotarget are put back too.",
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "noOffensive",
+        "value": false,
+        "reason": "ThaBael"
+      },
+      {
+        "do": "onScreenTimer",
+        "op": "clear",
+        "forwho": "all",
+        "slot": [
+          2
+        ]
+      }
+    ]
+  }
+}

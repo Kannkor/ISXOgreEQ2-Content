@@ -1,0 +1,427 @@
+{
+  "_status": "Tier 21+ aggro management: a fighter goes to the get-aggro spot while the named is below 95% and no fighter holds it, and back to the tank spot when one does; everyone else within 7m of the named tells the group, whose fighters step out and return 5s later. Mages dispel, at most every 8s. The setup differs by Untold tier: at T21+ all AoEs are disabled except encounter AoEs, and fighters autotarget the named and the phantasm only while it has aggro on a non-fighter, then the named as a plain entry. At T20 and below it is just phantasm-then-named. The tier is read as it stands when the setup runs.",
+  "named": [
+    {
+      "name": "Carnagor",
+      "distance": 200
+    }
+  ],
+  "expansion": "Rage of Cthurath",
+  "zone": "The Unknown: Edge of Oblivion [Untold Heroic]",
+  "initialize": {
+    "events": [
+      "Carnagor_NamedTooClose",
+      "Carnagor_TankReturnToSpot"
+    ]
+  },
+  "setup": [
+    {
+      "_comment": "Raid spot for everyone, tank spot for fighters.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        41.427296,
+        158.009796,
+        47.447098
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        39.185963,
+        157.313126,
+        66.593048
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "igw:{{me}}+priest",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_autotarget_enabled",
+      "value": true
+    },
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "forwho": "all",
+      "radius": 35
+    },
+    {
+      "_comment": "T21+ only: kill every AoE except encounter AoEs.",
+      "do": "abilities",
+      "op": "aoes",
+      "forwho": "all",
+      "enabled": false,
+      "allowEncounters": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Taken only while it has aggro on a non-fighter.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "Carnagor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ],
+      "maxHp": 0,
+      "aggroOnNonFighterOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "fighter",
+      "name": "a fractured phantasm",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ],
+      "maxHp": 0,
+      "aggroOnNonFighterOnly": true,
+      "_comment": "Taken only while it has aggro on a non-fighter."
+    },
+    {
+      "_comment": "T21+: everyone (fighters included) then gets the plain named entry as the fallback.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Carnagor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "T20 and below: phantasm on sight, then the named.",
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "a fractured phantasm",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "forwho": "all",
+      "name": "Carnagor",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": "<=",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "do": "joust",
+      "op": "out",
+      "forwho": "all"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Fighter: the named is below 95% and no fighter holds it -> go to the get-aggro spot, once.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "and": [
+            {
+              "mobHealthPct": {
+                "named": "Carnagor",
+                "compare": "<",
+                "value": 95
+              }
+            },
+            {
+              "not": [
+                {
+                  "actorTarget": {
+                    "id": "Carnagor",
+                    "archetype": "fighter"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gettingAggro",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gettingAggro",
+          "value": "1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            36.394203,
+            157.313126,
+            57.194809
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fighter: a fighter has it again (or it is back above 95%) -> back to the tank spot, once.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gettingAggro",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "and": [
+                {
+                  "mobHealthPct": {
+                    "named": "Carnagor",
+                    "compare": "<",
+                    "value": 95
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "actorTarget": {
+                        "id": "Carnagor",
+                        "archetype": "fighter"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gettingAggro",
+          "value": "0"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            39.185963,
+            157.313126,
+            66.593048
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone else: the named within 7m of me -> tell my group, at most every 10s.",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 10000,
+      "when": [
+        {
+          "untoldTier": {
+            "compare": ">=",
+            "value": 21
+          }
+        },
+        {
+          "distance": {
+            "to": "Carnagor",
+            "compare": "<",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Carnagor_NamedTooClose",
+          "sendTo": "igw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Mages: the named carries Infernal Carnage -> dispel it, at most every 8s.",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 852,
+            "back": 33085,
+            "actor": "Carnagor"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "mob": "Carnagor",
+          "main": 852,
+          "back": 33085
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "The named is too close (fighters): step to the reposition spot, and back to the tank spot 5s later.",
+      "on": "Carnagor_NamedTooClose",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            42.57272,
+            156.938782,
+            73.130653
+          ]
+        },
+        {
+          "do": "timer",
+          "forwho": "fighter",
+          "event": "Carnagor_TankReturnToSpot",
+          "after": "5s"
+        }
+      ]
+    },
+    {
+      "_comment": "Fighters return to the tank spot.",
+      "on": "Carnagor_TankReturnToSpot",
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            39.185963,
+            157.313126,
+            66.593048
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Carnagor": [
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "igw:{{me}}+priest",
+        "id": "checkbox_settings_disablecaststack_curecurse",
+        "value": false
+      },
+      {
+        "do": "ogreBotUIOption",
+        "forwho": "notfighter",
+        "id": "checkbox_autotarget_enabled",
+        "value": false
+      },
+      {
+        "do": "autotarget",
+        "op": "clear",
+        "forwho": "all"
+      },
+      {
+        "do": "abilities",
+        "op": "aoes",
+        "forwho": "all",
+        "enabled": true,
+        "allowEncounters": true
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative",
+        "forwho": "all"
+      }
+    ]
+  }
+}

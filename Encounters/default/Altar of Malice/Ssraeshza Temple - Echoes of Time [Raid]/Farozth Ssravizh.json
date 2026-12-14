@@ -1,0 +1,329 @@
+{
+  "_status": "\"Farozth Ssravizh hisses...\": HUD slot 1 \"Hiss on <5th word> ends in: \" from 30s, slot 2 \"Hiss in: \" from 60s. \"...prepares to release scaled vengeance...\": HUD slot 3 \"Scaled vengeance: \" from 60s and everyone jousts out. His Ancient Devastation: slot 4 from 18s and slot 5 \"(T-Swiped)\" from 24s. \"Farozth Ssravizh's Scaled Vengeance hits <name>\": a priest calls the cure for that name - at once when they are in its group or its group has no fighter, else 5s later. While he is in combat: Scaled Vengence (196/315) on me -> ask my group for a curse cure once, and 5s later, still cursed with it, ask the raid. Cure curse is off for the fight. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Farozth Ssravizh",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Echoes of Time [Raid]",
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Farozth Ssravizh hisses"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzHiss",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 5,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 1,
+          "message": "Hiss on {{encounter.fzHiss}} ends in: ",
+          "minUpdate": 10
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 2,
+          "message": "Hiss in: ",
+          "minUpdate": 20
+        }
+      ]
+    },
+    {
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "Farozth Ssravizh prepares to release scaled vengeance upon anyone near to his location!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 3,
+          "message": "Scaled vengeance: ",
+          "minUpdate": 20
+        },
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Farozth Ssravizh's Ancient Devastation"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 18,
+          "slot": 4,
+          "message": "Ancient Devastation: ",
+          "minUpdate": 5
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 24,
+          "slot": 5,
+          "message": "Ancient Devastation (T-Swiped): ",
+          "minUpdate": 5
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Farozth Ssravizh's Scaled Vengeance"
+      },
+      "forwho": "priest",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzWho",
+          "value": {
+            "textToken": {
+              "text": "{{chat.message}}",
+              "index": 6,
+              "sep": " "
+            }
+          }
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzWho",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzF",
+          "value": {
+            "rosterPick": {
+              "among": "fighter",
+              "scope": "group"
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzNoFighter",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzNoFighter",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzF",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzNow",
+          "value": ""
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzNow",
+          "value": "1",
+          "when": [
+            {
+              "inMyGroup": {
+                "who": "{{encounter.fzWho}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzNow",
+          "value": "1",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzNoFighter",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fzNow",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{encounter.fzWho}}",
+          "responders": "{{me}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Vengeance on me: ask my group, and 5s later the raid if still cursed.",
+      "id": "fz.curse",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Farozth Ssravizh"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fzCalled",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 196,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "igw:{{me}}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 5000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}",
+          "when": [
+            {
+              "myStat": {
+                "stat": "Cursed",
+                "compare": "!=",
+                "value": 0
+              }
+            },
+            {
+              "hasDet": {
+                "main": 196,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...gone: re-armed.",
+      "id": "fz.clean",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fzCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 196,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fzCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

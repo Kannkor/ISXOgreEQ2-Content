@@ -1,0 +1,93 @@
+{
+  "_status": "No setup. \"chitters and screeches as it barrels in to help it's master!\": an on-screen timer (slot 1) \"Next add in (based off previous add): \" for as long as the last gap between adds - the seconds since the previous add, or 60 for the first add or a gap over 60s. \"Tsmang Blightswarm Broodmaster begins to figure out all your weaknesses\": \"Death in: \" 600s (slot 2).",
+  "named": [
+    {
+      "name": "Tsmang Blightswarm Broodmaster",
+      "distance": 100
+    }
+  ],
+  "expansion": "Renewal of Ro",
+  "zone": "Sandstone Delta: The Standing Storm [Raid]",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "chitters and screeches as it barrels in to help it's master!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsSecs",
+          "value": "60"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tsSecs",
+          "value": {
+            "calc": {
+              "sub": [
+                60,
+                {
+                  "calc": {
+                    "div": [
+                      {
+                        "timerLeft": {
+                          "name": "tsWindow"
+                        }
+                      },
+                      1000
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "tsWindow"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": "{{encounter.tsSecs}}",
+          "slot": 1,
+          "message": "Next add in (based off previous add): "
+        },
+        {
+          "do": "timer",
+          "name": "tsWindow",
+          "set": 60000
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Tsmang Blightswarm Broodmaster begins to figure out all your weaknesses"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 600,
+          "slot": 2,
+          "message": "Death in: "
+        }
+      ]
+    }
+  ]
+}

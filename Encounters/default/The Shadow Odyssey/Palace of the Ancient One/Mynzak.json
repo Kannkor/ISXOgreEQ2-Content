@@ -1,0 +1,164 @@
+{
+  "_status": "His mark: joust out, take the void lamp as a relative camp spot with how-close 10, and once I am there and inside 13m, click the lamp. The mark gone: the relative spot and the how-close distance (3) go back. \"<toon> is encased in a block of solid ice, someone may want to help\": whoever is in that toon's group drags it into the void flame.",
+  "named": [
+    {
+      "name": "Mynzak",
+      "distance": 100
+    }
+  ],
+  "expansion": "The Shadow Odyssey",
+  "zone": "Palace of the Ancient One",
+  "triggers": [
+    {
+      "_comment": "Block of ice: only that toon's own group can reach it.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "is encased in a block of solid ice, someone may want to help"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "{{chat.token1}}",
+          "verb": "Drag into the Void Flame",
+          "forwho": "igw:{{chat.token1}}"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The mark: out, and up to the lamp.",
+      "id": "my.lamp",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "hasDet": {
+            "main": 804,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "myAt",
+                "value": "lamp"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "myAt",
+          "value": "lamp"
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "void lamp1"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "_comment": "...and once I am standing there, click it.",
+      "id": "my.click",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 804,
+            "back": -1
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "myAt",
+            "value": "lamp"
+          }
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "actorNear": {
+            "of": "me",
+            "find": {
+              "name": "void lamp1"
+            },
+            "within": 13
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "void lamp1"
+        }
+      ]
+    },
+    {
+      "_comment": "The mark gone: the relative spot and the approach distance go back.",
+      "id": "my.done",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 804,
+                "back": -1
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "myAt",
+            "value": "lamp"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "myAt",
+          "value": ""
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "setHowClose",
+          "value": 3
+        }
+      ]
+    }
+  ]
+}

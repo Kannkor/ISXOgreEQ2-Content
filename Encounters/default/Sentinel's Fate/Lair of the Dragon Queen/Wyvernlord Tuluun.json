@@ -1,0 +1,141 @@
+{
+  "_status": "An uncurable noxious has to be walked to the crystal pool, and only a bard or an enchanter can do it. The afflicted player says so, and the bards and enchanters within 20m answer with \"Lead me to the crystal pool\".",
+  "named": [
+    {
+      "name": "Wyvernlord Tuluun",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "Lair of the Dragon Queen",
+  "initialize": {
+    "events": [
+      "Tuluun_Noxious"
+    ]
+  },
+  "triggers": [
+    {
+      "_comment": "The answer: a bard or enchanter standing within 20m leads them to the pool.",
+      "on": "Tuluun_Noxious",
+      "forwho": "bard|enchanter",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{event.arg1}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "of": "me",
+                    "find": {
+                      "name": "{{event.arg1}}"
+                    },
+                    "within": 20
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "{{event.arg1}}",
+          "verb": "Lead me to the crystal pool"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "The uncurable noxious on me: tell the raid, once.",
+      "id": "tu.call",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "afflicted": {
+            "who": "raid",
+            "name": "{{me}}",
+            "kind": "noxious",
+            "uncurable": true
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tuCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tuCalled",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Tuluun_Noxious",
+          "sendTo": "all",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it is gone.",
+      "id": "tu.clear",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tuCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "afflicted": {
+                "who": "raid",
+                "name": "{{me}}",
+                "kind": "noxious",
+                "uncurable": true
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tuCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

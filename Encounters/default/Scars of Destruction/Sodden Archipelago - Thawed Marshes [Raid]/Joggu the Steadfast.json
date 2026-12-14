@@ -1,0 +1,91 @@
+{
+  "_status": "Setup: move-to-area on, then the first joust spot. \"Joggu begins to channel a powerful Swampquake\": camp on the joust spot farthest from Joggu, pet off, and 130s later pet back in.",
+  "named": [
+    {
+      "name": "Joggu the Steadfast",
+      "distance": 100
+    }
+  ],
+  "expansion": "Scars of Destruction",
+  "zone": "Sodden Archipelago: Thawed Marshes [Raid]",
+  "spotTables": {
+    "joggu": [
+      [
+        95.294571,
+        5.222641,
+        426.806854
+      ],
+      [
+        83.723618,
+        5.557252,
+        456.107697
+      ]
+    ]
+  },
+  "initialize": {
+    "events": [
+      "Joggu_PetAttack"
+    ]
+  },
+  "setup": [
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true
+    },
+    {
+      "do": "campSpot",
+      "op": "setHere",
+      "forwho": "all",
+      "howClose": 2,
+      "howFar": 500
+    },
+    {
+      "_comment": "The first joust spot.",
+      "do": "campSpot",
+      "op": "spotAt",
+      "forwho": "all",
+      "spots": "joggu",
+      "index": 1
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Swampquake: camp on the joust spot farthest from Joggu, then pet off, and the pet back in 130s.",
+      "on": "text",
+      "match": {
+        "needle": "begins to channel a powerful Swampquake"
+      },
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": "joggu",
+          "pick": "farthest",
+          "from": "Joggu the Steadfast"
+        },
+        {
+          "do": "pet",
+          "op": "off"
+        },
+        {
+          "do": "timer",
+          "event": "Joggu_PetAttack",
+          "after": "130s"
+        }
+      ]
+    },
+    {
+      "_comment": "130s after the Swampquake joust: pet back in.",
+      "on": "Joggu_PetAttack",
+      "do": [
+        {
+          "do": "pet",
+          "op": "attack"
+        }
+      ]
+    }
+  ]
+}

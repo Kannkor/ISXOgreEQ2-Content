@@ -1,0 +1,218 @@
+{
+  "_status": "Setup: fighters on the tank spot; everyone else on the group spot, or the joust spot when Pov is up under 30% health. While he is in combat: ported up (within 2m of Y -190) is remembered; back down (within 2m of Y -88) -> 0.5s, then up to 12 times, while a \"listless body\" (NoKill NPC) is left: double-click one, and 1.5s. You handle the knockback at 25%.",
+  "named": [
+    {
+      "name": "Pov Xin'Kaas",
+      "distance": 100
+    }
+  ],
+  "expansion": "Altar of Malice",
+  "zone": "Ssraeshza Temple: Inner Sanctum [Heroic]",
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        375.142883,
+        -88.343643,
+        66.235268
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        379.475159,
+        -116.161865,
+        27.021362
+      ],
+      "when": [
+        {
+          "mobHealthPct": {
+            "named": "Pov Xin'Kaas",
+            "compare": "<",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter",
+      "loc": [
+        379.344543,
+        -88.34465,
+        67.14238
+      ],
+      "when": [
+        {
+          "not": [
+            {
+              "mobHealthPct": {
+                "named": "Pov Xin'Kaas",
+                "compare": "<",
+                "value": 30
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Up, then down: click the listless bodies.",
+      "id": "pv.port",
+      "everyPulse": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Pov Xin'Kaas"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvY",
+          "value": "{{me.Y}}"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "pvY",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvUp",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "pvY",
+                "compare": ">",
+                "value": -192
+              }
+            },
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "pvY",
+                "compare": "<",
+                "value": -188
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pvUp",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "pvY",
+                "compare": "<=",
+                "value": -90
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "pvY",
+                "compare": ">=",
+                "value": -86
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pvUp",
+          "value": ""
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "max": 12,
+            "until": {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name=-\"listless body\" && Type==\"NoKill NPC\""
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "forEach": {
+                "find": {
+                  "query": "Name=-\"listless body\" && Type==\"NoKill NPC\""
+                },
+                "as": "lb",
+                "max": 1
+              },
+              "steps": [
+                {
+                  "do": "actorInteract",
+                  "op": "doubleClick",
+                  "id": "{{seq.lb.id}}"
+                }
+              ]
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1500,
+              "onTimeout": "proceed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "_status": "While Shik'Nar is engaged: Colony's Deadly Contagion (639/315) on me with under 18s left - everyone is asked to cure-curse me, once per contagion. Cast-stack cure curse is switched off in set up and the fight-end revert turns it back; that setting also turns off a priest's cancel-to-cure-a-called-curse.",
+  "named": [
+    {
+      "name": "Shik'Nar Imperiatrix",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "The Blinding: Twisted Vista [Raid]",
+    "The Blinding: Twisted Vista [Challenge Raid]"
+  ],
+  "setup": [
+    {
+      "_comment": "No cast-stack curse cure while this fight is engaged; the fight-end option revert turns it back.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": true
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "shiknar.curse",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "snAsked",
+            "value": ""
+          }
+        },
+        {
+          "hasDet": {
+            "main": 639,
+            "back": 315
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 639,
+            "back": 315,
+            "compare": "<",
+            "value": 18
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "forwho": "all",
+          "target": "{{me}}",
+          "responders": "all"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "snAsked",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "The contagion is gone.",
+      "id": "shiknar.gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "snAsked",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 639,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "snAsked",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

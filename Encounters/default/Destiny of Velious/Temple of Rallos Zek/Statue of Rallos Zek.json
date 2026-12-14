@@ -1,0 +1,212 @@
+{
+  "_status": "Both named: this fight runs for the Statue or for \"an escalation of war\". His curse asks the raid for a cure curse once. Titanic Swipe keeps a trauma countdown on slot 2 and Poisonous Fog a noxious one on slot 3. The devastating-blow call puts a 60s countdown on screen. \"a greater warboar\": a fighter outside group 1 takes it.",
+  "named": [
+    {
+      "name": "Statue of Rallos Zek",
+      "distance": 100
+    },
+    {
+      "name": "an escalation of war",
+      "distance": 100
+    }
+  ],
+  "expansion": "Destiny of Velious",
+  "zone": "Temple of Rallos Zek",
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Statue of Rallos Zek's Titanic Swipe"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stTrauma",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stTrauma",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 2,
+          "message": "Trauma in ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Statue of Rallos Zek's Poisonous Fog"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerLeft": {
+                    "name": "stNox",
+                    "compare": "<",
+                    "value": 20000
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "stNox",
+          "set": 30000
+        },
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 30,
+          "slot": 3,
+          "message": "Nox in ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "The devastating-blow call: the countdown.",
+      "on": "announcement",
+      "match": {
+        "mode": "substring",
+        "needle": "The unholy statue prepares to deliver a devastating blow to the ground around it!"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 60,
+          "slot": 1,
+          "message": "Red text: ",
+          "minUpdate": 1
+        }
+      ]
+    },
+    {
+      "_comment": "\"a greater warboar\": a fighter outside group 1 takes it.",
+      "on": "spawn",
+      "match": {
+        "name": "a greater warboar",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "a greater warboar"
+        }
+      ],
+      "forwho": "fighter+groups:234"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "His curse: ask the raid, once.",
+      "id": "st.call",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "Cursed",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 120,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "stCalled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stCalled",
+          "value": "1"
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it goes.",
+      "id": "st.clear",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "stCalled",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 120,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "stCalled",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "_status": "The port: standing within 25m of the port area says \"**** PORTED ****\" on the console and on IRC once, ticks \"ignore target to attack health check\", and targets the add that is named after you (the add each ported raider has to kill); leaving the area clears the list and turns targeting off again. The charm says \"**** CHARMED'ish ****\" once per charm. \"Maalus Imbued's Greater Curse of Devastation diseases <toon>\": the name goes on screen for 54s and the priests are asked to cure that player, no more than one call every 8s. His dooming mist on you jousts out; his Evil Incantation on you jousts back in.",
+  "named": [
+    {
+      "name": "Maalus",
+      "distance": 100
+    }
+  ],
+  "expansion": "Sentinel's Fate",
+  "zone": "The Palace of Roehn Theer",
+  "triggers": [
+    {
+      "_comment": "The curse: ask the priests to cure that player (at most every 8s).",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Maalus Imbued's Greater Curse of Devastation diseases"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 54,
+          "slot": 1,
+          "message": "Maalus Curse on: {{chat.token8}}",
+          "minUpdate": 1
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "timerExpired": {
+                    "name": "maCall"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "maCall",
+          "set": 8000
+        },
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{chat.token8}}",
+          "responders": "priest"
+        }
+      ]
+    },
+    {
+      "_comment": "The mist on me: out.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Maalus Imbued's dooming mist"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "YOU"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "out"
+        }
+      ]
+    },
+    {
+      "_comment": "The incantation on me: back in.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Maalus Imbued's Evil Incantation"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "textContains": {
+                    "text": "{{chat.message}}",
+                    "value": "YOU"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "joust",
+          "op": "in"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Ported into the add pen: say so, and target my add.",
+      "id": "ma.port",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "nearSpot": {
+            "of": "me",
+            "spots": [
+              [
+                180,
+                340,
+                -283
+              ]
+            ],
+            "within": 25
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maPorted",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maPorted",
+          "value": "1"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_settings_ignoretargettoattackhealthcheck",
+          "value": true
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} **** PORTED ****"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} **** PORTED ****"
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": true
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "forwho": "all",
+          "name": "{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "...and back out of it: the list goes and targeting is off again.",
+      "id": "ma.back",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maPorted",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "nearSpot": {
+                "of": "me",
+                "spots": [
+                  [
+                    180,
+                    340,
+                    -283
+                  ]
+                ],
+                "within": 25
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maPorted",
+          "value": ""
+        },
+        {
+          "do": "autotarget",
+          "op": "clear",
+          "forwho": "all"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "forwho": "all",
+          "id": "checkbox_autotarget_enabled",
+          "value": false
+        }
+      ]
+    },
+    {
+      "_comment": "The charm: say it once.",
+      "id": "ma.charm",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "hasDet": {
+            "main": 764,
+            "back": -1
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "maCharm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maCharm",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} **** CHARMED'ish ****"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} **** CHARMED'ish ****"
+        }
+      ]
+    },
+    {
+      "_comment": "...and re-arm when it goes.",
+      "id": "ma.charmEnd",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "maCharm",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 764,
+                "back": -1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "maCharm",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

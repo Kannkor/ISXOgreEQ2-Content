@@ -1,0 +1,401 @@
+{
+  "_status": "Heroic: Twin Fangs (only cure the toon whose fang matches the 'Your power/health is mine!' shout) and Blood Curse (curse request) - see setup and triggers. Solo: spawns after his room is cleared. Bat form: 'You won't like me when I'm a...' / 'BAT!' -> his model becomes bat_mount and TintFlags 48165 -> 27758. Ring the Bell rope (slow cast, 3.6 m from the kill spot): 'You ring Brell's bell, jolting Draveth out of his bat form, but disturbing the colony above!' -> 'VAMPIRE!', back to normal, and giant belfry bats come down (Veil of Wings, arcane AE: -50% accuracy, -75% power received). Predator's Bite (932/-1, elemental, stacks, 5% health wound per stack): 'If cured while Draveth is in bat form, he will heal by 1% per increment stack' - so no elemental cures in bat form, cure it once he is back. Not handled: a class's own cure combat art (e.g. the shadowknight's Crusader's Judgement) still fires in bat form.",
+  "named": [
+    {
+      "name": "Draveth the Severed",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Khor Boldir: The Brellspring [Solo]",
+    "Khor Boldir: The Brellspring [Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "The giant belfry bats come down after the Bell rope (they spawn as NoKill NPC first). Only once they are on the group.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a giant belfry bat",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": true
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Draveth the Severed",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_curepotion_elemental",
+      "value": true,
+      "silent": true,
+      "_comment": "The bot's built-in auto cure potions for Predator's Bite (elemental) while he is not a bat; Elemental is turned off while he is."
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_enable_curepotions",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_x_abilities_to_auto_cure_potions",
+      "value": true,
+      "silent": true
+    },
+    {
+      "_comment": "Heroic: Twin Fangs (315*964, trauma) lands on 2 toons, one 'power' ('Twin Fangs slashes YOU draining N points of power') and one 'health' ('Twin Fangs hits YOU for N slashing damage'). ~2 s before, Draveth says 'Your power is mine!' or 'Your health is mine!'. Curing the toon whose version matches the shout cures both; curing the other kills both. So no automatic trauma cures, single-target or group, and no trauma potions: the matching toon asks for its own cure. The other kinds stay on.",
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_enable_selective_st_cures",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_stcure_trauma",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_stcure_arcane",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_stcure_noxious",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_stcure_elemental",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_enable_selective_group_cures",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_groupcure_trauma",
+      "value": false,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_groupcure_arcane",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_groupcure_noxious",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_selective_groupcure_elemental",
+      "value": true,
+      "silent": true
+    },
+    {
+      "do": "ogreBotUIOption",
+      "id": "checkbox_settings_curepotion_trauma",
+      "value": false,
+      "silent": true
+    },
+    {
+      "_comment": "The shadowknight's Crusader's Judgement and Zealous Smite cure Twin Fangs on the group; they are combat arts, so turning trauma cures off does not cover them.",
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Crusader's Judgement",
+      "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Zealous Smite",
+      "value": false
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dvShout",
+      "value": ""
+    }
+  ],
+  "triggers": [
+    {
+      "id": "dv.shoutPower",
+      "on": "text",
+      "match": {
+        "chatType": 13,
+        "mode": "substring",
+        "needle": "Your power is mine!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dvShout",
+          "value": "power"
+        }
+      ]
+    },
+    {
+      "id": "dv.shoutHealth",
+      "on": "text",
+      "match": {
+        "chatType": 13,
+        "mode": "substring",
+        "needle": "Your health is mine!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dvShout",
+          "value": "health"
+        }
+      ]
+    },
+    {
+      "id": "dv.fangsPower",
+      "_comment": "I have the power Twin Fangs and he said power: I am the right one, ask the group to cure my trauma. The shout repeats every 3 s, so one request per 4 s.",
+      "on": "text",
+      "match": {
+        "chatType": 78,
+        "mode": "substring",
+        "needle": "Twin Fangs slashes YOU draining"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dvShout",
+                "value": "power"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "dvAsk"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dvAsk",
+          "set": 4000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dvShout",
+                "value": "power"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dv.fangsHealth",
+      "_comment": "I have the HEALTH Twin Fangs and he said health: ask for my cure.",
+      "on": "text",
+      "match": {
+        "chatType": 78,
+        "mode": "substring",
+        "needle": "Twin Fangs hits YOU for"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "all",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dvShout",
+                "value": "health"
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "dvAsk"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dvAsk",
+          "set": 4000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dvShout",
+                "value": "health"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dv.bloodCurse",
+      "_comment": "Blood Curse kills in ~12 s ('No one survives Draveth's Blood Curse for long!'). It has gone 12 s with nobody casting Cure Curse while both priests had it ready. A request is served ahead of the cast stack.",
+      "on": "text",
+      "match": {
+        "chatType": 12,
+        "mode": "substring",
+        "needle": "Your blood is cursed!"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "all"
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "dr.batForm",
+      "_comment": "While he is a bat (TintFlags 27758): no elemental cures (each cure heals him 1% per stack), and ring the Bell rope to knock him out of it.",
+      "activeWhile": [
+        {
+          "actorIs": {
+            "id": "Draveth the Severed",
+            "tintFlags": "27758"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_curepotion_elemental",
+          "value": false,
+          "silent": true
+        },
+        {
+          "do": "cures",
+          "op": "disable"
+        },
+        {
+          "_comment": "Hold attacks so the rotation does not cut the rope's slow cast.",
+          "do": "noOffensive",
+          "reason": "bellRope",
+          "value": true
+        },
+        {
+          "_comment": "The rope is only in reach from about here (~3.2 m from the rope, it hangs 3 m up).",
+          "do": "move",
+          "loc": [
+            10.92,
+            117.53,
+            -95.96
+          ],
+          "precision": 1.5,
+          "await": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "name": "Bell rope",
+          "awaitCastBar": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "bellRope",
+          "value": false
+        }
+      ],
+      "onExit": [
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_curepotion_elemental",
+          "value": true,
+          "silent": true
+        },
+        {
+          "do": "cures",
+          "op": "enable"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "bellRope",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "Everything this fight changed, back.",
+      "do": "noOffensive",
+      "reason": "bellRope",
+      "value": false
+    },
+    {
+      "do": "cures",
+      "op": "enable"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Crusader's Judgement",
+      "value": true
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "forwho": "shadowknight",
+      "ability": "Zealous Smite",
+      "value": true
+    }
+  ]
+}

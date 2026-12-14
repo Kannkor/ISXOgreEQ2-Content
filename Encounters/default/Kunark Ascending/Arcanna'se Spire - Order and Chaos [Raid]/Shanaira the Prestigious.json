@@ -1,0 +1,1762 @@
+{
+  "_status": "Setup: fighters at the tank spot, mages at the mage spot, the rest at the raid spot, and the ascension-combo autocomplete off. The counters: each \"channel a X and Y spell\" message (either word order) names a combo that two raid groups answer with two ascension spells each. Which two groups is read off her health rounded to the nearest 20 (exactly 10 over rounds down): 80 or 40 -> groups 1 and 2, 60 or 20 -> groups 3 and 4, 100 or 0 -> the pair from the last line. \"Four different magic types\": every group runs all four ascension lines (Thaumaturgist, Geomancer, Etherealist, Elementalist) in its own order; a mage skips Ethershadow Assassin there. Every spell that is ready is cast, after dropping what I am casting, with a \"<me> -> <spell> is ready! Casting it...\" line. Speed matters: the fail kill comes 8s after the line.",
+  "named": [
+    {
+      "name": "Shanaira the Prestigious",
+      "distance": 100
+    }
+  ],
+  "expansion": "Kunark Ascending",
+  "zone": [
+    "Arcanna'se Spire: Order and Chaos [Raid]",
+    "Arcanna'se Spire: Order and Chaos [Expert-Raid]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        0.024761,
+        4.718676,
+        -11.661492
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "mage",
+      "loc": [
+        9.915193,
+        4.718675,
+        5.302676
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "notfighter+notmage",
+      "loc": [
+        -10.359336,
+        4.718672,
+        5.475266
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Magical and physical: one group casts Implosion + Terrestrial Coffin, the other Levinbolt + Granite Protector.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (magical and physical|physical and magical) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Implosion",
+            "Terrestrial Coffin"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Levinbolt",
+            "Granite Protector"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Magical and elemental: one group casts Ethershadow Assassin + Brittle Armor, the other Ethermancy + Scorched Earth.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (elemental and magical|magical and elemental) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Ethershadow Assassin",
+            "Brittle Armor"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Ethermancy",
+            "Scorched Earth"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Physical and elemental: one group casts Erosion + Wildfire, the other Elemental Amalgamation + Mudslide.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (elemental and physical|physical and elemental) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Erosion",
+            "Wildfire"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Elemental Amalgamation",
+            "Mudslide"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Physical and noxious: one group casts Stone Hammer + Blood Contract, the other Telluric Rending + Tainted Mutation.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (noxious and physical|physical and noxious) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Stone Hammer",
+            "Blood Contract"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Telluric Rending",
+            "Tainted Mutation"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Magical and noxious: one group casts Virulent Outbreak + Etherflash, the other Revocation of life + Cascading Force.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (noxious and magical|magical and noxious) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Virulent Outbreak",
+            "Etherflash"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Revocation of life",
+            "Cascading Force"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Elemental and noxious: one group casts Septic Strike + Glacial Freeze, the other Withering + Frozen Heaven.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "Shanaira the Prestigious begins to channel a (noxious and elemental|elemental and noxious) spell that must be countered!"
+      },
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "1",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "2",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 71
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 90
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 31
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 50
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC1",
+          "value": "3",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "pgC2",
+          "value": "4",
+          "when": [
+            {
+              "or": [
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 51
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 70
+                      }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    {
+                      "mobHealthPct": {
+                        "compare": ">=",
+                        "value": 11
+                      }
+                    },
+                    {
+                      "mobHealthPct": {
+                        "compare": "<=",
+                        "value": 30
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC1}}",
+          "allReady": [
+            "Septic Strike",
+            "Glacial Freeze"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC1",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:{{encounter.pgC2}}",
+          "allReady": [
+            "Withering",
+            "Frozen Heaven"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": true
+          },
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "pgC2",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Four different magic types: every group its own order over all four ascension lines; a mage skips Ethershadow Assassin.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "Shanaira the Prestigious begins to channel four different magic types that must be countered!"
+      },
+      "do": [
+        {
+          "do": "castAbility",
+          "forwho": "groups:1+notmage",
+          "allReady": [
+            "Septic Strike",
+            "Blood Contract",
+            "Withering",
+            "Virulent Outbreak",
+            "Tainted Mutation",
+            "Revocation of life",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Erosion",
+            "Granite Protector",
+            "Terrestrial Coffin",
+            "Mudslide",
+            "Etherflash",
+            "Cascading Force",
+            "Ethershadow Assassin",
+            "Ethermancy",
+            "Implosion",
+            "Levinbolt",
+            "Glacial Freeze",
+            "Frozen Heaven",
+            "Wildfire",
+            "Elemental Amalgamation",
+            "Brittle Armor",
+            "Scorched Earth"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:1+mage",
+          "allReady": [
+            "Septic Strike",
+            "Blood Contract",
+            "Withering",
+            "Virulent Outbreak",
+            "Tainted Mutation",
+            "Revocation of life",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Erosion",
+            "Granite Protector",
+            "Terrestrial Coffin",
+            "Mudslide",
+            "Etherflash",
+            "Cascading Force",
+            "Ethermancy",
+            "Implosion",
+            "Levinbolt",
+            "Glacial Freeze",
+            "Frozen Heaven",
+            "Wildfire",
+            "Elemental Amalgamation",
+            "Brittle Armor",
+            "Scorched Earth"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:2+notmage",
+          "allReady": [
+            "Withering",
+            "Blood Contract",
+            "Virulent Outbreak",
+            "Tainted Mutation",
+            "Revocation of life",
+            "Septic Strike",
+            "Telluric Rending",
+            "Terrestrial Coffin",
+            "Erosion",
+            "Granite Protector",
+            "Mudslide",
+            "Stone Hammer",
+            "Cascading Force",
+            "Ethershadow Assassin",
+            "Ethermancy",
+            "Implosion",
+            "Levinbolt",
+            "Etherflash",
+            "Frozen Heaven",
+            "Wildfire",
+            "Elemental Amalgamation",
+            "Brittle Armor",
+            "Scorched Earth",
+            "Glacial Freeze"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:2+mage",
+          "allReady": [
+            "Withering",
+            "Blood Contract",
+            "Virulent Outbreak",
+            "Tainted Mutation",
+            "Revocation of life",
+            "Septic Strike",
+            "Telluric Rending",
+            "Terrestrial Coffin",
+            "Erosion",
+            "Granite Protector",
+            "Mudslide",
+            "Stone Hammer",
+            "Cascading Force",
+            "Ethermancy",
+            "Implosion",
+            "Levinbolt",
+            "Etherflash",
+            "Frozen Heaven",
+            "Wildfire",
+            "Elemental Amalgamation",
+            "Brittle Armor",
+            "Scorched Earth",
+            "Glacial Freeze"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:3+notmage",
+          "allReady": [
+            "Virulent Outbreak",
+            "Revocation of life",
+            "Tainted Mutation",
+            "Septic Strike",
+            "Withering",
+            "Blood Contract",
+            "Erosion",
+            "Granite Protector",
+            "Terrestrial Coffin",
+            "Mudslide",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Ethershadow Assassin",
+            "Levinbolt",
+            "Implosion",
+            "Ethermancy",
+            "Etherflash",
+            "Cascading Force",
+            "Wildfire",
+            "Scorched Earth",
+            "Brittle Armor",
+            "Elemental Amalgamation",
+            "Glacial Freeze",
+            "Frozen Heaven"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:3+mage",
+          "allReady": [
+            "Virulent Outbreak",
+            "Revocation of life",
+            "Tainted Mutation",
+            "Septic Strike",
+            "Withering",
+            "Blood Contract",
+            "Erosion",
+            "Granite Protector",
+            "Terrestrial Coffin",
+            "Mudslide",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Levinbolt",
+            "Implosion",
+            "Ethermancy",
+            "Etherflash",
+            "Cascading Force",
+            "Wildfire",
+            "Scorched Earth",
+            "Brittle Armor",
+            "Elemental Amalgamation",
+            "Glacial Freeze",
+            "Frozen Heaven"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:4+notmage",
+          "allReady": [
+            "Tainted Mutation",
+            "Revocation of life",
+            "Septic Strike",
+            "Withering",
+            "Blood Contract",
+            "Virulent Outbreak",
+            "Granite Protector",
+            "Mudslide",
+            "Terrestrial Coffin",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Erosion",
+            "Ethermancy",
+            "Levinbolt",
+            "Etherflash",
+            "Cascading Force",
+            "Ethershadow Assassin",
+            "Implosion",
+            "Elemental Amalgamation",
+            "Scorched Earth",
+            "Brittle Armor",
+            "Glacial Freeze",
+            "Frozen Heaven",
+            "Wildfire"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        },
+        {
+          "do": "castAbility",
+          "forwho": "groups:4+mage",
+          "allReady": [
+            "Tainted Mutation",
+            "Revocation of life",
+            "Septic Strike",
+            "Withering",
+            "Blood Contract",
+            "Virulent Outbreak",
+            "Granite Protector",
+            "Mudslide",
+            "Terrestrial Coffin",
+            "Stone Hammer",
+            "Telluric Rending",
+            "Erosion",
+            "Ethermancy",
+            "Levinbolt",
+            "Etherflash",
+            "Cascading Force",
+            "Implosion",
+            "Elemental Amalgamation",
+            "Scorched Earth",
+            "Brittle Armor",
+            "Glacial Freeze",
+            "Frozen Heaven",
+            "Wildfire"
+          ],
+          "cancelCasting": true,
+          "announce": {
+            "message": "{{me}} -> {{ability}} is ready! Casting it...",
+            "irc": false
+          }
+        }
+      ]
+    }
+  ]
+}

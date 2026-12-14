@@ -1,0 +1,70 @@
+{
+  "_status": "Setup: camp the first raid spot. GUANO: when a \"fresh guano\" spawns mid-fight, release the movement blocks and camp whichever of the two raid spots is farther from it. The joust out moves nobody; it only lets the camp spot take effect.",
+  "named": [
+    {
+      "name": "Shadowphage",
+      "distance": 100
+    }
+  ],
+  "expansion": "Reign of Shadows",
+  "zone": [
+    "Echo Caverns: Fungal Foray [Heroic]",
+    "Echo Caverns: Fungal Foray [Expert]"
+  ],
+  "setup": [
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -310.805756,
+        247.517212,
+        -269.4888
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "Only while the fight is on - a guano that lands before the pull moves nobody.",
+      "on": "spawn",
+      "match": {
+        "name": "fresh guano",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "engaged": {
+            "named": "Shadowphage"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "joust",
+          "op": "out",
+          "forwho": "all"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "all",
+          "spots": [
+            [
+              -310.805756,
+              247.517212,
+              -269.4888
+            ],
+            [
+              -335.891632,
+              247.861038,
+              -284.74884
+            ]
+          ],
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        }
+      ]
+    }
+  ]
+}

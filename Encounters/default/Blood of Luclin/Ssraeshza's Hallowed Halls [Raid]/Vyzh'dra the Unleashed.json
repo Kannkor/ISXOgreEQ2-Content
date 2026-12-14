@@ -1,0 +1,357 @@
+{
+  "_status": "No set up. \"You see something sparkle within\": IRC and every console \"<me> has sparkle! No idea what to do about it..\", \"Grab the Sprakling Object\" (sic) on Vyzh'dra, then IRC and every console \"<me> should have grabbed the sprakling object!\". While Vyzh'dra is engaged: Falsified Targeting (342/317) on me and my target is not me (at most every 2s): IRC \"<me> has Falsified... targeting self\", target myself and, once I am my target, hold automatic targeting (auto-target too) until it goes; when it is gone, release the hold and, in control of assisting, target Vyzh'dra. The Incendiary Spark Hoarder targeting me (at most every 15s): IRC and my console \"<me> is hoarder target\", camp on it (relative), wait to arrive (up to 10s), jump, and 1s later drop the relative spot. HUD slot 1 \"Incendiary Spark Hoarder: <who it is on>\" is rewritten each second while the Hoarder is up and cleared when it despawns.",
+  "named": [
+    {
+      "name": "Vyzh'dra the Unleashed",
+      "distance": 100
+    }
+  ],
+  "expansion": "Blood of Luclin",
+  "zone": [
+    "Ssraeshza's Hallowed Halls [Raid]",
+    "Ssraeshza's Hallowed Halls [Challenge Raid]"
+  ],
+  "triggers": [
+    {
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You see something sparkle within "
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has sparkle! No idea what to do about it.."
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} has sparkle! No idea what to do about it.."
+        },
+        {
+          "do": "actorInteract",
+          "op": "verb",
+          "name": "Vyzh'dra the Unleashed",
+          "verb": "Grab the Sprakling Object"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} should have grabbed the sprakling object!"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}} should have grabbed the sprakling object!"
+        }
+      ]
+    },
+    {
+      "on": "despawn",
+      "match": {
+        "name": "Incendiary Spark Hoarder",
+        "mode": "exact"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "op": "clear",
+          "slot": 1
+        }
+      ]
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Falsified - remember it.",
+      "id": "vyzh.falsified",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 342,
+            "back": 317
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vyHas",
+            "value": ""
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vyHas",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Falsified - target myself.",
+      "id": "vyzh.selfTarget",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasDet": {
+            "main": 342,
+            "back": 317
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "vySelf"
+          }
+        },
+        {
+          "not": [
+            {
+              "textEquals": {
+                "text": "{{target.name}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} has Falsified... targeting self"
+        },
+        {
+          "do": "timer",
+          "name": "vySelf",
+          "set": 2000
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{me}}"
+        },
+        {
+          "repeat": {
+            "max": 10,
+            "until": {
+              "textEquals": {
+                "text": "{{target.name}}",
+                "value": "{{me}}"
+              }
+            }
+          },
+          "steps": [
+            {
+              "wait": "ms",
+              "limitMs": 100,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "autotarget",
+          "op": "suppress",
+          "forwho": "all",
+          "reason": "Vyzh'dra Falsified Targeting",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{target.name}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Falsified is gone.",
+      "id": "vyzh.falsifiedGone",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 342,
+                "back": 317
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vyHas",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vyHas",
+          "value": ""
+        },
+        {
+          "do": "autotarget",
+          "op": "release",
+          "forwho": "all",
+          "reason": "Vyzh'dra Falsified Targeting"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "Vyzh'dra the Unleashed",
+          "when": [
+            {
+              "assistInControl": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The Hoarder is on me - run into it.",
+      "id": "vyzh.hoarder",
+      "forwho": "all",
+      "everyPulse": true,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "vyHoard"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Incendiary Spark Hoarder",
+              "targetingMe": true
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "vyHoard",
+          "set": 15000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "{{me}} is hoarder target"
+        },
+        {
+          "do": "announce",
+          "message": "{{me}} is hoarder target"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "forwho": "all",
+          "name": "Incendiary Spark Hoarder"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 10000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "movement",
+          "op": "jump"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "forwho": "all"
+        },
+        {
+          "do": "timer",
+          "name": "vyHoard",
+          "set": 15000
+        }
+      ]
+    },
+    {
+      "_comment": "The raid HUD entry naming who the Hoarder is on.",
+      "id": "vyzh.hoarderHud",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Incendiary Spark Hoarder"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "onScreenTimer",
+          "forwho": "all",
+          "time": 0,
+          "slot": 1,
+          "message": {
+            "concat": [
+              "Incendiary Spark Hoarder: ",
+              {
+                "actorField": {
+                  "id": "Incendiary Spark Hoarder",
+                  "field": "targetName"
+                }
+              }
+            ]
+          },
+          "minUpdate": 0
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "all"
+    },
+    {
+      "do": "autotarget",
+      "op": "release",
+      "forwho": "all",
+      "reason": "Vyzh'dra Falsified Targeting"
+    },
+    {
+      "do": "onScreenTimer",
+      "op": "clear",
+      "slot": 1
+    }
+  ]
+}
