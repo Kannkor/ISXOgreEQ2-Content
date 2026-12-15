@@ -1,7 +1,7 @@
 # Ogre zone files and fight files
 
 These are the zone files and fight files that ship with Ogre for EverQuest II: the files under `default` in your
-`Scripts\Ogre\EQ2\` folder. This repo matches the last Ogre release. When a release ships, the files here are
+`Scripts\Ogre\EQ2\` folder. This repo matches the last Ogre release, plus any changes approved since then. When a release ships, the files here are
 updated to match it.
 
 | Folder here | Where it is on your PC | What it is |

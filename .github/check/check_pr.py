@@ -3,7 +3,10 @@
     python check_pr.py <repo> [<base> <head>]      base and head default to HEAD^1 and HEAD (a pull request's merge commit)
 
 What it checks, for every file the change adds, changes or removes:
-  - the path: only .json files under IC/default/ and Encounters/default/ may change;
+  - the path: only .json files under IC/default/ and Encounters/default/ may change, as plain files, with names every
+    PC can hold: no name that differs from another file or folder only by letter case, no Windows device name (CON, AUX,
+    NUL, COM1 ...), none of <>:"|?* or a backslash or a control character, no name or folder ending in a dot or a space, at most
+    MAX_PATH_LEN characters;
   - the size: at most MAX_BYTES;
   - the text: UTF-8, valid JSON, no key given twice in one object, no path from someone's PC in a key or a value;
   - the schema: the file fits IC/ic.schema.json or Encounters/fight.schema.json, AS THE BASE BRANCH HAS IT, with a stock
@@ -24,10 +27,51 @@ import subprocess
 import sys
 
 MAX_BYTES = 512 * 1024
+MAX_PATH_LEN = 180     # the longest shipped path is 132; the install folder comes in front of it on a user's PC
+RESERVED = re.compile(r"^(con|prn|aux|nul|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3]|conin\$|conout\$)(\..*)?$", re.IGNORECASE)
+BAD_CHARS = re.compile(r'[<>:"|?*\\\x00-\x1f\x7f]')
 TREES = {"IC/default/": "IC/ic.schema.json", "Encounters/default/": "Encounters/fight.schema.json"}
 COMMAND_STEPS = {"raw", "gameCommand", "runscript", "script", "method"}
-LAVISH = "LavishScript["
+LAVISH = "lavishscript["   # matched in ANY letter case, as the engine reads it
 PC_PATH = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]|^\\\\[^\\]+\\|/(?:home|Users)/[^/\s]+/")  # on decoded strings: a drive letter, a network share, a home folder
+
+
+def unsafe_name(path):
+    """-> why a path is one a user's PC cannot hold (Windows rules: every user is on Windows), or None"""
+    if len(path) > MAX_PATH_LEN:
+        return "the path is %d characters long - at most %d" % (len(path), MAX_PATH_LEN)
+    for part in path.split("/"):
+        if not part:
+            return "an empty folder name"
+        bad = BAD_CHARS.search(part)
+        if bad:
+            return "%s holds %s, which a Windows file name cannot" % (json.dumps(part), json.dumps(bad.group(0)))
+        if RESERVED.match(part):
+            return "%s is a Windows device name - no file or folder can be called that" % json.dumps(part)
+        if part != part.rstrip(". "):
+            return "%s ends in a dot or a space, which Windows drops" % json.dumps(part)
+    return None
+
+
+def case_clashes(paths, changed):
+    """-> {changed path: the other spelling} for a changed path that equals another file or folder of the tree when
+    letter case is ignored (Windows sees one name: the second overwrites the first)"""
+    seen = collections.defaultdict(set)
+    for p in paths:
+        parts = p.split("/")
+        for i in range(1, len(parts) + 1):
+            pre = "/".join(parts[:i])
+            seen[pre.lower()].add(pre)
+    out = {}
+    for p in changed:
+        parts = p.split("/")
+        for i in range(1, len(parts) + 1):
+            pre = "/".join(parts[:i])
+            other = sorted(seen[pre.lower()] - {pre})
+            if other:
+                out[p] = other[0]
+                break
+    return out
 
 
 def git(repo, *argv, binary=False):
@@ -38,10 +82,20 @@ def git(repo, *argv, binary=False):
 
 
 def changed_files(repo, base, head):
-    """[(status, path)] - renames are a remove plus an add, so both sides are checked"""
-    out = git(repo, "diff", "--name-status", "-z", "--no-renames", base, head)
+    """[(status, path, new mode)] - renames are a remove plus an add, so both sides are checked"""
+    out = git(repo, "diff", "--raw", "-z", "--no-renames", "--no-abbrev", base, head)
     parts = [p for p in out.split("\0") if p]
-    return [(parts[i], parts[i + 1]) for i in range(0, len(parts), 2)]
+    files = []
+    for i in range(0, len(parts), 2):
+        meta = parts[i].split()       # ":<old mode> <new mode> <old sha> <new sha> <status>"
+        files.append((meta[4], parts[i + 1], meta[1]))
+    return files
+
+
+def show(repo, rev, path):
+    """a file's bytes at a commit (cat-file: `git show` first asks Windows whether the argument is a file, and a long
+    one fails with "Filename too long")"""
+    return git(repo, "cat-file", "-p", rev + ":" + path, binary=True)
 
 
 class DuplicateKey(ValueError):
@@ -89,7 +143,7 @@ def command_items(data, path=""):
     elif isinstance(data, list):
         for i, v in enumerate(data):
             out.extend(command_items(v, path + "/" + str(i)))
-    elif isinstance(data, str) and LAVISH in data:
+    elif isinstance(data, str) and LAVISH in data.lower():
         out.append((path, "value " + json.dumps(data, ensure_ascii=False)))
     return out
 
@@ -136,7 +190,7 @@ def check(repo, base, head):
 
     def validator(tree):
         if tree not in validators:
-            schema = json.loads(git(repo, "show", base + ":" + TREES[tree]))
+            schema = json.loads(show(repo, base, TREES[tree]))
             Draft202012Validator.check_schema(schema)
             validators[tree] = Draft202012Validator(schema)
         return validators[tree]
@@ -144,7 +198,9 @@ def check(repo, base, head):
     files = changed_files(repo, base, head)
     if not files:
         errors.append(("", "the change has no files"))
-    for status, path in files:
+    tree_paths = [p for p in git(repo, "ls-tree", "-r", "-z", "--name-only", head).split("\0") if p]
+    clashes = case_clashes(tree_paths, [p for s, p, _ in files if s != "D"])
+    for status, path, mode in files:
         tree = tree_of(path)
         if tree is None or not path.endswith(".json"):
             errors.append((path, "only .json files under IC/default/ and Encounters/default/ may change here"))
@@ -152,7 +208,17 @@ def check(repo, base, head):
         if status == "D":
             warnings.append((path, "this change removes a file that ships with Ogre"))
             continue
-        raw = git(repo, "show", head + ":" + path, binary=True)
+        why = unsafe_name(path)
+        if why:
+            errors.append((path, why))
+            continue
+        if path in clashes:
+            errors.append((path, "differs from %s only by letter case - on Windows they are the same file" % json.dumps(clashes[path])))
+            continue
+        if mode != "100644":
+            errors.append((path, "not a plain file (git mode %s) - only plain .json files may change" % mode))
+            continue
+        raw = show(repo, head, path)
         if len(raw) > MAX_BYTES:
             errors.append((path, "%d bytes - a file may be at most %d" % (len(raw), MAX_BYTES)))
             continue
@@ -171,7 +237,7 @@ def check(repo, base, head):
             errors.append((path, "... and %d more schema errors" % (len(bad) - 20)))
         old = None
         if status != "A":
-            old_data, _ = parse(git(repo, "show", base + ":" + path, binary=True))
+            old_data, _ = parse(show(repo, base, path))
             old = old_data
         for where, c in new_commands(old, data):
             flagged.append((path, where, c))
