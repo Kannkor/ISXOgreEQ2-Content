@@ -211,7 +211,7 @@
     {
       "stepId":"door1.gather",
       "passage":"door1",
-      "_comment":"The door shuts by itself after ~9-10 s and only the leader clicks it - hold here until the whole group is within 8 m before the clicks (60 s cap, then go anyway).",
+      "_comment":"Double door, two halves: X > -138 closed heading 196.81, X < -138 closed heading 13.27. Both halves found within 50 m (the other door of this kind is about 90 m away and both its halves sit at X < -190). Only a half at its closed heading is clicked, since clicking an open half shuts it; a half already open is announced and skipped. The check then needs both halves off their closed headings.",
       "wait":{
         "groupDistance":{
           "pick":"farthest",
@@ -223,48 +223,201 @@
       "onTimeout":"proceed"
     },
     {
-      "stepId":"door1.right",
+      "stepId":"door1.found",
       "passage":"door1",
-      "_comment":"The big double door - both halves need a click, and they have no name and a new id every copy of the zone, so each half is found by TintFlags 49 + distance. Type Special, CollisionRadius 9.5, centres ~10 m up; X splits the halves: -131.64/235.36/106.91 (X > -138) and -143.99/235.36/110.24 (X < -138). walk3 ends at the door 11.7 m from both. Open = that half's heading +90 from closed (196.81 closed / 286.81 open on the X > -138 half); it shuts again after ~8.7 s, so the next walk goes straight through. The distance is set above the search radius, so a found half is always 'already there' and the leader just clicks - no walk (walking to a half broke a run).",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138"
+            },
+            "compare":">",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":5000,
+      "onTimeout":"fail"
+    },
+    {
+      "stepId":"door1.closed",
+      "passage":"door1",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138 && Heading > 193.81 && Heading < 199.81"
+            },
+            "compare":">",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138 && Heading > 10.27 && Heading < 16.27"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":12000,
+      "onTimeout":"proceed"
+    },
+    {
+      "stepId":"door1.seeHigh",
+      "passage":"door1",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138 && Heading > 193.81 && Heading < 199.81"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "do":"announce",
+      "message":"door1: the half at X > -138 is not at its closed heading (196.81 +/-3) - taking it as open, not clicking it."
+    },
+    {
+      "stepId":"door1.seeLow",
+      "passage":"door1",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138 && Heading > 10.27 && Heading < 16.27"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "do":"announce",
+      "message":"door1: the half at X < -138 is not at its closed heading (13.27 +/-3) - taking it as open, not clicking it."
+    },
+    {
+      "stepId":"door1.hold",
+      "passage":"door1",
+      "do":"movement",
+      "op":"block",
+      "reason":"door1"
+    },
+    {
+      "stepId":"door1.high",
+      "passage":"door1",
       "do":"template",
       "use":"walkToActorAndInteract",
       "find":{
-        "query":"Type == \"Special\" && TintFlags == 49 && Distance < 15 && X > -138"
+        "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138"
       },
-      "as":"door1_right",
-      "mode":"nav",
-      "dist":16,
-      "limitMs":2000,
+      "as":"door1_high",
+      "mode":"campSpot",
+      "limitMs":1000,
       "interact":"doubleClick",
-      "onMissing":"proceed"
+      "onMissing":"fail",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138 && Heading > 193.81 && Heading < 199.81"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ]
     },
     {
-      "stepId":"door1.left",
+      "stepId":"door1.low",
       "passage":"door1",
       "do":"template",
       "use":"walkToActorAndInteract",
       "find":{
-        "query":"Type == \"Special\" && TintFlags == 49 && Distance < 15 && X < -138"
+        "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138"
       },
-      "as":"door1_left",
-      "mode":"nav",
-      "dist":16,
-      "limitMs":2000,
+      "as":"door1_low",
+      "mode":"campSpot",
+      "limitMs":1000,
       "interact":"doubleClick",
-      "onMissing":"proceed"
+      "onMissing":"fail",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138 && Heading > 10.27 && Heading < 16.27"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ]
     },
     {
-      "stepId":"door1.open",
+      "stepId":"door1.release",
       "passage":"door1",
-      "_comment":"1 s for the halves to swing open before the next walk navs through.",
+      "do":"movement",
+      "op":"unblock",
+      "reason":"door1"
+    },
+    {
+      "stepId":"door1.swing",
+      "passage":"door1",
       "wait":"ms",
       "limitMs":1000,
       "onTimeout":"proceed"
     },
     {
+      "stepId":"door1.check",
+      "passage":"door1",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X > -138 && Heading > 193.81 && Heading < 199.81"
+            },
+            "compare":"==",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 49 && CollisionRadius > 9.4 && CollisionRadius < 9.6 && Distance < 50 && X < -138 && Heading > 10.27 && Heading < 16.27"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":2000,
+      "onTimeout":"fail"
+    },
+    {
       "stepId":"door1.clearspot",
       "passage":"door1",
-      "_comment":"The door clicks leave a relative camp spot at the door; without dropping it the camp spot pulled a toon back through the gate from Kal'Kirkya.",
       "do":"campSpot",
       "op":"clearRelative",
       "nav":true
@@ -427,8 +580,8 @@
     },
     {
       "stepId":"door2.gather",
+      "_comment":"Double door, two halves (a smaller model than door1): X > -91 closed heading 154.86, X < -91 closed heading 333.19. Both halves found within 50 m (door1 is about 210 m away). Only a half at its closed heading is clicked, since clicking an open half shuts it; a half already open is announced and skipped. The check then needs both halves off their closed headings.",
       "passage":"door2",
-      "_comment":"The door shuts by itself after ~9-10 s and only the leader clicks it - hold here until the whole group is within 8 m before the clicks (60 s cap, then go anyway).",
       "wait":{
         "groupDistance":{
           "pick":"farthest",
@@ -440,48 +593,201 @@
       "onTimeout":"proceed"
     },
     {
-      "stepId":"door2.right",
+      "stepId":"door2.found",
       "passage":"door2",
-      "_comment":"Second double door (after Ankou) - not the same as the first: smaller, TintFlags 0 (the first was 49), CollisionRadius 4.75 (the first 9.5), no collision, centres ~3.7 m up. No name, new id every copy, so each half is found by search. Halves: -96.50/247.82/-104.36 heading 333.19 (X < -91) and -85.74/247.82/-99.14 heading 154.86 (X > -91). walk6 ends 7.1-7.4 m from both. TintFlags 0 is common, hence the radius window and distance under 10. Open/closed: the X < -91 half heading 333.19 closed / 63.17 open (+90), the X > -91 half 154.86 closed / 64.86 open (-90) - both open read ~64, and both halves need their own click. Shuts by itself after ~10 s, so the next walk goes straight through. The distance is set above the search radius, so a found half is always 'already there' and the leader just clicks - no walk.",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91"
+            },
+            "compare":">",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":5000,
+      "onTimeout":"fail"
+    },
+    {
+      "stepId":"door2.closed",
+      "passage":"door2",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91 && Heading > 151.86 && Heading < 157.86"
+            },
+            "compare":">",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91 && Heading > 330.19 && Heading < 336.19"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":12000,
+      "onTimeout":"proceed"
+    },
+    {
+      "stepId":"door2.seeHigh",
+      "passage":"door2",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91 && Heading > 151.86 && Heading < 157.86"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "do":"announce",
+      "message":"door2: the half at X > -91 is not at its closed heading (154.86 +/-3) - taking it as open, not clicking it."
+    },
+    {
+      "stepId":"door2.seeLow",
+      "passage":"door2",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91 && Heading > 330.19 && Heading < 336.19"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "do":"announce",
+      "message":"door2: the half at X < -91 is not at its closed heading (333.19 +/-3) - taking it as open, not clicking it."
+    },
+    {
+      "stepId":"door2.hold",
+      "passage":"door2",
+      "do":"movement",
+      "op":"block",
+      "reason":"door2"
+    },
+    {
+      "stepId":"door2.high",
+      "passage":"door2",
       "do":"template",
       "use":"walkToActorAndInteract",
       "find":{
-        "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 10 && X > -91"
+        "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91"
       },
-      "as":"door2_right",
-      "mode":"nav",
-      "dist":11,
-      "limitMs":2000,
+      "as":"door2_high",
+      "mode":"campSpot",
+      "limitMs":1000,
       "interact":"doubleClick",
-      "onMissing":"proceed"
+      "onMissing":"fail",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91 && Heading > 151.86 && Heading < 157.86"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ]
     },
     {
-      "stepId":"door2.left",
+      "stepId":"door2.low",
       "passage":"door2",
       "do":"template",
       "use":"walkToActorAndInteract",
       "find":{
-        "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 10 && X < -91"
+        "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91"
       },
-      "as":"door2_left",
-      "mode":"nav",
-      "dist":11,
-      "limitMs":2000,
+      "as":"door2_low",
+      "mode":"campSpot",
+      "limitMs":1000,
       "interact":"doubleClick",
-      "onMissing":"proceed"
+      "onMissing":"fail",
+      "when":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91 && Heading > 330.19 && Heading < 336.19"
+            },
+            "compare":">",
+            "value":0
+          }
+        }
+      ]
     },
     {
-      "stepId":"door2.open",
+      "stepId":"door2.release",
       "passage":"door2",
-      "_comment":"1 s for the halves to swing open before the next walk navs through.",
+      "do":"movement",
+      "op":"unblock",
+      "reason":"door2"
+    },
+    {
+      "stepId":"door2.swing",
+      "passage":"door2",
       "wait":"ms",
       "limitMs":1000,
       "onTimeout":"proceed"
     },
     {
+      "stepId":"door2.check",
+      "passage":"door2",
+      "wait":[
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X > -91 && Heading > 151.86 && Heading < 157.86"
+            },
+            "compare":"==",
+            "value":0
+          }
+        },
+        {
+          "count":{
+            "of":"actors",
+            "find":{
+              "query":"Type == \"Special\" && TintFlags == 0 && CollisionRadius > 4.7 && CollisionRadius < 4.8 && Distance < 50 && X < -91 && Heading > 330.19 && Heading < 336.19"
+            },
+            "compare":"==",
+            "value":0
+          }
+        }
+      ],
+      "limitMs":2000,
+      "onTimeout":"fail"
+    },
+    {
       "stepId":"door2.clearspot",
       "passage":"door2",
-      "_comment":"The door clicks leave a relative camp spot at the door; without dropping it the camp spot pulled a toon back through the gate from Kal'Kirkya.",
       "do":"campSpot",
       "op":"clearRelative",
       "nav":true
