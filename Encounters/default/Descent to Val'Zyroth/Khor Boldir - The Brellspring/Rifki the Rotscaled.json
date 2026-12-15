@@ -1,8 +1,12 @@
 {
-  "_status": "Heroic: the valves go in a random order - the group stays at the middle valve (3), the clicker is the 1st preferred scout or mage, each freed spirit shuts the valve it sits by (its X), and any of Rifki's 3 lines marks it shut. Solo: Breathless Bubble (632/645, trauma, 14 s, 'Kills target on expiration', stifles + dazes, so no cure abilities) after Rifki says 'Drown in your ssssorrows!' ('You feel like a fish out of water!'). Cure: the bot's built-in auto cure potions (Trauma), on at engage, restored at the end. Valves: at 75/50/25% Rifki frees an engineer -> 'an unbound spirit'. Solo valve order is fixed 1, 3, 2. Click the spirit = possessed ~15 s (you become that dwarf and can fly); click the valve = shut, you port back to your body. Unknowns: click ranges, whether the camp spot drives the possessed body.",
+  "_status": "Heroic: the valves go in a random order - the group stays at the middle valve (3), the clicker is the 1st preferred scout or mage, each freed spirit shuts the valve it sits by (its X), and any of Rifki's 3 lines marks it shut. Solo: Breathless Bubble (632/645, trauma, 14 s, 'Kills target on expiration', stifles + dazes, so no cure abilities) after Rifki says 'Drown in your ssssorrows!' ('You feel like a fish out of water!'). Cure: the bot's built-in auto cure potions (Trauma), on at engage, restored at the end. Valves: at 75/50/25% Rifki frees an engineer -> 'an unbound spirit'. Solo valve order is fixed 1, 3, 2. Click the spirit = possessed ~15 s (you become that dwarf and can fly); click the valve = shut, you port back to your body. Unknowns: click ranges, whether the camp spot drives the possessed body. Heroic: Peeling Scales (incurable, ramping damage) from the Rotscale Behemoth - Rescue clears it (on Rifki, then on the Behemoth once Rifki is dead); the Behemoth outlives Rifki and the fight ends with it.",
   "named": [
     {
       "name": "Rifki the Rotscaled",
+      "distance": 100
+    },
+    {
+      "name": "Rotscale Behemoth",
       "distance": 100
     }
   ],
@@ -121,6 +125,15 @@
       "id": "checkbox_settings_x_abilities_to_auto_cure_potions",
       "value": true,
       "silent": true
+    },
+    {
+      "_comment": "Peeling Scales (315*612, from the Rotscale Behemoth, incurable) is removed by a fighter's Rescue, so the stack must not spend Rescue on hate: its 'Rescue' row is off for this fight.",
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "fighter",
+      "ability": "Rescue",
+      "value": false
     }
   ],
   "teardown": [
@@ -137,6 +150,15 @@
       "do": "noOffensive",
       "reason": "valve",
       "value": false
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "fighter",
+      "ability": "Rescue",
+      "value": true,
+      "_comment": "Rescue back in the stack."
     }
   ],
   "onPulse": [
@@ -1245,6 +1267,105 @@
           ]
         }
       ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "rf.scales",
+      "on": "detAdded",
+      "match": {
+        "main": 612,
+        "back": 315
+      },
+      "do": [
+        {
+          "do": "announce",
+          "message": "{{me}} has Peeling Scales - Rescue"
+        },
+        {
+          "do": "broadcast",
+          "event": "Rifki_Scales",
+          "sendTo": "igw:{{me}}",
+          "args": [
+            "{{me}}"
+          ]
+        }
+      ],
+      "_comment": "Peeling Scales on me: tell the group's fighters."
+    },
+    {
+      "id": "rf.rescue",
+      "on": "Rifki_Scales",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": {
+            "abilityReady": {
+              "name": "Rescue"
+            }
+          },
+          "limitMs": 20000,
+          "onTimeout": "proceed",
+          "forwho": "fighter"
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Rescue",
+          "target": "Rifki the Rotscaled",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Rescue"
+              }
+            },
+            {
+              "mobHealthPct": {
+                "named": "Rifki the Rotscaled",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Rescue",
+          "target": "Rotscale Behemoth",
+          "when": [
+            {
+              "abilityReady": {
+                "name": "Rescue"
+              }
+            },
+            {
+              "not": [
+                {
+                  "mobHealthPct": {
+                    "named": "Rifki the Rotscaled",
+                    "compare": ">",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "_comment": "A fighter casts Rescue (10 m range, 150 s recast; a clear resets the recast), waiting up to 20 s for it. Rescue on Rifki clears it while he lives; once he is dead, Rescue on the Rotscale Behemoth does. The Behemoth is a named of this fight, so the file runs until it dies (the chest comes then); with Rifki alone the file ended at his death and the Scales ran 17-36 s with ticks climbing to 11B."
     }
   ]
 }

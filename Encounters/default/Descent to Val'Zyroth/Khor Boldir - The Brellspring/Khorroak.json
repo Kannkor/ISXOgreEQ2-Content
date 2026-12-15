@@ -1,5 +1,5 @@
 {
-  "_status": "Heroic: Khorroak ports between six fixed spots (228.2/14.9, 222.8/-6.4, 218.5/10.9, 243.5/-11.1, 232.9/-16.7, 197.6/18.5; all y ~90) ~0-5 s after a Tongue Lash cast, and leaves a 'toad stool' where he stood: a toon near it is 'thrown into Khorroak's stool' = Toad Stool Stench (a curse, the healers' Cure Curse took it off every time). He stays put at each spot. Heroic kills were fought from one spot, ~218.6/90.6/12.4, nobody chasing - so on Heroic the camp spot is pinned there for the whole fight (furthest port spot ~29 m). Solo: Tongue Lash (204/204, trauma, ~10.5 s, about every 22-25 s after 'Khorroak prepares to lash out with his tongue!'): when it expires uncured it becomes Tongue Lashing, which stacks (reuse speed -100%, more damage). Cure: the bot's built-in auto cure potions (Trauma), turned on at engage and restored at the end; a cure can be a few seconds late.",
+  "_status": "Heroic: Khorroak ports between six fixed spots (228.2/14.9, 222.8/-6.4, 218.5/10.9, 243.5/-11.1, 232.9/-16.7, 197.6/18.5; all y ~90) ~0-5 s after a Tongue Lash cast, and leaves a 'toad stool' where he stood: a toon near it is 'thrown into Khorroak's stool' = Toad Stool Stench (a curse, the healers' Cure Curse took it off every time). He stays put at each spot. A toad stool gives 'Toad Stool Stink' to anyone near it; it turns into the curse only when it expires, so walking off the stool ends it in ~3 s and no curse lands. Heroic: the whole group follows each port on the navmesh (the kh.port.* rules); fought from one pinned spot instead, the Stink ran 10-31 s and the curse sat on 3-4 toons. Solo: Tongue Lash (204/204, trauma, ~10.5 s, about every 22-25 s after 'Khorroak prepares to lash out with his tongue!'): when it expires uncured it becomes Tongue Lashing, which stacks (reuse speed -100%, more damage). Cure: the bot's built-in auto cure potions (Trauma), turned on at engage and restored at the end; a cure can be a few seconds late.",
   "named": [
     {
       "name": "Khorroak",
@@ -45,7 +45,7 @@
       "silent": true
     },
     {
-      "_comment": "Heroic: fight at range from the spot the Heroic kills were won from; do not follow his ports (he stays put at each of six spots, all within ~29 m of here).",
+      "_comment": "Heroic: camp spot on where each toon stands at the pull; the kh.port.* rules move everyone to each spot he ports to, on the navmesh.",
       "do": "campSpot",
       "op": "enable",
       "keepSpot": true,
@@ -56,24 +56,274 @@
           }
         }
       ]
-    },
+    }
+  ],
+  "onPulse": [
     {
-      "do": "campSpot",
-      "op": "setLoc",
-      "loc": [
-        218.6,
-        90.6,
-        12.4
-      ],
+      "id": "kh.port.spawn",
       "when": [
         {
           "zone": {
             "contains": "[Heroic]"
           }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              228.2,
+              91.8,
+              14.9
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            228.2,
+            91.8,
+            14.9
+          ],
+          "within": 3,
+          "noNearerMs": 5000
+        }
+      ],
+      "_comment": "Heroic: Khorroak ports between six fixed spots and leaves a toad stool where he stood. Every toon follows him: when he is at a spot, walk to it on the navmesh (never a straight camp-spot line). navTo leaves a temporary camp spot where it stops, so the group holds there until the next port. Rising edge: once per port. Every spot was walked on the navmesh from the old camp spot and from each other spot without a failure."
+    },
+    {
+      "id": "kh.port.camp",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              218.5,
+              90.5,
+              10.9
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            218.5,
+            90.5,
+            10.9
+          ],
+          "within": 3,
+          "noNearerMs": 5000
+        }
+      ]
+    },
+    {
+      "id": "kh.port.southA",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              222.8,
+              89.3,
+              -6.4
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            222.8,
+            89.3,
+            -6.4
+          ],
+          "within": 3,
+          "noNearerMs": 5000
+        }
+      ]
+    },
+    {
+      "id": "kh.port.east",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              243.5,
+              89.8,
+              -11.1
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            243.5,
+            89.8,
+            -11.1
+          ],
+          "within": 3,
+          "noNearerMs": 5000
+        }
+      ]
+    },
+    {
+      "id": "kh.port.southB",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              232.9,
+              89.6,
+              -16.7
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            232.9,
+            89.6,
+            -16.7
+          ],
+          "within": 3,
+          "noNearerMs": 5000
+        }
+      ]
+    },
+    {
+      "id": "kh.port.west",
+      "when": [
+        {
+          "zone": {
+            "contains": "[Heroic]"
+          }
+        },
+        {
+          "engaged": {
+            "named": "Khorroak"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Khorroak\""
+            },
+            "ofLoc": [
+              197.6,
+              89.7,
+              18.5
+            ],
+            "within": 4,
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "movement",
+          "op": "navTo",
+          "loc": [
+            197.6,
+            89.7,
+            18.5
+          ],
+          "within": 3,
+          "noNearerMs": 5000
         }
       ]
     }
   ],
   "teardown": [
+    {
+      "_comment": "The fight turned the camp spot on (Heroic) and each port walk left a temporary spot, so the end lets go: camp spot, temporary spot, movement holds, follow pause.",
+      "do": "campSpot",
+      "op": "release"
+    }
   ]
 }
