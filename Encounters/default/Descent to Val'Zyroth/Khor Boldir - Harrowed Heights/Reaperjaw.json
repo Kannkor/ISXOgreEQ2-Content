@@ -1,5 +1,5 @@
 {
-  "_status": "Heroic: auto target = a reaper drone, a deatheater drone, Reaperjaw last (Grim Reapers 33137*369: +1 per live reaper drone, 10 = death). Also seen: Rend Flesh (abilityId 3810504103) on a random toon, '...sends <toon> to one of its charnel piles!' (a port, survivable). Solo: this one just needs HOs turned on for the fight - all three HO legs on for everyone (start, starter, wheel), and Heroic Surge off. These settings are put back on the kill, wipe or zone-out.",
+  "_status": "Heroic: Reaperjaw has Rampant Aggression, so the tank stays on him: auto target is on for everyone, the drones (a reaper drone, then a deatheater drone) are on the mage, scout and priest lists, and the tank's only entry is Reaperjaw (Grim Reapers 33137*369: +1 per live reaper drone, 10 = death). Rend Flesh (669*669) is cured only by finishing a Heroic Opportunity you started, so a toon that has it opens one on Reaperjaw. Also seen: '...sends <toon> to one of its charnel piles!' (a port, survivable). HOs: only fighters open them, everyone helps finish them, and Heroic Surge is off. These settings are put back on the kill, wipe or zone-out.",
   "named": [
     {
       "name": "Reaperjaw",
@@ -13,7 +13,13 @@
   ],
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_comment": "Rampant Aggression: the tank must stay on Reaperjaw. Auto target on for every toon, each with its own list: the drones on the mage/scout/priest lists only, the tank's only entry is Reaperjaw.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died.",
       "do": "autotarget",
       "op": "clear"
     },
@@ -24,7 +30,26 @@
       "name": "a reaper drone",
       "hp": 0,
       "checkCollision": false,
-      "aggroOnGroupOnly": false
+      "aggroOnGroupOnly": false,
+      "forwho": "mage"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a reaper drone",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "scout"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a reaper drone",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "priest"
     },
     {
       "_comment": "The other drone that comes with them. Not named in Grim Reapers, so after the reaper drones.",
@@ -33,7 +58,26 @@
       "name": "a deatheater drone",
       "hp": 0,
       "checkCollision": false,
-      "aggroOnGroupOnly": false
+      "aggroOnGroupOnly": false,
+      "forwho": "mage"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a deatheater drone",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "scout"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a deatheater drone",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "priest"
     },
     {
       "do": "autotarget",
@@ -44,13 +88,61 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "HOs on for the fight.",
+      "_comment": "HOs go on Reaperjaw: only the fighter opens them (on Reaperjaw alone); everyone helps finish them (starter + wheel), cast on the HO's target.",
       "do": "heroicOpportunity",
       "op": "set",
       "forwho": "all",
+      "start": false,
+      "starter": true,
+      "wheel": true
+    },
+    {
+      "do": "heroicOpportunity",
+      "op": "set",
+      "forwho": "fighter",
       "start": true,
       "starter": true,
       "wheel": true
+    },
+    {
+      "_comment": "Camp spot on where the group stands when the fight starts, so the toons hold their positions.",
+      "do": "campSpot",
+      "op": "enable"
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "rj.rendFlesh",
+      "_comment": "Rend Flesh (669*669: -50% healing taken, heavy slashing every 3 s) is cured by finishing a Heroic Opportunity you started. Me: I have it - open an HO on Reaperjaw; again every 6 s until it is gone.",
+      "everyPulse": true,
+      "throttleMs": 6000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Reaperjaw"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 669,
+            "back": 669
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "heroicOpportunity",
+          "op": "start",
+          "target": "Reaperjaw"
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
+      "do": "campSpot",
+      "op": "release"
     }
   ]
 }
