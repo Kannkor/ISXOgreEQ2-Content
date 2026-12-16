@@ -387,6 +387,14 @@
       "sendTo":"igw:{{me}}"
     },
     {
+      "stepId":"bounce.pause",
+      "passage":"bouncy",
+      "_comment":"2.5 s pause at the cap before the click, so everyone has settled.",
+      "wait":"ms",
+      "limitMs":2500,
+      "onTimeout":"proceed"
+    },
+    {
       "stepId":"bounce.click",
       "passage":"bouncy",
       "_comment":"Every toon clicks the Bouncy Cap itself; it shoots you up so you can reach the ledge.",
@@ -396,71 +404,25 @@
       "sendTo":"igw:{{me}}"
     },
     {
-      "stepId":"bounce.land",
+      "stepId":"bounce.delay",
       "passage":"bouncy",
-      "_comment":"Each toon, the moment its own Y is above 109.18 (the ledge spot's height), gets its camp spot on the ledge [238.77,109.18,258.09] - not before (it would pull it off the cap). The leader checks the group every 200 ms until nobody is still down at the cap (ground ~84.4). A toon on the ledge is re-sent the same spot each pass - harmless.",
-      "repeat":{
-        "until":[
-          {
-            "count":{
-              "of":"actors",
-              "find":{
-                "query":"(Type == \"Me\" || (Type == \"PC\" && InMyGroup)) && Y < 100"
-              },
-              "compare":"==",
-              "value":0
-            }
-          }
-        ],
-        "max":150
-      },
-      "steps":[
-        {
-          "stepId":"bounce.up",
-          "forEach":{
-            "find":{
-              "query":"(Type == \"Me\" || (Type == \"PC\" && InMyGroup)) && Y > 109.18"
-            },
-            "as":"up"
-          },
-          "steps":[
-            {
-              "stepId":"bounce.spot",
-              "do":"campSpot",
-              "op":"setLoc",
-              "loc":[
-                238.770,
-                109.180,
-                258.090
-              ],
-              "sendTo":"{{seq.up.name}}"
-            }
-          ]
-        },
-        {
-          "stepId":"bounce.tick",
-          "wait":"ms",
-          "limitMs":200,
-          "onTimeout":"proceed"
-        }
-      ]
+      "_comment":"The click is a cast; the launch comes about 0.75 s after it. 1 s from the click, the ledge camp spot goes out.",
+      "wait":"ms",
+      "limitMs":1000,
+      "onTimeout":"proceed"
     },
     {
-      "stepId":"bounce.check",
+      "stepId":"bounce.spotAll",
       "passage":"bouncy",
-      "_comment":"Everyone made it up: nobody left below the ledge.",
-      "wait":{
-        "count":{
-          "of":"actors",
-          "find":{
-            "query":"(Type == \"Me\" || (Type == \"PC\" && InMyGroup)) && Y < 100"
-          },
-          "compare":"==",
-          "value":0
-        }
-      },
-      "limitMs":1000,
-      "onTimeout":"fail"
+      "_comment":"Everyone gets the ledge camp spot in one send, so nobody waits on the leader polling heights.",
+      "do":"campSpot",
+      "op":"setLoc",
+      "loc":[
+        239.280,
+        109.820,
+        264.710
+      ],
+      "sendTo":"igw:{{me}}"
     },
     {
       "stepId":"walk6",
@@ -468,9 +430,9 @@
       "using":"campspot",
       "spots":[
         [
-          239.180,
-          109.630,
-          261.830
+          239.280,
+          109.820,
+          264.710
         ],
         [
           251.650,
