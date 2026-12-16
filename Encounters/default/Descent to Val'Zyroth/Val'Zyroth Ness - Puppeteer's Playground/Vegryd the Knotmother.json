@@ -1,5 +1,5 @@
 {
-  "_status": "Solo. Auto target only.",
+  "_status": "Burn plan: the Waste Knot, Want Knot curses stack (a new wave of silkknots at about every 20% of his health), so the silkknot count can't be met once a second wave lands. Nobody clicks silkknots - the cursed toon dies, everyone else stays on the boss. The curse rules only announce. Solo. Auto target only.",
   "named": [
     {
       "name": "Vegryd the Knotmother",
@@ -24,6 +24,11 @@
       "hp": 0,
       "checkCollision": false,
       "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
+      "do": "campSpot",
+      "op": "enable"
     }
   ],
   "triggers": [
@@ -365,200 +370,13 @@
           "value": "{{encounter.vgAlive}}"
         }
       ]
-    },
+    }
+  ],
+  "teardown": [
     {
-      "_comment": "Scout = rank 1. Clicks one knot when surplus >= 3 (safe while up to two other trips are in flight), and in the endgame (surplus 1-2) only once the alive count has not changed for 3 s. Never when surplus <= 0. Nearest silkknot to this toon, then back to the camp spot.",
-      "id": "vg.clickScout",
-      "forwho": "scout",
-      "everyPulse": true,
-      "throttleMs": 1000,
-      "when": [
-        {
-          "engaged": {
-            "named": "Vegryd the Knotmother"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgTracking",
-            "value": "1"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgSeen",
-            "value": "1"
-          }
-        },
-        {
-          "or": [
-            {
-              "varCompare": {
-                "scope": "encounter",
-                "name": "vgSurplus",
-                "compare": ">=",
-                "value": 3
-              }
-            },
-            {
-              "and": [
-                {
-                  "varCompare": {
-                    "scope": "encounter",
-                    "name": "vgSurplus",
-                    "compare": ">=",
-                    "value": 1
-                  }
-                },
-                {
-                  "varCompare": {
-                    "scope": "encounter",
-                    "name": "vgSurplus",
-                    "compare": "<=",
-                    "value": 2
-                  }
-                },
-                {
-                  "timerExpired": {
-                    "name": "vgChange"
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "do": [
-        {
-          "do": "campSpot",
-          "op": "enable",
-          "keepSpot": true
-        },
-        {
-          "do": "template",
-          "use": "walkToActorAndInteract",
-          "find": {
-            "name": "silkknot"
-          },
-          "mode": "nav",
-          "interact": "doubleClick",
-          "clickCount": 1,
-          "onMissing": "skip",
-          "limitMs": 10000
-        }
-      ]
-    },
-    {
-      "_comment": "Enchanter = rank 2. Same click as the scout, but only while the surplus is 4 or more.",
-      "id": "vg.clickEnchanter",
-      "forwho": "enchanter",
-      "everyPulse": true,
-      "throttleMs": 1000,
-      "when": [
-        {
-          "engaged": {
-            "named": "Vegryd the Knotmother"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgTracking",
-            "value": "1"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgSeen",
-            "value": "1"
-          }
-        },
-        {
-          "varCompare": {
-            "scope": "encounter",
-            "name": "vgSurplus",
-            "compare": ">=",
-            "value": 4
-          }
-        }
-      ],
-      "do": [
-        {
-          "do": "campSpot",
-          "op": "enable",
-          "keepSpot": true
-        },
-        {
-          "do": "template",
-          "use": "walkToActorAndInteract",
-          "find": {
-            "name": "silkknot"
-          },
-          "mode": "nav",
-          "interact": "doubleClick",
-          "clickCount": 1,
-          "onMissing": "skip",
-          "limitMs": 10000
-        }
-      ]
-    },
-    {
-      "_comment": "Sorcerer = rank 3. Same click, only while the surplus is 5 or more.",
-      "id": "vg.clickSorcerer",
-      "forwho": "sorcerer",
-      "everyPulse": true,
-      "throttleMs": 1000,
-      "when": [
-        {
-          "engaged": {
-            "named": "Vegryd the Knotmother"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgTracking",
-            "value": "1"
-          }
-        },
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vgSeen",
-            "value": "1"
-          }
-        },
-        {
-          "varCompare": {
-            "scope": "encounter",
-            "name": "vgSurplus",
-            "compare": ">=",
-            "value": 5
-          }
-        }
-      ],
-      "do": [
-        {
-          "do": "campSpot",
-          "op": "enable",
-          "keepSpot": true
-        },
-        {
-          "do": "template",
-          "use": "walkToActorAndInteract",
-          "find": {
-            "name": "silkknot"
-          },
-          "mode": "nav",
-          "interact": "doubleClick",
-          "clickCount": 1,
-          "onMissing": "skip",
-          "limitMs": 10000
-        }
-      ]
+      "_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
+      "do": "campSpot",
+      "op": "release"
     }
   ]
 }
