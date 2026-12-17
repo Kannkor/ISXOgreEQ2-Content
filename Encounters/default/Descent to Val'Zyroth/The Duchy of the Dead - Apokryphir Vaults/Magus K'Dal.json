@@ -1,5 +1,5 @@
 {
-  "_status": "Solo. Auto target only.",
+  "_status": "Heroic. Auto target, then fixed spots on the line down the path after a 4 s settle. Not yet tested in a fight.",
   "named": [
     {
       "name": "Magus K'Dal",
@@ -24,6 +24,394 @@
       "hp": 0,
       "checkCollision": false,
       "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Camp where the group stands when the fight starts. When the named aggroes at the end of the zone script's walk to its kill spot, the zone script hands the fight over with no camp spot, and without one the group scatters.",
+      "do": "campSpot",
+      "op": "enable"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Pull, let him come to the tank and settle (4 s), then move everyone onto the safe line. The zone script's kill spot (143/249.5) is already south-west of his whole roam box (152-163/260-270), so the group stands safe through Grave's Calling (1-3 s) while he settles. Each toon arms its own timer when the fight starts.",
+      "id": "kd.settle",
+      "forwho": "all",
+      "when": [
+        {
+          "engaged": {
+            "named": "Magus K'Dal"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "kdSettle",
+          "set": 4000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kdArmed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Fixed spots, set once after the 4 s settle. Spots that followed him (towardLoc every 2 s) made a treadmill: the tank's spot was always 4 m from him toward the path, so he chased the tank, the spots moved again, and the group walked him from 163/264 down to 129/238, past the path end, until he leashed and reset. Pre-pull from 178.43/269.83; tank and scouts camp at 154.26/255.69, so he stands east/north-east of the tank and faces west/south-west toward the path; priests and mages 11 m further down the line toward the path end (145.11/249.6) - 11 m out is outside the Staff. A throw goes down toward the path; a thrown toon walks back to its fixed spot.",
+      "id": "kd.tank",
+      "forwho": "fighter",
+      "when": [
+        {
+          "engaged": {
+            "named": "Magus K'Dal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kdArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kdSettle"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            154.26,
+            194.08,
+            255.69
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fixed spots, set once after the 4 s settle. Spots that followed him (towardLoc every 2 s) made a treadmill: the tank's spot was always 4 m from him toward the path, so he chased the tank, the spots moved again, and the group walked him from 163/264 down to 129/238, past the path end, until he leashed and reset. Pre-pull from 178.43/269.83; tank and scouts camp at 154.26/255.69, so he stands east/north-east of the tank and faces west/south-west toward the path; priests and mages 11 m further down the line toward the path end (145.11/249.6) - 11 m out is outside the Staff. A throw goes down toward the path; a thrown toon walks back to its fixed spot.",
+      "id": "kd.melee",
+      "forwho": "scout",
+      "when": [
+        {
+          "engaged": {
+            "named": "Magus K'Dal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kdArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kdSettle"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            154.26,
+            194.08,
+            255.69
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fixed spots, set once after the 4 s settle. Spots that followed him (towardLoc every 2 s) made a treadmill: the tank's spot was always 4 m from him toward the path, so he chased the tank, the spots moved again, and the group walked him from 163/264 down to 129/238, past the path end, until he leashed and reset. Pre-pull from 178.43/269.83; tank and scouts camp at 154.26/255.69, so he stands east/north-east of the tank and faces west/south-west toward the path; priests and mages 11 m further down the line toward the path end (145.11/249.6) - 11 m out is outside the Staff. A throw goes down toward the path; a thrown toon walks back to its fixed spot.",
+      "id": "kd.priest",
+      "forwho": "priest",
+      "when": [
+        {
+          "engaged": {
+            "named": "Magus K'Dal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kdArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kdSettle"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            145.11,
+            194.08,
+            249.6
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Fixed spots, set once after the 4 s settle. Spots that followed him (towardLoc every 2 s) made a treadmill: the tank's spot was always 4 m from him toward the path, so he chased the tank, the spots moved again, and the group walked him from 163/264 down to 129/238, past the path end, until he leashed and reset. Pre-pull from 178.43/269.83; tank and scouts camp at 154.26/255.69, so he stands east/north-east of the tank and faces west/south-west toward the path; priests and mages 11 m further down the line toward the path end (145.11/249.6) - 11 m out is outside the Staff. A throw goes down toward the path; a thrown toon walks back to its fixed spot.",
+      "id": "kd.mage",
+      "forwho": "mage",
+      "when": [
+        {
+          "engaged": {
+            "named": "Magus K'Dal"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "kdArmed",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "kdSettle"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            145.11,
+            194.08,
+            249.6
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "_comment": "The fight turned the camp spot on, so the end turns it off: release lets go of the camp spot, the holds and the follow pause.",
+      "do": "campSpot",
+      "op": "release"
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "After a knockback (Crushing Staff 313*963 wears off), repeat the pull setup if needed - when Magus is no longer where the pull setup leaves him (~157.9/258.7, just north-east of the tank at 154.26/255.69). Pull setup = pre-pull 178.43/269.83, 4 s, then the camp spots. It does not fire on Grave's Calling.",
+      "on": "detRemoved",
+      "match": {
+        "main": 963,
+        "back": 313
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Magus_Resetup",
+          "sendTo": "igw:{{me}}",
+          "args": []
+        }
+      ]
+    },
+    {
+      "_comment": "Each box: at most once per 5 s, only in the Magus fight. Back to the fixed camp spots; working them out again from where he stood (towardLoc) moved everyone off them after a throw. The same two points as the pull: everyone to the pre-pull 178.43/269.83, then 4 s later to the camp spots.",
+      "on": "Magus_Resetup",
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "engaged": {
+                    "named": "Magus K'Dal"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "kdRe",
+                        "value": ""
+                      }
+                    },
+                    {
+                      "timerExpired": {
+                        "name": "kdReTimer"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_comment": "Not needed: he is within 3.5 m of where he stands in the good setup (155.85/256.54); a bad setup measured 4.9 m off (154.0/252.0).",
+          "do": "stop",
+          "when": [
+            {
+              "actorNear": {
+                "ofLoc": [
+                  155.85,
+                  194.08,
+                  256.54
+                ],
+                "find": {
+                  "query": "Name==\"Magus K'Dal\""
+                },
+                "within": 3.5,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "kdReTimer",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "kdRe",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "message": "Magus: back to the camp spots"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            178.43,
+            194.08,
+            269.83
+          ]
+        },
+        {
+          "wait": "atCampSpot",
+          "limitMs": 15000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true,
+          "forwho": "fighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "fighter",
+          "loc": [
+            154.26,
+            194.08,
+            255.69
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true,
+          "forwho": "scout"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "scout",
+          "loc": [
+            154.26,
+            194.08,
+            255.69
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true,
+          "forwho": "priest"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "priest",
+          "loc": [
+            145.11,
+            194.08,
+            249.6
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true,
+          "forwho": "mage"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "forwho": "mage",
+          "loc": [
+            145.11,
+            194.08,
+            249.6
+          ]
+        }
+      ]
     }
   ]
 }

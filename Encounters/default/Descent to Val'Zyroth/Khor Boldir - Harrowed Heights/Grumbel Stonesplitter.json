@@ -1,5 +1,5 @@
 {
-  "_status": "Heroic. Two camp spots A 113.07/58.81/42.09 and B 82.63/47.78/56.63 (~34 m); moves between them go by nav. The group moves to the other spot when a body lies within 15 m of the current one and not of the other, and on every kick. A ghost waits with the group, goes to its body once Grumbel is more than 25 m from it, backs off if he comes within 20 m, clicks it, then comes back. Heroic ids: Stone Splitting Swing 3357511723, Back to Work! 2450929657. With the spots too close together he sat between them, near every body, and every click died.",
+  "_status": "Heroic: two camp spots A 113.07/58.81/42.09 and B 82.63/47.78/56.63 (35 m apart). The whole group stands on one spot and changes spot together, by straight camp-spot walks (no nav trips anywhere in the file). Shove Spirit leaves a body '<toon>'s  self'; the toon's NEWEST body is tracked by actor id (gs.bodySpawn / gs.bodyGone -> encounter var gsBody) and is the only one walked to or clicked. A ghost has one job: stand on its own body (gs.goToBody, a relative camp spot - it never waits at the other spot), click it once Grumbel has gone with the group (gs.clickBody: he is over 12 m from the body AND within 20 m of the group's spot AND the body is over 18 m from that spot), then drop the relative spot and run to the group (gs.bodyGone / gs.bodyBack). The group leaves a spot when any body lies within 18 m of it, at most once per 10 s (gs.bodyAtA/B). The kick joust (gs.kick) goes to the other spot only when no body lies within 18 m of that spot; otherwise the group stays and takes the kick. Heroic ids: Stone Splitting Swing 3357511723, Back to Work! 2450929657. Not yet tested in a fight.",
   "named": [
     {
       "name": "Grumbel Stonesplitter",
@@ -27,6 +27,7 @@
       "aggroOnGroupOnly": false
     },
     {
+      "_comment": "A file that uses the camp spot turns it on first: setLoc only moves a spot, and one that is not on never walks. Without it every clearOf left the camp spot unchanged and the tank never moved him off the bodies. A bare enable turns it on where the toon stands; the setLoc below moves it.",
       "do": "campSpot",
       "op": "enable"
     },
@@ -45,12 +46,19 @@
       "scope": "encounter",
       "name": "gsSpot",
       "value": "A"
+    },
+    {
+      "_comment": "The id of this toon's newest body (set by gs.bodySpawn, emptied by gs.bodyGone). Empty = no live body.",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "gsBody",
+      "value": ""
     }
   ],
   "triggers": [
     {
       "id": "gs.kick",
-      "_comment": "Joust the frontal kick by moving to the other camp spot (~34 m) - everyone, the tank too. Move the moment his cast (Back to Work!, ~2.1 s after the emote) starts; he holds his heading through the cast.",
+      "_comment": "Joust the frontal kick: everyone to the other camp spot when his cast starts. The destination is the spot Grumbel is NOT near (falls back to the opposite of gsSpot). No move when a body lies within 18 m of the destination - he would follow the tank onto it - so that kick is taken. A toon whose wait for the cast timed out does not move.",
       "on": "text",
       "match": {
         "chatType": 12,
@@ -66,7 +74,7 @@
             }
           },
           "limitMs": 6000,
-          "onTimeout": "proceed"
+          "onTimeout": "fail"
         },
         {
           "do": "campSpot",
@@ -74,60 +82,9 @@
           "keepSpot": true
         },
         {
-          "_comment": "The move between the spots goes by nav (a straight camp-spot walk does not make it). Ghosts come too: they wait with the group, not on their bodies.",
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            82.63,
-            47.78,
-            56.63
-          ],
-          "within": 2,
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "A"
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "setLoc",
-          "loc": [
-            82.63,
-            47.78,
-            56.63
-          ],
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "A"
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "clearRelative",
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "A"
-              }
-            }
-          ]
-        },
-        {
           "do": "setVar",
           "scope": "encounter",
-          "name": "gsNext",
+          "name": "gsDest",
           "value": "B",
           "when": [
             {
@@ -140,60 +97,9 @@
           ]
         },
         {
-          "_comment": "The move between the spots goes by nav (a straight camp-spot walk does not make it). Ghosts come too: they wait with the group, not on their bodies.",
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            113.07,
-            58.81,
-            42.09
-          ],
-          "within": 2,
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "B"
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "setLoc",
-          "loc": [
-            113.07,
-            58.81,
-            42.09
-          ],
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "B"
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "clearRelative",
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "B"
-              }
-            }
-          ]
-        },
-        {
           "do": "setVar",
           "scope": "encounter",
-          "name": "gsNext",
+          "name": "gsDest",
           "value": "A",
           "when": [
             {
@@ -208,8 +114,301 @@
         {
           "do": "setVar",
           "scope": "encounter",
+          "name": "gsDest",
+          "value": "B",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "Grumbel Stonesplitter"
+                },
+                "ofLoc": [
+                  113.07,
+                  58.81,
+                  42.09
+                ],
+                "within": 17
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsDest",
+          "value": "A",
+          "when": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "Grumbel Stonesplitter"
+                },
+                "ofLoc": [
+                  82.63,
+                  47.78,
+                  56.63
+                ],
+                "within": 17
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            82.63,
+            47.78,
+            56.63
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "B"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  82.63,
+                  47.78,
+                  56.63
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "A kick move starts the 10 s cooldown too, so a body rule cannot send the group straight back into the kick.",
+          "do": "timer",
+          "name": "gsMove",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "B"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  82.63,
+                  47.78,
+                  56.63
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
           "name": "gsSpot",
-          "value": "{{encounter.gsNext}}"
+          "value": "B",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "B"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  82.63,
+                  47.78,
+                  56.63
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            113.07,
+            58.81,
+            42.09
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "A"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  113.07,
+                  58.81,
+                  42.09
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "A kick move starts the 10 s cooldown too, so a body rule cannot send the group straight back into the kick.",
+          "do": "timer",
+          "name": "gsMove",
+          "set": 10000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "A"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  113.07,
+                  58.81,
+                  42.09
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "A",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsDest",
+                "value": "A"
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
+                },
+                "ofLoc": [
+                  113.07,
+                  58.81,
+                  42.09
+                ],
+                "within": 18,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gs.bodySpawn",
+      "_comment": "A body 'X's  self' appears: when it is MINE, remember its actor id as my newest body. Each Shove Spirit makes a new body, so the last spawn is the newest; the older body of mine lingers about 30 s and is ignored from then on. The name is matched on the apostrophe-s and 'self' only, so the double space does not matter.",
+      "on": "spawn",
+      "match": {
+        "name": "self",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsBody",
+          "value": "{{actor.id}}",
+          "when": [
+            {
+              "textContains": {
+                "text": "{{actor.name}}",
+                "value": "{{me}}'s"
+              }
+            },
+            {
+              "textContains": {
+                "text": "{{actor.name}}",
+                "value": "self"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyGone",
+      "_comment": "My NEWEST body despawned (clicked, or timed out): empty gsBody and drop the relative spot at once - the camp spot walks me back to the group.",
+      "on": "despawn",
+      "match": {
+        "name": "self",
+        "mode": "substring"
+      },
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "_comment": "Before gsBody is emptied: the test below reads it.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{actor.id}}",
+                "value": "{{encounter.gsBody}}"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsBody",
+          "value": "",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{actor.id}}",
+                "value": "{{encounter.gsBody}}"
+              }
+            }
+          ]
         }
       ]
     }
@@ -223,178 +422,36 @@
   ],
   "onPulse": [
     {
-      "id": "gs.goToBody",
-      "_comment": "Shove Spirit: 'Havin' an outta body experience? Haha!' separates a toon from its body; ~2 s later a NoKill NPC '<toon>'s  self' (two spaces) lies where it stood. The toon (a ghost) must go to its own body and click it, and the click only works once Grumbel is far enough from the body; a body he is still near ~25-30 s after the shout dies for good. Clicking someone else's body kills you ('dies attempting to return to a body that is not their own'). The tank moves pretty constantly. Me: my body is down - wait with the group and nav to the body only once Grumbel is more than 25 m from it.",
+      "id": "gs.clickBody",
+      "_comment": "Ghost standing on its newest body: double-click it once Grumbel has left with the group - he is over 12 m from the body (the game needs 10), within 20 m of the group's spot (so he is not on his way past the body) and the body is over 18 m from that spot. By actor id only.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
         {
           "engaged": {
             "named": "Grumbel Stonesplitter"
-          }
-        },
-        {
-          "count": {
-            "of": "actors",
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
-            },
-            "compare": ">",
-            "value": 0
-          }
-        },
-        {
-          "actorNear": {
-            "find": {
-              "name": "Grumbel Stonesplitter"
-            },
-            "ofActor": "{{me}}'s  self",
-            "within": 25,
-            "compare": "==",
-            "value": 0
           }
         },
         {
           "not": [
             {
-              "actorNear": {
-                "find": {
-                  "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
-                },
-                "of": "me",
-                "within": 4,
-                "compare": ">",
-                "value": 0
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsBody",
+                "value": ""
               }
             }
           ]
-        }
-      ],
-      "do": [
-        {
-          "do": "campSpot",
-          "op": "enable",
-          "keepSpot": true
         },
         {
-          "do": "template",
-          "use": "walkToActor",
-          "find": {
-            "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
-          },
-          "as": "myBody",
-          "mode": "nav",
-          "dist": 2,
-          "limitMs": 15000
-        }
-      ]
-    },
-    {
-      "id": "gs.ghostBackOff",
-      "_comment": "Me (a ghost): Grumbel has come within 20 m of my body - leave it and nav back to the group's spot (A or B); gs.goToBody sends me again once he is more than 25 m away.",
-      "when": [
-        {
-          "engaged": {
-            "named": "Grumbel Stonesplitter"
-          }
-        },
-        {
-          "count": {
-            "of": "actors",
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
-            },
-            "compare": ">",
-            "value": 0
+          "actorPresent": {
+            "id": "{{encounter.gsBody}}"
           }
         },
         {
           "actorNear": {
             "find": {
-              "name": "Grumbel Stonesplitter"
-            },
-            "ofActor": "{{me}}'s  self",
-            "within": 20,
-            "compare": ">",
-            "value": 0
-          }
-        }
-      ],
-      "do": [
-        {
-          "do": "campSpot",
-          "op": "enable",
-          "keepSpot": true
-        },
-        {
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            113.07,
-            58.81,
-            42.09
-          ],
-          "within": 2,
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "A"
-              }
-            }
-          ]
-        },
-        {
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            82.63,
-            47.78,
-            56.63
-          ],
-          "within": 2,
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "B"
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "clearRelative"
-        }
-      ]
-    },
-    {
-      "id": "gs.clickBody",
-      "_comment": "Me: standing at my body (within 4 m) and Grumbel more than 25 m from the body - double-click it. Clicks with him 6-11 m from the body died on return.",
-      "everyPulse": true,
-      "throttleMs": 1000,
-      "when": [
-        {
-          "engaged": {
-            "named": "Grumbel Stonesplitter"
-          }
-        },
-        {
-          "count": {
-            "of": "actors",
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
-            },
-            "compare": ">",
-            "value": 0
-          }
-        },
-        {
-          "actorNear": {
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+              "query": "ID=={{encounter.gsBody}}"
             },
             "of": "me",
             "within": 4,
@@ -407,8 +464,39 @@
             "find": {
               "name": "Grumbel Stonesplitter"
             },
-            "ofActor": "{{me}}'s  self",
-            "within": 25,
+            "ofActor": "{{encounter.gsBody}}",
+            "within": 12,
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+            },
+            "ofActor": "Grumbel Stonesplitter",
+            "within": 12,
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "Grumbel Stonesplitter"
+            },
+            "of": "campSpotAnchor",
+            "within": 20
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "ID=={{encounter.gsBody}}"
+            },
+            "of": "campSpotAnchor",
+            "within": 18,
             "compare": "==",
             "value": 0
           }
@@ -424,7 +512,7 @@
           "do": "template",
           "use": "walkToActorAndInteract",
           "find": {
-            "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+            "query": "ID=={{encounter.gsBody}}"
           },
           "as": "myBodyClick",
           "mode": "relativeCampSpot",
@@ -435,8 +523,10 @@
       ]
     },
     {
-      "id": "gs.bodyBack",
-      "_comment": "Me: my body is back - back to the group's spot (A or B).",
+      "id": "gs.goToBody",
+      "_comment": "Ghost not on its newest body: relative camp spot ON the body, and stay there while the group and Grumbel move away. Same target every time, so repeating it cannot flap. The base spot still follows the group, so dropping the relative spot brings the toon back.",
+      "everyPulse": true,
+      "throttleMs": 2000,
       "when": [
         {
           "engaged": {
@@ -444,14 +534,66 @@
           }
         },
         {
-          "count": {
-            "of": "actors",
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsBody",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "actorPresent": {
+            "id": "{{encounter.gsBody}}"
+          }
+        },
+        {
+          "actorNear": {
             "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"{{me}}\" && Name =- \"  self\""
+              "query": "ID=={{encounter.gsBody}}"
             },
+            "of": "me",
+            "within": 3,
             "compare": "==",
             "value": 0
           }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "enable",
+          "keepSpot": true
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{encounter.gsBody}}"
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyBack",
+      "_comment": "Safety net for gs.bodyGone: no live body of mine but still held on a relative spot -> drop it and walk back to the group.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "gsBody",
+            "value": ""
+          }
+        },
+        {
+          "campSpotRelative": {}
         }
       ],
       "do": [
@@ -467,14 +609,60 @@
       ]
     },
     {
-      "id": "gs.bodyAtA",
-      "_comment": "Move between the spots when a body is near the current camp spot: we are at A, a body ('<toon>'s  self') lies within 15 m of A and none within 15 m of B -> everyone to B (Grumbel follows the tank away from the body, so its ghost can click it). Every toon runs the same test, so all agree on the spot.",
+      "id": "gs.bodyLost",
+      "_comment": "gsBody names a body the game no longer shows (a despawn the trigger missed): empty it, gs.bodyBack does the rest.",
       "everyPulse": true,
-      "throttleMs": 500,
+      "throttleMs": 1000,
       "when": [
         {
           "engaged": {
             "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "gsBody",
+                "value": ""
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "actorPresent": {
+                "id": "{{encounter.gsBody}}"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsBody",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "gs.bodyAtA",
+      "_comment": "Group on A and any body lies within 18 m of A: everyone's base spot to B, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "engaged": {
+            "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gsMove"
           }
         },
         {
@@ -489,50 +677,36 @@
             "find": {
               "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
             },
-            "within": 15,
             "ofLoc": [
               113.07,
               58.81,
               42.09
             ],
+            "within": 18,
             "compare": ">",
-            "value": 0
-          }
-        },
-        {
-          "actorNear": {
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
-            },
-            "within": 15,
-            "ofLoc": [
-              82.63,
-              47.78,
-              56.63
-            ],
-            "compare": "==",
             "value": 0
           }
         }
       ],
       "do": [
         {
+          "do": "timer",
+          "name": "gsMove",
+          "set": 10000
+        },
+        {
           "do": "campSpot",
           "op": "enable",
           "keepSpot": true
         },
         {
-          "_comment": "The move between the spots goes by nav (a straight camp-spot walk does not make it). Ghosts come too: they wait with the group, not on their bodies.",
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            82.63,
-            47.78,
-            56.63
-          ],
-          "within": 2
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "B"
         },
         {
+          "_comment": "A straight camp-spot walk, as every group move of a recorded kill was.",
           "do": "campSpot",
           "op": "setLoc",
           "loc": [
@@ -540,28 +714,23 @@
             47.78,
             56.63
           ]
-        },
-        {
-          "do": "campSpot",
-          "op": "clearRelative"
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsSpot",
-          "value": "B"
         }
       ]
     },
     {
       "id": "gs.bodyAtB",
-      "_comment": "The same the other way: at B, a body within 15 m of B, none near A -> everyone to A.",
+      "_comment": "Group on B and any body lies within 18 m of B: everyone's base spot to A, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
       "everyPulse": true,
-      "throttleMs": 500,
+      "throttleMs": 1000,
       "when": [
         {
           "engaged": {
             "named": "Grumbel Stonesplitter"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "gsMove"
           }
         },
         {
@@ -576,50 +745,36 @@
             "find": {
               "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
             },
-            "within": 15,
             "ofLoc": [
               82.63,
               47.78,
               56.63
             ],
+            "within": 18,
             "compare": ">",
-            "value": 0
-          }
-        },
-        {
-          "actorNear": {
-            "find": {
-              "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
-            },
-            "within": 15,
-            "ofLoc": [
-              113.07,
-              58.81,
-              42.09
-            ],
-            "compare": "==",
             "value": 0
           }
         }
       ],
       "do": [
         {
+          "do": "timer",
+          "name": "gsMove",
+          "set": 10000
+        },
+        {
           "do": "campSpot",
           "op": "enable",
           "keepSpot": true
         },
         {
-          "_comment": "The move between the spots goes by nav (a straight camp-spot walk does not make it). Ghosts come too: they wait with the group, not on their bodies.",
-          "do": "movement",
-          "op": "navTo",
-          "loc": [
-            113.07,
-            58.81,
-            42.09
-          ],
-          "within": 2
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gsSpot",
+          "value": "A"
         },
         {
+          "_comment": "Start at spot A; B = 82.63/47.78/56.63.",
           "do": "campSpot",
           "op": "setLoc",
           "loc": [
@@ -627,16 +782,6 @@
             58.81,
             42.09
           ]
-        },
-        {
-          "do": "campSpot",
-          "op": "clearRelative"
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsSpot",
-          "value": "A"
         }
       ]
     }
