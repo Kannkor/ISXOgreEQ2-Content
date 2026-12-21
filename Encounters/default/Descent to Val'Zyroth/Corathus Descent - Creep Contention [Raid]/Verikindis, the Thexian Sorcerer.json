@@ -1,0 +1,1110 @@
+{
+  "_status": "Everyone camps on the fight spot. Impending Wrath kills its carrier about 4s after its 40s run out, and every failure is bigger. A Thexian Power-Absorbing Vine (one up at a time, a new one ~3s after the last goes) has a Steal Power option that puts Transfer Wrath in the clicker's book and takes it from whoever had it. Cast on a carrier (reach ~20m), it moves the curse to one random raid member, who gets a fresh 40s about 5s later; anyone within 15m of the carrier, the caster too, gets it as well. So a carrier walks alone to a carrier spot (30m out) once 16s or less is left and, there, asks the raid at 10s left; one holder at a time, down the raid's non-fighters, non-priests first, then priests, keeps Transfer Wrath in its book, steps to that spot's caster spot (17.5m from it), casts, and hands the turn on (its reuse is over seven minutes). Sorcerous Imp: when its gold circle appears, everyone's camp spot goes to whichever of the two fight spots (28m apart) is farther from it, and the raid stays there until the next circle. The Wrath trips (carrier, holder, vine run) are all relative spots on top of the camp spot, so they carry on through a move and come back to wherever the raid is. Not handled: Tag Team Strike (the named and an imp on one tank), curing Impish Purge away from others. Barrage toward a player is the fighters' own Bulwark of Order. The calls go over IRC, so a carrier on one PC is helped by a holder on another.",
+  "named": [
+    {
+      "name": "Verikindis, the Thexian Sorcerer",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": "Corathus Descent: Creep Contention [Raid]",
+  "initialize": {
+    "events": [
+      "Verikindis_NeedTransfer",
+      "Verikindis_Cleared",
+      "Verikindis_SetHolder"
+    ]
+  },
+  "dets": {
+    "wrath": {
+      "_comment": "Impending Wrath.",
+      "main": 1010,
+      "back": 312
+    }
+  },
+  "spotTables": {
+    "vkFight": [
+      [
+        -181.92,
+        -5.02,
+        214.28
+      ],
+      [
+        -167.87,
+        -4.7,
+        238.5
+      ]
+    ]
+  },
+  "routines": {
+    "vkAdvanceHolder": {
+      "_comment": "Hand Transfer Wrath to the next in the order after the current holder, wrapping - sent to the raid so every toon agrees. The order is by name, which survives someone leaving the raid.",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "vkNext",
+          "value": {
+            "rosterPick": {
+              "among": "notfighter",
+              "scope": "raid",
+              "order": [
+                "notpriest",
+                "priest"
+              ],
+              "after": "{{encounter.vkHolder}}"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "Verikindis_SetHolder",
+          "args": [
+            "{{encounter.vkNext}}"
+          ],
+          "sendTo": "irw:{{me}}",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "vkNext",
+                    "value": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "vkFetch": {
+      "_comment": "The vine run: a temporary spot on the nearest vine, walk until within 5m (25s cap), Steal Power once a second until Transfer Wrath is in my book (5s cap), home either way. Retries after 3s.",
+      "params": [],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "vkFetch",
+          "set": 3000
+        },
+        {
+          "do": "setVar",
+          "name": "vkFetching",
+          "value": "1"
+        },
+        {
+          "do": "resolve",
+          "find": {
+            "name": "Thexian Power-Absorbing Vine",
+            "nth": "nearest"
+          },
+          "as": "vine",
+          "onMissing": "fail"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "id": "{{seq.vine.id}}"
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "{{seq.vine.id}}",
+              "compare": "<=",
+              "value": 5
+            }
+          },
+          "limitMs": 25000,
+          "onTimeout": "proceed"
+        },
+        {
+          "repeat": {
+            "until": [
+              {
+                "hasAbility": {
+                  "abilityId": 1328804590
+                }
+              }
+            ],
+            "max": 5
+          },
+          "steps": [
+            {
+              "do": "actorInteract",
+              "op": "verb",
+              "id": "{{seq.vine.id}}",
+              "verb": "Steal Power"
+            },
+            {
+              "wait": "ms",
+              "limitMs": 1000,
+              "onTimeout": "proceed"
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkFetching"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Transfer Wrath. **",
+          "when": [
+            {
+              "hasAbility": {
+                "abilityId": 1328804590
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} could not get Transfer Wrath from a vine - back to the raid, will retry. **",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasAbility": {
+                    "abilityId": 1328804590
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "vkAddNeed": {
+      "_comment": "The list of carriers waiting for a transfer, by name; the value is the carrier spot it stands on (A or B).",
+      "params": [
+        "who",
+        "spot"
+      ],
+      "steps": [
+        {
+          "do": "setVar",
+          "name": "vkNeed.{{who}}",
+          "value": "{{spot}}"
+        }
+      ]
+    },
+    "vkTransferOne": {
+      "_comment": "Commit to one carrier: 5s before any other cast. Out to that spot's caster spot, 17.5m from the carrier - inside the reach, outside the 15m spread (8s cap), cast, home. Carrier spot A has a second caster spot on the far side, used while a purge circle is near the first.",
+      "params": [
+        "who",
+        "spot"
+      ],
+      "steps": [
+        {
+          "do": "timer",
+          "name": "vkCast",
+          "set": 5000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} transferring Impending Wrath off {{who}}. **"
+        },
+        {
+          "do": "setVar",
+          "name": "vkCasterAt",
+          "value": "A1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{spot}}",
+                "value": "A"
+              }
+            },
+            {
+              "not": [
+                {
+                  "actorNear": {
+                    "ofLoc": [
+                      -170.05,
+                      -5.5,
+                      209.68
+                    ],
+                    "find": {
+                      "type": "NoKill NPC",
+                      "aura": "design_circle_warning_zone_gold"
+                    },
+                    "within": 22
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "vkCasterAt",
+          "value": "A2",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{spot}}",
+                "value": "A"
+              }
+            },
+            {
+              "actorNear": {
+                "ofLoc": [
+                  -170.05,
+                  -5.5,
+                  209.68
+                ],
+                "find": {
+                  "type": "NoKill NPC",
+                  "aura": "design_circle_warning_zone_gold"
+                },
+                "within": 22
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "name": "vkCasterAt",
+          "value": "B1",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{spot}}",
+                "value": "B"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -170.05,
+            -5.5,
+            209.68
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkCasterAt",
+                "value": "A1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -150.3,
+            -5.94,
+            220.4
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkCasterAt",
+                "value": "A2"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -191.1,
+            -5.0,
+            205.9
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkCasterAt",
+                "value": "B1"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "abilityId": 1328804590,
+          "target": "{{who}}",
+          "await": true
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "stop"
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "_comment": "Everyone camps on the fight spot: the carrier and caster spots are measured from it.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -181.92,
+        -5.02,
+        214.28
+      ]
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkWrath"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkMovedOut"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkSpot"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkAsked"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkFetching"
+    },
+    {
+      "do": "setVar",
+      "op": "unset",
+      "name": "vkInCharge"
+    },
+    {
+      "do": "setVar",
+      "op": "unsetPrefix",
+      "name": "vkNeed."
+    },
+    {
+      "_comment": "The first holder is the first in the order: raid non-fighters, non-priests first, then priests.",
+      "do": "setVar",
+      "name": "vkHolder",
+      "value": {
+        "rosterPick": {
+          "among": "notfighter",
+          "scope": "raid",
+          "order": [
+            "notpriest",
+            "priest"
+          ]
+        }
+      }
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Impending Wrath landed: say so, and a holder hands the turn on (it cannot transfer its own).",
+      "id": "vk.wrath",
+      "when": [
+        {
+          "hasDet": {
+            "det": "wrath"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkWrath",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "vkWrath",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkMovedOut"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkAsked"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "** {{me}} has Impending Wrath, ",
+              {
+                "detTimeLeft": {
+                  "main": 1010,
+                  "back": 312
+                }
+              },
+              "s left. **"
+            ]
+          }
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has Impending Wrath and the Transfer Wrath turn - next person up. **",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.vkHolder}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        },
+        {
+          "use": "vkAdvanceHolder",
+          "when": [
+            {
+              "textEquals": {
+                "text": "{{encounter.vkHolder}}",
+                "value": "{{me}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "16s or less left: alone to a carrier spot - A unless another player already stands there, else B. Late on purpose: each transfer uses up one holder's Transfer Wrath for over seven minutes.",
+      "id": "vk.moveOut",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vkWrath",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkMovedOut",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "detTimeLeft": {
+            "main": 1010,
+            "back": 312,
+            "compare": ">=",
+            "value": 0
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1010,
+            "back": 312,
+            "compare": "<=",
+            "value": 16
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "vkMovedOut",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "name": "vkSpot",
+          "value": "B"
+        },
+        {
+          "do": "setVar",
+          "name": "vkSpot",
+          "value": "A",
+          "when": [
+            {
+              "actorNear": {
+                "ofLoc": [
+                  -153.72,
+                  -5.94,
+                  203.36
+                ],
+                "find": {
+                  "query": "Type==\"PC\""
+                },
+                "within": 10,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": {
+            "concat": [
+              "** {{me}} moving out with Impending Wrath to spot {{encounter.vkSpot}} - ",
+              {
+                "detTimeLeft": {
+                  "main": 1010,
+                  "back": 312
+                }
+              },
+              "s left. **"
+            ]
+          }
+        },
+        {
+          "do": "tts",
+          "message": "Impending wrath, moving out"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -153.72,
+            -5.94,
+            203.36
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkSpot",
+                "value": "A"
+              }
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLoc",
+          "loc": [
+            -204.0,
+            -4.9,
+            194.0
+          ],
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkSpot",
+                "value": "B"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "At my carrier spot (5m) with 10s or less left: ask the raid for the transfer, once.",
+      "id": "vk.ask",
+      "everyPulse": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vkMovedOut",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "det": "wrath"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkAsked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "detTimeLeft": {
+            "main": 1010,
+            "back": 312,
+            "compare": ">=",
+            "value": 0
+          }
+        },
+        {
+          "detTimeLeft": {
+            "main": 1010,
+            "back": 312,
+            "compare": "<=",
+            "value": 10
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "vkAsked",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Verikindis_NeedTransfer",
+          "args": [
+            "{{me}}",
+            "{{encounter.vkSpot}}"
+          ],
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Impending Wrath gone: home, and the raid told so I come off every list.",
+      "id": "vk.wrathCleared",
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "det": "wrath"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vkWrath",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkWrath"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkMovedOut"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkAsked"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        },
+        {
+          "do": "broadcast",
+          "event": "Verikindis_Cleared",
+          "args": [
+            "{{me}}"
+          ],
+          "sendTo": "irw:{{me}}"
+        }
+      ]
+    },
+    {
+      "_comment": "Holding Transfer Wrath with a vine run still marked open: go home.",
+      "id": "vk.fetchSafety",
+      "everyPulse": true,
+      "when": [
+        {
+          "hasAbility": {
+            "abilityId": 1328804590
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vkFetching",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkFetching"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn: tell the raid, once per turn.",
+      "id": "vk.inCharge",
+      "everyPulse": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{encounter.vkHolder}}",
+            "value": "{{me}}"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkInCharge",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "name": "vkInCharge",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}} has the Transfer Wrath turn. **"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn and my Transfer Wrath still on its reuse (a small raid wrapped round): the turn goes on.",
+      "id": "vk.spentTurn",
+      "everyPulse": true,
+      "when": [
+        {
+          "textEquals": {
+            "text": "{{encounter.vkHolder}}",
+            "value": "{{me}}"
+          }
+        },
+        {
+          "hasAbility": {
+            "abilityId": 1328804590
+          }
+        },
+        {
+          "not": [
+            {
+              "abilityReady": {
+                "abilityId": 1328804590,
+                "recastOnly": true
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "vkCast"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "vkCast",
+          "set": 5000
+        },
+        {
+          "do": "announce",
+          "irc": true,
+          "message": "** {{me}}: my Transfer Wrath is still on its reuse - next person up. **"
+        },
+        {
+          "use": "vkAdvanceHolder"
+        }
+      ]
+    },
+    {
+      "_comment": "My turn, Transfer Wrath not in my book, no curse on me, no purge circle up (a vine can stand in one), a vine up: fetch it now, before anyone needs it.",
+      "id": "vk.fetch",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "type": "NoKill NPC",
+              "aura": "design_circle_warning_zone_gold"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "textEquals": {
+            "text": "{{encounter.vkHolder}}",
+            "value": "{{me}}"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasAbility": {
+                "abilityId": 1328804590
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkWrath",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "vkFetch"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "name": "Thexian Power-Absorbing Vine"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "use": "vkFetch"
+        }
+      ]
+    },
+    {
+      "_comment": "I hold Transfer Wrath (whoever's turn it is - a hand-off takes a few seconds), it is ready, and a carrier is waiting: the first one on the list that is not me.",
+      "id": "vk.transfer",
+      "everyPulse": true,
+      "when": [
+        {
+          "count": {
+            "of": "vars",
+            "prefix": "vkNeed.",
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "hasAbility": {
+            "abilityId": 1328804590
+          }
+        },
+        {
+          "abilityReady": {
+            "abilityId": 1328804590
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "vkCast"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vkWrath",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "forEach": {
+            "vars": {
+              "prefix": "vkNeed."
+            },
+            "as": "v"
+          },
+          "steps": [
+            {
+              "use": "vkTransferOne",
+              "with": {
+                "who": "{{seq.v.name}}",
+                "spot": "{{seq.v.value}}"
+              },
+              "when": [
+                {
+                  "not": [
+                    {
+                      "textEquals": {
+                        "text": "{{seq.v.name}}",
+                        "value": "{{me}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "Verikindis_NeedTransfer",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "use": "vkAddNeed",
+          "with": {
+            "who": "{{event.arg1}}",
+            "spot": "{{event.arg2}}"
+          }
+        }
+      ]
+    },
+    {
+      "on": "Verikindis_Cleared",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkNeed.{{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "The new holder - set, not counted on, so a toon that missed one catches up.",
+      "on": "Verikindis_SetHolder",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "name": "vkHolder",
+          "value": "{{event.arg1}}"
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkInCharge"
+        }
+      ]
+    },
+    {
+      "_comment": "My transfer landed: my Transfer Wrath is on its long reuse, so the turn goes on. Only the caster reads it as 'You have'.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "You have transfered the \"Impending Wrath\" effect"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "use": "vkAdvanceHolder"
+        }
+      ]
+    },
+    {
+      "_comment": "Sorcerous Imp's purge hits everyone within 16m of it (18m was deadly, 22m safe) about 8s after its gold circle appears, and the Imps are tanked on the raid. A circle never moves, so its spawn is the one moment to act: every box puts its camp spot on whichever of the two fight spots (28m apart) is farther from it - all of us the same, so we stay together, and nobody comes back until the next circle. Wrath trips are relative spots on top of this, so a carrier comes back to wherever the raid is.",
+      "on": "spawnDelayed",
+      "allowConcurrentRuns": true,
+      "match": {
+        "name": "",
+        "mode": "exact"
+      },
+      "when": [
+        {
+          "actorIs": {
+            "id": "{{actor.id}}",
+            "type": "NoKill NPC",
+            "aura": "design_circle_warning_zone_gold"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "spots": "vkFight",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        },
+        {
+          "do": "announce",
+          "message": "Purge circle - moving to the fight spot farther from it."
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Verikindis, the Thexian Sorcerer": [
+      {
+        "do": "setVar",
+        "op": "unsetPrefix",
+        "name": "vkNeed."
+      },
+      {
+        "do": "campSpot",
+        "op": "clearRelative"
+      }
+    ]
+  }
+}
