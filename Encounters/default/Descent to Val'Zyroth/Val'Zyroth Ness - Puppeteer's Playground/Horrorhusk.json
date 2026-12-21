@@ -13,6 +13,12 @@
   ],
   "setup": [
     {
+      "_comment": "The cocoons stand up to 45 m from the tank: at a shorter scan auto target goes back to him while the rule below asks for one.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 60
+    },
+    {
       "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
@@ -29,6 +35,148 @@
       "_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
       "do": "campSpot",
       "op": "enable"
+    }
+  ],
+  "onPulse": [
+    {
+      "id": "hh.cocoon",
+      "_comment": "At 51% and about 16% he casts Silken Internment (32 s) and hardly takes damage while 6, then 9 or 10, cocoons spawn. When it ends he walks to the cocoon nearest him, about one every 30 s: still alive, the nearest player dies and he heals 3%. So the cocoons come first while he casts and while a living one is within 12 m of him - and he does the rest of the time, or the group never gets off them. The tank picks, the others assist.",
+      "forwho": "fighter",
+      "activeWhile": [
+        {
+          "engaged": {
+            "named": "Horrorhusk"
+          }
+        },
+        {
+          "or": [
+            {
+              "namedCasting": {
+                "named": "Horrorhusk",
+                "abilityId": 3176447081
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name == \"awaiting cocoon\" && Type == \"NPC\""
+                },
+                "ofActor": "Horrorhusk",
+                "within": 12
+              }
+            }
+          ]
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "awaiting cocoon",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Horrorhusk",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        }
+      ],
+      "onExit": [
+        {
+          "do": "autotarget",
+          "op": "clear"
+        },
+        {
+          "do": "autotarget",
+          "op": "addActor",
+          "name": "Horrorhusk",
+          "hp": 0,
+          "checkCollision": false,
+          "aggroOnGroupOnly": false
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Horrorhusk",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "hh.cocoonTarget",
+      "_comment": "A cocoon spawns as a NoKill NPC and turns NPC about 2 s later, which auto target does not pick up while it is on him: the nearest living one, asked for until it is the target.",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "engaged": {
+            "named": "Horrorhusk"
+          }
+        },
+        {
+          "or": [
+            {
+              "namedCasting": {
+                "named": "Horrorhusk",
+                "abilityId": 3176447081
+              }
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name == \"awaiting cocoon\" && Type == \"NPC\""
+                },
+                "ofActor": "Horrorhusk",
+                "within": 12
+              }
+            }
+          ]
+        },
+        {
+          "actorIs": {
+            "id": "awaiting cocoon",
+            "type": "NPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "{{me}}",
+                "targetName": "awaiting cocoon"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "resolve",
+          "find": {
+            "query": "Name == \"awaiting cocoon\" && Type == \"NPC\"",
+            "nth": "nearest"
+          },
+          "as": "cocoon",
+          "onMissing": "skip"
+        },
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": "{{seq.cocoon.id}}",
+          "onFail": "proceed"
+        }
+      ]
     }
   ],
   "teardown": [

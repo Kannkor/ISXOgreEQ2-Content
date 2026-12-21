@@ -58,7 +58,7 @@
   "triggers": [
     {
       "id": "gs.kick",
-      "_comment": "Joust the frontal kick: everyone to the other camp spot when his cast starts. The destination is the spot Grumbel is NOT near (falls back to the opposite of gsSpot). No move when a body lies within 18 m of the destination - he would follow the tank onto it - so that kick is taken. A toon whose wait for the cast timed out does not move.",
+      "_comment": "The frontal kick: everyone to camp spot B when his cast starts, from wherever they are. No move when a body lies within 18 m of the destination - he would follow the tank onto it - so that kick is taken. A toon whose wait for the cast timed out does not move.",
       "on": "text",
       "match": {
         "chatType": 12,
@@ -82,76 +82,11 @@
           "keepSpot": true
         },
         {
+          "_comment": "Always to B, never up to A: the kick lands as the run ends and throws everyone about 40 m away from him. From A that is east, over the edge (a 27 m fall that killed three); from B it is west, into the wall. At B already: they stay.",
           "do": "setVar",
           "scope": "encounter",
           "name": "gsDest",
-          "value": "B",
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "A"
-              }
-            }
-          ]
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsDest",
-          "value": "A",
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsSpot",
-                "value": "B"
-              }
-            }
-          ]
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsDest",
-          "value": "B",
-          "when": [
-            {
-              "actorNear": {
-                "find": {
-                  "name": "Grumbel Stonesplitter"
-                },
-                "ofLoc": [
-                  113.07,
-                  58.81,
-                  42.09
-                ],
-                "within": 17
-              }
-            }
-          ]
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsDest",
-          "value": "A",
-          "when": [
-            {
-              "actorNear": {
-                "find": {
-                  "name": "Grumbel Stonesplitter"
-                },
-                "ofLoc": [
-                  82.63,
-                  47.78,
-                  56.63
-                ],
-                "within": 17
-              }
-            }
-          ]
+          "value": "B"
         },
         {
           "do": "campSpot",
@@ -238,99 +173,6 @@
                   82.63,
                   47.78,
                   56.63
-                ],
-                "within": 18,
-                "compare": "==",
-                "value": 0
-              }
-            }
-          ]
-        },
-        {
-          "do": "campSpot",
-          "op": "setLoc",
-          "loc": [
-            113.07,
-            58.81,
-            42.09
-          ],
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsDest",
-                "value": "A"
-              }
-            },
-            {
-              "actorNear": {
-                "find": {
-                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
-                },
-                "ofLoc": [
-                  113.07,
-                  58.81,
-                  42.09
-                ],
-                "within": 18,
-                "compare": "==",
-                "value": 0
-              }
-            }
-          ]
-        },
-        {
-          "_comment": "A kick move starts the 10 s cooldown too, so a body rule cannot send the group straight back into the kick.",
-          "do": "timer",
-          "name": "gsMove",
-          "set": 10000,
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsDest",
-                "value": "A"
-              }
-            },
-            {
-              "actorNear": {
-                "find": {
-                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
-                },
-                "ofLoc": [
-                  113.07,
-                  58.81,
-                  42.09
-                ],
-                "within": 18,
-                "compare": "==",
-                "value": 0
-              }
-            }
-          ]
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "gsSpot",
-          "value": "A",
-          "when": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "gsDest",
-                "value": "A"
-              }
-            },
-            {
-              "actorNear": {
-                "find": {
-                  "query": "Type == \"NoKill NPC\" && Name =- \"  self\""
-                },
-                "ofLoc": [
-                  113.07,
-                  58.81,
-                  42.09
                 ],
                 "within": 18,
                 "compare": "==",
