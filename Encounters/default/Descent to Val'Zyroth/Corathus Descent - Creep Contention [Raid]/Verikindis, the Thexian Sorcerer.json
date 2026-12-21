@@ -365,6 +365,55 @@
           "onTimeout": "proceed"
         },
         {
+          "_comment": "The carrier can die (or the curse end) while I walk out: then home, off the list, no cast.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{who}}",
+                "scope": "raid",
+                "uncurable": true,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkNeed.{{who}}",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{who}}",
+                "scope": "raid",
+                "uncurable": true,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "count": {
+                "of": "cursed",
+                "member": "{{who}}",
+                "scope": "raid",
+                "uncurable": true,
+                "compare": "==",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
           "do": "castAbility",
           "abilityId": 1328804590,
           "target": "{{who}}",
@@ -952,7 +1001,7 @@
       ]
     },
     {
-      "_comment": "I hold Transfer Wrath (whoever's turn it is - a hand-off takes a few seconds), it is ready, and a carrier is waiting: the first one on the list that is not me.",
+      "_comment": "I hold Transfer Wrath (whoever's turn it is - a hand-off takes a few seconds), it is ready, and a carrier is waiting: the first one on the list that is not me. A carrier whose uncurable curse is gone (dead, or it ran out) is dropped from the list instead of walked out to.",
       "id": "vk.transfer",
       "everyPulse": true,
       "when": [
@@ -1001,6 +1050,23 @@
           },
           "steps": [
             {
+              "do": "setVar",
+              "op": "unset",
+              "name": "vkNeed.{{seq.v.name}}",
+              "when": [
+                {
+                  "count": {
+                    "of": "cursed",
+                    "member": "{{seq.v.name}}",
+                    "scope": "raid",
+                    "uncurable": true,
+                    "compare": "==",
+                    "value": 0
+                  }
+                }
+              ]
+            },
+            {
               "use": "vkTransferOne",
               "with": {
                 "who": "{{seq.v.name}}",
@@ -1013,6 +1079,20 @@
                       "textEquals": {
                         "text": "{{seq.v.name}}",
                         "value": "{{me}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "count": {
+                        "of": "cursed",
+                        "member": "{{seq.v.name}}",
+                        "scope": "raid",
+                        "uncurable": true,
+                        "compare": "==",
+                        "value": 0
                       }
                     }
                   ]
