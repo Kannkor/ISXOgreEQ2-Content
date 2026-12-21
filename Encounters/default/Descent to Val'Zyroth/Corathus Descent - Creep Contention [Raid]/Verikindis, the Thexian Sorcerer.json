@@ -80,7 +80,7 @@
       ]
     },
     "vkFetch": {
-      "_comment": "The vine run: a temporary spot on the nearest vine, walk until within 5m (25s cap), Steal Power once a second until Transfer Wrath is in my book (5s cap), home either way. Retries after 3s.",
+      "_comment": "The vine run: a temporary spot on the nearest vine, walk until within 5m (25s cap), Steal Power once a second until Transfer Wrath is in my book (5s cap), home either way. If that vine goes (someone used it, or it ran out) the run ends at once and I go home - never left standing where a vine was. Retries after 3s.",
       "params": [],
       "steps": [
         {
@@ -109,22 +109,116 @@
         },
         {
           "wait": {
-            "distance": {
-              "to": "{{seq.vine.id}}",
-              "compare": "<=",
-              "value": 5
-            }
+            "or": [
+              {
+                "distance": {
+                  "to": "{{seq.vine.id}}",
+                  "compare": "<=",
+                  "value": 5
+                }
+              },
+              {
+                "not": [
+                  {
+                    "actorIs": {
+                      "id": "{{seq.vine.id}}",
+                      "name": "Thexian Power-Absorbing Vine"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "limitMs": 25000,
           "onTimeout": "proceed"
         },
         {
+          "_comment": "My vine is gone (used by someone, or it ran out) before I got to it: home now, and the next run goes for the next vine at once.",
+          "do": "campSpot",
+          "op": "clearRelative",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{seq.vine.id}}",
+                    "name": "Thexian Power-Absorbing Vine"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "unset",
+          "name": "vkFetching",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{seq.vine.id}}",
+                    "name": "Thexian Power-Absorbing Vine"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "vkFetch",
+          "set": 0,
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{seq.vine.id}}",
+                    "name": "Thexian Power-Absorbing Vine"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "not": [
+                {
+                  "actorIs": {
+                    "id": "{{seq.vine.id}}",
+                    "name": "Thexian Power-Absorbing Vine"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "repeat": {
             "until": [
               {
-                "hasAbility": {
-                  "abilityId": 1328804590
-                }
+                "or": [
+                  {
+                    "hasAbility": {
+                      "abilityId": 1328804590
+                    }
+                  },
+                  {
+                    "not": [
+                      {
+                        "actorIs": {
+                          "id": "{{seq.vine.id}}",
+                          "name": "Thexian Power-Absorbing Vine"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ],
             "max": 5
@@ -151,6 +245,19 @@
         {
           "do": "campSpot",
           "op": "clearRelative"
+        },
+        {
+          "_comment": "A Transfer Wrath just taken from a vine reads as not ready for a moment: the turn is not given up on that read (vk.spentTurn waits for this timer).",
+          "do": "timer",
+          "name": "vkGotIt",
+          "set": 5000,
+          "when": [
+            {
+              "hasAbility": {
+                "abilityId": 1328804590
+              }
+            }
+          ]
         },
         {
           "do": "announce",
@@ -890,7 +997,7 @@
       ]
     },
     {
-      "_comment": "My turn and my Transfer Wrath on its reuse - after my own transfer landed, or a small raid wrapped round: the turn goes on. The ONE place the turn is passed: a second path (the 'You have transfered' line) passed it again in the same second before SetHolder came back, and skipped a holder.",
+      "_comment": "My turn and my Transfer Wrath on its reuse - after my own transfer landed, or a small raid wrapped round: the turn goes on. The ONE place the turn is passed: a second path (the 'You have transfered' line) passed it again in the same second before SetHolder came back, and skipped a holder. Not within 5s of taking it from a vine: a fresh one reads as not ready for a moment, and that read once passed a turn the holder could use.",
       "id": "vk.spentTurn",
       "everyPulse": true,
       "when": [
@@ -918,6 +1025,11 @@
         {
           "timerExpired": {
             "name": "vkCast"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "vkGotIt"
           }
         }
       ],
@@ -1001,10 +1113,16 @@
       ]
     },
     {
-      "_comment": "I hold Transfer Wrath (whoever's turn it is - a hand-off takes a few seconds), it is ready, and a carrier is waiting: the first one on the list that is not me. A carrier whose uncurable curse is gone (dead, or it ran out) is dropped from the list instead of walked out to.",
+      "_comment": "It is my turn, I hold Transfer Wrath, it is ready, and a carrier is waiting: the first one on the list that is not me. Only the holder: a toon that kept the ability after its turn passed went out for the same carrier as the new holder. A carrier whose uncurable curse is gone (dead, or it ran out) is dropped from the list instead of walked out to.",
       "id": "vk.transfer",
       "everyPulse": true,
       "when": [
+        {
+          "textEquals": {
+            "text": "{{encounter.vkHolder}}",
+            "value": "{{me}}"
+          }
+        },
         {
           "count": {
             "of": "vars",
