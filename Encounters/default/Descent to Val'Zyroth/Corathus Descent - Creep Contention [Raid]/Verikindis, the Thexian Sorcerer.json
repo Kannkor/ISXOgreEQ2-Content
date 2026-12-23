@@ -1,5 +1,5 @@
 {
-  "_status": "Everyone camps on the fight spot. Impending Wrath kills its carrier about 4s after its 40s run out, and every failure is bigger. A Thexian Power-Absorbing Vine (one up at a time, a new one ~3s after the last goes) has a Steal Power option that puts Transfer Wrath in the clicker's book and takes it from whoever had it. Cast on a carrier (reach ~20m), it moves the curse to one random raid member, who gets a fresh 40s about 5s later; other players within 15m of the carrier get it as well (whether that counts the caster is under test). So a carrier walks alone to a carrier spot (30m out) once 16s or less is left and, there, asks the raid at 10s left; one holder at a time, down the raid's non-fighters, non-priests first, then priests, keeps Transfer Wrath in its book, steps to that spot's caster spot (11m from it - inside a 15m reach), casts, and hands the turn on (its reuse is over seven minutes). Sorcerous Imp: when its gold circle appears, everyone's camp spot goes to whichever of the two fight spots (33m apart) is farther from it, and the raid stays there until the next circle. The Wrath trips (carrier, holder, vine run) are all relative spots on top of the camp spot, so they carry on through a move and come back to wherever the raid is. Not handled: Tag Team Strike (the named and an imp on one tank), curing Impish Purge away from others. Barrage toward a player is the fighters' own Bulwark of Order. The calls go over IRC, so a carrier on one PC is helped by a holder on another.",
+  "_status": "The raid camps on a fight spot, the fighters 8m further out behind it. Impending Wrath kills its carrier about 4s after its 40s run out, and every failure is bigger. A Thexian Power-Absorbing Vine (one up at a time, a new one ~3s after the last goes) has a Steal Power option that puts Transfer Wrath in the clicker's book and takes it from whoever had it. Cast on a carrier (reach ~20m), it moves the curse to one random raid member, who gets a fresh 40s about 5s later; other players within 15m of the carrier get it as well (whether that counts the caster is under test). So a carrier walks alone to a carrier spot (30m out) once 16s or less is left and, there, asks the raid at 10s left; one holder at a time, down the raid's non-fighters, non-priests first, then priests, keeps Transfer Wrath in its book, steps to that spot's caster spot (11m from it - inside a 15m reach), casts, and hands the turn on (its reuse is over seven minutes). Sorcerous Imp: when its gold circle appears, everyone's camp spot goes to whichever of the two fight spots (33m apart) is farther from it, and the raid stays there until the next circle. The Wrath trips (carrier, holder, vine run) are all relative spots on top of the camp spot, so they carry on through a move and come back to wherever the raid is. Not handled: Tag Team Strike (the named and an imp on one tank), curing Impish Purge away from others. Barrage toward a player is the fighters' own Bulwark of Order. The calls go over IRC, so a carrier on one PC is helped by a holder on another.",
   "named": [
     {
       "name": "Verikindis, the Thexian Sorcerer",
@@ -33,6 +33,18 @@
         -166.62,
         -4.55,
         240.66
+      ]
+    ],
+    "vkFightFighters": [
+      [
+        -187.18,
+        -5.03,
+        205.2
+      ],
+      [
+        -162.61,
+        -4.13,
+        247.58
       ]
     ]
   },
@@ -538,14 +550,24 @@
   },
   "setup": [
     {
-      "_comment": "Everyone camps on the fight spot: the carrier and caster spots are measured from it.",
+      "_comment": "The raid camps on fight spot 1 and the fighters 8m further out on the same line: [fighters] 8m [raid] 33m [raid] 8m [fighters].",
       "do": "campSpot",
       "op": "setLoc",
-      "forwho": "all",
+      "forwho": "notfighter",
       "loc": [
         -183.17,
         -5.03,
         212.12
+      ]
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "fighter",
+      "loc": [
+        -187.18,
+        -5.03,
+        205.2
       ]
     },
     {
@@ -1265,7 +1287,7 @@
       ]
     },
     {
-      "_comment": "Sorcerous Imp's purge hits everyone within 16m of it (18m was deadly, 22m safe) about 8s after its gold circle appears, and the Imps are tanked on the raid. A circle never moves, so its spawn is the one moment to act: every box puts its camp spot on whichever of the two fight spots (33m apart) is farther from it - all of us the same, so we stay together, and nobody comes back until the next circle. Wrath trips are relative spots on top of this, so a carrier comes back to wherever the raid is.",
+      "_comment": "Sorcerous Imp's purge hits everyone within 16m of it (18m was deadly, 22m safe) about 8s after its gold circle appears, and the Imps are tanked on the raid. A circle never moves, so its spawn is the one moment to act: every box puts its camp spot on whichever of the two fight spots (33m apart) is farther from it, and the fighters go to their own spot 8m beyond it (the same line and midpoint, so always the same side as the raid) - so we stay together, and nobody comes back until the next circle. Wrath trips are relative spots on top of this, so a carrier comes back to wherever the raid is.",
       "on": "spawnDelayed",
       "allowConcurrentRuns": true,
       "match": {
@@ -1284,7 +1306,16 @@
         {
           "do": "campSpot",
           "op": "bestOf",
+          "forwho": "notfighter",
           "spots": "vkFight",
+          "pick": "farthest",
+          "from": "{{actor.id}}"
+        },
+        {
+          "do": "campSpot",
+          "op": "bestOf",
+          "forwho": "fighter",
+          "spots": "vkFightFighters",
           "pick": "farthest",
           "from": "{{actor.id}}"
         },
