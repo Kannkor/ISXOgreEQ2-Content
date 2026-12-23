@@ -92,7 +92,7 @@
       ]
     },
     "vkFetch": {
-      "_comment": "The vine run: a temporary spot on the nearest vine, walk until within 5m (25s cap), Steal Power once a second until Transfer Wrath is in my book (5s cap), home either way. If that vine goes (someone used it, or it ran out) the run ends at once and I go home - never left standing where a vine was. Retries after 3s.",
+      "_comment": "The vine run: a temporary spot on the nearest vine, walk until within 5m (25s cap), Steal Power on a free cast bar until Transfer Wrath is in my book (3 tries), home either way. If that vine goes (someone used it, or it ran out) the run ends at once and I go home - never left standing where a vine was. Retries after 3s.",
       "params": [],
       "steps": [
         {
@@ -233,17 +233,38 @@
                 ]
               }
             ],
-            "max": 5
+            "max": 3
           },
           "steps": [
             {
+              "_comment": "In the queue, not at once: it takes the cast bar as soon as my art ends, before the next one starts. A click while one of my own arts is still going does nothing.",
               "do": "actorInteract",
               "op": "verb",
               "id": "{{seq.vine.id}}",
-              "verb": "Steal Power"
+              "verb": "Steal Power",
+              "awaitCastBar": true,
+              "await": true
             },
             {
-              "wait": "ms",
+              "wait": {
+                "or": [
+                  {
+                    "hasAbility": {
+                      "abilityId": 1328804590
+                    }
+                  },
+                  {
+                    "not": [
+                      {
+                        "actorIs": {
+                          "id": "{{seq.vine.id}}",
+                          "name": "Thexian Power-Absorbing Vine"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
               "limitMs": 1000,
               "onTimeout": "proceed"
             }
