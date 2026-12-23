@@ -1,0 +1,4327 @@
+{
+  "_mechanics": "On Dagnab: Subtunarian Sanctuary (88/65535) caps damage per hit at 25% of his health + mitigation, and he ripostes attacks from the front; Blockade (851/33080) absorbs 30 attacks at the start. MORTAL COIL (45/65535): +1 for each player he kills, the 4th destroys the group, each dispel removes 1. On the group: Silting Surroundings (53/313), about every 3 s: magic damage and a 10% power drain, not curable. SHINY STASH (404/33172), at about 76% ('Shiny stash! Gimme power!') and 51% ('More shinies!'): +1 per second, each arcane dispel -1, +20,000 Combat Mitigation and +1 Flurry per increment, kills the whole group at 90 ('Dagnab's Shiny Stash overflows, killing you all!'). Three stashes appear, in different places each time: two 'boss_01_mimic_bad' (picking one = 'You picked the lock of the wrong stash!' and an add, 'a Shiny Stash') and 'Dagnab's Secret Stash', the right one: once a scout has picked its lock the phase is over. After the pick he gets Dull Shiny Stash (479/33081, 10 = wipe) and shinies drop. Tier 6: Spiked Shiny (479/33083), handled the same way.",
+  "noMerge": true,
+  "named": [
+    {
+      "name": "Dagnab the Derelict",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Keramos Caverns: Primordial Strata [Untold Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "resumed 1 = the rules are coming back mid-fight after a false kill (DagResume, set by teardown). Everything that belongs to the pull itself is skipped then.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagResume",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagResume",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "DagAbort mirrors tierAbort so a stop survives a false kill; DagTm / DagTmSaid = Tainted Mutation cast / announced this pull.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagAbort",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagTm",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagTmSaid",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Dagnab the Derelict"
+    },
+    {
+      "_comment": "Voice at fight start, group leader only. Keep in step with the announce above.",
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Dagnab dev 1",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Early-drop warning. The bot drops a fight that is not engaged within ~5 s and runs NO teardown then, so DagUp is still 1 when the timed re-arm (below) sets the rules up again. DagUp 1 at the start of setup = this is a re-arm after a drop: warn on console (every toon) and by voice (group leader).",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dagRearm",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dagRearm",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagUp",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Dagnab the Derelict rules were dropped early in the pull (bot's 5 s drop, no teardown) - set up again now",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Dagnab script dropped, set up again",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagUp",
+      "value": "1",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules are set up on this toon (teardown sets it to 0)."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagKilled",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: not a kill yet (onKilled sets 1)."
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "dagBack",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "tierAbort = the 'fight rules off' switch (set by the Crit Bonus check and the wipe stop).",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "0"
+    },
+    {
+      "_comment": "Stopped earlier this pull: stay stopped.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagAbort",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Untold tier: tierOut 1 = the tier was read and is above 5. That is only said on the console; an unreadable tier reads as 0.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "untoldTier": {
+            "named": "Dagnab the Derelict",
+            "compare": ">",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "forwho": "groupleader",
+      "message": "{{me}}: Dagnab the Derelict Untold tier is above 5 - the rules stay on; higher tiers add new mechanics, so watch for new ones.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tierOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The rules run at every Untold tier. Higher tiers add mechanics; those have rules of their own."
+    },
+    {
+      "_comment": "Whole group camps at the fight spot. Allow Camp Spot on first, or the camp spot is refused on that toon. The bot puts the option back when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        -102.22,
+        94.19,
+        -321.27
+      ],
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "Auto target list: cleared, then the named only (he has no adds). This does not turn auto target on.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Dagnab the Derelict",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Everyone targets Dagnab the Derelict at the start. Not when the rules come back after a false kill: that would pull people off what they are on.",
+      "do": "actorInteract",
+      "op": "target",
+      "forwho": "all",
+      "name": "Dagnab the Derelict",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 90 oc !c -SetUpFor ${Me.Name} \\\"Dagnab the Derelict\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Timed re-arm. The bot may drop a fight that is not engaged within ~5 s, with no teardown. Each toon schedules its own Set Up at 9, 16, 25 and 40 s (timedcommand outlives the dropped fight). FALSE leaves a running fight alone, so only the first one after a drop takes. Scheduled on every first set-up of a pull; not again from a re-arm set-up. Name in escaped quotes (\\\"Name\\\" in the JSON): plain quotes are stripped and a name of several words then breaks."
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 160 oc !c -SetUpFor ${Me.Name} \\\"Dagnab the Derelict\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 250 oc !c -SetUpFor ${Me.Name} \\\"Dagnab the Derelict\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 400 oc !c -SetUpFor ${Me.Name} \\\"Dagnab the Derelict\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 450 oc !c -Set_Variable ${Me.Name} DagUp 0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The bot runs no teardown after a wipe, so DagUp stayed 1 and the next pull was taken for a re-arm: false 'dropped early' warning and no timed re-arms. 45 s after a set-up all re-arms are over, so DagUp goes back to 0. It is only used by set-up and teardown."
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Crit Bonus check once at the start of the fight, beside setup.",
+      "id": "cc.critCheck",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "critChecked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "critChecked",
+          "value": "1"
+        },
+        {
+          "use": "ccCritCheck"
+        }
+      ]
+    },
+    {
+      "_comment": "Inverter check once at the start of the fight, every toon: fewer than 150 Handcrafted Descent Energy Inverters -> tell the group (trigger InvCheck_Low, a warning).",
+      "id": "inv.check",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "invCount",
+          "value": {
+            "itemCount": {
+              "item": "Handcrafted Descent Energy Inverter"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "InvCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{encounter.invCount}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "invCount",
+                "compare": "<",
+                "value": 150
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Inverters {{encounter.invCount}} (need 150).",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "invCount",
+                    "compare": "<",
+                    "value": 150
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Camera at pull, every toon, once: tilt straight down (pitch 75, third person), full zoom out (Num - 2 s), then Num + 20 ms = 99% of max zoom.",
+      "id": "cam.pull",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "camera",
+          "op": "setPitch",
+          "pitch": 75,
+          "firstPerson": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num +\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num +\"",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Shiny Stash (404/33172) on Dagnab: +1 per second, kills the whole group at 90. Group leader says it once per phase (95 s throttle: 0 to 90 takes about 96 s).",
+      "id": "dag.stashSay",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 95000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 404,
+            "back": 33172,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: SHINY STASH on Dagnab the Derelict - a scout goes to Dagnab's Secret Stash, everyone dispels (90 = wipe)",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Shiny stash, scout pick the lock",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Shiny Stash at 60: about 30 s left.",
+      "id": "dag.stash60",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 95000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 404,
+            "back": 33172,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 60
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: SHINY STASH at 60 (90 = wipe)",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Stash sixty",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Shiny Stash at 75: about 15 s left.",
+      "id": "dag.stash75",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 95000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 404,
+            "back": 33172,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 75
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: SHINY STASH at 75 (90 = wipe)",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Stash seventy five",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The scout: walk to 'Dagnab's Secret Stash' (by exact name, so it does not matter where it stands; the two wrong ones are named 'boss_01_mimic_bad'), double-click it, wait out the 2 s Pick Lock standing still, back to the fight spot. Temporary camp spot, so the fight spot stays set. Attacks are held so the rotation does not eat the click or cut the cast. If the click starts no cast, Pick Lock is cast at the stash instead. First try any time, then every 4 s, but never while casting: a retry would cut the scout's own Pick Lock.",
+      "id": "dag.stashPick",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "id": "Dagnab's Secret Stash"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            },
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "timerExpired": {
+                        "name": "dagPickTry"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "selfCasting": {}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagPick",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "dagPickTry",
+          "set": 4000
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: going to pick the lock of Dagnab's Secret Stash",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagStash",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "Stop ALL the scout's casting for the pick; stashBack restores it. The stash can be gone within 5 s.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "onFail": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "query": "Name == \"Dagnab's Secret Stash\""
+          },
+          "as": "dagStash",
+          "mode": "relativeCampSpot",
+          "keepCamp": true,
+          "limitMs": 10000,
+          "interact": "doubleClick",
+          "blockCasting": true,
+          "clickCount": 2
+        },
+        {
+          "_comment": "The walk turns attacks back on right after its click, and a combat art would cut the Pick Lock. Hold again here.",
+          "do": "noOffensive",
+          "reason": "dagStash",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "target": "Dagnab's Secret Stash",
+          "priority": 300,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "selfCasting": {}
+                }
+              ]
+            },
+            {
+              "actorPresent": {
+                "id": "Dagnab's Secret Stash"
+              }
+            }
+          ],
+          "abilityId": 1024019943,
+          "_comment": "Pick Lock by ability id. Another scout class may have a different id."
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagStash",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ],
+      "_comment2": "Goes whenever the stash is up, Shiny Stash on Dagnab or not. Each try has 4 s after it starts (timer dagPickTry); if the stash is still there after that, the scout tries again."
+    },
+    {
+      "_comment": "The scout: the stash is gone or Shiny Stash is off Dagnab (looked at twice, 1 s apart) -> back to the fight spot, attacks on. Stash gone = the lock was picked: all the stashes vanish at once then; when the buff was only dispelled the stash stays standing. The scout then calls DagLock_Picked.",
+      "id": "dag.stashBack",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagPick",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "actorPresent": {
+                "id": "Dagnab's Secret Stash"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "actorPresent": {
+                "id": "Dagnab's Secret Stash"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "DagLock_Picked",
+          "args": [
+            "{{me}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "inCombat": {}
+            },
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "id": "Dagnab's Secret Stash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_disablecaststack",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagStash",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "dagPick stays 1 until the scout is back at the fight spot (3.3 s from 38 m): the dispel rule would cast a 12 m dispel from out there, and each try cancels the cast in progress.",
+          "wait": "atCampSpot",
+          "limitMs": 6000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagPick",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: stash done, back to the fight spot",
+          "onFail": "proceed"
+        }
+      ],
+      "_comment2": "Back only once the stash is gone (picked); while it stands, stashPick keeps trying."
+    },
+    {
+      "id": "dag.noDispelOn",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "_comment": "While Dagnab's Secret Stash stands, the bot's own dispels are off on everyone too: a dispel can end the phase before the scout gets there. Back on when the stash is gone or Dagnab reaches 60 (90 = wipe).",
+      "when": [
+        {
+          "actorPresent": {
+            "id": "Dagnab's Secret Stash"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 60
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagNoDispel",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagNoDispel",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_nodispels",
+          "value": "TRUE",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "dag.noDispelOff",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagNoDispel",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "id": "Dagnab's Secret Stash"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 60
+              }
+            },
+            {
+              "not": [
+                {
+                  "inCombat": {}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_nodispels",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagNoDispel",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone dispels Shiny Stash (each arcane dispel -1): class dispel if ready, else a Handcrafted Descent Energy Inverter. Not the scout while on the way to the stash.",
+      "id": "dag.stashDispel",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 404,
+            "back": 33172,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "id": "Dagnab's Secret Stash"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 60
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "mob": "Dagnab the Derelict",
+          "main": 404,
+          "back": 33172,
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        },
+        {
+          "_comment": "One Inverter try per toon per 4 s (timer dagInvCd).",
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagInvGo",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagInvGo",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "or": [
+                {
+                  "itemReady": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "hasItem": {
+                            "item": "Handcrafted Descent Energy Inverter"
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "dispelItemReady": {}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 3
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "dagInvCd"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "dagInvCd",
+          "set": 4000,
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagInvGo",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "The Descent Inverter is used by name. Only at 3+ stacks: the mages' Absorb Magic clears 1 or 2 stacks in about 2 s.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Descent Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagInvGo",
+                "value": "1"
+              }
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No Descent Inverter in the bags: the Formless one (dispels 145 levels), used through the cast queue.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Formless Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Formless Energy Inverter"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagInvGo",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment2": "No dispel while Dagnab's Secret Stash is up (the scout picks it); at 60+ dispel anyway (90 = wipe)."
+    },
+    {
+      "_comment": "Everyone stays at the fight spot on the pull and only goes behind once things have settled: Dagnab within 10 m of the fight spot, on a fighter, then 5 s more (timer dagSettle). The marks are each toon's own, for the scouts, the healers and the mages.",
+      "id": "dag.settle",
+      "forwho": "scout|mage|priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagSettled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "distance": {
+            "to": "Dagnab the Derelict",
+            "from": [
+              -102.22,
+              94.19,
+              -321.27
+            ],
+            "compare": "<",
+            "value": 10
+          }
+        },
+        {
+          "actorTarget": {
+            "id": "Dagnab the Derelict",
+            "archetype": "fighter"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "dagSettle",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagSettled",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Dagnab is on the tank at the fight spot - going behind in 5 s",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The scouts fight from BEHIND Dagnab, followed every 2 s, not while he is on the scout. Stuns from behind or the flank within 5 m clear Dull Shiny Stash, and he ripostes attacks from the front. This is the scout's base spot, so the scout also comes back here after a stash or a shiny. Only after dag.settle.",
+      "id": "dag.behind",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagSettled",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "dagSettle"
+          }
+        },
+        {
+          "distance": {
+            "to": "Dagnab the Derelict",
+            "compare": "<",
+            "value": 40
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "atAngleFromActor",
+          "name": "Dagnab the Derelict",
+          "angle": 0,
+          "dist": 1.5,
+          "includeNpcSize": false,
+          "skipIfAggro": true,
+          "onFail": "proceed",
+          "_comment": "Close behind him."
+        }
+      ]
+    },
+    {
+      "_comment": "TANK IN FRONT, EVERYONE ELSE BEHIND: he ripostes what stands in front of him. The scouts follow behind him (dag.behind); healers and mages get this FIXED camp spot, 3 to 5 m behind where he stands with the tank at the fight spot. A shiny trip is relative and comes back here. Same start as the scouts: only once things have settled.",
+      "id": "dag.groupBehind",
+      "forwho": "mage|priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagBack",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagSettled",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "dagSettle"
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"Dagnab the Derelict\" && !IsDead && X > -106 && X < -97 && Z > -318 && Z < -308"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagBack",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -99.0,
+            94.3,
+            -307.5
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: behind Dagnab",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "He is not where that spot was measured for: back to the fight spot until he is.",
+      "id": "dag.groupBehindOff",
+      "forwho": "mage|priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagBack",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"Dagnab the Derelict\" && !IsDead && X > -106 && X < -97 && Z > -318 && Z < -308"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -102.22,
+            94.19,
+            -321.27
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagBack",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "DULL SHINY STASH (479/33081) on Dagnab: destroys the group at 10; scouts clear it by landing stuns from behind or the flank within 5 m (shinies are spilled then, see dag.shiny). The scout: Cheap Shot only, at 1+ (the buff stays on him at 0), only when standing behind him and he is not stun immune (Stun Resistance 269/33085). Breathtaking Bellow does not lower it and makes him immune. Tier 6: Spiked Shiny (479/33083) is handled the same way.",
+      "id": "dag.dullStun",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 33081,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 33083,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 269,
+                "back": 33085,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "distance": {
+            "to": "Dagnab the Derelict",
+            "compare": "<=",
+            "value": 5
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Cheap Shot",
+          "target": "Dagnab the Derelict",
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Cheap Shot"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Dull Shiny Stash at 6+ (10 = wipe): group leader, every 15 s. Tier 6: Spiked Shiny (479/33083) the same way.",
+      "id": "dag.dullWarn",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 15000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 33081,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 6
+              }
+            },
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 33083,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 6
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: DULL SHINY STASH on Dagnab the Derelict at 6+ (10 = wipe) - a scout stuns from behind",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Dull stash six",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "SHINIES on the ground ('Keep the outcast away from them!'), within 30 m. Split up by id order: this rule is the first scout's (the 1st shiny); the second scout has dag.shinyScout2, the mages dag.shinyMage1/2, and each of those goes only when there are enough shinies. Walk there, double-click, wait out 'Collecting', then the next. The shiny is a level 1 NoKill NPC named with the color code \\#0000FF plus a symbol, so it is found by '0000FF'. Attacks held meanwhile. Each one picked up gives that toon Dusty Shiny (479/313, kills at 10, -20% power every 3 s; Cure Magic removes it): no pickup at 5+ on oneself. Not during Shiny Stash.",
+      "id": "dag.shiny",
+      "forwho": "@Scout1",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "name": "0000FF"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 313,
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "Holding attacks does not stop buffs and combat arts already lined up, so the cast stack is off for the pickup too; shinyBack restores it.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "onFail": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "scout",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 30",
+          "nth": 1,
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 8",
+              "nth": "nearest"
+            }
+          },
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The second scout goes only with 3 or more shinies up, for the 3rd, or the 4th when there is one; otherwise it keeps fighting. Same steps as dag.shiny.",
+      "id": "dag.shinyScout2",
+      "forwho": "@Scout2",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "name": "0000FF"
+          }
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "compare": ">=",
+            "count": 3,
+            "name": "0000FF"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 313,
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "Holding attacks does not stop buffs and combat arts already lined up, so the cast stack is off for the pickup too; shinyBack restores it.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "onFail": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "forwho": "scout",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 30",
+          "nth": 3,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 30",
+          "nth": 4,
+          "onFail": "proceed",
+          "when": [
+            {
+              "actorPresent": {
+                "type": "NoKill NPC",
+                "within": 30,
+                "compare": ">=",
+                "count": 4,
+                "name": "0000FF"
+              }
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 8",
+              "nth": "nearest"
+            }
+          },
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "@Mage1 collects shiny number 2 (id order), only when at least 2 are on the ground; otherwise it keeps fighting. Same steps as dag.shiny.",
+      "id": "dag.shinyMage1",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "name": "0000FF"
+          }
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "compare": ">=",
+            "count": 2,
+            "name": "0000FF"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 313,
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "Holding attacks does not stop buffs and combat arts already lined up, so the cast stack is off for the pickup too; shinyBack restores it.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 30",
+          "nth": 2,
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 8",
+              "nth": "nearest"
+            }
+          },
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "@Mage2 collects shiny number 3 (id order), only when at least 3 are on the ground; otherwise it keeps fighting. Same steps as dag.shiny.",
+      "id": "dag.shinyMage2",
+      "forwho": "@Mage2",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "name": "0000FF"
+          }
+        },
+        {
+          "actorPresent": {
+            "type": "NoKill NPC",
+            "within": 30,
+            "compare": ">=",
+            "count": 3,
+            "name": "0000FF"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 313,
+                "compare": ">=",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "_comment": "Holding attacks does not stop buffs and combat arts already lined up, so the cast stack is off for the pickup too; shinyBack restores it.",
+          "do": "ogreBotUIOption",
+          "id": "checkbox_settings_disablecaststack",
+          "value": "TRUE",
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setRelativeLocToActor",
+          "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 30",
+          "nth": 3,
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 200,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "atCampSpot": {}
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 3000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "actorInteract",
+          "op": "doubleClick",
+          "id": {
+            "find": {
+              "query": "Type == \"NoKill NPC\" && Name =- \"0000FF\" && Distance < 8",
+              "nth": "nearest"
+            }
+          },
+          "onFail": "proceed"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Scouts and mages: no shiny left (looked at twice), too much Dusty Shiny, or the stash phase started -> attacks on, scouts back behind Dagnab, mages back to the fight spot.",
+      "id": "dag.shinyBack",
+      "forwho": "scout|mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagShiny",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "actorPresent": {
+                    "type": "NoKill NPC",
+                    "within": 30,
+                    "name": "0000FF"
+                  }
+                }
+              ]
+            },
+            {
+              "hasDet": {
+                "main": 479,
+                "back": 313,
+                "compare": ">=",
+                "value": 5
+              }
+            },
+            {
+              "hasDet": {
+                "main": 404,
+                "back": 33172,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "stop",
+          "when": [
+            {
+              "actorPresent": {
+                "type": "NoKill NPC",
+                "within": 30,
+                "name": "0000FF"
+              }
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 479,
+                    "back": 313,
+                    "compare": ">=",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 404,
+                    "back": 33172,
+                    "actor": "Dagnab the Derelict",
+                    "maxEffects": 60
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_disablecaststack",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "dag.shinyGiveUpArm",
+      "forwho": "scout|mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "_comment": "A safety net: a shiny pickup that holds attacks for 45 s is let go, whatever kept it from ending. This starts the 45 s when a pickup starts.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagShiny",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShinyGU",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "dagShinyGiveUp",
+          "set": 45000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShinyGU",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "dag.shinyGiveUp",
+      "forwho": "scout|mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "_comment": "45 s into a pickup and still held: give the attacks, cast stack and camp spot back, the same steps as dag.shinyBack.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagShiny",
+            "value": "1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagShinyGU",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "dagShinyGiveUp"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "ogreBotUIOption",
+          "op": "restore",
+          "id": "checkbox_settings_disablecaststack",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "dagShiny",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShiny",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShinyGU",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "dag.shinyGiveUpReset",
+      "forwho": "scout|mage",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "_comment": "The pickup ended normally: the next one starts its own 45 s.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "dagShinyGU",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "dagShinyGU",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "MORTAL COIL (45/65535) on Dagnab: +1 for each player he kills, destroys the group at the 4th, each dispel removes 1. The tank dispels it with an Inverter at 1+.",
+      "id": "dag.coilTank",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 45,
+            "back": 65535,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "dispel",
+          "op": "ability",
+          "mob": "Dagnab the Derelict",
+          "main": 45,
+          "back": 65535,
+          "priority": 300,
+          "onFail": "proceed",
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        },
+        {
+          "_comment": "The Descent Inverter is used by name.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Descent Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 300,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No Descent Inverter in the bags: the Formless one (dispels 145 levels), used through the cast queue.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Formless Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 300,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Formless Energy Inverter"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Mages dispel Mortal Coil at 1+ too (Absorb Magic, else an Inverter).",
+      "id": "dag.coilMage",
+      "forwho": "mage",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 45,
+            "back": 65535,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "mob": "Dagnab the Derelict",
+          "main": 45,
+          "back": 65535,
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        },
+        {
+          "_comment": "The Descent Inverter is used by name.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Descent Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No Descent Inverter in the bags: the Formless one (dispels 145 levels), used through the cast queue.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Formless Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Formless Energy Inverter"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "At 2+ everyone else joins in with an Inverter (two more deaths = wipe).",
+      "id": "dag.coilAll",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 45,
+            "back": 65535,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 2
+          }
+        },
+        {
+          "or": [
+            {
+              "dispelReady": {}
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            },
+            {
+              "dispelItemReady": {}
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagPick",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "dagShiny",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "mob": "Dagnab the Derelict",
+          "main": 45,
+          "back": 65535,
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        },
+        {
+          "_comment": "The Descent Inverter is used by name.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Descent Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No Descent Inverter in the bags: the Formless one (dispels 145 levels), used through the cast queue.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Formless Energy Inverter",
+          "target": "Dagnab the Derelict",
+          "priority": 290,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Formless Energy Inverter"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Mortal Coil (45/65535) on Dagnab at 2+: group leader console every 5 s, voice at 3 (one more death = wipe). The dispelling is dag.coilTank / coilMage / coilAll.",
+      "id": "dag.coilWarn",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 5000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 45,
+            "back": 65535,
+            "actor": "Dagnab the Derelict",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 2
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: MORTAL COIL on Dagnab the Derelict at 2+ (4 = wipe) - dispel it!"
+        },
+        {
+          "do": "tts",
+          "message": "Mortal coil 3",
+          "when": [
+            {
+              "hasDet": {
+                "main": 45,
+                "back": 65535,
+                "actor": "Dagnab the Derelict",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ],
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Says the wipe stop once (group leader). Not tierAbort-guarded on purpose.",
+      "id": "ws.say",
+      "forwho": "groupleader",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "wsStop",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: STOPPED - 3 deaths within 3 s. The custom fight rules are OFF for this pull."
+        },
+        {
+          "do": "tts",
+          "message": "three down, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "Below 20% health everyone casts Tainted Mutation on Dagnab the Derelict, once per pull. Skipped by a toon that does not have it ready.",
+      "id": "tm.cast",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Dagnab the Derelict",
+            "compare": "<",
+            "value": 20
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Tainted Mutation"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagTm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Tainted Mutation",
+          "target": "Dagnab the Derelict",
+          "priority": 200,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "DagTm",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ],
+      "runOncePerEncounter": true
+    },
+    {
+      "_comment": "Tainted Mutation (1085/315) is on Dagnab the Derelict: group leader says 'tainted'.",
+      "id": "tm.landed",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Dagnab the Derelict",
+            "main": 1085,
+            "back": 315,
+            "maxEffects": 60
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagTmSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: tainted - Tainted Mutation is on Dagnab the Derelict."
+        },
+        {
+          "do": "tts",
+          "message": "tainted"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "DagTmSaid",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A toon's Crit Bonus is 50,000 or less: fight rules off for this pull on every toon (teardown still runs).",
+      "on": "CritCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "DagAbort",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: STOPPED - {{event.arg1}} Crit Bonus is {{event.arg2}}, must be above 50,000. The custom fight rules are OFF for this pull."
+        },
+        {
+          "_comment": "Voice, group leader only.",
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "{{event.arg1}} crit bonus too low, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "A toon has fewer than 150 Inverters: only a warning, the rules stay on.",
+      "on": "InvCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: WARNING - {{event.arg1}} has {{event.arg2}} Handcrafted Descent Energy Inverters (150 advised). Rules stay ON."
+        }
+      ]
+    },
+    {
+      "_comment": "Wipe stop: 3 group deaths within 3 s turn the fight rules off for this pull (teardown still runs). Pets and NPC victims do not match. ws.say does the voice.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "has killed (you|[A-Z][a-z]+)\\.$"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsDead",
+          "value": "0",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "wsWin",
+          "set": 3000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "wsDead"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "DagAbort",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsStop",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Bloodletter death save used up on the Shadowknight: cast Divine Aura, wait until it has gone off (2.5 s max, then a 2nd try), then Hateful Respite the same way.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "YOUR Bloodletter heals (you|YOU)"
+      },
+      "allowConcurrentRuns": false,
+      "forwho": "shadowknight",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Bloodletter death save used - Divine Aura + Hateful Respite. Line: {{chat.message}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Hateful Respite"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The scout picked the lock of Dagnab's Secret Stash (called by dag.stashBack, about 1 s after it opens): group leader console + voice. A wrong stash gives 'You picked the lock of the wrong stash!' instead and leaves this one standing, so no message.",
+      "on": "DagLock_Picked",
+      "forwho": "groupleader",
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: LOCK PICKED - {{event.arg1}} opened Dagnab's Secret Stash",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Lock picked",
+          "onFail": "proceed"
+        }
+      ],
+      "allowConcurrentRuns": false
+    }
+  ],
+  "routines": {
+    "ccCritCheck": {
+      "_comment": "Read my Crit Bonus, wait 2 s for it, call the group if it is 50,000 or less (trigger CritCheck_Low then stops the fight rules on every toon).",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "CritBonusNow",
+          "onFail": "proceed",
+          "value": "none"
+        },
+        {
+          "do": "raw",
+          "onFail": "proceed",
+          "command": "oc !c -Set_Variable {{me}} CritBonusNow ${Me.CritBonus.Int}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "CritCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{global.CritBonusNow}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "CritBonusNow",
+                "compare": "<=",
+                "value": 50000
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - could not read my Crit Bonus, crit check skipped for me.",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "global",
+                    "name": "CritBonusNow",
+                    "compare": ">=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teardown": [
+    {
+      "_comment": "In case the fight ended while the scout was at the stash.",
+      "do": "noOffensive",
+      "forwho": "scout",
+      "reason": "dagStash",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "do": "noOffensive",
+      "forwho": "scout|mage",
+      "reason": "dagShiny",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "scout|mage",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "The fight is over: let the camp spot go.",
+      "do": "campSpot",
+      "op": "release",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagUp",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules ended on this toon."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagFalse",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "FALSE KILL check: the bot takes 'has killed <name>' for the named's death when the name only starts the same. Give the game 1 s, so a really dead named shows as a corpse.",
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Dagnab the Derelict (exact name) is alive and has a target while I am in combat: not a kill. Above 2% health: after a real kill a named can stay up at 1% for ~6 s, which would look like a false kill.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagFalse",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Dagnab the Derelict",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Dagnab the Derelict",
+                "targetName": ""
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Dagnab the Derelict",
+            "compare": ">",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagResume",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Set the rules up again, this toon only. FALSE = a fight that is already running is left alone.",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} \"Dagnab the Derelict\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "DagUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "_comment": "Second try if the first one did not take.",
+      "command": "oc !c -SetUpFor {{me}} \"Dagnab the Derelict\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Dagnab the Derelict",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Dagnab the Derelict",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "DagUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Dagnab the Derelict rules did not come back after an add kill. Press Set Up.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Dagnab the Derelict",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Dagnab the Derelict",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "DagResume",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "DagFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Dagnab the Derelict ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Dagnab ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "RE-ARM (per toon): the bot drops a fight that is set up but not engaged within ~5 s and does not set it up again at the pull. Not a kill: wait up to 60 s until Dagnab the Derelict is being fought.",
+      "wait": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Dagnab the Derelict",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Dagnab the Derelict",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ],
+      "limitMs": 60000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagKilled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Normal set-up for a new pull (with voice, checks and camera).",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} \"Dagnab the Derelict\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagKilled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "DagUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Dagnab the Derelict",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Dagnab the Derelict",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Dagnab the Derelict": [
+      {
+        "do": "setVar",
+        "forwho": "all",
+        "scope": "global",
+        "name": "DagKilled",
+        "value": "1",
+        "onFail": "proceed",
+        "_comment": "Also runs on a false kill (an add whose name starts like the named's): setup puts it back to 0 when the rules come back."
+      }
+    ]
+  }
+}

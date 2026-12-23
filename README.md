@@ -7,6 +7,7 @@ updated to match it.
 | Folder here | Where it is on your PC | What it is |
 |---|---|---|
 | `IC/default/` | `Scripts\Ogre\EQ2\IC\default\` | Zone files: how the group runs through a zone |
+| `IC/default/<Expansion>/scripts/` | the same folder there | Helper scripts a zone file starts, for you to read |
 | `Encounters/default/` | `Scripts\Ogre\EQ2\Encounters\default\` | Fight files: what the group does in one named fight |
 | `IC/ic.schema.json`, `Encounters/fight.schema.json` | the same paths | What a file may contain (JSON Schema) |
 

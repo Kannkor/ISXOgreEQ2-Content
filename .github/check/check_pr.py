@@ -26,7 +26,7 @@ import re
 import subprocess
 import sys
 
-MAX_BYTES = 512 * 1024
+MAX_BYTES = 1024 * 1024
 MAX_PATH_LEN = 180     # the longest shipped path is 132; the install folder comes in front of it on a user's PC
 RESERVED = re.compile(r"^(con|prn|aux|nul|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3]|conin\$|conout\$)(\..*)?$", re.IGNORECASE)
 BAD_CHARS = re.compile(r'[<>:"|?*\\\x00-\x1f\x7f]')

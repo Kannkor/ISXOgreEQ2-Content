@@ -1,0 +1,3970 @@
+{
+  "_mechanics": "Valfrage stands on a platform at 207.08 164.41 -384.78, about 64 m from the fight spot, so he has to be brought there. BARBED PLUMAGE (788/33956) on him: 'Can be reduced through the Wrath of priests'. Each time it goes to 0 a pile of Valfrage's Quills lands near him and lies there about 33 s. A priest who picks it up gets the effect Valfrage's Quills (789/-1, stacks): one stack = one cure, and it wounds the priest's power pool by 10% per stack. QUILL OR BE KILLED (969/789, trauma, 15 s), one about every 47 to 60 s: kills when it runs out, and kills when cured by anyone but a priest holding Valfrage's Quills. After such a death 'Valfrage's Remedy' heals him and clears his detrimentals. Each good cure uses one stack and puts 1 Barbed Plumage back on him. MOLTING, every 13 to 28 s from about 36 s on: finished = +1 Barbed Plumage, which Wrath takes off again, so finished molts are where the quills come from. Interrupted = no new plumage, and he turns on the interrupter for 2 to 6 s. Also Subtunarian Sanctuary (88/65535) and Blockade (851/33080). TRASH: 10 a Clayvian Wrathwing (one pulled = all come), 5 a Cracked Clayvian on the ground, foul-feathered slurries, 3 a halloymite. Killing a slurry gives everyone Foul-Feathered Guise (1190/1189, about 50 s): walk among the flock unharmed, and a priest can Revive the Cracked Clayvians, which makes the flock leave. TIER 6+: 'Your healing suffers as Valfrage's cursed winds pick up!' puts GYRE CURSE (716/314, curse) on the whole group, at any distance and out of sight too: -10% healing received, strips 200 levels of beneficial effects at once and every 30 s. First after 45 to 48 s, then about every 223 s. Only Cure Curse removes it. GYRE WINDS (cannot be killed) spawn about 80 m off and drift to the group at about 2 m/s: they drain 50% of wards, and touching one wounds 10% of max health per stack (511/511), which stays until death. The winds go home once everyone is cured and come back next wave with one more; a stun does not stop them.",
+  "noMerge": true,
+  "named": [
+    {
+      "name": "Valfrage",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Keramos Caverns: Primordial Strata [Untold Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "resumed 1 = the rules are coming back mid-fight after a false kill (VfrResume, set by teardown). Everything that belongs to the pull itself is skipped then.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrResume",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrResume",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "VfrAbort mirrors tierAbort so a stop survives a false kill; VfrTm / VfrTmSaid = Tainted Mutation cast / announced this pull.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrAbort",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrTm",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrTmSaid",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Valfrage"
+    },
+    {
+      "_comment": "Early-drop warning. The bot drops a fight that is not engaged within ~5 s and runs NO teardown then, so VfrUp is still 1 when the timed re-arm (below) sets the rules up again. VfrUp 1 at the start of setup = this is a re-arm after a drop: warn on console (every toon) and by voice (group leader).",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "vfrRearm",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "vfrRearm",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrUp",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Valfrage rules were dropped early in the pull (bot's 5 s drop, no teardown) - set up again now",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Valfrage script dropped, set up again",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrUp",
+      "value": "1",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules are set up on this toon (teardown sets it to 0)."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrKilled",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: not a kill yet (onKilled sets 1)."
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "valFlank",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "tierAbort = the 'fight rules off' switch (set by the Crit Bonus check and the wipe stop).",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "0"
+    },
+    {
+      "_comment": "Stopped earlier this pull: stay stopped.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrAbort",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Untold tier: tierOut 1 = the tier was read and is above 5. That is only said on the console; an unreadable tier reads as 0.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "untoldTier": {
+            "named": "Valfrage",
+            "compare": ">",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "forwho": "groupleader",
+      "message": "{{me}}: Valfrage Untold tier is above 5 - the rules stay on; higher tiers add new mechanics, so watch for new ones.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tierOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The rules run at every Untold tier. Higher tiers add mechanics; those have rules of their own."
+    },
+    {
+      "_comment": "Whole group camps at the fight spot. Allow Camp Spot on first, or the camp spot is refused on that toon. The bot puts the option back when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        150.04,
+        142.81,
+        -391.94
+      ],
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "QUILL OR BE KILLED (969/789, trauma, 15 s): kills when it runs out, and kills when cured by anyone without Valfrage's Quills. So automatic cures are off for everyone, and no trauma potions; the cursed toon asks for its cure (val.quillMine). The bot puts the options back when the fight ends, also after a wipe.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_curepotion_trauma",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignoreencounternukes",
+      "value": true,
+      "onFail": "proceed",
+      "_comment": "No encounter or area attacks this fight: the Clayvian flock (Wrathwings about 18 m from the fight spot, Cracked Clayvians) all come on one area hit. Only while a Wrathwing or Cracked Clayvian is within 80 m. The bot puts the option back when the fight ends.",
+      "when": [
+        {
+          "or": [
+            {
+              "actorPresent": {
+                "name": "a Clayvian Wrathwing",
+                "within": 80
+              }
+            },
+            {
+              "actorPresent": {
+                "name": "a Cracked Clayvian",
+                "within": 80
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_donotsave_dynamicignorepbae",
+      "value": true,
+      "onFail": "proceed",
+      "_comment": "No encounter or area attacks this fight: the Clayvian flock (Wrathwings about 18 m from the fight spot, Cracked Clayvians) all come on one area hit. Only while a Wrathwing or Cracked Clayvian is within 80 m. The bot puts the option back when the fight ends.",
+      "when": [
+        {
+          "or": [
+            {
+              "actorPresent": {
+                "name": "a Clayvian Wrathwing",
+                "within": 80
+              }
+            },
+            {
+              "actorPresent": {
+                "name": "a Cracked Clayvian",
+                "within": 80
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "The bots' own interrupts are OFF for this fight. Molting (finished = +1 plumage -> Wrath -> quills drop) is interrupted only by val.moltInt, and only while quills are held; with no quills it is let through so quills come. Back on at teardown.",
+      "do": "abilities",
+      "op": "interrupts",
+      "enabled": false,
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "valArmN",
+      "value": "0",
+      "onFail": "proceed",
+      "forwho": "all",
+      "_comment": "1 = the first priest holds quills (valArmA = the second priest)."
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "valArmA",
+      "value": "0",
+      "onFail": "proceed",
+      "forwho": "all"
+    },
+    {
+      "_comment": "Auto target list: cleared, then the named only. This does not turn auto target on.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Valfrage",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Everyone targets Valfrage at the start. Not when the rules come back after a false kill: that would pull people off what they are on.",
+      "do": "actorInteract",
+      "op": "target",
+      "forwho": "all",
+      "name": "Valfrage",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 90 oc !c -SetUpFor ${Me.Name} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Timed re-arm. The bot may drop a fight that is not engaged within ~5 s, with no teardown. Each toon schedules its own Set Up at 9, 16, 25 and 40 s (timedcommand outlives the dropped fight). FALSE leaves a running fight alone, so only the first one after a drop takes. Scheduled on every first set-up of a pull; not again from a re-arm set-up. Name without quotes: it is one word."
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 160 oc !c -SetUpFor ${Me.Name} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 250 oc !c -SetUpFor ${Me.Name} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 400 oc !c -SetUpFor ${Me.Name} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 450 oc !c -Set_Variable ${Me.Name} VfrUp 0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The bot runs no teardown after a wipe, so VfrUp stayed 1 and the next pull was taken for a re-arm: false 'dropped early' warning and no timed re-arms. 45 s after a set-up all re-arms are over, so VfrUp goes back to 0. It is only used by set-up and teardown."
+    },
+    {
+      "_comment": "Joust ring starts at camp (spot 1).",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "gyJ",
+      "value": "1",
+      "onFail": "proceed"
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Crit Bonus check once at the start of the fight, beside setup.",
+      "id": "cc.critCheck",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "critChecked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "critChecked",
+          "value": "1"
+        },
+        {
+          "use": "ccCritCheck"
+        }
+      ]
+    },
+    {
+      "_comment": "Inverter check once at the start of the fight, every toon: fewer than 150 Handcrafted Descent Energy Inverters -> tell the group (trigger InvCheck_Low, a warning).",
+      "id": "inv.check",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "invCount",
+          "value": {
+            "itemCount": {
+              "item": "Handcrafted Descent Energy Inverter"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "InvCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{encounter.invCount}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "invCount",
+                "compare": "<",
+                "value": 150
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Inverters {{encounter.invCount}} (need 150).",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "invCount",
+                    "compare": "<",
+                    "value": 150
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Camera at pull, every toon, once: tilt straight down (pitch 75, third person), full zoom out (Num - 2 s), then Num + 20 ms = 99% of max zoom.",
+      "id": "cam.pull",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "camera",
+          "op": "setPitch",
+          "pitch": 75,
+          "firstPerson": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num +\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num +\"",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "BARBED PLUMAGE (788/33956) on Valfrage: 'Can be reduced through the Wrath of priests', comes back after molting. Both priests cast Wrath on him for as long as it has increments. Tier 6+: held while Gyre is up, anyone is cursed and this priest's Cure Curse is ready (a lost cure costs everyone a wind stack; Wrath can wait).",
+      "id": "val.plumage",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 788,
+            "back": 33956,
+            "actor": "Valfrage",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Wrath"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyre",
+                "value": "1"
+              }
+            },
+            {
+              "count": {
+                "of": "cursed",
+                "value": 1
+              }
+            },
+            {
+              "abilityReady": {
+                "ability": "Cure Curse"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Wrath",
+          "target": "Valfrage",
+          "priority": 250,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Group leader says it when the plumage is on him, at most every 30 s.",
+      "id": "val.plumageSay",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 30000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 788,
+            "back": 33956,
+            "actor": "Valfrage",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: BARBED PLUMAGE on Valfrage - priests cast Wrath on him",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "Plumage, priests wrath",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "TANK IN FRONT, EVERYONE ELSE BEHIND. One FIXED camp spot behind where he stands (158.7,-393.1, facing the tank); 28 m short of the cliff past x 190. The quill picks walk from here and come back here. Only while he stands there, and never once the Gyre Curse or the winds are up (tier 6+): the group joust owns the camp spot then.",
+      "id": "val.behind",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valFlank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyre",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyW",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrJ",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 716,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"Valfrage\" && !IsDead && X > 154 && X < 163 && Z > -398 && Z < -388"
+            },
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valFlank",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            162.5,
+            142.1,
+            -393.1
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: behind Valfrage",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "He moved, or the Gyre is up: back to the group's spot (the joust takes it from there).",
+      "id": "val.behindOff",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "valFlank",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyre",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyW",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrJ",
+                "value": "1"
+              }
+            },
+            {
+              "hasDet": {
+                "main": 716,
+                "back": 314
+              }
+            },
+            {
+              "not": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Valfrage\" && !IsDead && X > 154 && X < 163 && Z > -398 && Z < -388"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            150.04,
+            142.81,
+            -391.94
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valFlank",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Tier 6+: Gyre Curse (716/314) only exists from tier 6, so these gy.* rules switch themselves on and tiers 1-5 are untouched. Each toon marks vfrGyre the first time it carries the curse.",
+      "id": "gy.seen",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrGyre",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrGyre",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: Gyre Curse is up (tier 6+) - split curse cures, priests hold Wrath while a curse is waiting, coercer Silence off"
+        },
+        {
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "Gyre curse",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Priests cure themselves first (fastest, no travel time on a request).",
+      "id": "gy.cureSelf",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Cure Curse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "now",
+          "target": "{{me}}",
+          "kinds": [
+            "curse"
+          ],
+          "priority": 350,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Split the curse cures so both priests never cure the same toon: fighter + scout ask @Priest1, mages ask @Priest2.",
+      "id": "gy.askF",
+      "forwho": "fighter",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "@Priest1",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "gy.askS",
+      "forwho": "scout",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "@Priest2",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "gy.askMage1",
+      "forwho": "@Mage1",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "cursed",
+                "compare": "<=",
+                "value": 2
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gyR3"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "@Priest1",
+          "onFail": "proceed"
+        }
+      ],
+      "_comment": "Mages carry the curse longest (ranged, can cast moving) and ask last - when only two are cursed or the third cure round is due; one mage per priest."
+    },
+    {
+      "id": "gy.askMage2",
+      "forwho": "@Mage2",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 716,
+            "back": 314
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "cursed",
+                "compare": "<=",
+                "value": 2
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "gyR3"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "@Priest2",
+          "onFail": "proceed"
+        }
+      ],
+      "_comment": "Mages carry the curse longest (ranged, can cast moving) and ask last - when only two are cursed or the third cure round is due; one mage per priest."
+    },
+    {
+      "_comment": "The coercer's Silence can interrupt a Molting with no quills held: off once Gyre is up. Teardown puts it back to the profile's saved state.",
+      "id": "gy.silOff",
+      "forwho": "coercer",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrGyre",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrSil",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castStack",
+          "op": "set",
+          "ability": "Silence",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrSil",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "gy.joust",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "_comment": "The whole group jousts the Gyre Winds together around 4 spots in ONE direction (camp -> E -> S -> SW -> camp). The wind follows from behind, so the move never runs back through it. Moves when a wind is within 25 m of our spot; the tank drags Valfrage.",
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrGyW",
+            "value": "1"
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "name": "Gyre Winds"
+            },
+            "within": 25,
+            "of": "campSpot"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "spotAt",
+          "spots": [
+            [
+              150.04,
+              142.81,
+              -391.94
+            ],
+            [
+              189.49,
+              138.23,
+              -417.16
+            ],
+            [
+              156.56,
+              140.55,
+              -454.57
+            ],
+            [
+              115.82,
+              141.28,
+              -448.74
+            ]
+          ],
+          "index": "next",
+          "indexVar": "gyJ",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrJ",
+          "value": "1"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: wind close - group moving spots"
+        }
+      ]
+    },
+    {
+      "id": "gy.joustHome",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "_comment": "Wave over (nobody cursed - the winds walk home after the last cure) and camp is clear: everyone back to camp.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrJ",
+            "value": "1"
+          }
+        },
+        {
+          "count": {
+            "of": "cursed",
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "not": [
+            {
+              "actorNear": {
+                "find": {
+                  "name": "Gyre Winds"
+                },
+                "within": 18,
+                "ofLoc": [
+                  150.04,
+                  142.81,
+                  -391.94
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            150.04,
+            142.81,
+            -391.94
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrJ",
+          "value": "0"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "gyJ",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Tier 6+: Gyre Winds can't be killed, and 'target what hates me' picks them up. While they are up, that setting is off; Valfrage and the adds on the Auto Target list are unaffected.",
+      "id": "gy.whOff",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "actorPresent": {
+            "name": "Gyre Winds",
+            "within": 200
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "vfrWH",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "setWhenHated",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrWH",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "_comment": "Anyone already on Gyre Winds goes back to Valfrage.",
+      "id": "gy.offWinds",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "actorIs": {
+            "id": "{{me}}",
+            "targetName": "Gyre Winds"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "name": "Valfrage",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "gy.whOn",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrWH",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "actorPresent": {
+                "name": "Gyre Winds",
+                "within": 200
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "autotarget",
+          "op": "setWhenHated",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrWH",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "_comment": "Gyre Winds (511/511) wound 10% max health per stack until death. At 7+ say it so the tank and healers can save.",
+      "id": "gy.stacks",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 8000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 511,
+            "back": 511,
+            "compare": ">=",
+            "value": 7
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: 7+ Gyre Winds stacks - one AE from death"
+        },
+        {
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "{{me}} seven wind stacks",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.holdArts",
+      "_comment": "The shadowknight's Crusader's Judgement and Zealous Smite cure the group, which would kill a toon with Quill or Be Killed. Off only while the tank is alive and fighting Valfrage, on otherwise. Keeps running when the rules are stopped.",
+      "forwho": "shadowknight",
+      "activeWhile": [
+        {
+          "inCombat": {}
+        },
+        {
+          "engaged": {
+            "named": "Valfrage"
+          }
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "castStack",
+          "op": "set",
+          "ability": "Crusader's Judgement",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "castStack",
+          "op": "set",
+          "ability": "Zealous Smite",
+          "value": false,
+          "onFail": "proceed"
+        }
+      ],
+      "onExit": [
+        {
+          "_comment": "Puts these entries back to the profile's SAVED on/off state (a castStack set by name would also turn on entries the profile keeps off).",
+          "do": "raw",
+          "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Crusader's Judgement\" \"Zealous Smite\"",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The first priest (@Priest1) is alive: tell the group every 3 s (timer valP1, 10 s). No toon names, so it works in any group.",
+      "id": "val.p1Alive",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_P1Alive",
+          "args": [
+            "1"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "No word from the first priest for 10 s = dead: the quills it held do not count any more; the second priest picks up (val.quillPickA).",
+      "id": "val.p1Gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "timerExpired": {
+            "name": "valP1"
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "valArmN",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valArmN",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Quills within 36 m and west of x 185: the cliff is past x 190. A priest who already holds a quill leaves the piles up on the ledge (y 155-158, 13-17 m over the floor) alone: walking there cannot reach them and costs healing time. With none held the priest still goes for any.",
+      "id": "val.quillPickN",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185"
+            },
+            "within": 36,
+            "of": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 789,
+                    "back": -1,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185 && Y < 150"
+                },
+                "within": 36,
+                "of": "me"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "valPicked"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 789,
+                "back": -1,
+                "compare": ">=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: going to pick up Valfrage's quills",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "valQuills",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185"
+          },
+          "as": "valQuills",
+          "mode": "relativeCampSpot",
+          "keepCamp": true,
+          "limitMs": 10000,
+          "interact": "doubleClick"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 700,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valGot",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valGot",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "actorPresent": {
+                        "name": "Valfrage's quills",
+                        "within": 45
+                      }
+                    }
+                  ]
+                },
+                {
+                  "distance": {
+                    "to": "Valfrage's quills",
+                    "compare": "<=",
+                    "value": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "reason": "valQuills",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "valPicked",
+          "set": 5000,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Val_ArmN",
+          "args": [
+            "1"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: clicked the quills, going back to the fight spot",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: I have the item Valfrage's Quills in my bags",
+          "onFail": "proceed",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Valfrage's Quills"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - did not reach the quills, trying again",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Quills within 36 m and west of x 185: the cliff is past x 190. A priest who already holds a quill leaves the piles up on the ledge (y 155-158, 13-17 m over the floor) alone: walking there cannot reach them and costs healing time. With none held the priest still goes for any.",
+      "id": "val.quillPickA",
+      "forwho": "@Priest2",
+      "everyPulse": true,
+      "throttleMs": 1500,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "actorNear": {
+            "find": {
+              "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185"
+            },
+            "within": 36,
+            "of": "me"
+          }
+        },
+        {
+          "or": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 789,
+                    "back": -1,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "actorNear": {
+                "find": {
+                  "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185 && Y < 150"
+                },
+                "within": 36,
+                "of": "me"
+              }
+            }
+          ]
+        },
+        {
+          "timerExpired": {
+            "name": "valPicked"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "valP1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 789,
+                "back": -1,
+                "compare": ">=",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: going to pick up Valfrage's quills",
+          "onFail": "proceed"
+        },
+        {
+          "do": "noOffensive",
+          "reason": "valQuills",
+          "value": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "cancelCasting",
+          "onFail": "proceed",
+          "when": [
+            {
+              "selfCasting": {}
+            }
+          ]
+        },
+        {
+          "do": "template",
+          "use": "walkToActorAndInteract",
+          "find": {
+            "query": "Name == \"Valfrage's quills\" && Distance < 36 && X < 185"
+          },
+          "as": "valQuills",
+          "mode": "relativeCampSpot",
+          "keepCamp": true,
+          "limitMs": 10000,
+          "interact": "doubleClick"
+        },
+        {
+          "wait": {
+            "selfCasting": {}
+          },
+          "limitMs": 700,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "selfCasting": {}
+              }
+            ]
+          },
+          "limitMs": 4000,
+          "onTimeout": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 300,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valGot",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valGot",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "or": [
+                {
+                  "not": [
+                    {
+                      "actorPresent": {
+                        "name": "Valfrage's quills",
+                        "within": 45
+                      }
+                    }
+                  ]
+                },
+                {
+                  "distance": {
+                    "to": "Valfrage's quills",
+                    "compare": "<=",
+                    "value": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "noOffensive",
+          "reason": "valQuills",
+          "value": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "clearRelative",
+          "onFail": "proceed"
+        },
+        {
+          "do": "timer",
+          "name": "valPicked",
+          "set": 5000,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "broadcast",
+          "event": "Val_ArmA",
+          "args": [
+            "1"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: clicked the quills, going back to the fight spot",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: I have the item Valfrage's Quills in my bags",
+          "onFail": "proceed",
+          "when": [
+            {
+              "hasItem": {
+                "item": "Valfrage's Quills"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - did not reach the quills, trying again",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valGot",
+                "value": "0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "the first priest has quills (789/-1, read from the effect itself): tell the group every 3 s, so the cursed toon knows whom to ask.",
+      "id": "val.haveN",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 789,
+            "back": -1,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_ArmN",
+          "args": [
+            "1"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "the second priest has quills (789/-1, read from the effect itself): tell the group every 3 s, so the cursed toon knows whom to ask.",
+      "id": "val.haveA",
+      "forwho": "@Priest2",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 789,
+            "back": -1,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_ArmA",
+          "args": [
+            "1"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "I have Quill or Be Killed: ask the priest who holds quills for my cure. If nobody is known to hold any, wait for a pickup; with 4 s left ask both priests anyway, because it kills when it runs out. Not switched off by a stop: automatic cures are off.",
+      "id": "val.quillMine",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 969,
+            "back": 789
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "@Priest1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valArmN",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "@Priest2",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valArmA",
+                "value": "1"
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmN",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "@Priest1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 969,
+                "back": 789,
+                "compare": "<=",
+                "value": 4
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmN",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmA",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "cures",
+          "op": "request",
+          "target": "{{me}}",
+          "kinds": [
+            "trauma"
+          ],
+          "responders": "@Priest2",
+          "onFail": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 969,
+                "back": 789,
+                "compare": "<=",
+                "value": 4
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmN",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmA",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: 4 s left and no quills picked up - asking for the cure anyway",
+          "onFail": "proceed",
+          "when": [
+            {
+              "detTimeLeft": {
+                "main": 969,
+                "back": 789,
+                "compare": "<=",
+                "value": 4
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmN",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmA",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Tell the group once per curse.",
+      "id": "val.quillTell",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 16000,
+      "when": [
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 969,
+            "back": 789
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_Quill",
+          "args": [
+            "{{me}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Group leader says it when quills are on the ground (they lie there about 33 s).",
+      "id": "val.quillsDown",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 26000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorPresent": {
+            "name": "Valfrage's quills",
+            "within": 60
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: VALFRAGE'S QUILLS are on the ground - a priest picks them up",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "quills down",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Says the wipe stop once (group leader). Not tierAbort-guarded on purpose.",
+      "id": "ws.say",
+      "forwho": "groupleader",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "wsStop",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: STOPPED - 3 deaths within 3 s. The custom fight rules are OFF for this pull (quill pickup and cure rules stay on)."
+        },
+        {
+          "do": "tts",
+          "message": "three down, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "Below 20% health everyone casts Tainted Mutation on Valfrage, once per pull. Skipped by a toon that does not have it ready.",
+      "id": "tm.cast",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Valfrage",
+            "compare": "<",
+            "value": 20
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Tainted Mutation"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrTm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Tainted Mutation",
+          "target": "Valfrage",
+          "priority": 200,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "VfrTm",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ],
+      "runOncePerEncounter": true
+    },
+    {
+      "_comment": "Tainted Mutation (1085/315) is on Valfrage: group leader says 'tainted'.",
+      "id": "tm.landed",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Valfrage",
+            "main": 1085,
+            "back": 315,
+            "maxEffects": 60
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrTmSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: tainted - Tainted Mutation is on Valfrage."
+        },
+        {
+          "do": "tts",
+          "message": "tainted"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "VfrTmSaid",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "MOLTING while a priest holds quills: the tank (@Fighter1) interrupts it. Interrupts are switched on only for this cast.",
+      "id": "val.moltInt",
+      "forwho": "@Fighter1",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "namedCasting": {
+            "named": "Valfrage",
+            "abilityId": 1878400396
+          }
+        },
+        {
+          "or": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valArmN",
+                "value": "1"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "valArmA",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "abilities",
+          "op": "interrupts",
+          "enabled": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "castInterrupt",
+          "mob": "Valfrage",
+          "priority": 400,
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "abilities",
+          "op": "interrupts",
+          "enabled": false,
+          "onFail": "proceed"
+        }
+      ],
+      "_tank": "Interrupting the Molting draws Valfrage's ire, so the tank does it (Blasphemy, 18 m, 7 s; Shadowknight's Furor 60 m, 60 s). On a scout or mage it can kill.",
+      "_held": "Interrupt only while a priest HOLDS quills. A pile on the ground does not count: with every Molting interrupted the plumage stops coming back and the quills run out."
+    },
+    {
+      "_comment": "MOLTING with no quills anywhere: let it finish (that is where the next quills come from). Console line only.",
+      "id": "val.moltLet",
+      "forwho": "groupleader",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "namedCasting": {
+            "named": "Valfrage",
+            "abilityId": 1878400396
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmN",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "valArmA",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Molting - no quills held, letting it finish",
+          "onFail": "proceed"
+        }
+      ],
+      "_held": "Interrupt only while a priest HOLDS quills. A pile on the ground does not count: with every Molting interrupted the plumage stops coming back and the quills run out."
+    },
+    {
+      "_comment": "The first priest has NO quills -> tell the group.",
+      "id": "val.noneN",
+      "forwho": "@Priest1",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 789,
+                "back": -1,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_ArmN",
+          "args": [
+            "0"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "The second priest has NO quills -> tell the group.",
+      "id": "val.noneA",
+      "forwho": "@Priest2",
+      "everyPulse": true,
+      "throttleMs": 3000,
+      "when": [
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 789,
+                "back": -1,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "broadcast",
+          "event": "Val_ArmA",
+          "args": [
+            "0"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A toon's Crit Bonus is 50,000 or less: fight rules off for this pull on every toon (teardown still runs).",
+      "on": "CritCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "VfrAbort",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: STOPPED - {{event.arg1}} Crit Bonus is {{event.arg2}}, must be above 50,000. The custom fight rules are OFF for this pull (quill pickup and cure rules stay on)."
+        },
+        {
+          "_comment": "Voice, group leader only.",
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "{{event.arg1}} crit bonus too low, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "A toon has fewer than 150 Inverters: only a warning. A stop here is deadly: cures are already off and val.plumage stops, so no quills drop.",
+      "on": "InvCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: WARNING - {{event.arg1}} has {{event.arg2}} Handcrafted Descent Energy Inverters (150 advised). Rules stay ON."
+        }
+      ]
+    },
+    {
+      "_comment": "Wipe stop: 3 group deaths within 3 s turn the fight rules off for this pull (teardown still runs). Pets and NPC victims do not match. Valfrage is left out: the name is one word, so its own death would count as a group death. ws.say does the voice.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "has killed (?!Valfrage)(you|[A-Z][a-z]+)\\.$"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsDead",
+          "value": "0",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "wsWin",
+          "set": 3000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "wsDead"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "VfrAbort",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsStop",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Bloodletter death save used up on the Shadowknight: cast Divine Aura, wait until it has gone off (2.5 s max, then a 2nd try), then Hateful Respite the same way.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "YOUR Bloodletter heals (you|YOU)"
+      },
+      "allowConcurrentRuns": false,
+      "forwho": "shadowknight",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Bloodletter death save used - Divine Aura + Hateful Respite. Line: {{chat.message}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Hateful Respite"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "val.armN",
+      "on": "Val_ArmN",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valArmN",
+          "value": "{{event.arg1}}",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.armA",
+      "on": "Val_ArmA",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "valArmA",
+          "value": "{{event.arg1}}",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.usedN",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "^YOUR .*relieves Quill or Be Killed from"
+      },
+      "allowConcurrentRuns": false,
+      "forwho": "@Priest1",
+      "_comment": "My cure used one stack of Valfrage's Quills. 1 s later (the effect needs ~0.3 s to change): if none is left, tell the group.",
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Val_ArmN",
+          "args": [
+            "0"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 789,
+                    "back": -1,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "valPicked",
+          "set": 1,
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: cured Quill or Be Killed, one quill used",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.usedA",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "^YOUR .*relieves Quill or Be Killed from"
+      },
+      "allowConcurrentRuns": false,
+      "forwho": "@Priest2",
+      "do": [
+        {
+          "wait": "ms",
+          "limitMs": 1000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "Val_ArmA",
+          "args": [
+            "0"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 789,
+                    "back": -1,
+                    "compare": ">=",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "valPicked",
+          "set": 1,
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: cured Quill or Be Killed, one quill used",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.quillSay",
+      "on": "Val_Quill",
+      "forwho": "groupleader",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: QUILL OR BE KILLED on {{event.arg1}} - 15 s, only a priest with quills may cure",
+          "onFail": "proceed"
+        },
+        {
+          "do": "tts",
+          "message": "quill on {{event.arg1}}",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.badCure",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "dies from your attempt to cure"
+      },
+      "allowConcurrentRuns": false,
+      "_comment": "A cure without quills.",
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - the game says I had NO quills. Line: {{chat.message}}",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "val.p1Seen",
+      "on": "Val_P1Alive",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "timer",
+          "name": "valP1",
+          "set": 10000,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "gy.wave",
+      "_comment": "The curse announcement starts each wave; gyR3 runs out about 8 s before the third cure round.",
+      "on": "text",
+      "match": {
+        "mode": "substring",
+        "needle": "cursed winds pick up"
+      },
+      "allowConcurrentRuns": false,
+      "do": [
+        {
+          "do": "timer",
+          "name": "gyR2",
+          "set": 54000
+        },
+        {
+          "do": "timer",
+          "name": "gyR3",
+          "set": 114000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "vfrGyW",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "ccCritCheck": {
+      "_comment": "Read my Crit Bonus, wait 2 s for it, call the group if it is 50,000 or less (trigger CritCheck_Low then stops the fight rules on every toon).",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "CritBonusNow",
+          "onFail": "proceed",
+          "value": "none"
+        },
+        {
+          "do": "raw",
+          "onFail": "proceed",
+          "command": "oc !c -Set_Variable {{me}} CritBonusNow ${Me.CritBonus.Int}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "CritCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{global.CritBonusNow}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "CritBonusNow",
+                "compare": "<=",
+                "value": 50000
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - could not read my Crit Bonus, crit check skipped for me.",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "global",
+                    "name": "CritBonusNow",
+                    "compare": ">=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teardown": [
+    {
+      "do": "abilities",
+      "op": "interrupts",
+      "enabled": true,
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "In case the fight ended while a priest was at the quills.",
+      "do": "noOffensive",
+      "forwho": "priest",
+      "reason": "valQuills",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "clearRelative",
+      "forwho": "priest",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "Puts these entries back to the profile's SAVED on/off state (a castStack set by name would also turn on entries the profile keeps off).",
+      "do": "raw",
+      "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Crusader's Judgement\" \"Zealous Smite\"",
+      "onFail": "proceed",
+      "forwho": "shadowknight"
+    },
+    {
+      "_comment": "Gyre: Silence back to the profile's saved state.",
+      "do": "raw",
+      "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Silence\"",
+      "onFail": "proceed",
+      "forwho": "coercer"
+    },
+    {
+      "_comment": "Gyre: put 'target what hates me' back if the winds were still up when the fight ended.",
+      "do": "autotarget",
+      "op": "setWhenHated",
+      "value": true,
+      "forwho": "all",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "vfrWH",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "The fight is over: let the camp spot go.",
+      "do": "campSpot",
+      "op": "release",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrUp",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules ended on this toon."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrFalse",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "FALSE KILL check: the bot takes 'has killed <name>' for the named's death when the name only starts the same. Give the game 1 s, so a really dead named shows as a corpse.",
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Valfrage (exact name) is alive and has a target while I am in combat: not a kill. Above 2% health: after a real kill a named can stay up at 1% for ~6 s, which would look like a false kill.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrFalse",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Valfrage",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Valfrage",
+                "targetName": ""
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Valfrage",
+            "compare": ">",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrResume",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Set the rules up again, this toon only. FALSE = a fight that is already running is left alone.",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "VfrUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "_comment": "Second try if the first one did not take.",
+      "command": "oc !c -SetUpFor {{me}} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Valfrage",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Valfrage",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "VfrUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Valfrage rules did not come back after an add kill. Press Set Up.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Valfrage",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Valfrage",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "VfrResume",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "VfrFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Valfrage ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Valfrage ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "RE-ARM (per toon): the bot drops a fight that is set up but not engaged within ~5 s and does not set it up again at the pull. Not a kill: wait up to 60 s until Valfrage is being fought.",
+      "wait": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Valfrage",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Valfrage",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ],
+      "limitMs": 60000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrKilled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Normal set-up for a new pull (with voice, checks and camera).",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} Valfrage FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrKilled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "VfrUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Valfrage",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Valfrage",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Valfrage": [
+      {
+        "do": "setVar",
+        "forwho": "all",
+        "scope": "global",
+        "name": "VfrKilled",
+        "value": "1",
+        "onFail": "proceed",
+        "_comment": "Also runs on a false kill (an add whose name starts like the named's): setup puts it back to 0 when the rules come back."
+      }
+    ]
+  }
+}

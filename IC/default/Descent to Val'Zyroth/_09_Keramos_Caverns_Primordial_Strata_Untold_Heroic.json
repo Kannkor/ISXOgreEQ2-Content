@@ -1,0 +1,1163 @@
+{
+  "zone": "Keramos Caverns: Primordial Strata",
+  "variants": [
+    "[Untold Heroic]"
+  ],
+  "author": "Lostone",
+  "initialize": {
+    "scripts": [
+      {
+        "name": "lo_shade_clear",
+        "path": "scripts/lo_shade_clear.iss"
+      },
+      {
+        "name": "lo_clayvian_revive",
+        "path": "scripts/lo_clayvian_revive.iss"
+      }
+    ],
+    "_scripts": "Helper scripts the steps below start. All of them end on the whole group when the run ends, however it ends."
+  },
+  "progression": "open",
+  "_progression": "'open' walks the whole file from the zone-in, so it can be run again without a reset: a dead named's step just carries on.",
+  "entrance": {
+    "loc": [
+      -196.21,
+      68.33,
+      -500.47
+    ]
+  },
+  "steps": [
+    {
+      "stepId": "start.poppet",
+      "_comment": "Wait at the zone-in until Porcelayne the Poppet Master leaves: the Untold level is set with her first.",
+      "wait": {
+        "not": [
+          {
+            "actorPresent": {
+              "name": "Porcelayne the Poppet Master",
+              "within": 200
+            }
+          }
+        ]
+      },
+      "limitMs": 900000,
+      "onTimeout": "proceed"
+    },
+    {
+      "stepId": "voice.clear.at.clear",
+      "do": "autotarget",
+      "op": "clear",
+      "_comment": "Voice-area pre-clear: Auto Target picks up slurry and deposits within 50 m, out of combat too, while the group walks there and back.",
+      "forwho": "all"
+    },
+    {
+      "stepId": "voice.clear.at.slurry",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "suspended slurry",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "all"
+    },
+    {
+      "stepId": "voice.clear.at.deposit",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a liquid deposit",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false,
+      "forwho": "all"
+    },
+    {
+      "stepId": "voice.clear.at.set",
+      "do": "autotarget",
+      "op": "set",
+      "enabled": true,
+      "radius": 50,
+      "outOfCombatScanning": true,
+      "height": 50,
+      "_height": "15 is not enough here: the path runs y 48-72 and slurries sit above and below it.",
+      "forwho": "all"
+    },
+    {
+      "stepId": "voice.clear.walk",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          -185.4,
+          64.29,
+          -500.09
+        ],
+        [
+          -176.15,
+          70.39,
+          -539.05
+        ],
+        [
+          -239.4,
+          72.78,
+          -513.58
+        ],
+        [
+          -317.58,
+          49.59,
+          -515.79
+        ],
+        [
+          -366.49,
+          48.78,
+          -498.77
+        ],
+        [
+          -412.25,
+          55.32,
+          -504.78
+        ],
+        [
+          -448.41,
+          70.36,
+          -503.1
+        ],
+        [
+          -241.88,
+          72.41,
+          -513.08
+        ],
+        [
+          -178.96,
+          70.13,
+          -539.26
+        ],
+        [
+          -186.4,
+          64.1,
+          -498.68
+        ]
+      ],
+      "_comment": "Before the first named, walk from the zone-in through the Voice area and back, killing the suspended slurry and liquid deposits there. They do NOT respawn; left up, they keep the group in combat after the Voice dies and the exit never runs."
+    },
+    {
+      "stepId": "voice.clear.at.off",
+      "do": "autotarget",
+      "op": "set",
+      "enabled": false,
+      "outOfCombatScanning": false,
+      "_comment": "Off again before the entrance pet pulls and the shade clear.",
+      "forwho": "all"
+    },
+    {
+      "stepId": "voice.clear.at.empty",
+      "do": "autotarget",
+      "op": "clear",
+      "forwho": "all"
+    },
+    {
+      "stepId": "walk1",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          -185.06,
+          64.41,
+          -498.15
+        ],
+        [
+          -178.36,
+          70.51,
+          -479.43
+        ],
+        [
+          -153.95,
+          78.07,
+          -415.2
+        ]
+      ]
+    },
+    {
+      "stepId": "ent.pets.off",
+      "do": "raw",
+      "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack TRUE TRUE",
+      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+    },
+    {
+      "stepId": "ent.slurries",
+      "repeat": {
+        "until": {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"suspended slurry\" && !IsDead && Type != \"Special\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        "max": 10
+      },
+      "_comment": "From camp (the end of walk1) a group member's pet (a channeler's first) pulls the suspended slurries, one at a time; the group kills each at camp. Slurries and deposits change type (Door / NoKill NPC / NPC) and a pet cannot be sent at anything but an NPC, so each pass waits until one is an NPC, and takes the nearest.",
+      "steps": [
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"suspended slurry\" && Type == \"NPC\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+              },
+              "compare": ">",
+              "value": 0
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed",
+          "when": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"suspended slurry\" && !IsDead && Type != \"Special\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+              },
+              "compare": ">",
+              "value": 0
+            }
+          }
+        },
+        {
+          "stepId": "ent.slurries.one",
+          "forEach": {
+            "find": {
+              "query": "Name == \"suspended slurry\" && Type == \"NPC\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+            },
+            "as": "pull",
+            "max": 1
+          },
+          "_comment": "Pick the mob ONCE and pull it by its id. No attackable one this pass: nothing runs, the repeat tries again.",
+          "steps": [
+            {
+              "do": "petPull",
+              "preferredPuller": [
+                "channeler"
+              ],
+              "actor": "{{seq.pull.id}}",
+              "pullLoc": [
+                -136.98,
+                89.86,
+                -385.61
+              ],
+              "releaseWithin": 10,
+              "result": "entPull",
+              "onFail": "proceed"
+            },
+            {
+              "do": "trash",
+              "radius": 20,
+              "limitMs": 120000,
+              "onFail": "proceed"
+            }
+          ]
+        }
+      ],
+      "_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). The slurries at the Clay (x 46) and the Voice (x -320) are not on the way and the pet cannot get to them."
+    },
+    {
+      "stepId": "ent.deposits",
+      "repeat": {
+        "until": {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a liquid deposit\" && !IsDead && Type != \"Special\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        "max": 30
+      },
+      "_comment": "Then the liquid deposits, the same way.",
+      "steps": [
+        {
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"a liquid deposit\" && Type == \"NPC\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+              },
+              "compare": ">",
+              "value": 0
+            }
+          },
+          "limitMs": 30000,
+          "onTimeout": "proceed",
+          "when": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"a liquid deposit\" && !IsDead && Type != \"Special\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+              },
+              "compare": ">",
+              "value": 0
+            }
+          }
+        },
+        {
+          "stepId": "ent.deposits.one",
+          "forEach": {
+            "find": {
+              "query": "Name == \"a liquid deposit\" && Type == \"NPC\" && X > -165 && X < -55 && Z > -430 && Z < -260"
+            },
+            "as": "pull",
+            "max": 1
+          },
+          "_comment": "Pick the mob ONCE and pull it by its id. No attackable one this pass: nothing runs, the repeat tries again.",
+          "steps": [
+            {
+              "do": "petPull",
+              "preferredPuller": [
+                "channeler"
+              ],
+              "actor": "{{seq.pull.id}}",
+              "pullLoc": [
+                -136.98,
+                89.86,
+                -385.61
+              ],
+              "releaseWithin": 10,
+              "result": "entPull",
+              "onFail": "proceed"
+            },
+            {
+              "do": "trash",
+              "radius": 20,
+              "limitMs": 120000,
+              "onFail": "proceed"
+            }
+          ]
+        }
+      ],
+      "_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). The slurries at the Clay (x 46) and the Voice (x -320) are not on the way and the pet cannot get to them."
+    },
+    {
+      "stepId": "ent.pets.on",
+      "do": "raw",
+      "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack FALSE TRUE",
+      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+    },
+    {
+      "stepId": "ent.addsGone",
+      "wait": {
+        "count": {
+          "of": "actors",
+          "find": {
+            "query": "(Name == \"suspended slurry\" || Name == \"a liquid deposit\") && !IsDead && X > -165 && X < -55 && Z > -430 && Z < -260"
+          },
+          "compare": "==",
+          "value": 0
+        }
+      },
+      "limitMs": 5000,
+      "onTimeout": "fail",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"Dagnab the Derelict\" && !IsDead"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a sniveling shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Snarling Shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The shade clear never starts with a slurry or deposit left. Stops the run here instead."
+    },
+    {
+      "stepId": "ent.shades.run",
+      "do": "startScript",
+      "_comment": "The first scout stealths once and Backstabs the 15 shades, each when the ones that walk around are out of the way. Disable Cast Stack is on and Cancel Invis After Combat off for the clear; both go back at the end.",
+      "name": "lo_shade_clear",
+      "sendTo": "@Scout1",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"Dagnab the Derelict\" && !IsDead"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a sniveling shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Snarling Shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "_when": "Only while Dagnab is up and a shade is left: the clear is the way to Dagnab."
+    },
+    {
+      "stepId": "ent.shades",
+      "wait": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a sniveling shade\" && !IsDead && Distance < 200"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a Snarling Shade\" && !IsDead && Distance < 200"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        {
+          "groupDistance": {
+            "pick": "farthest",
+            "compare": "<",
+            "value": 8
+          }
+        }
+      ],
+      "limitMs": 1800000,
+      "onTimeout": "fail",
+      "_comment": "Until the room is clear AND the scout is back at camp. 200 m: from camp some shades stand 127-158 m out; a shade that noticed someone is renamed 'a Snarling Shade'. If the clear fails, the scout goes back to the group: finish the shades by hand, and the run goes on.",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"Dagnab the Derelict\" && !IsDead"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a sniveling shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            },
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Snarling Shade\" && !IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "_when": "Only while Dagnab is up and a shade is left: the clear is the way to Dagnab."
+    },
+    {
+      "stepId": "walk2",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          -145.49,
+          84.91,
+          -396.17
+        ],
+        [
+          -100.62,
+          94.12,
+          -323.66
+        ]
+      ]
+    },
+    {
+      "stepId": "named1",
+      "do": "named",
+      "name": "Dagnab the Derelict",
+      "spot": [
+        -93.77,
+        92.56,
+        -299.66
+      ],
+      "scanRadius": 60,
+      "_comment": "Pulled from here (he walks a loop, up to about 56 m from his fight spot). His fight file sets its own camp spot. walk2 crosses the shade room, so the shades have to be dead first."
+    },
+    {
+      "stepId": "named1.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "named1.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk3",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          -110.16,
+          93.69,
+          -337.39
+        ],
+        [
+          -18.51,
+          109.31,
+          -383.65
+        ]
+      ]
+    },
+    {
+      "stepId": "named2",
+      "do": "named",
+      "name": "Oozing Primordial Clay",
+      "spot": [
+        17.21,
+        111.92,
+        -401.04
+      ],
+      "scanRadius": 60,
+      "_comment": "The group camps here; the Clay stands at 63.39 111.70 -432.36, 55 m away. Its fight file kills the deposits first."
+    },
+    {
+      "stepId": "named2.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "named2.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk4",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          33.92,
+          112.31,
+          -409.31
+        ],
+        [
+          71.59,
+          111.76,
+          -450.76
+        ],
+        [
+          68.35,
+          94.95,
+          -537.24
+        ],
+        [
+          64.91,
+          87.04,
+          -564.73
+        ],
+        [
+          29.14,
+          88.76,
+          -587.35
+        ],
+        [
+          30.16,
+          88.59,
+          -612.06
+        ],
+        [
+          31.55,
+          89.48,
+          -630.7
+        ],
+        [
+          38.69,
+          98.32,
+          -644.05
+        ],
+        [
+          33.93,
+          101.77,
+          -658.03
+        ]
+      ]
+    },
+    {
+      "stepId": "walk4.at.clear",
+      "do": "autotarget",
+      "op": "clear",
+      "_comment": "At the end of walk4, Auto Target picks up a Thexian claymation within 35 m, out of combat too; then a 10 s pause here before the Thexian named."
+    },
+    {
+      "stepId": "walk4.at.add",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a Thexian claymation",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "stepId": "walk4.at.set",
+      "do": "autotarget",
+      "op": "set",
+      "enabled": true,
+      "radius": 35,
+      "outOfCombatScanning": true
+    },
+    {
+      "stepId": "walk4.pause",
+      "wait": "ms",
+      "limitMs": 10000,
+      "onTimeout": "proceed"
+    },
+    {
+      "stepId": "named3",
+      "do": "named",
+      "name": "Thexian Master Mold",
+      "spot": [
+        58.8,
+        94.47,
+        -654.31
+      ],
+      "scanRadius": 40,
+      "_comment": "Pull spot. Zevara T'Lev and the Master Mold are one fight (one file, Zevara first). No aliases: an alias is a name he DIES under, so her death would count as his."
+    },
+    {
+      "stepId": "named3.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "named3.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk5",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          55.09,
+          94.49,
+          -651.79
+        ],
+        [
+          59.74,
+          86.83,
+          -562.85
+        ],
+        [
+          86.25,
+          110.82,
+          -494.83
+        ],
+        [
+          52.29,
+          113.47,
+          -414.3
+        ],
+        [
+          90.62,
+          128.95,
+          -405.63
+        ]
+      ]
+    },
+    {
+      "stepId": "valf.pets.off",
+      "do": "raw",
+      "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack TRUE TRUE",
+      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+    },
+    {
+      "stepId": "valf.flock",
+      "repeat": {
+        "until": {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+            },
+            "compare": "==",
+            "value": 0
+          }
+        },
+        "max": 3
+      },
+      "_comment": "Pull a slurry and kill it (Foul-Feathered Guise on the whole group, about 50 s), then the first healer targets each Cracked Clayvian and casts Revive with all attacks off. Only while the Guise is up: if it runs out with Clayvians left, the healer comes back and this loop pulls another slurry.",
+      "steps": [
+        {
+          "stepId": "valf.pull",
+          "do": "petPull",
+          "preferredPuller": [
+            "channeler"
+          ],
+          "actor": "foul-feathered slurry",
+          "pullLoc": [
+            100.68,
+            142.95,
+            -423.66
+          ],
+          "result": "valfPull",
+          "_comment": "Valfrage's flock. The group waits at the end of walk5; a group member's pet pulls ONE foul-feathered slurry. Killing it gives everyone Foul-Feathered Guise (about 50 s): in that time a priest Revives the 5 Cracked Clayvians and the 10 Clayvian Wrathwings go away.",
+          "releaseWithin": 10,
+          "onFail": "proceed",
+          "_comment2": "A mob already within 10 m counts as pulled before the pet goes; a pull that fails does not fail the zone, the loop tries again.",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "valf.kill",
+          "do": "trash",
+          "radius": 20,
+          "limitMs": 120000,
+          "_comment": "Kill the pulled slurry at camp.",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "valf.revRun",
+          "do": "startScript",
+          "name": "lo_clayvian_revive",
+          "sendTo": "@Healer1",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "valf.revLeave",
+          "wait": "ms",
+          "limitMs": 6000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "valf.revDone",
+          "wait": {
+            "or": [
+              {
+                "count": {
+                  "of": "actors",
+                  "find": {
+                    "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                  },
+                  "compare": "==",
+                  "value": 0
+                }
+              },
+              {
+                "groupDistance": {
+                  "pick": "farthest",
+                  "compare": "<",
+                  "value": 8
+                }
+              }
+            ]
+          },
+          "limitMs": 90000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+                },
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "stepId": "valf.revHome",
+          "wait": {
+            "groupDistance": {
+              "pick": "farthest",
+              "compare": "<",
+              "value": 8
+            }
+          },
+          "limitMs": 20000,
+          "onTimeout": "proceed"
+        },
+        {
+          "stepId": "valf.settle",
+          "wait": {
+            "count": {
+              "of": "actors",
+              "find": {
+                "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+              },
+              "compare": "==",
+              "value": 0
+            }
+          },
+          "limitMs": 15000,
+          "onTimeout": "proceed",
+          "_comment": "The Wrathwings fade a few seconds after the last Revive: wait up to 15 s for them to be gone, so no extra slurry is pulled."
+        }
+      ]
+    },
+    {
+      "wait": {
+        "count": {
+          "of": "actors",
+          "find": {
+            "query": "Name == \"a Clayvian Wrathwing\" && Distance < 200"
+          },
+          "compare": "==",
+          "value": 0
+        }
+      },
+      "limitMs": 10000,
+      "onTimeout": "fail",
+      "stepId": "valf.flockGone",
+      "_comment": "The flock must be gone before walk6 (its end is 7 m from a Wrathwing)."
+    },
+    {
+      "stepId": "valf.pets.on",
+      "do": "raw",
+      "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack FALSE TRUE",
+      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+    },
+    {
+      "stepId": "walk6",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          112.58,
+          140.58,
+          -422.39
+        ],
+        [
+          145.07,
+          141.4,
+          -450.76
+        ]
+      ]
+    },
+    {
+      "stepId": "named4",
+      "do": "named",
+      "name": "Valfrage",
+      "spot": [
+        161.06,
+        140.72,
+        -399.26
+      ],
+      "scanRadius": 70,
+      "scanHeight": 30,
+      "_comment": "Pull spot (he stands at 207.08 164.41 -384.78, 54 m away and 23 m up). Only after the flock is gone."
+    },
+    {
+      "stepId": "named4.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "named4.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk7",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          161.13,
+          139.1,
+          -421.21
+        ],
+        [
+          107.96,
+          135.68,
+          -409.07
+        ],
+        [
+          56.17,
+          113.85,
+          -415.88
+        ],
+        [
+          85.92,
+          110.53,
+          -497.09
+        ],
+        [
+          58.13,
+          86.84,
+          -569.64
+        ],
+        [
+          110.52,
+          86.89,
+          -610.62
+        ],
+        [
+          183.01,
+          96.52,
+          -612.85
+        ]
+      ]
+    },
+    {
+      "stepId": "molk.go",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          230.59,
+          100.29,
+          -611.87
+        ]
+      ],
+      "groupWithin": 5,
+      "_comment": "Molkyrn's room."
+    },
+    {
+      "stepId": "molk.spawn",
+      "do": "trash",
+      "radius": 40,
+      "until": "Molkyrn",
+      "limitMs": 300000,
+      "_comment": "Molkyrn spawns only after the keramite trash in the room is fought, about 17 s into the last of it, and cannot be attacked for a moment. Clear everything near until he is up.",
+      "_comment2": "Radius 40: the keramite colossus (whose fight spawns Molkyrn) stood 32.6 m from the spot."
+    },
+    {
+      "stepId": "molk",
+      "do": "named",
+      "name": "Molkyrn",
+      "spot": [
+        230.59,
+        100.29,
+        -611.87
+      ],
+      "spawnWaitMs": 30000,
+      "_comment": "Mechanics in his fight file."
+    },
+    {
+      "stepId": "molk.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "molk.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk9",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          235.89,
+          100.56,
+          -603.14
+        ],
+        [
+          192.34,
+          98.15,
+          -619.06
+        ],
+        [
+          63.11,
+          87.88,
+          -598.44
+        ],
+        [
+          -39.61,
+          95.43,
+          -643.67
+        ],
+        [
+          -150.16,
+          70.17,
+          -552.59
+        ],
+        [
+          -170.01,
+          70.06,
+          -532.82
+        ],
+        [
+          -240.13,
+          72.81,
+          -512.75
+        ],
+        [
+          -274.83,
+          60.33,
+          -516.47
+        ]
+      ]
+    },
+    {
+      "stepId": "named6.target",
+      "do": "actorInteract",
+      "op": "target",
+      "name": "The Voice from Below",
+      "onFail": "proceed",
+      "when": [
+        {
+          "count": {
+            "of": "actors",
+            "find": {
+              "query": "Name == \"The Voice from Below\" && !IsDead"
+            },
+            "compare": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "stepId": "named6",
+      "do": "named",
+      "name": "The Voice from Below",
+      "spot": [
+        -313.78,
+        49.98,
+        -517.09
+      ],
+      "scanRadius": 90,
+      "boss": true,
+      "_comment": "Pull spot. He spawns once the other nameds are dead.",
+      "_comment2": "He stands about 75 m from the pull spot (-381.6 47.1 -480.9): scan 90, and the tank targets him first."
+    },
+    {
+      "stepId": "named6.chest",
+      "do": "loot",
+      "op": "chest"
+    },
+    {
+      "stepId": "named6.shinies",
+      "do": "loot",
+      "op": "shinies"
+    },
+    {
+      "stepId": "walk10",
+      "do": "path",
+      "using": "nav",
+      "spots": [
+        [
+          -307.36,
+          52.01,
+          -498.63
+        ]
+      ]
+    },
+    {
+      "stepId": "exit",
+      "do": "zoneOut",
+      "op": "door",
+      "name": "exit_spawned",
+      "_comment": "exit_spawned appears when the last named dies. A second, permanent exit_spawned is at -197.06 69.65 -508.85 (111 m away); the nearest is used."
+    }
+  ]
+}

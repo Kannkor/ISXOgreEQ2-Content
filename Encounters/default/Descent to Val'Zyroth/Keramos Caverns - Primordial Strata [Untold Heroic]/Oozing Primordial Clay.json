@@ -1,0 +1,211 @@
+{
+  "_mechanics": "Accretion of Clay (903/33671) on the Clay: -10% damage taken per stack (10 = immune), +1 each time it absorbs a liquid deposit, -1 per dispel (can't dispel at 0), each stack left at death spills a deposit. Deposits spill from the Clay (NoKill NPC, then NPC 'a liquid deposit'); they do not aggro. So: kill deposits first, everyone dispels Accretion.",
+  "noMerge": true,
+  "named": [
+    {
+      "name": "Oozing Primordial Clay",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Keramos Caverns: Primordial Strata [Untold Heroic]"
+  ],
+  "setup": [
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Oozing Primordial Clay"
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Clay dev 1"
+    },
+    {
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true
+    },
+    {
+      "_comment": "Deposits first (they feed the Clay), named LAST. Deposits never aggro, so aggroOnGroupOnly false.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "a liquid deposit",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Oozing Primordial Clay",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Every non-fighter on the Clay switches to the nearest live liquid deposit: after each deposit dies the bot's own auto target can put everyone back on the Clay before the list picks the next one. The tank stays on the Clay.",
+      "id": "clay.depFirst",
+      "forwho": "scout|mage|priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "{{me}}",
+            "targetName": "Oozing Primordial Clay"
+          }
+        },
+        {
+          "actorPresent": {
+            "name": "a liquid deposit",
+            "type": "NPC",
+            "within": 40
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "actorInteract",
+          "op": "target",
+          "id": {
+            "find": {
+              "query": "Name == \"a liquid deposit\" && Type == \"NPC\" && Distance < 40",
+              "nth": "nearest"
+            }
+          },
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Everyone strips Accretion of Clay: a class dispel when ready (mages Absorb Magic, brigand Cuss), else a Descent Inverter.",
+      "id": "clay.dispel",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 2000,
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "hasDet": {
+            "main": 903,
+            "back": 33671,
+            "actor": "Oozing Primordial Clay",
+            "maxEffects": 60,
+            "compare": ">=",
+            "value": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "dispel",
+          "op": "ability",
+          "mob": "Oozing Primordial Clay",
+          "main": 903,
+          "back": 33671,
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "dispelReady": {}
+            }
+          ]
+        },
+        {
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Descent Energy Inverter",
+          "target": "Oozing Primordial Clay",
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Descent Energy Inverter"
+              }
+            },
+            {
+              "hasDet": {
+                "main": 903,
+                "back": 33671,
+                "actor": "Oozing Primordial Clay",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "_comment": "No Descent Inverter in the bags: the Formless one (dispels 145 levels), used through the cast queue.",
+          "do": "useItem",
+          "op": "use",
+          "item": "Handcrafted Formless Energy Inverter",
+          "target": "Oozing Primordial Clay",
+          "priority": 250,
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "dispelReady": {}
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasItem": {
+                    "item": "Handcrafted Descent Energy Inverter"
+                  }
+                }
+              ]
+            },
+            {
+              "itemReady": {
+                "item": "Handcrafted Formless Energy Inverter"
+              }
+            },
+            {
+              "hasDet": {
+                "main": 903,
+                "back": 33671,
+                "actor": "Oozing Primordial Clay",
+                "maxEffects": 60,
+                "compare": ">=",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "do": "autotarget",
+      "op": "clear",
+      "onFail": "proceed"
+    }
+  ]
+}

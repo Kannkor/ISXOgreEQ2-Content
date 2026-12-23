@@ -9,6 +9,7 @@ Make your change in your own folder and run it, so you know it works:
 - **A fight file:** copy the shipped file into `Scripts\OgreSave\EQ2\Encounters\custom\` at the same place
   (`custom\<Expansion>\<Zone>\<Named>.json`), change it, and type `ogre encounter reload`.
 - **A zone file:** copy it into `Scripts\OgreSave\EQ2\IC\custom\`, change it, and press **Reload** in the IC window.
+  If it starts helper scripts (`initialize.scripts`), copy the `scripts` folder beside it too.
 
 The Content Builder window, and the line each reload prints, tell you if the file has a problem. See
 [Check your file](https://kannkor.github.io/ISXOgre/EQ2/bot/developer/zone-files/checking/).
@@ -50,7 +51,8 @@ A change to where people stand needs at least one kill. A change to what the gro
 
 - **One fight or one zone per change.** Two fixes are two changes.
 - **Only the `.json` files under `IC/default/` and `Encounters/default/`.** The schemas, this page and the repo's
-  other files are kept by the Ogre team; a change to them is turned down.
+  other files are kept by the Ogre team; a change to them is turned down. The same goes for the helper scripts
+  (`.iss`) a zone file starts: open an issue and say what the script gets wrong.
 - **Nothing personal in a file:** no character names, account names, or paths from your PC.
 - **Steps that run commands get extra reading.** A change that adds or changes a step that runs a command or a
   script (`raw`, `gameCommand`, `runscript`, `script`, `method`, a zone file's `run`, a fight file's

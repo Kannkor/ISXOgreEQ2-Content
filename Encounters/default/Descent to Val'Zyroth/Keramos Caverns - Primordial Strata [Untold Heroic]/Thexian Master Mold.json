@@ -1,0 +1,3675 @@
+{
+  "_mechanics": "Form of Suffering (908/314), Form of Deceit (908/315) and Form of Doubt (908/316), from Zevara T'Lev and Thexian Master Mold. A Form kills at 10 increments; only Cure Magic at 0 increments INSIDE the Keramos Slurry removes it; any other cure adds an increment; -1 increment every 2 s in the slurry. Suffering: power wound of 10% and Healing Received -10% per increment. Deceit: health wound of 10% per increment. The slurry kills a toon without a Form.",
+  "noMerge": true,
+  "named": [
+    {
+      "name": "Thexian Master Mold",
+      "distance": 100
+    }
+  ],
+  "expansion": "Descent to Val'Zyroth",
+  "zone": [
+    "Keramos Caverns: Primordial Strata [Untold Heroic]"
+  ],
+  "setup": [
+    {
+      "_comment": "resumed 1 = the rules are coming back mid-fight after a false kill (TmmResume, set by teardown). Everything that belongs to the pull itself is skipped then.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "resumed",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmResume",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmResume",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "TmmAbort mirrors tierAbort so a stop survives a false kill; TmmTm / TmmTmSaid = Tainted Mutation cast / announced this pull.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmAbort",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmTm",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmTmSaid",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Thexian Master Mold"
+    },
+    {
+      "_comment": "Early-drop warning. The bot drops a fight that is not engaged within ~5 s and runs NO teardown then, so TmmUp is still 1 when the timed re-arm (below) sets the rules up again. TmmUp 1 at the start of setup = this is a re-arm after a drop: warn on console (every toon) and by voice (group leader).",
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tmmRearm",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tmmRearm",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmUp",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Thexian Master Mold rules were dropped early in the pull (bot's 5 s drop, no teardown) - set up again now",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Master Mold script dropped, set up again",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmRearm",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmUp",
+      "value": "1",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules are set up on this toon (teardown sets it to 0)."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmKilled",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: not a kill yet (onKilled sets 1)."
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tmmSettled",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tmmFlank",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "do": "setVar",
+      "scope": "encounter",
+      "name": "tmmNoFlank",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "tierAbort = the 'fight rules off' switch (set by the Crit Bonus check and the wipe stop).",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "0"
+    },
+    {
+      "_comment": "Stopped earlier this pull: stay stopped.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierAbort",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmAbort",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "_comment": "Untold tier: tierOut 1 = the tier was read and is above 5. That is only said on the console; an unreadable tier reads as 0.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "0"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "encounter",
+      "name": "tierOut",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "untoldTier": {
+            "named": "Thexian Master Mold",
+            "compare": ">",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "forwho": "groupleader",
+      "message": "{{me}}: Thexian Master Mold Untold tier is above 5 - the rules stay on; higher tiers add new mechanics, so watch for new ones.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tierOut",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The rules run at every Untold tier. Higher tiers add mechanics; those have rules of their own."
+    },
+    {
+      "_comment": "Whole group camps at the fight spot. Allow Camp Spot on first, or the camp spot is refused on that toon. The bot puts the option back when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_movetoarea",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "enable",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "all",
+      "loc": [
+        60.47,
+        94.49,
+        -654.13
+      ],
+      "onFail": "proceed"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": true,
+      "onFail": "proceed",
+      "_comment": "Auto cures OFF: any cure but Cure Magic at 0 increments in the slurry adds an increment to the Forms. Back on at teardown."
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "do": "castStack",
+      "op": "set",
+      "match": "entry",
+      "forwho": "all",
+      "ability": "Cure Magic",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all: it can lock the tank onto something that cannot be killed.",
+      "do": "autotarget",
+      "op": "clear"
+    },
+    {
+      "_comment": "Auto target order: Zevara T'Lev first, then Thexian Master Mold.",
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Zevara T'Lev",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "do": "autotarget",
+      "op": "addActor",
+      "name": "Thexian Master Mold",
+      "hp": 0,
+      "checkCollision": false,
+      "aggroOnGroupOnly": false
+    },
+    {
+      "_comment": "Auto target ON for everyone, after the list is filled. Off again at teardown.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "forwho": "all",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "Everyone targets Zevara T'Lev at the start. Not when the rules come back after a false kill: that would pull people off what they are on.",
+      "do": "actorInteract",
+      "op": "target",
+      "forwho": "all",
+      "name": "Zevara T'Lev",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 90 oc !c -SetUpFor ${Me.Name} \\\"Thexian Master Mold\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "Timed re-arm. The bot may drop a fight that is not engaged within ~5 s, with no teardown. Each toon schedules its own Set Up at 9, 16, 25 and 40 s (timedcommand outlives the dropped fight). FALSE leaves a running fight alone, so only the first one after a drop takes. Scheduled on every first set-up of a pull; not again from a re-arm set-up. Name in escaped quotes (\\\"Name\\\" in the JSON): plain quotes are stripped and a name of several words then breaks."
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 160 oc !c -SetUpFor ${Me.Name} \\\"Thexian Master Mold\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 250 oc !c -SetUpFor ${Me.Name} \\\"Thexian Master Mold\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 400 oc !c -SetUpFor ${Me.Name} \\\"Thexian Master Mold\\\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "command": "timedcommand 450 oc !c -Set_Variable ${Me.Name} TmmUp 0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmRearm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "_comment": "The bot runs no teardown after a wipe, so TmmUp stayed 1 and the next pull was taken for a re-arm: false 'dropped early' warning and no timed re-arms. 45 s after a set-up all re-arms are over, so TmmUp goes back to 0. It is only used by set-up and teardown."
+    }
+  ],
+  "onPulse": [
+    {
+      "_comment": "Crit Bonus check once at the start of the fight, beside setup.",
+      "id": "cc.critCheck",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "critChecked",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "critChecked",
+          "value": "1"
+        },
+        {
+          "use": "ccCritCheck"
+        }
+      ]
+    },
+    {
+      "_comment": "Inverter check once at the start of the fight, every toon: fewer than 150 Handcrafted Descent Energy Inverters -> tell the group (trigger InvCheck_Low, a warning).",
+      "id": "inv.check",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "invCount",
+          "value": {
+            "itemCount": {
+              "item": "Handcrafted Descent Energy Inverter"
+            }
+          }
+        },
+        {
+          "do": "broadcast",
+          "event": "InvCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{encounter.invCount}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "invCount",
+                "compare": "<",
+                "value": 150
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Inverters {{encounter.invCount}} (need 150).",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "encounter",
+                    "name": "invCount",
+                    "compare": "<",
+                    "value": 150
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Camera at pull, every toon, once: tilt straight down (pitch 75, third person), full zoom out (Num - 2 s), then Num + 20 ms = 99% of max zoom.",
+      "id": "cam.pull",
+      "forwho": "all",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "resumed",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "camera",
+          "op": "setPitch",
+          "pitch": 75,
+          "firstPerson": false,
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num -\"",
+          "onFail": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -hold \"Num +\"",
+          "onFail": "proceed"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 20,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "raw",
+          "command": "press -release \"Num +\"",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Suffering (908/314) landed on me (each toon reads its own det): tell the group (trigger Form_On) and go stand in the Keramos Slurry until it is cured.",
+      "id": "fos.say",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 314
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fosSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosSaid",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_On",
+          "args": [
+            "{{me}}",
+            "Suffering"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            67.5,
+            94.78,
+            -659.33
+          ],
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Suffering gone from me: tell the group (trigger Form_Off), arm fos.say again; back to the fight spot only when none of the three Forms is left on me.",
+      "id": "fos.gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fosSaid",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 314
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosSaid",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_Off",
+          "args": [
+            "{{me}}",
+            "Suffering"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            60.47,
+            94.49,
+            -654.13
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            57,
+            94.45,
+            -654.3
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter",
+          "_comment": "The tank: 4 m in front of where she stands. A toon stops up to 2 m short of its spot, and from the slurry the group's spot would leave the tank on top of her, and she keeps turning."
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Suffering on me: only Cure Magic at 0 increments in the slurry removes it (any other cure adds one). I read my own increments and at 0 send Cure Magic on myself to the group (igw); 2 s between calls. An unreadable count does not pass '<= 0'. One mage per call: the first call goes to @Mage1 only; if I am still at 0 when the 2 s timer runs out, the retry goes to both mages (igw+mage). Try/Retry reset when the Form is above 0.",
+      "id": "fos.cure",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 314
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosInc",
+          "value": {
+            "detIncrements": {
+              "main": 908,
+              "back": 314,
+              "actor": "me",
+              "maxEffects": 30
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosTry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosRetry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosRetry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fosCure"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fosTry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fosTry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fosCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "fosCure",
+          "set": 2000,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fosCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+@Mage1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fosCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "fosRetry",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+mage",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fosCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fosRetry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Form of Suffering at 0 - Cure Magic called on me",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fosInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fosCure",
+                "compare": ">",
+                "value": 1500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Deceit (908/315) landed on me (each toon reads its own det): tell the group (trigger Form_On) and go stand in the Keramos Slurry until it is cured.",
+      "id": "fod.say",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 315
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fodSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodSaid",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_On",
+          "args": [
+            "{{me}}",
+            "Deceit"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            67.5,
+            94.78,
+            -659.33
+          ],
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Deceit gone from me: tell the group (trigger Form_Off), arm fod.say again; back to the fight spot only when none of the three Forms is left on me.",
+      "id": "fod.gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fodSaid",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 315
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodSaid",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_Off",
+          "args": [
+            "{{me}}",
+            "Deceit"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            60.47,
+            94.49,
+            -654.13
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            57,
+            94.45,
+            -654.3
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter",
+          "_comment": "The tank: 4 m in front of where she stands. A toon stops up to 2 m short of its spot, and from the slurry the group's spot would leave the tank on top of her, and she keeps turning."
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Deceit on me: only Cure Magic at 0 increments in the slurry removes it (any other cure adds one). I read my own increments and at 0 send Cure Magic on myself to the group (igw); 2 s between calls. An unreadable count does not pass '<= 0'. One mage per call: the first call goes to @Mage1 only; if I am still at 0 when the 2 s timer runs out, the retry goes to both mages (igw+mage). Try/Retry reset when the Form is above 0.",
+      "id": "fod.cure",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 315
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodInc",
+          "value": {
+            "detIncrements": {
+              "main": 908,
+              "back": 315,
+              "actor": "me",
+              "maxEffects": 30
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodTry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodRetry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodRetry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fodCure"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fodTry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fodTry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fodCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "fodCure",
+          "set": 2000,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fodCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+@Mage1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fodCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "fodRetry",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+mage",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fodCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fodRetry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Form of Deceit at 0 - Cure Magic called on me",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fodInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fodCure",
+                "compare": ">",
+                "value": 1500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Doubt (908/316) landed on me (each toon reads its own det): tell the group (trigger Form_On) and go stand in the Keramos Slurry until it is cured.",
+      "id": "fdb.say",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 316
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fdbSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbSaid",
+          "value": "1"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_On",
+          "args": [
+            "{{me}}",
+            "Doubt"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            67.5,
+            94.78,
+            -659.33
+          ],
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Doubt gone from me: tell the group (trigger Form_Off), arm fdb.say again; back to the fight spot only when none of the three Forms is left on me.",
+      "id": "fdb.gone",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "fdbSaid",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbSaid",
+          "value": "0"
+        },
+        {
+          "do": "broadcast",
+          "event": "Form_Off",
+          "args": [
+            "{{me}}",
+            "Doubt"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            60.47,
+            94.49,
+            -654.13
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "notfighter"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            57,
+            94.45,
+            -654.3
+          ],
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 314
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 315
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "hasDet": {
+                    "main": 908,
+                    "back": 316
+                  }
+                }
+              ]
+            }
+          ],
+          "forwho": "fighter",
+          "_comment": "The tank: 4 m in front of where she stands. A toon stops up to 2 m short of its spot, and from the slurry the group's spot would leave the tank on top of her, and she keeps turning."
+        }
+      ]
+    },
+    {
+      "_comment": "Form of Doubt on me: only Cure Magic at 0 increments in the slurry removes it (any other cure adds one). I read my own increments and at 0 send Cure Magic on myself to the group (igw); 2 s between calls. An unreadable count does not pass '<= 0'. One mage per call: the first call goes to @Mage1 only; if I am still at 0 when the 2 s timer runs out, the retry goes to both mages (igw+mage). Try/Retry reset when the Form is above 0.",
+      "id": "fdb.cure",
+      "forwho": "all",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "main": 908,
+            "back": 316
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbInc",
+          "value": {
+            "detIncrements": {
+              "main": 908,
+              "back": 316,
+              "actor": "me",
+              "maxEffects": 30
+            }
+          }
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbTry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbRetry",
+          "value": 0,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbRetry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fdbCure"
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fdbTry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "fdbTry",
+          "value": 1,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fdbCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "fdbCure",
+          "set": 2000,
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerExpired": {
+                "name": "fdbCure"
+              }
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+@Mage1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fdbCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "fdbRetry",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "castAbility",
+          "forwho": "all",
+          "ability": "Cure Magic",
+          "target": "{{me}}",
+          "sendTo": "igw:{{me}}+mage",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fdbCure",
+                "compare": ">",
+                "value": 1500
+              }
+            },
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fdbRetry",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Form of Doubt at 0 - Cure Magic called on me",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "fdbInc",
+                "compare": "<=",
+                "value": 0
+              }
+            },
+            {
+              "timerLeft": {
+                "name": "fdbCure",
+                "compare": ">",
+                "value": 1500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foc.cureSelf",
+      "_comment": "Tier 6: Zevara's Form of Corruption (1198/908), a curse on one toon about every 63 s with disease hits every 3 s. Does not come at tiers 1-5, so this never runs there. A priest who has it cures himself.",
+      "forwho": "priest",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1198,
+            "back": 908
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Cure Curse"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "cures",
+          "op": "now",
+          "target": "{{me}}",
+          "kinds": [
+            "curse"
+          ],
+          "priority": 350,
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "id": "foc.ask",
+      "_comment": "Tier 6: anyone else with Form of Corruption asks the first priest for Cure Curse.",
+      "forwho": "fighter|scout|mage",
+      "everyPulse": true,
+      "throttleMs": 4000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "myStat": {
+            "stat": "health",
+            "compare": ">",
+            "value": 0
+          }
+        },
+        {
+          "hasDet": {
+            "main": 1198,
+            "back": 908
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "curses",
+          "op": "request",
+          "target": "{{me}}",
+          "responders": "@Priest1",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Zevara has come to the group's spot: 5 s for the tank to hold her, then tmm.flank.",
+      "id": "tmm.settle",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmSettled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"Zevara T'Lev\" && !IsDead && X > 60 && X < 67 && Z > -658 && Z < -651"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name == \"Zevara T'Lev\" && !IsDead && Distance < 100"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name == \"Thexian Master Mold\" && !IsDead && X > 62 && X < 71 && Z > -658 && Z < -650"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "timer",
+          "name": "tmmSettle",
+          "set": 5000
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmSettled",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "TANK IN FRONT, EVERYONE ELSE BEHIND. She comes to 63.5,-654.5 and does not move unless the tank goes a long way off, so the TANK STAYS and everyone else goes round to one fixed spot; the Mold later stands at 66,-654 facing the same way. They rest at 68.3,-651.7, clear of the Keramos Slurry, which kills without a Form (it is on at 66.3,-658.2). Never with a Form or the slurry's effect (910/910) on; after a Form the file sends a toon to the group's spot first and round from there.",
+      "id": "tmm.flank",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmSettled",
+            "value": "1"
+          }
+        },
+        {
+          "timerExpired": {
+            "name": "tmmSettle"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmFlank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tmmNoFlank",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 316
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fosSaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fodSaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "fdbSaid",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 910,
+                "back": 910
+              }
+            }
+          ]
+        },
+        {
+          "atCampSpot": {}
+        },
+        {
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"Zevara T'Lev\" && !IsDead && X > 60 && X < 67 && Z > -658 && Z < -651"
+                },
+                "compare": ">=",
+                "value": 1
+              }
+            },
+            {
+              "not": [
+                {
+                  "or": [
+                    {
+                      "count": {
+                        "of": "actors",
+                        "find": {
+                          "query": "Name == \"Zevara T'Lev\" && !IsDead && Distance < 100"
+                        },
+                        "compare": ">=",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "not": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name == \"Thexian Master Mold\" && !IsDead && X > 62 && X < 71 && Z > -658 && Z < -650"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmFlank",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            69,
+            94.5,
+            -650.5
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: round behind",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "A Form landed: the Form rules own the camp spot from here (into the slurry, then back to the group's spot).",
+      "id": "tmm.flankForm",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmFlank",
+            "value": "1"
+          }
+        },
+        {
+          "or": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 314
+              }
+            },
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 315
+              }
+            },
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmFlank",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "SLURRY WITHOUT A FORM: out at once, to the group's spot, and no more going round this pull. The effect shows about 1 s after stepping in.",
+      "id": "tmm.slurryOut",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 250,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmFlank",
+            "value": "1"
+          }
+        },
+        {
+          "hasDet": {
+            "main": 910,
+            "back": 910
+          }
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            60.47,
+            94.49,
+            -654.13
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmFlank",
+          "value": "0",
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmNoFlank",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: IN THE SLURRY behind the bosses - back to the group's spot, staying there this pull",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Neither stands where the spot was measured for: back to the group's spot until one does.",
+      "id": "tmm.flankMoved",
+      "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 500,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "tmmFlank",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "or": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"Zevara T'Lev\" && !IsDead && X > 60 && X < 67 && Z > -658 && Z < -651"
+                    },
+                    "compare": ">=",
+                    "value": 1
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "or": [
+                        {
+                          "count": {
+                            "of": "actors",
+                            "find": {
+                              "query": "Name == \"Zevara T'Lev\" && !IsDead && Distance < 100"
+                            },
+                            "compare": ">=",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "not": [
+                            {
+                              "count": {
+                                "of": "actors",
+                                "find": {
+                                  "query": "Name == \"Thexian Master Mold\" && !IsDead && X > 62 && X < 71 && Z > -658 && Z < -650"
+                                },
+                                "compare": ">=",
+                                "value": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 314
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 315
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "hasDet": {
+                "main": 908,
+                "back": 316
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            60.47,
+            94.49,
+            -654.13
+          ],
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tmmFlank",
+          "value": "0",
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
+      "_comment": "Says the wipe stop once (group leader). Not tierAbort-guarded on purpose.",
+      "id": "ws.say",
+      "forwho": "groupleader",
+      "runOncePerEncounter": true,
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "wsStop",
+            "value": "1"
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: STOPPED - 3 deaths within 3 s. The custom fight rules are OFF for this pull."
+        },
+        {
+          "do": "tts",
+          "message": "three down, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "Below 20% health everyone casts Tainted Mutation on Thexian Master Mold, once per pull. Skipped by a toon that does not have it ready.",
+      "id": "tm.cast",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Thexian Master Mold",
+            "compare": "<",
+            "value": 20
+          }
+        },
+        {
+          "abilityReady": {
+            "ability": "Tainted Mutation"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmTm",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "castAbility",
+          "ability": "Tainted Mutation",
+          "target": "Thexian Master Mold",
+          "priority": 200,
+          "onFail": "proceed"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "TmmTm",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ],
+      "runOncePerEncounter": true
+    },
+    {
+      "_comment": "Tainted Mutation (1085/315) is on Thexian Master Mold: group leader says 'tainted'.",
+      "id": "tm.landed",
+      "forwho": "groupleader",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "hasDet": {
+            "actor": "Thexian Master Mold",
+            "main": 1085,
+            "back": 315,
+            "maxEffects": 60
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmTmSaid",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: tainted - Tainted Mutation is on Thexian Master Mold."
+        },
+        {
+          "do": "tts",
+          "message": "tainted"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "TmmTmSaid",
+          "value": "1",
+          "onFail": "proceed"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "_comment": "A Form landed on a toon: console + voice on the group leader.",
+      "on": "Form_On",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: Form of {{event.arg2}} on {{event.arg1}} - to the slurry"
+        },
+        {
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "Form of {{event.arg2}} on {{event.arg1}}"
+        }
+      ]
+    },
+    {
+      "_comment": "A Form is gone from a toon: console + voice on the group leader.",
+      "on": "Form_Off",
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: Form of {{event.arg2}} cured on {{event.arg1}}"
+        },
+        {
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "Form of {{event.arg2}} cured"
+        }
+      ]
+    },
+    {
+      "_comment": "A toon's Crit Bonus is 50,000 or less: fight rules off for this pull on every toon (teardown still runs).",
+      "on": "CritCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1"
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "TmmAbort",
+          "value": "1",
+          "onFail": "proceed"
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: STOPPED - {{event.arg1}} Crit Bonus is {{event.arg2}}, must be above 50,000. The custom fight rules are OFF for this pull."
+        },
+        {
+          "_comment": "Voice, group leader only.",
+          "do": "tts",
+          "forwho": "groupleader",
+          "message": "{{event.arg1}} crit bonus too low, script stopped"
+        }
+      ]
+    },
+    {
+      "_comment": "A toon has fewer than 150 Inverters: only a warning, the rules stay on.",
+      "on": "InvCheck_Low",
+      "allowConcurrentRuns": true,
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "forwho": "groupleader",
+          "message": "{{me}}: WARNING - {{event.arg1}} has {{event.arg2}} Handcrafted Descent Energy Inverters (150 advised). Rules stay ON."
+        }
+      ]
+    },
+    {
+      "_comment": "Wipe stop: 3 group deaths within 3 s turn the fight rules off for this pull (teardown still runs). Pets and NPC victims do not match. ws.say does the voice.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "has killed (you|[A-Z][a-z]+)\\.$"
+      },
+      "allowConcurrentRuns": true,
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsDead",
+          "value": "0",
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "timer",
+          "name": "wsWin",
+          "set": 3000,
+          "when": [
+            {
+              "timerLeft": {
+                "name": "wsWin",
+                "compare": "<=",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "op": "add",
+          "scope": "encounter",
+          "name": "wsDead"
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "tierAbort",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "TmmAbort",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "wsStop",
+          "value": "1",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "encounter",
+                "name": "wsDead",
+                "compare": ">=",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Bloodletter death save used up on the Shadowknight: cast Divine Aura, wait until it has gone off (2.5 s max, then a 2nd try), then Hateful Respite the same way.",
+      "on": "text",
+      "match": {
+        "mode": "regex",
+        "needle": "YOUR Bloodletter heals (you|YOU)"
+      },
+      "allowConcurrentRuns": false,
+      "forwho": "shadowknight",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "encounter",
+                "name": "tierAbort",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "do": [
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: Bloodletter death save used - Divine Aura + Hateful Respite. Line: {{chat.message}}"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Divine Aura",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Divine Aura"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Divine Aura"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        },
+        {
+          "wait": {
+            "not": [
+              {
+                "abilityReady": {
+                  "ability": "Hateful Respite"
+                }
+              }
+            ]
+          },
+          "limitMs": 2500,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "castAbility",
+          "ability": "Hateful Respite",
+          "priority": 260,
+          "onFail": "proceed",
+          "when": [
+            {
+              "abilityReady": {
+                "ability": "Hateful Respite"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "ccCritCheck": {
+      "_comment": "Read my Crit Bonus, wait 2 s for it, call the group if it is 50,000 or less (trigger CritCheck_Low then stops the fight rules on every toon).",
+      "params": [],
+      "steps": [
+        {
+          "do": "setVar",
+          "scope": "global",
+          "name": "CritBonusNow",
+          "onFail": "proceed",
+          "value": "none"
+        },
+        {
+          "do": "raw",
+          "onFail": "proceed",
+          "command": "oc !c -Set_Variable {{me}} CritBonusNow ${Me.CritBonus.Int}"
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "do": "broadcast",
+          "event": "CritCheck_Low",
+          "args": [
+            "{{me}}",
+            "{{global.CritBonusNow}}"
+          ],
+          "sendTo": "all",
+          "includeSelf": true,
+          "onFail": "proceed",
+          "when": [
+            {
+              "varCompare": {
+                "scope": "global",
+                "name": "CritBonusNow",
+                "compare": "<=",
+                "value": 50000
+              }
+            }
+          ]
+        },
+        {
+          "do": "announce",
+          "console": true,
+          "message": "{{me}}: WARNING - could not read my Crit Bonus, crit check skipped for me.",
+          "when": [
+            {
+              "not": [
+                {
+                  "varCompare": {
+                    "scope": "global",
+                    "name": "CritBonusNow",
+                    "compare": ">=",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "teardown": [
+    {
+      "_comment": "Auto target OFF again (set-up turned it on).",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "forwho": "all",
+      "value": false,
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "The fight is over: let the camp spot go.",
+      "do": "campSpot",
+      "op": "release",
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_cure",
+      "value": false,
+      "onFail": "proceed",
+      "_comment": "Auto cures back ON (set-up turned them off)."
+    },
+    {
+      "_comment": "Puts these entries back to the profile's SAVED on/off state (a castStack set by name would also turn on entries the profile keeps off).",
+      "do": "raw",
+      "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Cure\" \"Cure Magic\"",
+      "onFail": "proceed",
+      "forwho": "all"
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmUp",
+      "value": "0",
+      "onFail": "proceed",
+      "_comment": "Re-arm: the rules ended on this toon."
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmFalse",
+      "value": "0",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "FALSE KILL check: the bot takes 'has killed <name>' for the named's death when the name only starts the same. Give the game 1 s, so a really dead named shows as a corpse.",
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed"
+    },
+    {
+      "_comment": "Thexian Master Mold (exact name) is alive and has a target while I am in combat: not a kill. Above 2% health: after a real kill a named can stay up at 1% for ~6 s, which would look like a false kill.",
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmFalse",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Thexian Master Mold",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Thexian Master Mold",
+                "targetName": ""
+              }
+            }
+          ]
+        },
+        {
+          "mobHealthPct": {
+            "named": "Thexian Master Mold",
+            "compare": ">",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmResume",
+      "value": "1",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Set the rules up again, this toon only. FALSE = a fight that is already running is left alone.",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} \"Thexian Master Mold\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "TmmUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "raw",
+      "_comment": "Second try if the first one did not take.",
+      "command": "oc !c -SetUpFor {{me}} \"Thexian Master Mold\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Thexian Master Mold",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Thexian Master Mold",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "wait": {
+        "varEquals": {
+          "scope": "global",
+          "name": "TmmUp",
+          "value": "1"
+        }
+      },
+      "limitMs": 2000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: WARNING - Thexian Master Mold rules did not come back after an add kill. Press Set Up.",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Thexian Master Mold",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Thexian Master Mold",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "setVar",
+      "forwho": "all",
+      "scope": "global",
+      "name": "TmmResume",
+      "value": "0",
+      "onFail": "proceed",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "global",
+            "name": "TmmFalse",
+            "value": "1"
+          }
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "announce",
+      "console": true,
+      "message": "{{me}}: Thexian Master Mold ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "tts",
+      "forwho": "groupleader",
+      "message": "Master Mold ended",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmFalse",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "RE-ARM (per toon): the bot drops a fight that is set up but not engaged within ~5 s and does not set it up again at the pull. Not a kill: wait up to 60 s until Thexian Master Mold is being fought.",
+      "wait": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Thexian Master Mold",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Thexian Master Mold",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ],
+      "limitMs": 60000,
+      "onTimeout": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmKilled",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_comment": "Normal set-up for a new pull (with voice, checks and camera).",
+      "do": "raw",
+      "command": "oc !c -SetUpFor {{me}} \"Thexian Master Mold\" FALSE",
+      "onFail": "proceed",
+      "when": [
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmFalse",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmKilled",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "not": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "TmmUp",
+                "value": "1"
+              }
+            }
+          ]
+        },
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "Thexian Master Mold",
+            "type": "NamedNPC",
+            "dead": false
+          }
+        },
+        {
+          "not": [
+            {
+              "actorIs": {
+                "id": "Thexian Master Mold",
+                "targetName": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onKilled": {
+    "Thexian Master Mold": [
+      {
+        "do": "setVar",
+        "forwho": "all",
+        "scope": "global",
+        "name": "TmmKilled",
+        "value": "1",
+        "onFail": "proceed",
+        "_comment": "Also runs on a false kill (an add whose name starts like the named's): setup puts it back to 0 when the rules come back."
+      }
+    ]
+  }
+}
