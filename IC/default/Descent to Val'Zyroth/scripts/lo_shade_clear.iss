@@ -96,6 +96,8 @@ function main()
 	; The walk in and kills 1-2 each wait until lanes 1 and 3 - the only ones that run straight at them - have just stopped
 	call Move -135.5:90.2:-385.6
 	call RunnersStill 17 "the walk in"
+	; the two door shades never turn by themselves: one that is turned was disturbed and would see him come in, so he does not go
+	call FacingAway -133.5:-359.6:84 -115.1:-370.8:288
 	call Move -121.5:92.16:-362.5
 	; 1: static -133.5,-359.6
 	call NearPoint -133.5 -359.6
@@ -543,6 +545,30 @@ function NearPoint(float x, float z)
 			return ${id}
 	}
 	return NONE
+}
+
+; Each point is x:z:heading of a shade that stands still. One found there but turned more than 40 degrees away from its heading fails
+; the clear; a dead one is skipped.
+function FacingAway(... p)
+{
+	if ${Failed}
+		return
+	variable int i
+	variable float off
+	for (i:Set[1] ; ${i} <= ${p.Size} ; i:Inc)
+	{
+		call NearPoint ${p[${i}].Token[1,:]} ${p[${i}].Token[2,:]}
+		if ${Return.Equal[NONE]}
+			continue
+		off:Set[${Math.Abs[${Math.Calc[${Actor[id,${Return}].Heading}-${p[${i}].Token[3,:]}]}]}]
+		if ${off} > 180
+			off:Set[${Math.Calc[360-${off}]}]
+		if ${off} > 40
+		{
+			call Fail "the shade at ${p[${i}].Token[1,:]},${p[${i}].Token[2,:]} is turned ${off.Precision[0]} degrees from how it stands - it would see him. Evac to reset the shades, then run it again"
+			return
+		}
+	}
 }
 
 function Count()
