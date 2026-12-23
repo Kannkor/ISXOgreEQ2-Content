@@ -15,9 +15,14 @@
     {
       "name": "Voice_Secretions",
       "label": "Kill secretions",
-      "help": "Everyone but the tank kills each accursed secretion once its protection drops, with stuns and snares on. Off: everyone stays on The Voice.",
-      "type": "onoff",
-      "default": true
+      "help": "On: everyone but the tank kills each accursed secretion once its protection drops, with stuns and snares on. Off: everyone stays on The Voice. Auto: on from stage 6 up, off on stages 1 to 5.",
+      "type": "choice",
+      "choices": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "default": "Auto"
     }
   ],
   "setup": [
@@ -1058,20 +1063,145 @@
       ]
     },
     {
-      "id": "voice.secretionsOn",
-      "_comment": "The Voice_Secretions option is on (or was just turned on): non-tanks stun and snare the secretions on their way to the pool. These two boxes were set in setup; they are a rule now so a change during the fight counts.",
+      "id": "voice.secretionsWant",
+      "_comment": "secWant 1 = kill the secretions, 0 = leave them. The Voice_Secretions option decides when it is On or Off. On Auto (nothing chosen) the stage decides: on from stage 6 up, off below; a stage that has not been read yet counts as below. Read all the time, so a change during the fight counts.",
       "forwho": "notfighter",
+      "everyPulse": true,
+      "throttleMs": 1000,
       "when": [
         {
-          "not": [
+          "actorIs": {
+            "id": "The Voice from Below",
+            "dead": false
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "secWant",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
             {
               "varEquals": {
                 "scope": "global",
                 "name": "Voice_Secretions",
-                "value": "FALSE"
+                "value": "On"
               }
             }
           ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "secWant",
+          "value": "0",
+          "onFail": "proceed",
+          "when": [
+            {
+              "varEquals": {
+                "scope": "global",
+                "name": "Voice_Secretions",
+                "value": "Off"
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "secWant",
+          "value": "1",
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Voice_Secretions",
+                    "value": "On"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Voice_Secretions",
+                    "value": "Off"
+                  }
+                }
+              ]
+            },
+            {
+              "untoldTier": {
+                "named": "The Voice from Below",
+                "compare": ">",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "do": "setVar",
+          "scope": "encounter",
+          "name": "secWant",
+          "value": "0",
+          "onFail": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Voice_Secretions",
+                    "value": "On"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "global",
+                    "name": "Voice_Secretions",
+                    "value": "Off"
+                  }
+                }
+              ]
+            },
+            {
+              "not": [
+                {
+                  "untoldTier": {
+                    "named": "The Voice from Below",
+                    "compare": ">",
+                    "value": 5
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice.secretionsOn",
+      "_comment": "The secretions are to be killed (secWant 1), from the start or since a change just now: non-tanks stun and snare the secretions on their way to the pool. These two boxes were set in setup; they are a rule now so a change during the fight counts.",
+      "forwho": "notfighter",
+      "when": [
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "secWant",
+            "value": "1"
+          }
         }
       ],
       "do": [
@@ -1093,14 +1223,14 @@
     },
     {
       "id": "voice.secretionsOff",
-      "_comment": "The Voice_Secretions option is off (or was just turned off): the two boxes go back to the player's own, and any secretion already on the target list comes off it, so everyone is on The Voice again.",
+      "_comment": "The secretions are to be left alone (secWant 0), from the start or since a change just now: the two boxes go back to the player's own, and any secretion already on the target list comes off it, so everyone is on The Voice again.",
       "forwho": "notfighter",
       "when": [
         {
           "varEquals": {
-            "scope": "global",
-            "name": "Voice_Secretions",
-            "value": "FALSE"
+            "scope": "encounter",
+            "name": "secWant",
+            "value": "0"
           }
         }
       ],
@@ -1151,15 +1281,11 @@
       "throttleMs": 1000,
       "when": [
         {
-          "not": [
-            {
-              "varEquals": {
-                "scope": "global",
-                "name": "Voice_Secretions",
-                "value": "FALSE"
-              }
-            }
-          ]
+          "varEquals": {
+            "scope": "encounter",
+            "name": "secWant",
+            "value": "1"
+          }
         }
       ],
       "do": [
