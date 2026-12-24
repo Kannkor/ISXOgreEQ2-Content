@@ -1,5 +1,5 @@
 {
-  "_status": "The raid camps on a fight spot, the fighters 11m further out behind it. The raid's line runs along the east side of the room, clear of the vines, and the carrier spots are opposite it by the west wall. Impending Wrath kills its carrier about 4s after its 40s run out, and every failure is bigger. A Thexian Power-Absorbing Vine (one up at a time, a new one ~3s after the last goes) has a Steal Power option that puts Transfer Wrath in the clicker's book and takes it from whoever had it. Cast on a carrier (reach ~20m), it moves the curse to one random raid member, who gets a fresh 40s about 5s later; other players within 15m of the carrier get it as well (whether that counts the caster is under test). So a carrier walks alone to a carrier spot (30m out) once 16s or less is left and, there, asks the raid at 10s left; one holder at a time, down the raid's non-fighters, non-priests first, then priests, keeps Transfer Wrath in its book, steps to that spot's caster spot (11m from it - inside a 15m reach), casts, and hands the turn on (its reuse is over seven minutes). Sorcerous Imp: when its gold circle appears, everyone's camp spot goes to whichever of the two fight spots (30m apart) is farther from it, and the raid stays there until the next circle. The Wrath trips (carrier, holder, vine run) are all relative spots on top of the camp spot, so they carry on through a move and come back to wherever the raid is. Not handled: Tag Team Strike (the named and an imp on one tank), curing Impish Purge away from others. Barrage toward a player is the fighters' own Bulwark of Order. The calls go over IRC, so a carrier on one PC is helped by a holder on another.",
+  "_status": "The raid camps on a fight spot, the fighters 11m further out behind it. The raid's line runs along the east side of the room, clear of the vines, and the carrier spots are opposite it by the west wall. Impending Wrath kills its carrier about 4s after its 40s run out, and every failure is bigger. A Thexian Power-Absorbing Vine (one up at a time, a new one ~3s after the last goes) has a Steal Power option that puts Transfer Wrath in the clicker's book and takes it from whoever had it. Cast on a carrier (reach ~20m), it moves the curse to one random raid member, who gets a fresh 40s about 5s later; other players within 15m of the carrier get it as well (whether that counts the caster is under test). A fighter with the curse is in Subtle Strikes until it is gone, and keeps attacking. So a carrier walks alone to a carrier spot (30m out) once 16s or less is left and, there, asks the raid at 10s left; one holder at a time, down the raid's non-fighters, non-priests first, then priests, keeps Transfer Wrath in its book, steps to that spot's caster spot (11m from it - inside a 15m reach), casts, and hands the turn on (its reuse is over seven minutes). Sorcerous Imp: when its gold circle appears, everyone's camp spot goes to whichever of the two fight spots (30m apart) is farther from it, and the raid stays there until the next circle. The Wrath trips (carrier, holder, vine run) are all relative spots on top of the camp spot, so they carry on through a move and come back to wherever the raid is. Not handled: Tag Team Strike (the named and an imp on one tank), curing Impish Purge away from others. Barrage toward a player is the fighters' own Bulwark of Order. The calls go over IRC, so a carrier on one PC is helped by a holder on another.",
   "named": [
     {
       "name": "Verikindis, the Thexian Sorcerer",
@@ -644,11 +644,19 @@
     {
       "do": "campSpot",
       "op": "clearRelative"
+    },
+    {
+      "_comment": "Left over from a pull that ended with the curse still on.",
+      "do": "cancelMaintained",
+      "forwho": "fighter",
+      "args": [
+        "Subtle Strikes"
+      ]
     }
   ],
   "onPulse": [
     {
-      "_comment": "Impending Wrath landed: say so, and a holder hands the turn on (it cannot transfer its own).",
+      "_comment": "Impending Wrath landed: a fighter goes into Subtle Strikes (attacking stays on), everyone says so, and a holder hands the turn on (it cannot transfer its own).",
       "id": "vk.wrath",
       "when": [
         {
@@ -673,6 +681,12 @@
           "do": "setVar",
           "name": "vkWrath",
           "value": "1"
+        },
+        {
+          "_comment": "A fighter with the curse walks away from the raid, so it sheds threat. No hold on attacking here, on purpose.",
+          "do": "castAbility",
+          "forwho": "fighter",
+          "ability": "Subtle Strikes"
         },
         {
           "do": "setVar",
@@ -923,7 +937,7 @@
       ]
     },
     {
-      "_comment": "Impending Wrath gone: home, and the raid told so I come off every list.",
+      "_comment": "Impending Wrath gone: a fighter's Subtle Strikes off, home, and the raid told so I come off every list.",
       "id": "vk.wrathCleared",
       "when": [
         {
@@ -948,6 +962,13 @@
           "do": "setVar",
           "op": "unset",
           "name": "vkWrath"
+        },
+        {
+          "do": "cancelMaintained",
+          "forwho": "fighter",
+          "args": [
+            "Subtle Strikes"
+          ]
         },
         {
           "do": "setVar",
@@ -1366,6 +1387,13 @@
   ],
   "onKilled": {
     "Verikindis, the Thexian Sorcerer": [
+      {
+        "do": "cancelMaintained",
+        "forwho": "fighter",
+        "args": [
+          "Subtle Strikes"
+        ]
+      },
       {
         "do": "setVar",
         "op": "unsetPrefix",
