@@ -2520,11 +2520,11 @@
       ]
     },
     {
-      "_comment": "MOLTING while a priest holds quills: the tank (@Fighter1) interrupts it. Interrupts are switched on only for this cast.",
+      "_comment": "MOLTING (a 2 s cast) while a priest holds quills: the tank (@Fighter1) interrupts it, and tries again after 1 s if it is still being cast. The bots' own interrupts stay off for the whole fight: that keeps the tank's interrupts ready, and castInterrupt does not look at that option.",
       "id": "val.moltInt",
       "forwho": "@Fighter1",
       "everyPulse": true,
-      "throttleMs": 500,
+      "throttleMs": 1000,
       "when": [
         {
           "inCombat": {}
@@ -2556,26 +2556,9 @@
       ],
       "do": [
         {
-          "do": "abilities",
-          "op": "interrupts",
-          "enabled": true,
-          "onFail": "proceed"
-        },
-        {
           "do": "castInterrupt",
           "mob": "Valfrage",
           "priority": 400,
-          "onFail": "proceed"
-        },
-        {
-          "wait": "ms",
-          "limitMs": 2000,
-          "onTimeout": "proceed"
-        },
-        {
-          "do": "abilities",
-          "op": "interrupts",
-          "enabled": false,
           "onFail": "proceed"
         }
       ],
