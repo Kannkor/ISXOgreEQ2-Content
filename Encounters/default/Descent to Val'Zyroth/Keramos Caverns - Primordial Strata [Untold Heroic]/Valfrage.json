@@ -336,6 +336,14 @@
       "onFail": "proceed"
     },
     {
+      "_comment": "No stifles either, from anyone: a stifle breaks a Molting just as an interrupt does (the coercer's Silence did), and No Interrupts does not cover them. Stuns are fine: Molting finishes through them. The bot puts the option back when the fight ends.",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_nostifles",
+      "value": true,
+      "onFail": "proceed"
+    },
+    {
       "do": "setVar",
       "scope": "encounter",
       "name": "valArmN",
@@ -956,7 +964,7 @@
           "do": "announce",
           "console": true,
           "forwho": "groupleader",
-          "message": "{{me}}: Gyre Curse is up (tier 6+) - split curse cures, priests hold Wrath while a curse is waiting, coercer Silence off"
+          "message": "{{me}}: Gyre Curse is up (tier 6+) - split curse cures, priests hold Wrath while a curse is waiting"
         },
         {
           "do": "tts",
@@ -1159,48 +1167,6 @@
         }
       ],
       "_comment": "Mages carry the curse longest (ranged, can cast moving) and ask last - when only two are cursed or the third cure round is due; one mage per priest."
-    },
-    {
-      "_comment": "The coercer's Silence can interrupt a Molting with no quills held: off once Gyre is up. Teardown puts it back to the profile's saved state.",
-      "id": "gy.silOff",
-      "forwho": "coercer",
-      "everyPulse": true,
-      "throttleMs": 2000,
-      "when": [
-        {
-          "varEquals": {
-            "scope": "encounter",
-            "name": "vfrGyre",
-            "value": "1"
-          }
-        },
-        {
-          "not": [
-            {
-              "varEquals": {
-                "scope": "encounter",
-                "name": "vfrSil",
-                "value": "1"
-              }
-            }
-          ]
-        }
-      ],
-      "do": [
-        {
-          "do": "castStack",
-          "op": "set",
-          "ability": "Silence",
-          "value": false,
-          "onFail": "proceed"
-        },
-        {
-          "do": "setVar",
-          "scope": "encounter",
-          "name": "vfrSil",
-          "value": "1"
-        }
-      ]
     },
     {
       "id": "gy.joust",
@@ -3129,13 +3095,6 @@
       "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Crusader's Judgement\" \"Zealous Smite\"",
       "onFail": "proceed",
       "forwho": "shadowknight"
-    },
-    {
-      "_comment": "Gyre: Silence back to the profile's saved state.",
-      "do": "raw",
-      "command": "run \"Ogre/EQ2/IC/default/Descent to Val'Zyroth/scripts/lo_cs_restore\" \"Silence\"",
-      "onFail": "proceed",
-      "forwho": "coercer"
     },
     {
       "_comment": "Gyre: put 'target what hates me' back if the winds were still up when the fight ended.",
