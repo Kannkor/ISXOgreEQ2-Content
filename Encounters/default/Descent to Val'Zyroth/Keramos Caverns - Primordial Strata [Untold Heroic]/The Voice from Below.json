@@ -236,7 +236,10 @@
           "untoldTier": {
             "named": "The Voice from Below",
             "compare": ">",
-            "value": 5
+            "value": 5,
+            "baseName": "Subtunarian Sanctuary",
+            "main": 88,
+            "back": 65535
           }
         }
       ]
@@ -314,9 +317,37 @@
       "_comment": "Tank on the named at -289.95,55.16,-515.63, group at -303.93,51.68,-517.92."
     },
     {
+      "_comment": "Melee scouts (not rangers) stand between the group and the tank, about 5 m from the Voice: in melee range, outside Keramos Covenant's 2 m penalty, and in reach of the secretions.",
+      "do": "campSpot",
+      "op": "setLoc",
+      "forwho": "rogue|assassin",
+      "loc": [
+        -294.72,
+        53.95,
+        -516.38
+      ],
+      "onFail": "proceed"
+    },
+    {
       "_comment": "Auto target list: cleared, then the named only. This does not turn auto target on.",
       "do": "autotarget",
       "op": "clear"
+    },
+    {
+      "_comment": "The fight turns Auto Target on itself, so it works without the IC or an earlier fight leaving it on.",
+      "do": "autotarget",
+      "op": "setEnabled",
+      "value": true,
+      "forwho": "all",
+      "onFail": "proceed"
+    },
+    {
+      "_comment": "Secretions crawl 55-70 m toward the pool; the default 40 m scan loses them.",
+      "do": "autotarget",
+      "op": "setScanRadius",
+      "radius": 80,
+      "forwho": "all",
+      "onFail": "proceed"
     },
     {
       "do": "autotarget",
@@ -855,8 +886,8 @@
       ]
     },
     {
-      "id": "voice.secretionsWant",
       "_comment": "secWant 1 = kill the secretions, 0 = leave them. The Voice_Secretions option decides when it is On or Off. On Auto (nothing chosen) the stage decides: on from stage 6 up, off below; a stage that has not been read yet counts as below. Read all the time, so a change during the fight counts.",
+      "id": "voice.secretionsWant",
       "forwho": "notfighter",
       "everyPulse": true,
       "throttleMs": 1000,
@@ -934,7 +965,10 @@
               "untoldTier": {
                 "named": "The Voice from Below",
                 "compare": ">",
-                "value": 5
+                "value": 5,
+                "baseName": "Subtunarian Sanctuary",
+                "main": 88,
+                "back": 65535
               }
             }
           ]
@@ -974,7 +1008,10 @@
                   "untoldTier": {
                     "named": "The Voice from Below",
                     "compare": ">",
-                    "value": 5
+                    "value": 5,
+                    "baseName": "Subtunarian Sanctuary",
+                    "main": 88,
+                    "back": 65535
                   }
                 }
               ]
@@ -1067,8 +1104,8 @@
       ]
     },
     {
-      "id": "voice.secretionTarget",
       "_comment": "Non-fighters kill each accursed secretion once its Keramos Covenant (1196/33787, immune within 5 m of the Voice) has dropped, with stuns and snares on, before it reaches the pool. Auto Target takes the FIRST list entry that matches, so a secretion has to go ABOVE The Voice: take the Voice off the list, add the secretion by id, then the Voice back at the end. Earlier secretions stay, first come first. Once per secretion (var secT<id>). A secretion counts only after it was SEEN with Covenant (var secP<id>) and the Covenant is then gone: right after it spawns its effects are not loaded yet.",
+      "id": "voice.secretionTarget",
       "forwho": "notfighter",
       "throttleMs": 1000,
       "when": [
@@ -1090,6 +1127,108 @@
             "max": 8
           },
           "steps": [
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "secS{{seq.sec.id}}",
+              "value": "3",
+              "onFail": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "secS{{seq.sec.id}}",
+                    "value": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "secS{{seq.sec.id}}",
+              "value": "2",
+              "onFail": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "secS{{seq.sec.id}}",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "secS{{seq.sec.id}}",
+              "value": "1",
+              "onFail": "proceed",
+              "when": [
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "secS{{seq.sec.id}}",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "secS{{seq.sec.id}}",
+                        "value": "2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": [
+                    {
+                      "varEquals": {
+                        "scope": "encounter",
+                        "name": "secS{{seq.sec.id}}",
+                        "value": "3"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "_comment": "A secretion seen on 3 pulses (about 3 s; the Covenant shows about 0.6 s after spawn) without the Covenant counts as having lost it, so one already unshielded when the rules start is still taken.",
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "secP{{seq.sec.id}}",
+              "value": "1",
+              "onFail": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "secS{{seq.sec.id}}",
+                    "value": "3"
+                  }
+                },
+                {
+                  "not": [
+                    {
+                      "hasDet": {
+                        "actor": "{{seq.sec.id}}",
+                        "main": 1196,
+                        "back": 33787
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
             {
               "do": "setVar",
               "scope": "encounter",
