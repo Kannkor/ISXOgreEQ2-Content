@@ -54,6 +54,8 @@ A change to where people stand needs at least one kill. A change to what the gro
   other files are kept by the Ogre team; a change to them is turned down. The same goes for the helper scripts
   (`.iss`) a zone file starts: open an issue and say what the script gets wrong.
 - **Nothing personal in a file:** no character names, account names, or paths from your PC.
+- **Notes for other players start `_public_`:** `_public_comment`, `_public_why` and so on. The bot never reads
+  them. Any other key starting `_` is not taken in. In a helper script, the same goes for a comment: `; public: <text>`.
 - **Steps that run commands get extra reading.** A change that adds or changes a step that runs a command or a
   script (`raw`, `gameCommand`, `runscript`, `script`, `method`, a zone file's `run`, a fight file's
   `initialize.scripts`) or a `LavishScript[...]` value is flagged. It is taken in only after an Ogre team member

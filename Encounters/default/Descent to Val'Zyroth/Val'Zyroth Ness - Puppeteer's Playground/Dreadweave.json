@@ -1,5 +1,5 @@
 {
-  "_status": "Solo. Auto target only.",
+  "_public_status": "Solo + Heroic. Auto target only, with an 80 m scan radius and out-of-combat scanning: Dreadweave patrols up to 71 m from the kill spot.",
   "named": [
     {
       "name": "Dreadweave",
@@ -13,18 +13,18 @@
   ],
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_public_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
     },
     {
-      "_comment": "Auto target scan radius 60 m for this fight: he patrols 46-53 m from the kill spot in the bush (591.5/-164.6), so at 35 m he was never targeted. Only Dreadweave is on the list, so the bloodwidows at ~38 m are not picked up.",
+      "_public_comment": "Auto target scan radius 80 m for this fight: his patrol reaches 71 m from the kill spot in the bush (591.5/-164.6). With a smaller radius he was never targeted on Heroic (46-53 m and 66-68 m out) and the zone script's step failed. Only Dreadweave is on the list, so the bloodwidows at ~38 m are not picked up.",
       "do": "autotarget",
       "op": "setScanRadius",
-      "radius": 60
+      "radius": 80
     },
     {
-      "_comment": "Out-of-combat scanning on, for sure.",
+      "_public_comment": "Out-of-combat scanning must be on for this fight.",
       "do": "autotarget",
       "op": "setOutOfCombatScanning",
       "value": true
@@ -38,14 +38,14 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
+      "_public_comment": "Camp where the group stands when the fight starts. When the named aggroes at the end of the zone script's walk to its kill spot, the zone script hands the fight over with no camp spot, and without one the group scatters.",
       "do": "campSpot",
       "op": "enable"
     }
   ],
   "onPulse": [
     {
-      "_comment": "A test of whether Weave Life is dispellable. At ~1% she heals herself 1% -> 20% and gets buff 204/33083 (1%/2 s for ~33 s); it has no cast, so nothing to interrupt. When it appears (once): announce, one dispel attempt (class ability first, then the item), then announce whether the buff is still on her, so the result can be read in the console afterwards.",
+      "_public_comment": "Test of whether Weave Life is dispellable. At ~1% she heals herself 1% -> 20% and gets buff 204/33083 (1%/2 s for ~33 s); it has no cast, so nothing to interrupt. Polled hasDet on her (rising edge, once): announce, one dispel attempt (op any: class ability first, then the item), then announce whether the buff is still on her, so the result can be read in the console afterwards. NOT LIVE-TESTED.",
       "id": "dw.weaveLife",
       "when": [
         {
@@ -112,7 +112,7 @@
   ],
   "teardown": [
     {
-      "_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
+      "_public_comment": "The fight is over: let the camp spot go. The zone script's next walk sets its own.",
       "do": "campSpot",
       "op": "release"
     }

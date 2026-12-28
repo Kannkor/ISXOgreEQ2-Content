@@ -1,5 +1,5 @@
 {
-  "_status": "(1) Setup: camp spot on, the group to the approach point, then split kill spots - fighters about 3.6 m from the boss, everyone else about 9.1 m behind them, so Rampant Aggression stays on the tank. The boss is rooted. (2) The scale shed: on 'shedding his stoney scales' everyone walks out - kill spot -> corner waypoint -> safe spot behind the wall (the corner leg IS the mechanic: standing between the two gets you shredded) - holds until their own all-clear ('You find safety behind the wall' / 'shredded to pieces') or 10 s, walks back corner -> kill spot, and drops onto their own kill spot. The safe spot is about 27 m from the boss, inside the 30 m AutoTarget radius. Not handled: the poison dust, the cobra adds (never on AutoTarget), and Rampant Aggression - the deaths that wiped an earlier attempt.",
+  "_public_status": "(1) Setup: camp spot on, the group to the approach point, then split kill spots - fighters about 3.6 m from the boss, everyone else about 9.1 m behind them, so Rampant Aggression stays on the tank. The boss is rooted. (2) The scale shed: on 'shedding his stoney scales' everyone walks out - kill spot -> corner waypoint -> safe spot behind the wall (the corner leg IS the mechanic: standing between the two gets you shredded) - holds until their own all-clear ('You find safety behind the wall' / 'shredded to pieces') or 10 s, walks back corner -> kill spot, and drops onto their own kill spot. The safe spot is about 27 m from the boss, inside the 30 m AutoTarget radius. Not handled: the poison dust, the cobra adds (never on AutoTarget), and Rampant Aggression - the deaths that wiped an earlier attempt.",
   "named": [
     {
       "name": "Stonefang",
@@ -13,31 +13,31 @@
   ],
   "setup": [
     {
-      "_comment": "The fight's own AutoTarget radius.",
+      "_public_comment": "The fight's own AutoTarget radius.",
       "do": "autotarget",
       "op": "setScanRadius",
       "radius": 30
     },
     {
-      "_comment": "AutoTarget enabled.",
+      "_public_comment": "AutoTarget enabled.",
       "do": "autotarget",
       "op": "setEnabled",
       "value": true
     },
     {
-      "_comment": "Out-of-combat scanning off for the fight; it is restored after the kill.",
+      "_public_comment": "Out-of-combat scanning off for the fight; it is restored after the kill.",
       "do": "autotarget",
       "op": "setOutOfCombatScanning",
       "value": false
     },
     {
-      "_comment": "The camp spot on for the group at each toon's own spot - without it nothing moves.",
+      "_public_comment": "The camp spot on for the group at each toon's own spot - without it nothing moves.",
       "do": "campSpot",
       "op": "setHere",
       "forwho": "all"
     },
     {
-      "_comment": "The group to the approach point first, then the kill spots. The boss is rooted, so this is the fight's own positioning.",
+      "_public_comment": "The group to the approach point first, then the kill spots. The boss is rooted, so this is the fight's own positioning.",
       "do": "campSpot",
       "op": "setLoc",
       "forwho": "all",
@@ -54,13 +54,13 @@
       "message": "{{me}}: Moving group to the approach point."
     },
     {
-      "_comment": "Wait up to 10 s to reach the spot.",
+      "_public_comment": "Wait up to 10 s to reach the spot.",
       "wait": "atCampSpot",
       "limitMs": 10000,
       "onTimeout": "proceed"
     },
     {
-      "_comment": "The split: the tank about 3.6 m from the boss, so Rampant Aggression does not rotate off him onto whoever it kills.",
+      "_public_comment": "The split: the tank about 3.6 m from the boss, so Rampant Aggression does not rotate off him onto whoever it kills.",
       "do": "campSpot",
       "op": "setLoc",
       "forwho": "fighter",
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "_comment": "Everyone else about 9.1 m, behind the tank. After a shed, each toon drops back onto this spot.",
+      "_public_comment": "Everyone else about 9.1 m, behind the tank. After a shed, each toon drops back onto this spot.",
       "do": "campSpot",
       "op": "setLoc",
       "forwho": "notfighter",
@@ -94,7 +94,7 @@
       "message": "{{me}}: Moving the group in behind the tank."
     },
     {
-      "_comment": "Wait up to 10 s to reach the spot. The fight's triggers already run while this holds.",
+      "_public_comment": "Wait up to 10 s to reach the spot. The fight's triggers already run while this holds.",
       "wait": "atCampSpot",
       "limitMs": 10000,
       "onTimeout": "proceed"
@@ -102,7 +102,7 @@
   ],
   "triggers": [
     {
-      "_comment": "The scale shed (about 5 s warning). Only in combat. Every move here is a temporary spot over the kill spots, dropped at the end. A second shed while this still runs is dropped; sheds are about 33 s apart and this takes about 10-20 s.",
+      "_public_comment": "The scale shed (about 5 s warning). Only in combat. Every move here is a temporary spot over the kill spots, dropped at the end. A second shed while this still runs is dropped; sheds are about 33 s apart and this takes about 10-20 s.",
       "on": "announcement",
       "match": {
         "mode": "substring",
@@ -116,7 +116,7 @@
       "do": [
         {
           "stepId": "shed.out.kill",
-          "_comment": "Out to the old kill spot first, the first leg of the run to the wall.",
+          "_public_comment": "Out to the old kill spot first, the first leg of the run to the wall.",
           "do": "campSpot",
           "op": "setRelativeLoc",
           "forwho": "all",
@@ -127,7 +127,7 @@
           ]
         },
         {
-          "_comment": "Reset the all-clear before this shed's can land (the two triggers below set it).",
+          "_public_comment": "Reset the all-clear before this shed's can land (the two triggers below set it).",
           "do": "setVar",
           "scope": "encounter",
           "name": "scalesClear",
@@ -145,14 +145,14 @@
         },
         {
           "stepId": "shed.at.kill",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
         },
         {
           "stepId": "shed.out.corner",
-          "_comment": "The corner waypoint: going straight at the safe spot walks into the wall.",
+          "_public_comment": "The corner waypoint: going straight at the safe spot walks into the wall.",
           "do": "campSpot",
           "op": "setRelativeLoc",
           "forwho": "all",
@@ -164,14 +164,14 @@
         },
         {
           "stepId": "shed.at.corner",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
         },
         {
           "stepId": "shed.out.safe",
-          "_comment": "Around the corner, behind the wall.",
+          "_public_comment": "Around the corner, behind the wall.",
           "do": "campSpot",
           "op": "setRelativeLoc",
           "forwho": "all",
@@ -183,7 +183,7 @@
         },
         {
           "stepId": "shed.at.safe",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
@@ -195,7 +195,7 @@
         },
         {
           "stepId": "shed.hold",
-          "_comment": "Hold until this toon's own all-clear or 10 s. The 10 s is a safety net, not the plan: leave the instant the shed resolves.",
+          "_public_comment": "Hold until this toon's own all-clear or 10 s. The 10 s is a safety net, not the plan: leave the instant the shed resolves.",
           "wait": {
             "varEquals": {
               "scope": "encounter",
@@ -208,7 +208,7 @@
         },
         {
           "stepId": "shed.back.corner",
-          "_comment": "Back the same way, corner first.",
+          "_public_comment": "Back the same way, corner first.",
           "do": "campSpot",
           "op": "setRelativeLoc",
           "forwho": "all",
@@ -219,7 +219,7 @@
           ]
         },
         {
-          "_comment": "Only when no all-clear was seen.",
+          "_public_comment": "Only when no all-clear was seen.",
           "do": "announce",
           "console": true,
           "message": "{{me}}: SCALES - no all-clear seen, leaving on the 10s fallback.",
@@ -244,14 +244,14 @@
         },
         {
           "stepId": "shed.at.back.corner",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
         },
         {
           "stepId": "shed.back.kill",
-          "_comment": "Back to the old kill spot.",
+          "_public_comment": "Back to the old kill spot.",
           "do": "campSpot",
           "op": "setRelativeLoc",
           "forwho": "all",
@@ -263,21 +263,21 @@
         },
         {
           "stepId": "shed.at.back.kill",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
         },
         {
           "stepId": "shed.home",
-          "_comment": "Drop the temporary spot so each toon snaps back onto its own kill spot from setup: fighters the tank spot, everyone else the group spot.",
+          "_public_comment": "Drop the temporary spot so each toon snaps back onto its own kill spot from setup: fighters the tank spot, everyone else the group spot.",
           "do": "campSpot",
           "op": "clearRelative",
           "forwho": "all"
         },
         {
           "stepId": "shed.at.home",
-          "_comment": "Up to 10 s to reach the spot.",
+          "_public_comment": "Up to 10 s to reach the spot.",
           "wait": "atCampSpot",
           "limitMs": 10000,
           "onTimeout": "proceed"
@@ -285,7 +285,7 @@
       ]
     },
     {
-      "_comment": "The all-clear, made it: 'You find safety behind the wall!' Ends the shed's hold. Each toon hears its own outcome.",
+      "_public_comment": "The all-clear, made it: 'You find safety behind the wall!' Ends the shed's hold. Each toon hears its own outcome.",
       "on": "announcement",
       "match": {
         "mode": "substring",
@@ -306,7 +306,7 @@
       ]
     },
     {
-      "_comment": "The all-clear, took the hit: 'You are shredded to pieces by Stonefang's scales!' Either outcome means the shed has resolved and it is safe to head straight back.",
+      "_public_comment": "The all-clear, took the hit: 'You are shredded to pieces by Stonefang's scales!' Either outcome means the shed has resolved and it is safe to head straight back.",
       "on": "announcement",
       "match": {
         "mode": "substring",
@@ -330,7 +330,7 @@
   "onKilled": {
     "Stonefang": [
       {
-        "_comment": "On the kill, drop the temporary spot: a kill mid-shed must not leave a toon parked behind the wall.",
+        "_public_comment": "On the kill, drop the temporary spot: a kill mid-shed must not leave a toon parked behind the wall.",
         "do": "campSpot",
         "op": "clearRelative",
         "forwho": "all"

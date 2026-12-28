@@ -1,10 +1,10 @@
-; lo_clayvian_revive - the healer Revives the Cracked Clayvians at Valfrage while Foul-Feathered Guise is up.
-; Target each Clayvian, THEN cast Revive; every attack setting off; only while the Guise buff is up - when it runs out with
-; Clayvians left, the zone file pulls another slurry and runs this again.
-; Ends with one of these in the console:  lo_clayvian_revive: DONE / NOGUISE / FAILED
-; The zone file starts it (camp x y z, pull spot x y z are the defaults below)
+; public: lo_clayvian_revive - the healer Revives the Cracked Clayvians at Valfrage while Foul-Feathered Guise is up.
+; public: Target each Clayvian, THEN cast Revive; every attack setting off; only while the Guise buff is up - when it runs out with
+; public: Clayvians left, the zone file pulls another slurry and runs this again.
+; public: Ends with one of these in the console:  lo_clayvian_revive: DONE / NOGUISE / FAILED
+; public: The zone file starts it (camp x y z, pull spot x y z are the defaults below)
 
-; string: 3822430871 is past an int (it would become 2147483647)
+; public: string: 3822430871 is past an int (it would become 2147483647)
 variable string ReviveId=3822430871
 variable string OldDCS
 variable string OldPet
@@ -16,7 +16,7 @@ variable bool Restored=FALSE
 variable bool Finished=FALSE
 variable string LogFile="${LavishScript.HomeDirectory}/Scripts/OgreSave/EQ2/IC/clayvian_revive_${Me.Name}.log"
 
-; every message goes to the console and to OgreSave/EQ2/IC/clayvian_revive_<toon>.log (an atom: it leaves Return alone)
+; public: every message goes to the console and to OgreSave/EQ2/IC/clayvian_revive_<toon>.log (an atom: it leaves Return alone)
 atom(script) ReviveLog(string what)
 {
 	echo lo_clayvian_revive: ${what}
@@ -31,14 +31,14 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 	variable int t
 	variable int tries=0
 	ReviveLog "START (${Me.Name})"
-	; the game says when the step is over: "With all Cracked Clayvians restored, any remaining fade into Keramos with them."
+	; public: the game says when the step is over: "With all Cracked Clayvians restored, any remaining fade into Keramos with them."
 	Event[EQ2_onIncomingText]:AttachAtom[CR_IncomingText]
-	; an option the profile never saved reads EMPTY = off
+	; public: an option the profile never saved reads EMPTY = off
 	OldDCS:Set["${OgreBotAPI.Options.Value[checkbox_settings_disablecaststack]}"]
 	if !${OldDCS.NotNULLOrEmpty}
 		OldDCS:Set[FALSE]
 	oc !ci -ChangeOgreBotUIOption ${Me.Name} checkbox_settings_disablecaststack TRUE TRUE
-	; targeting a Clayvian makes the bot send a pet at it, and the flock comes. The pet stays home for the whole script.
+	; public: targeting a Clayvian makes the bot send a pet at it, and the flock comes. The pet stays home for the whole script.
 	OldPet:Set["${OgreBotAPI.Options.Value[checkbox_settings_donotsendpettoattack]}"]
 	if !${OldPet.NotNULLOrEmpty}
 		OldPet:Set[FALSE]
@@ -48,7 +48,7 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 	OgreBotAPI.Combat:SetNoDefensive[${Me.Name},TRUE,Clayvian]
 	wait 10
 
-	; the Guise shows in Me.Effect a moment after the slurry dies: give it 6 s
+	; public: the Guise shows in Me.Effect a moment after the slurry dies: give it 6 s
 	t:Set[${Script.RunningTime}]
 	while !${Me.Effect[Foul-Feathered Guise](exists)} && ${Math.Calc[${Script.RunningTime}-${t}]} < 6000
 		wait 2
@@ -57,8 +57,8 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 	while ${Math.Distance[${Me.X},${Me.Z},${px},${pz}]} > 3 && ${Math.Calc[${Script.RunningTime}-${t}]} < 15000
 		wait 2
 
-	; the bot's assist / auto target would force the target back onto the tank: both off for the casts.
-	; (Not a pause: the cast below goes through the bot's cast queue.)
+	; public: the bot's assist / auto target would force the target back onto the tank: both off for the casts.
+	; public: (Not a pause: the cast below goes through the bot's cast queue.)
 	OldAssist:Set["${OgreBotAPI.Options.Value[checkbox_settings_assist]}"]
 	if !${OldAssist.NotNULLOrEmpty}
 		OldAssist:Set[FALSE]
@@ -72,17 +72,17 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 	oc !ci -ChangeOgreBotUIOption ${Me.Name} checkbox_autotarget_enabled FALSE TRUE
 	oc !ci -ChangeOgreBotUIOption ${Me.Name} checkbox_settings_autotargetwhenhated FALSE TRUE
 	wait 5
-	; target, 0.5 s, cast, wait out the 3 s cast, next.
-	; Each Clayvian ONCE - fresh ids every start (a reset encounter gets new ids), each cast on once.
+	; public: target, 0.5 s, cast, wait out the 3 s cast, next.
+	; public: Each Clayvian ONCE - fresh ids every start (a reset encounter gets new ids), each cast on once.
 	variable index:int Todo
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a Cracked Clayvian'"]}"]
 	if ${ids.NotNULLOrEmpty}
 	{
-		for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
+		for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
 			Todo:Insert[${ids.Token[${i},|]}]
 	}
 	ReviveLog "${Todo.Used} to revive"
-	for (i:Set[1] ; ${i} <= ${Todo.Used} ; i:Inc)
+	for (i:Set[1] ; public: ${i} <= ${Todo.Used} ; i:Inc)
 	{
 		if ${AllRestored}
 		{
@@ -96,8 +96,8 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 		}
 		Actor[id,${Todo[${i}]}]:DoTarget
 		wait 5
-		; Revive's recast is ~8 s: the bot's queue DROPS a cast that is not ready and each Clayvian gets only one try, so wait
-		; (up to 8 s) for it to be ready. Not a range check - the cast stays blind.
+		; public: Revive's recast is ~8 s: the bot's queue DROPS a cast that is not ready and each Clayvian gets only one try, so wait
+		; public: (up to 8 s) for it to be ready. Not a range check - the cast stays blind.
 		t:Set[${Script.RunningTime}]
 		while !${Me.Ability[id,${ReviveId}].IsReady} && ${Math.Calc[${Script.RunningTime}-${t}]} < 8000
 			wait 2
@@ -140,7 +140,7 @@ atom(script) CR_IncomingText(string sText, int iChan)
 
 function atexit()
 {
-	; ended early (by hand, or by the instance controller when its run stops): stop the walk where he is
+	; public: ended early (by hand, or by the instance controller when its run stops): stop the walk where he is
 	if !${Finished}
 	{
 		OgreBotAPI.Movement:NavStop[${Me.Name}]

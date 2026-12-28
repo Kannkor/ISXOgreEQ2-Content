@@ -1,5 +1,5 @@
 {
-  "_status": "Burn plan: the Waste Knot, Want Knot curses stack (a new wave of silkknots at about every 20% of his health), so the silkknot count can't be met once a second wave lands. Nobody clicks silkknots - the cursed toon dies, everyone else stays on the boss. The curse rules only announce. Solo. Auto target only.",
+  "_public_status": "Burn plan: the Waste Knot, Want Knot curses stack (a new wave of silkknots at about every 20% of his health), so the silkknot count can't be met once a second wave lands. Nobody clicks silkknots - the cursed toon dies, everyone else stays on the boss. The curse rules only announce. Solo. Auto target only.",
   "named": [
     {
       "name": "Vegryd the Knotmother",
@@ -13,7 +13,7 @@
   ],
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_public_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
     },
@@ -26,14 +26,14 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
+      "_public_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
       "do": "campSpot",
       "op": "enable"
     }
   ],
   "triggers": [
     {
-      "_comment": "Waste Knot, Want Knot. At ~80/60/40/20% the emote 'A number of silknots appear around the midden! Remove only enough to match <Name>'s Waste Knot, Want Knot!' names the cursed player ('your' for the cursed toon itself); 1.1-1.6 s later that player gets det 1060/1060 whose increments N = how many silkknot actors must remain alive zone-wide when it ends 33-39 s later. N never changes; knots are removed by double-clicking and the count only goes down, so only the first active curse can be met. The name is taken only while no curse is being tracked; then N, the alive count and the surplus are tracked, and the clickers (scout, then enchanter, then sorcerer) walk to a knot and double-click it only while there are enough spare knots. It comes as a text message, not chat.",
+      "_public_comment": "Waste Knot, Want Knot. At ~80/60/40/20% the emote 'A number of silknots appear around the midden! Remove only enough to match <Name>'s Waste Knot, Want Knot!' names the cursed player ('your' for the cursed toon itself); 1.1-1.6 s later that player gets det 1060/1060 whose increments N = how many silkknot actors must remain alive zone-wide when it ends 33-39 s later. N never changes; knots are removed by double-clicking and the count only goes down, so only the first active curse can be met. The name is taken only while no curse is being tracked; then N, the alive count and the surplus are tracked, and the clickers (scout, then enchanter, then sorcerer) walk to a knot and double-click it only while there are enough spare knots. It comes as a text message, not chat.",
       "on": "text",
       "match": {
         "chatType": 12,
@@ -68,7 +68,7 @@
           }
         },
         {
-          "_comment": "The cursed toon's own message says 'your', not its name.",
+          "_public_comment": "The cursed toon's own message says 'your', not its name.",
           "do": "setVar",
           "scope": "encounter",
           "name": "vgName",
@@ -127,7 +127,7 @@
   ],
   "routines": {
     "vgClear": {
-      "_comment": "Stop tracking the curse (the next emote is taken again).",
+      "_public_comment": "Stop tracking the curse (the next emote is taken again).",
       "params": [],
       "steps": [
         {
@@ -165,7 +165,7 @@
   },
   "onPulse": [
     {
-      "_comment": "The curse is over - its increments read 0 after having been above 0 - so drop the tracked name, N and surplus; the next emote is then taken.",
+      "_public_comment": "The curse is over - its increments read 0 after having been above 0 - so drop the tracked name, N and surplus; the next emote is then taken.",
       "id": "vg.clear",
       "everyPulse": true,
       "throttleMs": 500,
@@ -205,7 +205,7 @@
       ]
     },
     {
-      "_comment": "Failsafe: the det never showed up within 15 s of the emote, so stop tracking rather than wait for ever.",
+      "_public_comment": "Failsafe: the det never showed up within 15 s of the emote, so stop tracking rather than wait for ever.",
       "id": "vg.giveUp",
       "everyPulse": true,
       "throttleMs": 1000,
@@ -246,7 +246,7 @@
       ]
     },
     {
-      "_comment": "Every 0.5 s while a curse is tracked: N = the curse's increments (1060/1060 on the cursed player), alive = silkknot actors up zone-wide, surplus = alive - N (how many may still be removed).",
+      "_public_comment": "Every 0.5 s while a curse is tracked: N = the curse's increments (1060/1060 on the cursed player), alive = silkknot actors up zone-wide, surplus = alive - N (how many may still be removed).",
       "id": "vg.stage",
       "everyPulse": true,
       "throttleMs": 500,
@@ -302,7 +302,7 @@
       ]
     },
     {
-      "_comment": "The curse has landed (N above 0). Until then the surplus is meaningless (N still reads 0), so nobody clicks.",
+      "_public_comment": "The curse has landed (N above 0). Until then the surplus is meaningless (N still reads 0), so nobody clicks.",
       "id": "vg.seen",
       "when": [
         {
@@ -336,7 +336,7 @@
       ]
     },
     {
-      "_comment": "The 'last change' clock for the endgame: every time the alive count changes, restart a 3 s countdown, so the scout's last clicks only go out once no other click can still be in flight (a knot despawns 0.24-0.5 s after its click).",
+      "_public_comment": "The 'last change' clock for the endgame: every time the alive count changes, restart a 3 s countdown, so the scout's last clicks only go out once no other click can still be in flight (a knot despawns 0.24-0.5 s after its click).",
       "id": "vg.change",
       "everyPulse": true,
       "throttleMs": 250,
@@ -374,7 +374,7 @@
   ],
   "teardown": [
     {
-      "_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
+      "_public_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
       "do": "campSpot",
       "op": "release"
     }

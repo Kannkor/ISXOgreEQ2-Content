@@ -1,5 +1,5 @@
 {
-  "_status": "Heroic: two camp spots A 113.07/58.81/42.09 and B 82.63/47.78/56.63 (35 m apart). The whole group stands on one spot and changes spot together, by straight camp-spot walks (no nav trips anywhere in the file). Shove Spirit leaves a body '<toon>'s  self'; the toon's NEWEST body is tracked by actor id (gs.bodySpawn / gs.bodyGone -> encounter var gsBody) and is the only one walked to or clicked. A ghost has one job: stand on its own body (gs.goToBody, a relative camp spot - it never waits at the other spot), click it once Grumbel has gone with the group (gs.clickBody: he is over 12 m from the body AND within 20 m of the group's spot AND the body is over 18 m from that spot), then drop the relative spot and run to the group (gs.bodyGone / gs.bodyBack). The group leaves a spot when any body lies within 18 m of it, at most once per 10 s (gs.bodyAtA/B). The kick joust (gs.kick) goes to the other spot only when no body lies within 18 m of that spot; otherwise the group stays and takes the kick. Heroic ids: Stone Splitting Swing 3357511723, Back to Work! 2450929657. Not yet tested in a fight.",
+  "_public_status": "Heroic: two camp spots A 113.07/58.81/42.09 and B 82.63/47.78/56.63 (35 m apart). The whole group stands on one spot and changes spot together, by straight camp-spot walks (no nav trips anywhere in the file). Shove Spirit leaves a body '<toon>'s  self'; the toon's NEWEST body is tracked by actor id (gs.bodySpawn / gs.bodyGone -> encounter var gsBody) and is the only one walked to or clicked. A ghost has one job: stand on its own body (gs.goToBody, a relative camp spot - it never waits at the other spot), click it once Grumbel has gone with the group (gs.clickBody: he is over 12 m from the body AND within 20 m of the group's spot AND the body is over 18 m from that spot), then drop the relative spot and run to the group (gs.bodyGone / gs.bodyBack). The group leaves a spot when any body lies within 18 m of it, at most once per 10 s (gs.bodyAtA/B). The kick joust (gs.kick) goes to the other spot only when no body lies within 18 m of that spot; otherwise the group stays and takes the kick. Heroic ids: Stone Splitting Swing 3357511723, Back to Work! 2450929657. Not yet tested in a fight.",
   "named": [
     {
       "name": "Grumbel Stonesplitter",
@@ -13,12 +13,12 @@
   ],
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_public_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
     },
     {
-      "_comment": "Auto target: Grumbel, plus the fallen miners (anything hating the group).",
+      "_public_comment": "Auto target: Grumbel, plus the fallen miners (anything hating the group).",
       "do": "autotarget",
       "op": "addActor",
       "name": "Grumbel Stonesplitter",
@@ -27,12 +27,12 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "A file that uses the camp spot turns it on first: setLoc only moves a spot, and one that is not on never walks. Without it every clearOf left the camp spot unchanged and the tank never moved him off the bodies. A bare enable turns it on where the toon stands; the setLoc below moves it.",
+      "_public_comment": "A file that uses the camp spot turns it on first: setLoc only moves a spot, and one that is not on never walks. Without it every clearOf left the camp spot unchanged and the tank never moved him off the bodies. A bare enable turns it on where the toon stands; the setLoc below moves it.",
       "do": "campSpot",
       "op": "enable"
     },
     {
-      "_comment": "Start at spot A; B = 82.63/47.78/56.63.",
+      "_public_comment": "Start at spot A; B = 82.63/47.78/56.63.",
       "do": "campSpot",
       "op": "setLoc",
       "loc": [
@@ -48,7 +48,7 @@
       "value": "A"
     },
     {
-      "_comment": "The id of this toon's newest body (set by gs.bodySpawn, emptied by gs.bodyGone). Empty = no live body.",
+      "_public_comment": "The id of this toon's newest body (set by gs.bodySpawn, emptied by gs.bodyGone). Empty = no live body.",
       "do": "setVar",
       "scope": "encounter",
       "name": "gsBody",
@@ -58,7 +58,7 @@
   "triggers": [
     {
       "id": "gs.kick",
-      "_comment": "The frontal kick: everyone to camp spot B when his cast starts, from wherever they are. No move when a body lies within 18 m of the destination - he would follow the tank onto it - so that kick is taken. A toon whose wait for the cast timed out does not move.",
+      "_public_comment": "The frontal kick: everyone to camp spot B when his cast starts, from wherever they are. No move when a body lies within 18 m of the destination - he would follow the tank onto it - so that kick is taken. A toon whose wait for the cast timed out does not move.",
       "on": "text",
       "match": {
         "chatType": 12,
@@ -82,7 +82,7 @@
           "keepSpot": true
         },
         {
-          "_comment": "Always to B, never up to A: the kick lands as the run ends and throws everyone about 40 m away from him. From A that is east, over the edge (a 27 m fall that killed three); from B it is west, into the wall. At B already: they stay.",
+          "_public_comment": "Always to B, never up to A: the kick lands as the run ends and throws everyone about 40 m away from him. From A that is east, over the edge (a 27 m fall that killed three); from B it is west, into the wall. At B already: they stay.",
           "do": "setVar",
           "scope": "encounter",
           "name": "gsDest",
@@ -122,7 +122,7 @@
           ]
         },
         {
-          "_comment": "A kick move starts the 10 s cooldown too, so a body rule cannot send the group straight back into the kick.",
+          "_public_comment": "A kick move starts the 10 s cooldown too, so a body rule cannot send the group straight back into the kick.",
           "do": "timer",
           "name": "gsMove",
           "set": 10000,
@@ -185,7 +185,7 @@
     },
     {
       "id": "gs.bodySpawn",
-      "_comment": "A body 'X's  self' appears: when it is MINE, remember its actor id as my newest body. Each Shove Spirit makes a new body, so the last spawn is the newest; the older body of mine lingers about 30 s and is ignored from then on. The name is matched on the apostrophe-s and 'self' only, so the double space does not matter.",
+      "_public_comment": "A body 'X's  self' appears: when it is MINE, remember its actor id as my newest body. Each Shove Spirit makes a new body, so the last spawn is the newest; the older body of mine lingers about 30 s and is ignored from then on. The name is matched on the apostrophe-s and 'self' only, so the double space does not matter.",
       "on": "spawn",
       "match": {
         "name": "self",
@@ -217,7 +217,7 @@
     },
     {
       "id": "gs.bodyGone",
-      "_comment": "My NEWEST body despawned (clicked, or timed out): empty gsBody and drop the relative spot at once - the camp spot walks me back to the group.",
+      "_public_comment": "My NEWEST body despawned (clicked, or timed out): empty gsBody and drop the relative spot at once - the camp spot walks me back to the group.",
       "on": "despawn",
       "match": {
         "name": "self",
@@ -226,7 +226,7 @@
       "allowConcurrentRuns": true,
       "do": [
         {
-          "_comment": "Before gsBody is emptied: the test below reads it.",
+          "_public_comment": "Before gsBody is emptied: the test below reads it.",
           "do": "campSpot",
           "op": "clearRelative",
           "when": [
@@ -257,7 +257,7 @@
   ],
   "teardown": [
     {
-      "_comment": "The fight turned the camp spot on, so the end turns it off.",
+      "_public_comment": "The fight turned the camp spot on, so the end turns it off.",
       "do": "campSpot",
       "op": "release"
     }
@@ -265,7 +265,7 @@
   "onPulse": [
     {
       "id": "gs.clickBody",
-      "_comment": "Ghost standing on its newest body: double-click it once Grumbel has left with the group - he is over 12 m from the body (the game needs 10), within 20 m of the group's spot (so he is not on his way past the body) and the body is over 18 m from that spot. By actor id only.",
+      "_public_comment": "Ghost standing on its newest body: double-click it once Grumbel has left with the group - he is over 12 m from the body (the game needs 10), within 20 m of the group's spot (so he is not on his way past the body) and the body is over 18 m from that spot. By actor id only.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
@@ -366,7 +366,7 @@
     },
     {
       "id": "gs.goToBody",
-      "_comment": "Ghost not on its newest body: relative camp spot ON the body, and stay there while the group and Grumbel move away. Same target every time, so repeating it cannot flap. The base spot still follows the group, so dropping the relative spot brings the toon back.",
+      "_public_comment": "Ghost not on its newest body: relative camp spot ON the body, and stay there while the group and Grumbel move away. Same target every time, so repeating it cannot flap. The base spot still follows the group, so dropping the relative spot brings the toon back.",
       "everyPulse": true,
       "throttleMs": 2000,
       "when": [
@@ -418,7 +418,7 @@
     },
     {
       "id": "gs.bodyBack",
-      "_comment": "Safety net for gs.bodyGone: no live body of mine but still held on a relative spot -> drop it and walk back to the group.",
+      "_public_comment": "Safety net for gs.bodyGone: no live body of mine but still held on a relative spot -> drop it and walk back to the group.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
@@ -452,7 +452,7 @@
     },
     {
       "id": "gs.bodyLost",
-      "_comment": "gsBody names a body the game no longer shows (a despawn the trigger missed): empty it, gs.bodyBack does the rest.",
+      "_public_comment": "gsBody names a body the game no longer shows (a despawn the trigger missed): empty it, gs.bodyBack does the rest.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
@@ -493,7 +493,7 @@
     },
     {
       "id": "gs.bodyAtA",
-      "_comment": "Group on A and any body lies within 18 m of A: everyone's base spot to B, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
+      "_public_comment": "Group on A and any body lies within 18 m of A: everyone's base spot to B, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
@@ -548,7 +548,7 @@
           "value": "B"
         },
         {
-          "_comment": "A straight camp-spot walk, as every group move of a recorded kill was.",
+          "_public_comment": "A straight camp-spot walk, as every group move of a recorded kill was.",
           "do": "campSpot",
           "op": "setLoc",
           "loc": [
@@ -561,7 +561,7 @@
     },
     {
       "id": "gs.bodyAtB",
-      "_comment": "Group on B and any body lies within 18 m of B: everyone's base spot to A, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
+      "_public_comment": "Group on B and any body lies within 18 m of B: everyone's base spot to A, at most once per 10 s. Grumbel follows the tank off the body. Measured from the spot, not from Grumbel, so a body he walks past or lingers by does not pull the group back to it. A ghost holding its relative spot stays on its body.",
       "everyPulse": true,
       "throttleMs": 1000,
       "when": [
@@ -616,7 +616,7 @@
           "value": "A"
         },
         {
-          "_comment": "Start at spot A; B = 82.63/47.78/56.63.",
+          "_public_comment": "Start at spot A; B = 82.63/47.78/56.63.",
           "do": "campSpot",
           "op": "setLoc",
           "loc": [

@@ -1,9 +1,9 @@
-; lo_dagnab_watch - follows Dagnab the Derelict while lo_shade_clear runs (it starts and ends this)
-; Globals read by lo_shade_kill's DagClear:
-;   LoDagId        Dagnab's actor id (0 = no live Dagnab)
-;   LoDagStopT     LavishScript.RunningTime when he stopped at his current spot (0 = moving, or a stop we did not see start)
-;   LoDagLeftNearT LavishScript.RunningTime he last left his close stop (default -98.7,-284.3)
-; Also writes his track to OgreSave/EQ2/IC/dagnab_track_<toon>_<timestamp>.csv
+; public: lo_dagnab_watch - follows Dagnab the Derelict while lo_shade_clear runs (it starts and ends this)
+; public: Globals read by lo_shade_kill's DagClear:
+; public: LoDagId        Dagnab's actor id (0 = no live Dagnab)
+; public: LoDagStopT     LavishScript.RunningTime when he stopped at his current spot (0 = moving, or a stop we did not see start)
+; public: LoDagLeftNearT LavishScript.RunningTime he last left his close stop (default -98.7,-284.3)
+; public: Also writes his track to OgreSave/EQ2/IC/dagnab_track_<toon>_<timestamp>.csv
 variable(global) int LoDagId=0
 variable(global) int LoDagStopT=0
 variable(global) int LoDagLeftNearT=0
@@ -25,7 +25,7 @@ function main(float nx=-100.22, float nz=-280.57)
 	F:Write["ms,id,x,z,event\n"]
 	while TRUE
 	{
-		; which shade saw him: where he and every shade are, the moment he is in combat (once per fight)
+		; public: which shade saw him: where he and every shade are, the moment he is in combat (once per fight)
 		if ${Me.InCombat} && !${fought}
 			call SaveShades
 		fought:Set[${Me.InCombat}]
@@ -54,7 +54,7 @@ function main(float nx=-100.22, float nz=-280.57)
 		}
 		elseif ${moved} && ${LoDagStopT} == 0
 		{
-			; only a stop we SAW him walk into is timed (a stop he was already on has an unknown age)
+			; public: only a stop we SAW him walk into is timed (a stop he was already on has an unknown age)
 			LoDagStopT:Set[${LavishScript.RunningTime}]
 			F:Write["${LavishScript.RunningTime},${LoDagId},${x},${z},stop\n"]
 			F:Flush
@@ -81,7 +81,7 @@ function SaveShades()
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a sniveling shade' || Name == 'a Snarling Shade'"]}"]
 	if !${ids.NotNULLOrEmpty}
 		return
-	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
 	{
 		id:Set[${ids.Token[${i},|]}]
 		redirect -append "${LogFile}" echo "  ${id} ${Actor[id,${id}].Name} ${Actor[id,${id}].X},${Actor[id,${id}].Z} heading ${Actor[id,${id}].Heading} running ${Actor[id,${id}].IsRunning} dead ${Actor[id,${id}].IsDead} ${Actor[id,${id}].Distance} m"

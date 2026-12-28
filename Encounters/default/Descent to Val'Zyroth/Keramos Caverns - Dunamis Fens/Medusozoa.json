@@ -1,5 +1,5 @@
 {
-  "_status": "Solo. Auto target only.",
+  "_public_status": "Solo + Heroic. Auto target only, plus a camp spot; on Heroic a ported toon navs back to it.",
   "named": [
     {
       "name": "Medusozoa",
@@ -13,7 +13,7 @@
   ],
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_public_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
     },
@@ -26,14 +26,59 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "Camp where the group stands when the fight starts. When the named aggroes at the end of the zone script's walk to its kill spot, the zone script hands the fight over with no camp spot, and without one the group scatters.",
+      "_public_comment": "Camp where the group stands when the fight starts. When the named aggroes at the end of the zone script's walk to its kill spot, the zone script hands the fight over with no camp spot, and without one the group scatters.",
       "do": "campSpot",
       "op": "enable"
     }
   ],
+  "onPulse": [
+    {
+      "_public_comment": "Heroic ports a toon to one of three fixed spots, 30/48/80 m from the kill spot (7 ports seen at 24-47 s into the fight). The camp spot walks a toon back in 2-10 s, but a straight line is not guaranteed, so a toon more than 15 m from its camp spot navs back to it. Unported toons stay within 2 m of camp; the nearest landing is 30 m. Rising edge: once per port.",
+      "id": "md.portBack",
+      "when": [
+        {
+          "engaged": {
+            "named": "Medusozoa"
+          }
+        },
+        {
+          "distance": {
+            "from": "campSpot",
+            "to": "me",
+            "compare": ">",
+            "value": 15
+          }
+        }
+      ],
+      "do": [
+        {
+          "do": "campSpot",
+          "op": "return"
+        }
+      ]
+    }
+  ],
   "teardown": [
     {
-      "_comment": "The fight is over: let the camp spot go. The zone script's next walk sets its own.",
+      "_public_comment": "A toon ported in the last seconds is left where it landed when the camp spot is released at the kill (31 s alone until the zone script regrouped). Anyone still more than 15 m from the camp spot navs back first.",
+      "do": "campSpot",
+      "op": "return",
+      "when": [
+        {
+          "distance": {
+            "from": "campSpot",
+            "to": "me",
+            "compare": ">",
+            "value": 15
+          }
+        }
+      ],
+      "await": true,
+      "awaitTimeout": 20000,
+      "onFail": "proceed"
+    },
+    {
+      "_public_comment": "The fight is over: let the camp spot go. The zone script's next walk sets its own.",
       "do": "campSpot",
       "op": "release"
     }

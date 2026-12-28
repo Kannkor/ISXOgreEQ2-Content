@@ -1,5 +1,5 @@
 {
-  "_status": "Solo. Auto target only.",
+  "_public_status": "Solo + Heroic. Auto target with the coiling silk ahead of the named; no curse cures for the fight; the DPS use Flames of Yore at the start.",
   "named": [
     {
       "name": "Broodbane",
@@ -11,14 +11,42 @@
     "Val'Zyroth Ness: Puppeteer's Playground [Solo]",
     "Val'Zyroth Ness: Puppeteer's Playground [Heroic]"
   ],
+  "dets": {
+    "boilingIchor": {
+      "main": 651,
+      "back": 276
+    }
+  },
   "setup": [
     {
-      "_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
+      "_public_comment": "Boiling Ichor (curse, 276/651, 'Changes target's spell damage to heat') lets the toons without Flames of Yore (the tank, the healers) hurt the coiling silk - it takes only heat/cold. Uncursed hits on the silk land 1.5%, cursed 89%; cured in 2-5 s, the silk outlives Coiling Silk. A cursed toon's melee stays physical, and hitting Broodbane cursed does nothing bad. So no curse cures for the fight. The cure is a caster's choice, not a target's, so this is for everyone; a Yore toon keeping the curse costs nothing (its hits are heat either way).",
+      "do": "ogreBotUIOption",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse",
+      "value": "TRUE"
+    },
+    {
+      "_public_comment": "The DPS (not the tank, not the healers) use Flames of Yore once at the start, if they carry it - it turns their hits to heat damage from then on. The curse alone does not do enough.",
+      "do": "useItem",
+      "op": "use",
+      "item": "Flames of Yore",
+      "forwho": "scout|mage",
+      "when": [
+        {
+          "hasItem": {
+            "item": "Flames of Yore"
+          }
+        }
+      ],
+      "onFail": "proceed"
+    },
+    {
+      "_public_comment": "Auto target: the list cleared, the adds by name, the named last. No 'NPC' catch-all - it locked the tank onto an unkillable 'a Thexian occultist' (100% all fight) on Draveth and the tank died. This does not turn auto target on: it is meant for the tank only, the others assist.",
       "do": "autotarget",
       "op": "clear"
     },
     {
-      "_comment": "Heroic: 'spins silk' spawns a 'coiling silk' and puts Coiling Silk (315/511, 30 counts, ~1 a second, kills at 0) on everyone - 'Destroy it quickly'. It spawns as a NoKill NPC and turns NPC ~1-2 s later, so auto target can take it then. Ahead of the named so the tank switches to it; it never aggroes, so it is taken without aggro.",
+      "_public_comment": "'spins silk' spawns a 'coiling silk' and puts Coiling Silk (315/511, 30 counts, ~1 a second, kills at 0) on everyone - 'Destroy it quickly'. It spawns as a NoKill NPC and turns NPC ~1-2 s later (both waves), so auto target can take it then. Ahead of the named so the tank switches to it; aggroOnGroupOnly false because it never aggroes.",
       "do": "autotarget",
       "op": "addActor",
       "name": "coiling silk",
@@ -35,14 +63,14 @@
       "aggroOnGroupOnly": false
     },
     {
-      "_comment": "Camp where you stand when the fight starts. A named that aggroes at the end of a nav walk otherwise has no camp spot, and the toons run all over the place.",
+      "_public_comment": "Camp where the group stands when the fight starts. When the named aggroes at the end of the zone script's walk to its kill spot, the zone script hands the fight over with no camp spot, and without one the group scatters.",
       "do": "campSpot",
       "op": "enable"
     }
   ],
   "onPulse": [
     {
-      "_comment": "Heroic: the game clears the tank's target the moment the silk turns NoKill NPC -> NPC, and auto target did not take it back (no target for 31 s, then a wipe). So the tank targets it directly, every second until it is on it; the assisters follow the tank.",
+      "_public_comment": "The game clears the tank's target the moment the silk turns NoKill NPC -> NPC, and auto target does not take it back (on Heroic a third silk went untargeted for 31 s and the group wiped). So the tank targets it directly, every second until it is on it; the assisters follow the tank (all five have the silk as their kill target once the tank does).",
       "id": "bb.silkTarget",
       "forwho": "fighter",
       "everyPulse": true,
@@ -82,7 +110,14 @@
   ],
   "teardown": [
     {
-      "_comment": "The fight is over - let the camp spot go; the next walk sets its own.",
+      "_public_comment": "Automatic curse cures back to what they were.",
+      "do": "ogreBotUIOption",
+      "op": "restore",
+      "forwho": "all",
+      "id": "checkbox_settings_disablecaststack_curecurse"
+    },
+    {
+      "_public_comment": "The fight is over: let the camp spot go. The zone script's next walk sets its own.",
       "do": "campSpot",
       "op": "release"
     }

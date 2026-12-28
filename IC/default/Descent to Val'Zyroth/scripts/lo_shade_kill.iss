@@ -1,22 +1,27 @@
-; lo_shade_kill - one sneak/backstab kill run with no pauses between legs (Primordial Strata shades).
-; lo_shade_clear starts it:  lo_shade_kill <id> <trigger> <point> <point> ... KILL <point> ...
-;   id       the shade's actor id (bind it by position first; ids change)
-;   trigger  "x:z" = wait until the shade FRESHLY lands within 1.5 m of x:z (it must be seen away from it
-;            first), or "now" = go at once (statics)
-;   point    "x:y:z" waypoints, walked in order by OgreBotAPI.Movement:NavTo; the next leg starts as soon as
-;            we are within 2.5 m of the current point (no stop-and-settle)
-;   RECENT:<id>:<ax>:<az>:<bx>:<bz>:<maxS>  (optional, right after the trigger) the landing only counts if
-;            actor id is standing on spot a or b AND arrived there (seen away first) at most maxS seconds ago
-;   KILL     after the point before it: step in to the shade's own spot (nav stops up to 2 m short of a goal, so that is
-;            ~1.9 m behind it), apply_verb Backstab once it is < 2.9 m away, again after 1 s if it is still up. A shade
-;            that has left its spot is never followed: back to camp
-; The last point should be the camp. If I enter combat at any time: nav straight to the last point and stop.
-; The bot must be running (not paused) - nav does not walk while paused.
+; public: lo_shade_kill - one sneak/backstab kill run with no pauses between legs (Primordial Strata shades).
+; public: lo_shade_clear starts it:  lo_shade_kill <id> <trigger> <point> <point> ... KILL <point> ...
+; public: id       the shade's actor id (bind it by position first; ids change)
+; public: trigger  "x:z" = wait until the shade FRESHLY lands within 1.5 m of x:z (it must be seen away from it
+; public: first), or "now" = go at once (statics)
+; public: point    "x:y:z" waypoints, walked in order by OgreBotAPI.Movement:NavTo; the next leg starts as soon as
+; public: we are within 2.5 m of the current point (no stop-and-settle)
+; public: RECENT:<id>:<ax>:<az>:<bx>:<bz>:<maxS>  (optional, right after the trigger) the landing only counts if
+; public: actor id is standing on spot a or b AND arrived there (seen away first) at most maxS seconds ago
+; public: LOOK:<id>:<heading>  (optional, after the trigger) a shade that stands still: from here on, one turned more than 40 degrees from that
+; public: heading ends the run, back to camp - he would walk into its face
+; public: KILL     after the point before it: step in to the shade's own spot (nav stops up to 2 m short of a goal, so that is
+; public: ~1.9 m behind it), apply_verb Backstab once it is < 2.9 m away, again after 1 s if it is still up. A shade
+; public: that has left its spot is never followed: back to camp
+; public: The last point should be the camp. If I enter combat at any time: nav straight to the last point and stop. The same when the sneak ends
+; public: (lo_shade_clear sneaks again there and starts a new try).
+; public: The bot must be running (not paused) - nav does not walk while paused.
 
 variable string Camp
+; public: the standing shades to keep an eye on, "id:heading" each (LOOK)
+variable index:string Looks
 variable string LogFile="${LavishScript.HomeDirectory}/Scripts/OgreSave/EQ2/IC/shade_clear_${Me.Name}.log"
 
-; every message goes to the console and to OgreSave/EQ2/IC/shade_clear_<toon>.log (no return value touched: an atom)
+; public: every message goes to the console and to OgreSave/EQ2/IC/shade_clear_<toon>.log (no return value touched: an atom)
 atom(script) ShadeLog(string what)
 {
 	echo ${Time.Time24} lo_shade_kill: ${what}
@@ -36,7 +41,7 @@ function main(... a)
 	variable int t
 	variable int close
 	variable int stab
-	; the last point walked to = where the shade to stab is standing (1 m from it)
+	; public: the last point walked to = where the shade to stab is standing (1 m from it)
 	variable float sx=0
 	variable float sz=0
 	Camp:Set["${a[${a.Size}]}"]
@@ -47,17 +52,17 @@ function main(... a)
 		return
 	}
 
-	; ---- trigger
+	; public: ---- trigger
 	if !${trig.Equal[now]}
 	{
 		variable float tx=${trig.Token[1,:]}
 		variable float tz=${trig.Token[2,:]}
 		variable bool away=FALSE
-		; where he stands for the wait (the last point is the camp AFTER the kill, which can be another spot)
+		; public: where he stands for the wait (the last point is the camp AFTER the kill, which can be another spot)
 		variable float wx=${Me.X}
 		variable float wz=${Me.Z}
-		; optional "x:z:<gateId>:<sx>:<sz>:<minS>:<maxS>" = the landing only counts if actor gateId was SEEN
-		; leaving the spot sx,sz between minS and maxS seconds ago
+		; public: optional "x:z:<gateId>:<sx>:<sz>:<minS>:<maxS>" = the landing only counts if actor gateId was SEEN
+		; public: leaving the spot sx,sz between minS and maxS seconds ago
 		variable int gid=0
 		variable float gx=0
 		variable float gz=0
@@ -73,7 +78,7 @@ function main(... a)
 			gmin:Set[${Math.Calc[${trig.Token[6,:]}*1000]}]
 			gmax:Set[${Math.Calc[${trig.Token[7,:]}*1000]}]
 		}
-		; optional second gate: another roamer landed at one of its two spots under N s ago
+		; public: optional second gate: another roamer landed at one of its two spots under N s ago
 		variable int rid=0
 		variable float rax=0
 		variable float raz=0
@@ -83,9 +88,9 @@ function main(... a)
 		variable bool rat=FALSE
 		variable int rarr=0
 		variable bool rok=TRUE
-		; optional Dagnab gate: DAG:<ax>:<az>:<bx>:<bz>:<r>:<maxStoodS>:<lateS> - after the landing, go only while Dagnab
-		; (tracked by lo_dagnab_watch) is r+ from both points and stopped 0.5-maxStood s ago; give up on this landing lateS s
-		; after it
+		; public: optional Dagnab gate: DAG:<ax>:<az>:<bx>:<bz>:<r>:<maxStoodS>:<lateS> - after the landing, go only while Dagnab
+		; public: (tracked by lo_dagnab_watch) is r+ from both points and stopped 0.5-maxStood s ago; give up on this landing lateS s
+		; public: after it
 		variable bool dag
 		variable float dax
 		variable float daz
@@ -96,8 +101,14 @@ function main(... a)
 		variable int dlate
 		variable int dt2
 		variable int landT
+		variable float dr2
+		variable int dmiss
+		variable int missed
 		dag:Set[FALSE]
 		landT:Set[0]
+		dr2:Set[0]
+		dmiss:Set[0]
+		missed:Set[0]
 		if ${a.Size} >= 3 && ${a[3].StartsWith[DAG:]}
 		{
 			dag:Set[TRUE]
@@ -106,10 +117,17 @@ function main(... a)
 			dbx:Set[${a[3].Token[4,:]}]
 			dbz:Set[${a[3].Token[5,:]}]
 			dr:Set[${a[3].Token[6,:]}]
-			; DAG:<ax>:<az>:<bx>:<bz>:<r>:<t1>:<t2>:<late> - go only while Dagnab left his close stop t1-t2 s ago
+			; public: DAG:<ax>:<az>:<bx>:<bz>:<r>:<t1>:<t2>:<late> - go only while Dagnab left his close stop t1-t2 s ago
 			dstood:Set[${Math.Calc[${a[3].Token[7,:]}*1000]}]
 			dt2:Set[${Math.Calc[${a[3].Token[8,:]}*1000]}]
 			dlate:Set[${Math.Calc[${a[3].Token[9,:]}*1000]}]
+			; public: optional at its end, ":<r2>:<misses>": once that many landings were refused, r2 m is enough. His stops of 19 m+ can
+			; public: miss every landing: 13 refused in 15 minutes has been seen, three of them with him at 18.5 m
+			if ${a[3].Count[:]} >= 10
+			{
+				dr2:Set[${a[3].Token[10,:]}]
+				dmiss:Set[${a[3].Token[11,:]}]
+			}
 		}
 		if ${a.Size} >= 3 && ${a[3].StartsWith[RECENT:]}
 		{
@@ -158,7 +176,7 @@ function main(... a)
 			{
 				if ${away}
 				{
-					; RECENT gate: the other roamer must be on a spot it reached under rmax ms ago
+					; public: RECENT gate: the other roamer must be on a spot it reached under rmax ms ago
 					rok:Set[TRUE]
 					if ${rid} != 0
 					{
@@ -197,6 +215,12 @@ function main(... a)
 					{
 						ShadeLog "landed but Dagnab ${Return} at ${Actor[id,${LoDagId}].X},${Actor[id,${LoDagId}].Z} - next landing"
 						landT:Set[0]
+						missed:Inc
+						if ${dr2} > 0 && ${missed} == ${dmiss}
+						{
+							dr:Set[${dr2}]
+							ShadeLog "${missed} landings refused - from now on Dagnab ${dr.Precision[1]} m away is enough"
+						}
 					}
 				}
 			}
@@ -210,10 +234,16 @@ function main(... a)
 				ShadeLog "ABORT no landing in 900 s"
 				return
 			}
-			; never sit out a wait off camp or in combat
-			if ${Me.InCombat} || ${Math.Distance[${Me.X},${Me.Z},${wx},${wz}]} > 4
+			; public: he has been found in the lane mid-wait - never sit out a wait off camp or in combat
+			if ${Me.InCombat} || ${Me.IsDead} || ${Math.Distance[${Me.X},${Me.Z},${wx},${wz}]} > 4
 			{
-				ShadeLog "ABORT in combat or off camp while waiting"
+				ShadeLog "ABORT in combat, dead or off camp while waiting"
+				return
+			}
+			call Unhidden
+			if ${Return}
+			{
+				ShadeLog "ABORT the sneak ended while waiting"
 				return
 			}
 			wait 1
@@ -221,14 +251,14 @@ function main(... a)
 		ShadeLog "LANDED - go"
 	}
 
-	; ---- legs
+	; public: ---- legs
 	variable int t0
 	t0:Set[${Script.RunningTime}]
-	for (i:Set[3] ; ${i} <= ${a.Size} ; i:Inc)
+	for (i:Set[3] ; public: ${i} <= ${a.Size} ; i:Inc)
 	{
 		if ${a[${i}].StartsWith[RECENT:]} || ${a[${i}].StartsWith[DAG:]}
 			continue
-		; "DAGHOLD:<ax>:<az>:<bx>:<bz>:<r>" = stay put until Dagnab is r+ from both points and standing (240 s cap)
+		; public: "DAGHOLD:<ax>:<az>:<bx>:<bz>:<r>" = stay put until Dagnab is r+ from both points and standing (240 s cap)
 		if ${a[${i}].StartsWith[DAGHOLD:]}
 		{
 			t:Set[${Script.RunningTime}]
@@ -247,10 +277,21 @@ function main(... a)
 			ShadeLog "DAGHOLD clear after ${Math.Calc[${Script.RunningTime}-${t}]} ms"
 			continue
 		}
-		; "HOLD:<id>:<x1>:<z1>:<x2>:<z2>:<r>" = stay put until actor id is at least r from both points (240 s cap: then stay and stop)
+		if ${a[${i}].StartsWith[LOOK:]}
+		{
+			Looks:Insert["${a[${i}].Token[2,:]}:${a[${i}].Token[3,:]}"]
+			call Turned
+			if ${Return} != 0
+			{
+				call Bail "${Return} has turned, it would see me"
+				return
+			}
+			continue
+		}
+		; public: "HOLD:<id>:<x1>:<z1>:<x2>:<z2>:<r>" = stay put until actor id is at least r from both points (240 s cap: then stay and stop)
 		if ${a[${i}].Left[4].Equal[HOLD]}
 		{
-			; initializers on declarations inside the loop came out 0, so Set them
+			; public: initializers on declarations inside the loop came out 0, so Set them
 			variable int hid
 			variable float h1x
 			variable float h1z
@@ -272,6 +313,12 @@ function main(... a)
 					ShadeLog "ABORT combat while holding - staying put"
 					return
 				}
+				call Unhidden
+				if ${Return}
+				{
+					ShadeLog "ABORT the sneak ended while holding"
+					return
+				}
 				if ${Math.Calc[${Script.RunningTime}-${t}]} > 240000
 				{
 					ShadeLog "HOLD timed out - staying put"
@@ -284,7 +331,7 @@ function main(... a)
 		}
 		if ${a[${i}].Left[4].Equal[KILL]}
 		{
-			; "KILL:<id>" kills that actor instead of the trigger actor
+			; public: "KILL:<id>" kills that actor instead of the trigger actor
 			if ${a[${i}].Length} > 5
 				id:Set[${a[${i}].Token[2,:]}]
 			t:Set[${Script.RunningTime}]
@@ -296,7 +343,19 @@ function main(... a)
 					call Bail "combat before the kill"
 					return
 				}
-				; a roamer that has left is never followed: that leads across the other lanes
+				call Unhidden
+				if ${Return}
+				{
+					call Bail "the sneak ended before the kill"
+					return
+				}
+				call Turned
+				if ${Return} != 0
+				{
+					call Bail "${Return} has turned, it would see me"
+					return
+				}
+				; public: a roamer that has left is never followed - following one has led him across four lanes and got him sensed
 				if ${Math.Distance[${Actor[id,${id}].X},${Actor[id,${id}].Z},${sx},${sz}]} > 3
 				{
 					call Bail "${id} left its spot - not following it"
@@ -307,9 +366,9 @@ function main(... a)
 					call Bail "never got within 2.9 m (${Actor[id,${id}].Distance} m)"
 					return
 				}
-				; step in to the shade's OWN spot. Nav calls a goal under 2 m away "already there" and stops 1.8-1.9 m short of any
-				; other, so a point 1 m behind it would leave him just out of reach. At once, then again each second he stands still
-				; out of reach
+				; public: step in to the shade's OWN spot. Nav calls a goal under 2 m away "already there" and stops 1.8-1.9 m short of any
+				; public: other, so a point 1 m behind it would leave him just out of reach. At once, then again each second he stands still
+				; public: out of reach
 				if ${close} == 0 || (!${Me.IsMoving} && ${Math.Calc[${Script.RunningTime}-${close}]} > 1000)
 				{
 					close:Set[${Script.RunningTime}]
@@ -317,8 +376,8 @@ function main(... a)
 				}
 				wait 1
 			}
-			; stab, give it 1 s, stab again if the shade is still up (up to 4 stabs)
-			for (stab:Set[1] ; ${stab} <= 4 ; stab:Inc)
+			; public: stab, give it 1 s, stab again if the shade is still up (up to 4 stabs)
+			for (stab:Set[1] ; public: ${stab} <= 4 ; stab:Inc)
 			{
 				if ${Actor[id,${id}].IsDead} || !${Actor[id,${id}](exists)}
 					break
@@ -368,6 +427,21 @@ function Leg(string p, bool last)
 			call Bail "combat on the way to ${p}"
 			return BAIL
 		}
+		if !${last}
+		{
+			call Unhidden
+			if ${Return}
+			{
+				call Bail "the sneak ended on the way to ${p}"
+				return BAIL
+			}
+			call Turned
+			if ${Return} != 0
+			{
+				call Bail "${Return} has turned, it would see me"
+				return BAIL
+			}
+		}
 		if ${Math.Calc[${Script.RunningTime}-${t}]} > 9000
 		{
 			ShadeLog "STUCK on the way to ${p} (bot paused?)"
@@ -383,15 +457,50 @@ function Leg(string p, bool last)
 	return OK
 }
 
+; public: TRUE = he is not sneaking any more (looked at twice, 0.2 s apart)
+function Unhidden()
+{
+	if ${Me.IsStealthed}
+		return FALSE
+	wait 2
+	if ${Me.IsStealthed}
+		return FALSE
+	return TRUE
+}
+
+; public: the first live shade of Looks that stands turned more than 40 degrees from its heading, 0 = none
+function Turned()
+{
+	variable int i
+	variable int id
+	variable float off
+	for (i:Set[1] ; public: ${i} <= ${Looks.Used} ; i:Inc)
+	{
+		id:Set[${Looks[${i}].Token[1,:]}]
+		if !${Actor[id,${id}](exists)} || ${Actor[id,${id}].IsDead}
+			continue
+		off:Set[${Math.Abs[${Math.Calc[${Actor[id,${id}].Heading}-${Looks[${i}].Token[2,:]}]}]}]
+		if ${off} > 180
+			off:Set[${Math.Calc[360-${off}]}]
+		if ${off} > 40
+			return ${id}
+	}
+	return 0
+}
+
 function Bail(string why)
 {
 	ShadeLog "ABORT ${why} - back to camp ${Camp}"
 	OgreBotAPI.Movement:NavTo[${Me.Name},${Camp.Token[1,:]},${Camp.Token[2,:]},${Camp.Token[3,:]}]
 }
 
-; OK = Dagnab is r+ from both points, standing, and (maxStood > 0) stopped at most maxStood ms ago.
-; Dagnab's loop is fixed (148 s, 134-155); the safe window is timed from when he LEAVES his close stop
-; (-100.22,-280.57): t1-t2 ms after leaving, plus r m from both route points. t2 0 = distance only.
+; public: (DAG, DAGHOLD and this: only the last shade used them, and it is not stabbed in the room any more. They go once that has worked)
+; public: OK = Dagnab is r+ from both points, standing, and (maxStood > 0) stopped at most maxStood ms ago
+; public: Dagnab's loop is fixed (148 s, 134-155); the safe window is timed from when he LEAVES his
+; public: close stop (-100.22,-280.57). t1-t2 ms after leaving, plus r m from both route points. t2 0 = the two checks before it only.
+; public: And he must have JUST stopped. The distance alone can be taken while he walks: it has said go at
+; public: 19 m, and he stopped 11 m from the route a second later and woke up. Every stop on ten tracks (213 full ones) lasted 10.1 s or more and the crossing
+; public: takes about 5 s, so a stop at most 4 s old covers it. The stop he was already on when the watch began has an unknown age: his next one.
 function DagClear(float ax, float az, float bx, float bz, float r, int t1, int t2)
 {
 	variable int since
@@ -401,6 +510,10 @@ function DagClear(float ax, float az, float bx, float bz, float r, int t1, int t
 		return OK
 	if ${Math.Distance[${Actor[id,${LoDagId}].X},${Actor[id,${LoDagId}].Z},${ax},${az}]} < ${r} || ${Math.Distance[${Actor[id,${LoDagId}].X},${Actor[id,${LoDagId}].Z},${bx},${bz}]} < ${r}
 		return NEAR
+	if ${LoDagStopT} == 0
+		return WALKING
+	if ${Math.Calc[${LavishScript.RunningTime}-${LoDagStopT}]} > 4000
+		return "ABOUT TO WALK"
 	if ${t2} == 0
 		return OK
 	if ${LoDagLeftNearT} == 0

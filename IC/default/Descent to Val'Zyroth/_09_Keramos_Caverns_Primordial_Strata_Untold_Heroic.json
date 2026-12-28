@@ -15,10 +15,10 @@
         "path": "scripts/lo_clayvian_revive.iss"
       }
     ],
-    "_scripts": "Helper scripts the steps below start. All of them end on the whole group when the run ends, however it ends."
+    "_public_scripts": "Ended on the whole group when the run ends, however it ends."
   },
   "progression": "open",
-  "_progression": "'open' walks the whole file from the zone-in, so it can be run again without a reset: a dead named's step just carries on.",
+  "_public_progression": "Every zone file must re-run without a reset - 'open' walks the whole file from the zone-in and a dead named's step just carries on.",
   "entrance": {
     "loc": [
       -196.21,
@@ -29,7 +29,7 @@
   "steps": [
     {
       "stepId": "start.poppet",
-      "_comment": "Wait at the zone-in until Porcelayne the Poppet Master leaves: the Untold level is set with her first.",
+      "_public_comment": "Hold at zone-in until Porcelayne the Poppet Master leaves - players set the Untold level with her first.",
       "wait": {
         "not": [
           {
@@ -47,7 +47,7 @@
       "stepId": "voice.clear.at.clear",
       "do": "autotarget",
       "op": "clear",
-      "_comment": "Voice-area pre-clear: Auto Target picks up slurry and deposits within 50 m, out of combat too, while the group walks there and back.",
+      "_public_comment": "Voice-area pre-clear: Auto Target picks up slurry and deposits within 50 m, out of combat too, while the group walks there and back.",
       "forwho": "all"
     },
     {
@@ -78,7 +78,7 @@
       "radius": 50,
       "outOfCombatScanning": true,
       "height": 50,
-      "_height": "15 is not enough here: the path runs y 48-72 and slurries sit above and below it.",
+      "_public_height": "A height of 15 is not enough here - the path runs y 48-72 and slurries sit above/below it.",
       "forwho": "all"
     },
     {
@@ -137,7 +137,7 @@
           -498.68
         ]
       ],
-      "_comment": "Before the first named, walk from the zone-in through the Voice area and back, killing the suspended slurry and liquid deposits there. They do NOT respawn; left up, they keep the group in combat after the Voice dies and the exit never runs."
+      "_public_comment": "Before named 1, walk from the zone-in through the Voice area and back, killing the suspended slurry and liquid deposits there (they do NOT respawn; left up, they keep the group in combat after the Voice dies and the exit never runs)."
     },
     {
       "stepId": "voice.clear.at.off",
@@ -145,7 +145,7 @@
       "op": "set",
       "enabled": false,
       "outOfCombatScanning": false,
-      "_comment": "Off again before the entrance pet pulls and the shade clear.",
+      "_public_comment": "Off again before the entrance pet pulls and the shade clear.",
       "forwho": "all"
     },
     {
@@ -180,7 +180,7 @@
       "stepId": "ent.pets.off",
       "do": "raw",
       "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack TRUE TRUE",
-      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+      "_public_comment": "While we pet pull, nobody in the group sends a pet in to attack."
     },
     {
       "stepId": "ent.slurries",
@@ -197,7 +197,7 @@
         },
         "max": 10
       },
-      "_comment": "From camp (the end of walk1) a group member's pet (a channeler's first) pulls the suspended slurries, one at a time; the group kills each at camp. Slurries and deposits change type (Door / NoKill NPC / NPC) and a pet cannot be sent at anything but an NPC, so each pass waits until one is an NPC, and takes the nearest.",
+      "_public_comment": "From camp (walk1's end) the channeler pet-pulls the suspended slurries first, one at a time, from -136.98 89.86 -385.61; the group kills each at camp. Slurries and deposits flip type (Door / NoKill NPC / NPC) and a pet order on a non-NPC is refused, so each pass waits until one reads NPC. The find picks the nearest NPC one; a pulled mob only gets nearer, so it stays the pick.",
       "steps": [
         {
           "wait": {
@@ -232,7 +232,7 @@
             "as": "pull",
             "max": 1
           },
-          "_comment": "Pick the mob ONCE and pull it by its id. No attackable one this pass: nothing runs, the repeat tries again.",
+          "_public_comment": "Pick the mob ONCE and pull it by its id (a {find} inside petPull is re-run every pulse and restarts the pull every 1-5 s). No attackable one this pass: nothing runs, the repeat tries again.",
           "steps": [
             {
               "do": "petPull",
@@ -258,7 +258,7 @@
           ]
         }
       ],
-      "_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). The slurries at the Clay (x 46) and the Voice (x -320) are not on the way and the pet cannot get to them."
+      "_public_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). A 200 m radius reaches slurries at the Clay (x 46) and the Voice (x -320) that are not on the way and the pet cannot get to."
     },
     {
       "stepId": "ent.deposits.wait",
@@ -274,7 +274,7 @@
       },
       "limitMs": 150000,
       "onTimeout": "proceed",
-      "_comment": "A walking slurry drops these, and each one goes by itself within about 2 minutes. Wait them out at camp instead of sending a pet into the shade room. One still up after 150 s is pet-pulled below."
+      "_public_comment": "A walking slurry drops these, and each one goes by itself within 2 minutes (none lasted over 118 s with nobody near them). So wait them out at camp instead of sending the pet into the shade room: deposit pulls there can fail to engage, and a door shade can be left turned to the entrance afterwards and catch the scout. One still up after 150 s is pet-pulled below."
     },
     {
       "stepId": "ent.deposits",
@@ -291,7 +291,7 @@
         },
         "max": 30
       },
-      "_comment": "Then the liquid deposits, the same way.",
+      "_public_comment": "Then the liquid deposits, the same way.",
       "steps": [
         {
           "wait": {
@@ -326,7 +326,7 @@
             "as": "pull",
             "max": 1
           },
-          "_comment": "Pick the mob ONCE and pull it by its id. No attackable one this pass: nothing runs, the repeat tries again.",
+          "_public_comment": "Pick the mob ONCE and pull it by its id (a {find} inside petPull is re-run every pulse and restarts the pull every 1-5 s). No attackable one this pass: nothing runs, the repeat tries again.",
           "steps": [
             {
               "do": "petPull",
@@ -352,13 +352,13 @@
           ]
         }
       ],
-      "_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). The slurries at the Clay (x 46) and the Voice (x -320) are not on the way and the pet cannot get to them."
+      "_public_reach": "Only the entrance and the shade room (box X -165..-55, Z -430..-260). A 200 m radius reaches slurries at the Clay (x 46) and the Voice (x -320) that are not on the way and the pet cannot get to."
     },
     {
       "stepId": "ent.pets.on",
       "do": "raw",
       "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack FALSE TRUE",
-      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+      "_public_comment": "While we pet pull, nobody in the group sends a pet in to attack."
     },
     {
       "stepId": "ent.addsGone",
@@ -410,14 +410,40 @@
           ]
         }
       ],
-      "_comment": "The shade clear never starts with a slurry or deposit left. Stops the run here instead."
+      "_public_comment": "The shade clear never starts with a slurry or deposit left (the scout would walk into it sneaking). Stops the run here instead."
+    },
+    {
+      "stepId": "ent.shades.old",
+      "do": "endScript",
+      "name": "lo_shade_clear",
+      "sendTo": "@Scout1",
+      "onFail": "proceed",
+      "_public_comment": "One still running from before a wipe or an evac: started again while it runs, it would not start."
+    },
+    {
+      "stepId": "ent.shades.oldPause",
+      "wait": "ms",
+      "limitMs": 1000,
+      "onTimeout": "proceed",
+      "_public_comment": "The script sets flag 20 as it ends; let that land before the flag is cleared."
+    },
+    {
+      "stepId": "ent.shades.flag",
+      "do": "flagToon",
+      "op": "set",
+      "flag": 20,
+      "value": false,
+      "_public_comment": "lo_shade_clear sets flag 20 here when it ends, however it ends. ent.shades waits for it."
     },
     {
       "stepId": "ent.shades.run",
       "do": "startScript",
-      "_comment": "The first scout stealths once and Backstabs the 15 shades, each when the ones that walk around are out of the way. Disable Cast Stack is on and Cancel Invis After Combat off for the clear; both go back at the end.",
+      "_public_comment": "The scout sneaks once and Backstabs the 15 shades in a fixed order, with fixed camps, roamer pauses and routes (lo_shade_clear chains lo_shade_kill; ids bound by position). It turns Disable Cast Stack on and Cancel Invis After Combat off for the clear and puts them back at the end. Started with startScript (declared in initialize.scripts); the run ends it when it ends.",
       "name": "lo_shade_clear",
       "sendTo": "@Scout1",
+      "args": [
+        "{{me}}"
+      ],
       "when": [
         {
           "count": {
@@ -454,42 +480,70 @@
           ]
         }
       ],
-      "_when": "Only while Dagnab is up and a shade is left: the clear is the way to Dagnab."
+      "_public_when": "Only while Dagnab is up and a shade is left - the clear is the way to Dagnab."
     },
     {
       "stepId": "ent.shades",
       "wait": [
         {
-          "count": {
-            "of": "actors",
-            "find": {
-              "query": "Name == \"a sniveling shade\" && !IsDead && Distance < 200"
+          "or": [
+            {
+              "count": {
+                "of": "actors",
+                "find": {
+                  "query": "Name == \"Dagnab the Derelict\" && IsDead"
+                },
+                "compare": ">",
+                "value": 0
+              }
             },
-            "compare": "==",
-            "value": 0
-          }
-        },
-        {
-          "count": {
-            "of": "actors",
-            "find": {
-              "query": "Name == \"a Snarling Shade\" && !IsDead && Distance < 200"
-            },
-            "compare": "==",
-            "value": 0
-          }
-        },
-        {
-          "groupDistance": {
-            "pick": "farthest",
-            "compare": "<",
-            "value": 8
-          }
+            {
+              "and": [
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"a sniveling shade\" && !IsDead && Distance < 200"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                },
+                {
+                  "count": {
+                    "of": "actors",
+                    "find": {
+                      "query": "Name == \"a Snarling Shade\" && !IsDead && Distance < 200"
+                    },
+                    "compare": "==",
+                    "value": 0
+                  }
+                },
+                {
+                  "or": [
+                    {
+                      "flag": {
+                        "id": 20
+                      }
+                    },
+                    {
+                      "groupDistance": {
+                        "pick": "farthest",
+                        "compare": "<",
+                        "value": 8
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "limitMs": 1800000,
       "onTimeout": "fail",
-      "_comment": "Until the room is clear AND the scout is back at camp. 200 m: from camp some shades stand 127-158 m out; a shade that noticed someone is renamed 'a Snarling Shade'. If the clear fails, the scout goes back to the group: finish the shades by hand, and the run goes on.",
+      "_public_done": "The shades are dead and the scout's script has ended (flag 20), or everyone is within 8 m. The 8 m alone is not enough: when the scout is caught, the last shades can die beside the group with him away from it and his camp spot off, and the run would stand there until the 30 minutes run out. walk2 gathers the group itself.",
+      "_public_comment": "Or until Dagnab lies dead - if he wakes up on the last kill he is killed from here, and the run would otherwise sit on the 8 m until the 30 minutes run out. His CORPSE, not his absence: an evac empties the actor list for a moment. Until the room is clear AND the scout is back at camp (lo_shade_clear walks him back only when every kill worked). 200 m: from camp some shades stand 127-158 m out; an aggroed shade is renamed 'a Snarling Shade'. On FAILED the script parks the scout at the entrance camp -135.5,-385.6 still sneaking: finish by hand, bring him back, and the run goes on.",
       "when": [
         {
           "count": {
@@ -526,7 +580,7 @@
           ]
         }
       ],
-      "_when": "Only while Dagnab is up and a shade is left: the clear is the way to Dagnab."
+      "_public_when": "Only while Dagnab is up and a shade is left - the clear is the way to Dagnab."
     },
     {
       "stepId": "walk2",
@@ -555,7 +609,7 @@
         -299.66
       ],
       "scanRadius": 60,
-      "_comment": "Pulled from here (he walks a loop, up to about 56 m from his fight spot). His fight file sets its own camp spot. walk2 crosses the shade room, so the shades have to be dead first."
+      "_public_comment": "Pulled from here (he loops; up to ~56 m from his fight spot). The fight file sets its own camp spot. walk2 crosses the shade room, so the shades are cleared first."
     },
     {
       "stepId": "named1.chest",
@@ -594,7 +648,7 @@
         -401.04
       ],
       "scanRadius": 60,
-      "_comment": "The group camps here; the Clay stands at 63.39 111.70 -432.36, 55 m away. Its fight file kills the deposits first."
+      "_public_comment": "The group camps here; the Clay stands at 63.39 111.70 -432.36 (55 m). Its fight file kills the deposits first (clay.depFirst)."
     },
     {
       "stepId": "named2.chest",
@@ -662,7 +716,7 @@
       "stepId": "walk4.at.clear",
       "do": "autotarget",
       "op": "clear",
-      "_comment": "At the end of walk4, Auto Target picks up a Thexian claymation within 35 m, out of combat too; then a 10 s pause here before the Thexian named."
+      "_public_comment": "At walk4's end, Auto Target picks up a Thexian claymation within 35 m, out of combat too; then a 10 s pause here before the Thexian named."
     },
     {
       "stepId": "walk4.at.add",
@@ -697,7 +751,7 @@
         -654.31
       ],
       "scanRadius": 40,
-      "_comment": "Pull spot. Zevara T'Lev and the Master Mold are one fight (one file, Zevara first). No aliases: an alias is a name he DIES under, so her death would count as his."
+      "_public_comment": "Pull spot. Zevara T'Lev and the Master Mold are one fight (one file, Zevara first). No aliases: an alias is a name he DIES under, so with Zevara as one her death would count as his (the IC would count the named killed with the Mold at 90%, and a wipe after that would skip him)."
     },
     {
       "stepId": "named3.chest",
@@ -745,7 +799,7 @@
       "stepId": "valf.pets.off",
       "do": "raw",
       "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack TRUE TRUE",
-      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+      "_public_comment": "While we pet pull, nobody in the group sends a pet in to attack."
     },
     {
       "stepId": "valf.flock",
@@ -762,7 +816,7 @@
         },
         "max": 3
       },
-      "_comment": "Pull a slurry and kill it (Foul-Feathered Guise on the whole group, about 50 s), then the first healer targets each Cracked Clayvian and casts Revive with all attacks off. Only while the Guise is up: if it runs out with Clayvians left, the healer comes back and this loop pulls another slurry.",
+      "_public_comment": "Pull a slurry, kill it (Foul-Feathered Guise on all six, ~50 s), then the healer targets each Cracked Clayvian and casts Revive with all attacks off (lo_clayvian_revive). Only while the Guise is up: if it runs out with Clayvians left, the script brings the healer back and this loop pulls another slurry.",
       "steps": [
         {
           "stepId": "valf.pull",
@@ -777,10 +831,10 @@
             -423.66
           ],
           "result": "valfPull",
-          "_comment": "Valfrage's flock. The group waits at the end of walk5; a group member's pet pulls ONE foul-feathered slurry. Killing it gives everyone Foul-Feathered Guise (about 50 s): in that time a priest Revives the 5 Cracked Clayvians and the 10 Clayvian Wrathwings go away.",
+          "_public_comment": "Valfrage's flock. The group waits at walk5's end (90.62 128.95 -405.63); the channeler's pet pulls ONE foul-feathered slurry from 100.68 142.95 -423.66 (it can take another one, such as the one at 155.56 138.20 -411.50). Killing it gives all six Foul-Feathered Guise (~50 s): in that window a priest Revives the 5 Cracked Clayvians and the 10 Clayvian Wrathwings despawn.",
           "releaseWithin": 10,
           "onFail": "proceed",
-          "_comment2": "A mob already within 10 m counts as pulled before the pet goes; a pull that fails does not fail the zone, the loop tries again.",
+          "_public_comment2": "A plain name (a find is re-resolved every tick), releaseWithin 10 (a mob already inside it counts as pulled before the pet goes), onFail proceed (the IC default would fail the zone on any outcome but pulled).",
           "when": [
             {
               "count": {
@@ -799,7 +853,7 @@
           "do": "trash",
           "radius": 20,
           "limitMs": 120000,
-          "_comment": "Kill the pulled slurry at camp.",
+          "_public_comment": "Kill the pulled slurry at camp.",
           "when": [
             {
               "count": {
@@ -913,7 +967,7 @@
           },
           "limitMs": 15000,
           "onTimeout": "proceed",
-          "_comment": "The Wrathwings fade a few seconds after the last Revive: wait up to 15 s for them to be gone, so no extra slurry is pulled."
+          "_public_comment": "'all restored' can come 2 s after the revive script ends, and the Wrathwings are still fading for a few seconds after that: a fixed 4 s wait let the loop pull a 4th slurry. So this waits up to 15 s for the Wrathwings to be gone."
         }
       ]
     },
@@ -931,13 +985,13 @@
       "limitMs": 10000,
       "onTimeout": "fail",
       "stepId": "valf.flockGone",
-      "_comment": "The flock must be gone before walk6 (its end is 7 m from a Wrathwing)."
+      "_public_comment": "The flock must be gone before walk6 (its end is 7 m from a Wrathwing)."
     },
     {
       "stepId": "valf.pets.on",
       "do": "raw",
       "command": "oc !ci -ChangeOgreBotUIOption igw:${Me.Name} checkbox_settings_donotsendpettoattack FALSE TRUE",
-      "_comment": "While pets pull, nobody else in the group sends a pet in to attack."
+      "_public_comment": "While we pet pull, nobody in the group sends a pet in to attack."
     },
     {
       "stepId": "walk6",
@@ -967,7 +1021,7 @@
       ],
       "scanRadius": 70,
       "scanHeight": 30,
-      "_comment": "Pull spot (he stands at 207.08 164.41 -384.78, 54 m away and 23 m up). Only after the flock is gone."
+      "_public_comment": "Pull spot (he stands at 207.08 164.41 -384.78, 54 m away and 23 m up). Only after the flock is gone (valf.*)."
     },
     {
       "stepId": "named4.chest",
@@ -1033,7 +1087,7 @@
         ]
       ],
       "groupWithin": 5,
-      "_comment": "Molkyrn's room."
+      "_public_comment": "Molkyrn's room."
     },
     {
       "stepId": "molk.spawn",
@@ -1041,8 +1095,8 @@
       "radius": 40,
       "until": "Molkyrn",
       "limitMs": 300000,
-      "_comment": "Molkyrn spawns only after the keramite trash in the room is fought, about 17 s into the last of it, and cannot be attacked for a moment. Clear everything near until he is up.",
-      "_comment2": "Radius 40: the keramite colossus (whose fight spawns Molkyrn) stood 32.6 m from the spot."
+      "_public_comment": "Molkyrn spawns only after the room's keramite trash is fought (a keramite strider, then a keramite colossus - Molkyrn appeared ~17 s into the colossus, NoKill first; another time a keramite behemoth and a strider). Clear everything within 30 m until he is up.",
+      "_public_comment2": "Radius 40: the keramite colossus (whose fight spawns Molkyrn) stood 32.6 m from the spot."
     },
     {
       "stepId": "molk",
@@ -1054,7 +1108,7 @@
         -611.87
       ],
       "spawnWaitMs": 30000,
-      "_comment": "Mechanics in his fight file."
+      "_public_comment": "Mechanics in his fight file."
     },
     {
       "stepId": "molk.chest",
@@ -1143,8 +1197,8 @@
       ],
       "scanRadius": 90,
       "boss": true,
-      "_comment": "Pull spot. He spawns once the other nameds are dead.",
-      "_comment2": "He stands about 75 m from the pull spot (-381.6 47.1 -480.9): scan 90, and the tank targets him first."
+      "_public_comment": "Pull spot. Spawns once the other nameds are dead (seen right after Molkyrn). Tank and spank at this tier; his adds are ignored.",
+      "_public_comment2": "He stands ~75 m from the pull spot (-381.6 47.1 -480.9) - scan 90, and the tank targets him first."
     },
     {
       "stepId": "named6.chest",
@@ -1173,7 +1227,7 @@
       "do": "zoneOut",
       "op": "door",
       "name": "exit_spawned",
-      "_comment": "exit_spawned appears when the last named dies. A second, permanent exit_spawned is at -197.06 69.65 -508.85 (111 m away); the nearest is used."
+      "_public_comment": "exit_spawned appears when the last named dies. A second, permanent exit_spawned is at -197.06 69.65 -508.85 (111 m away); the nearest is used."
     }
   ]
 }
