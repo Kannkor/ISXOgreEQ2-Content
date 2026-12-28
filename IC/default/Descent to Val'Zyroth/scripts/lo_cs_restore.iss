@@ -8,9 +8,9 @@ function main(... names)
 	variable int i
 	variable int a
 	variable int n=${OgreBotAPI.CastStack.EntryCount}
-	for (a:Set[1] ; public: ${a}<=${names.Size} ; a:Inc)
+	for (a:Set[1] ; ${a}<=${names.Size} ; a:Inc)
 	{
-		for (i:Set[1] ; public: ${i}<=${n} ; i:Inc)
+		for (i:Set[1] ; ${i}<=${n} ; i:Inc)
 		{
 			if !${OgreBotAPI.CastStack.Entry[${i}].Name.Equal["${names[${a}]}"]}
 				continue

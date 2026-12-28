@@ -112,7 +112,7 @@ function main(string lead="")
 	; public: caught does not stop the scout when he can get to the group: he can still do it there. Caught = to the group,
 	; public: stab what came along there, then go on with the shades that are left. Four rounds at most.
 	variable int round
-	for (round:Set[1] ; public: ${round} <= 4 ; round:Inc)
+	for (round:Set[1] ; ${round} <= 4 ; round:Inc)
 	{
 		if ${round} > 1
 		{
@@ -418,7 +418,7 @@ function DagnabAway(float r, ... p)
 			return
 		}
 		near:Set[FALSE]
-		for (i:Set[1] ; public: ${i} <= ${p.Size} ; i:Inc)
+		for (i:Set[1] ; ${i} <= ${p.Size} ; i:Inc)
 		{
 			if ${Math.Distance[${Actor[id,${id}].X},${Actor[id,${id}].Z},${p[${i}].Token[1,:]},${p[${i}].Token[2,:]}]} < ${r}
 				near:Set[TRUE]
@@ -439,7 +439,7 @@ function Alive()
 		return -1
 	if !${ids.NotNULLOrEmpty}
 		return 0
-	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 		n:Inc
 	return ${n}
 }
@@ -567,7 +567,7 @@ function StabWithGroup()
 			OgreBotAPI.Movement:NavTo[${Me.Name},${Actor[id,${id}].X},${Actor[id,${id}].Y},${Actor[id,${id}].Z}]
 		else
 			OgreBotAPI.Movement:NavTo[${Me.Name},${OgreBotAPI.Position.AtAngleNoTargetSize[0,${id},3]}]
-		for (w:Set[1] ; public: ${w} <= 25 ; w:Inc)
+		for (w:Set[1] ; ${w} <= 25 ; w:Inc)
 		{
 			wait 1
 			if !${Me.IsStealthed} || ${Me.IsDead} || !${Actor[id,${id}](exists)} || ${Actor[id,${id}].IsDead}
@@ -596,7 +596,7 @@ function ShadeHere()
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a Snarling Shade' && !IsDead"]}"]
 	if !${ids.NotNULLOrEmpty}
 		return NONE
-	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 	{
 		id:Set[${ids.Token[${i},|]}]
 		if !${Actor[id,${id}](exists)}
@@ -646,7 +646,7 @@ function WhatIsLeft()
 {
 	variable string ids
 	variable int i
-	for (i:Set[1] ; public: ${i} <= 10 ; i:Inc)
+	for (i:Set[1] ; ${i} <= 10 ; i:Inc)
 	{
 		ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'Dagnab the Derelict' || ((Name == 'a sniveling shade' || Name == 'a Snarling Shade') && !IsDead)"]}"]
 		; public: NULL = the actor list could not be read, which is not "none left"
@@ -860,7 +860,7 @@ function Move(... p)
 		return
 	variable int i
 	variable int t
-	for (i:Set[1] ; public: ${i} <= ${p.Size} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${p.Size} ; i:Inc)
 	{
 		OgreBotAPI.Movement:NavTo[${Me.Name},${p[${i}].Token[1,:]},${p[${i}].Token[2,:]},${p[${i}].Token[3,:]}]
 		t:Set[${Script.RunningTime}]
@@ -894,7 +894,7 @@ function Kill(... p)
 	variable string again
 	variable string first
 	variable int i
-	for (i:Set[1] ; public: ${i} <= ${p.Size} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${p.Size} ; i:Inc)
 	{
 		if ${p[${i}].StartsWith[NOW:]}
 		{
@@ -951,7 +951,7 @@ function Kill(... p)
 		try:Inc
 		if ${try} > 1
 		{
-			for (k:Set[2] ; public: ${k} <= ${p.Size} ; k:Inc)
+			for (k:Set[2] ; ${k} <= ${p.Size} ; k:Inc)
 			{
 				if ${p[${k}].StartsWith[LOOK:]}
 					call FacingAway ${p[${k}].Right[${Math.Calc[${p[${k}].Length}-5].Int}]}
@@ -977,7 +977,7 @@ function Kill(... p)
 		if ${Me.InCombat} || ${Me.IsDead}
 			break
 		left:Set[0]
-		for (k:Set[2] ; public: ${k} <= ${p.Size} ; k:Inc)
+		for (k:Set[2] ; ${k} <= ${p.Size} ; k:Inc)
 		{
 			if ${p[${k}].Equal[KILL]}
 			{
@@ -998,7 +998,7 @@ function Kill(... p)
 		wait 10
 	}
 	; public: every target of this run must be dead now: the trigger actor on a bare KILL, and each KILL:@ target
-	for (i:Set[2] ; public: ${i} <= ${p.Size} ; i:Inc)
+	for (i:Set[2] ; ${i} <= ${p.Size} ; i:Inc)
 	{
 		if ${p[${i}].Equal[KILL]}
 		{
@@ -1151,7 +1151,7 @@ function NearPoint(float x, float z)
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a sniveling shade' && !IsDead"]}"]
 	if !${ids.NotNULLOrEmpty}
 		return NONE
-	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 	{
 		id:Set[${ids.Token[${i},|]}]
 		if ${Actor[id,${id}](exists)} && ${Math.Distance[${Actor[id,${id}].X},${Actor[id,${id}].Z},${x},${z}]} < 1.5
@@ -1168,7 +1168,7 @@ function FacingAway(... p)
 		return
 	variable int i
 	variable float off
-	for (i:Set[1] ; public: ${i} <= ${p.Size} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${p.Size} ; i:Inc)
 	{
 		call NearPoint ${p[${i}].Token[1,:]} ${p[${i}].Token[2,:]}
 		if ${Return.Equal[NONE]}
@@ -1204,7 +1204,7 @@ function AddsLeft()
 	; public: an empty text still has a Token 1, so it never goes into the loop
 	if !${ids.NotNULLOrEmpty}
 		return ""
-	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 	{
 		id:Set[${ids.Token[${i},|]}]
 		if ${Math.Distance[${Actor[id,${id}].X},${Actor[id,${id}].Z},-115,-345]} < 75 || ${Math.Distance[${Actor[id,${id}].X},${Actor[id,${id}].Z},-135.5,-385.6]} < 75
@@ -1301,7 +1301,7 @@ function LookLanes(... l)
 	while ${open} > 0 && ${Math.Calc[${Script.RunningTime}-${t}]} < 13000
 	{
 		open:Set[0]
-		for (i:Set[1] ; public: ${i} <= ${l.Size} ; i:Inc)
+		for (i:Set[1] ; ${i} <= ${l.Size} ; i:Inc)
 		{
 			if ${LaneId.Element["${l[${i}]}"](exists)}
 				continue
@@ -1315,7 +1315,7 @@ function LookLanes(... l)
 		wait 2
 	}
 	variable string dead
-	for (i:Set[1] ; public: ${i} <= ${l.Size} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${l.Size} ; i:Inc)
 	{
 		if !${LaneId.Element["${l[${i}]}"](exists)}
 		{

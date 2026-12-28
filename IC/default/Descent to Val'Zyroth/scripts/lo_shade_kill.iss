@@ -254,7 +254,7 @@ function main(... a)
 	; public: ---- legs
 	variable int t0
 	t0:Set[${Script.RunningTime}]
-	for (i:Set[3] ; public: ${i} <= ${a.Size} ; i:Inc)
+	for (i:Set[3] ; ${i} <= ${a.Size} ; i:Inc)
 	{
 		if ${a[${i}].StartsWith[RECENT:]} || ${a[${i}].StartsWith[DAG:]}
 			continue
@@ -377,7 +377,7 @@ function main(... a)
 				wait 1
 			}
 			; public: stab, give it 1 s, stab again if the shade is still up (up to 4 stabs)
-			for (stab:Set[1] ; public: ${stab} <= 4 ; stab:Inc)
+			for (stab:Set[1] ; ${stab} <= 4 ; stab:Inc)
 			{
 				if ${Actor[id,${id}].IsDead} || !${Actor[id,${id}](exists)}
 					break
@@ -474,7 +474,7 @@ function Turned()
 	variable int i
 	variable int id
 	variable float off
-	for (i:Set[1] ; public: ${i} <= ${Looks.Used} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${Looks.Used} ; i:Inc)
 	{
 		id:Set[${Looks[${i}].Token[1,:]}]
 		if !${Actor[id,${id}](exists)} || ${Actor[id,${id}].IsDead}

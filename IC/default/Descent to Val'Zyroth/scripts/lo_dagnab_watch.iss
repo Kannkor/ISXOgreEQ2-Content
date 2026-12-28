@@ -81,7 +81,7 @@ function SaveShades()
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a sniveling shade' || Name == 'a Snarling Shade'"]}"]
 	if !${ids.NotNULLOrEmpty}
 		return
-	for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+	for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 	{
 		id:Set[${ids.Token[${i},|]}]
 		redirect -append "${LogFile}" echo "  ${id} ${Actor[id,${id}].Name} ${Actor[id,${id}].X},${Actor[id,${id}].Z} heading ${Actor[id,${id}].Heading} running ${Actor[id,${id}].IsRunning} dead ${Actor[id,${id}].IsDead} ${Actor[id,${id}].Distance} m"

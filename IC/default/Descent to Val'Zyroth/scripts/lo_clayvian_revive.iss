@@ -78,11 +78,11 @@ function main(float cx=90.62, float cy=128.95, float cz=-405.63, float px=100.68
 	ids:Set["${OgreBotAPI.Actors.FindIDs["Name == 'a Cracked Clayvian'"]}"]
 	if ${ids.NotNULLOrEmpty}
 	{
-		for (i:Set[1] ; public: ${ids.Token[${i},|](exists)} ; i:Inc)
+		for (i:Set[1] ; ${ids.Token[${i},|](exists)} ; i:Inc)
 			Todo:Insert[${ids.Token[${i},|]}]
 	}
 	ReviveLog "${Todo.Used} to revive"
-	for (i:Set[1] ; public: ${i} <= ${Todo.Used} ; i:Inc)
+	for (i:Set[1] ; ${i} <= ${Todo.Used} ; i:Inc)
 	{
 		if ${AllRestored}
 		{
