@@ -815,7 +815,7 @@ function Sneak()
 		}
 		wait 5
 	}
-	if !${Me.IsStealthed} && ${Me.Ability[id,${StealthId}](exists)}
+	if !${Me.IsStealthed} && ${Me.Ability[id,${StealthId}].ID(exists)}
 	{
 		Me.Ability[id,${StealthId}]:Use
 		wait 30 ${Me.IsStealthed}
