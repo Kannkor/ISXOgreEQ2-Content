@@ -317,7 +317,15 @@
       "_public_comment": "Tank on the named at -289.95,55.16,-515.63, group at -303.93,51.68,-517.92."
     },
     {
-      "_public_comment": "Melee scouts (brigand, swashbuckler, assassin; not rangers) stand between the group and the tank, about 5 m from the Voice: in melee range, outside Covenant's 2 m penalty, and still in reach of the secretions. At the group spot (14 m) they would be on ranged auto-attack.",
+      "_public_comment": "Melee scouts stop within half a metre of their spot (2 m for everyone else): behind the Voice, 1 m short would be back inside Keramos Covenant.",
+      "do": "campSpot",
+      "op": "enable",
+      "howClose": 0.5,
+      "forwho": "rogue|assassin",
+      "onFail": "proceed"
+    },
+    {
+      "_public_comment": "Melee scouts (brigand, swashbuckler, assassin; not rangers) start between the group and the tank. Once the tank holds the Voice, voice.behind puts them behind him, outside Keramos Covenant's 2 m.",
       "do": "campSpot",
       "op": "setLoc",
       "forwho": "rogue|assassin",
@@ -742,7 +750,7 @@
       ]
     },
     {
-      "_public_comment": "KERAMOS COVENANT: enemies within 2 m of him lose max health and damage reduction. Warning only, nobody is moved. One message per toon at most every 15 s. Not on the tank, who has to stand there.",
+      "_public_comment": "KERAMOS COVENANT: enemies within 2 m of him lose max health and damage reduction. Read from the detriment on the toon (1195/1019), not from a distance. Warning only, nobody is moved. One message per toon at most every 15 s. Not on the tank, who has to stand there.",
       "id": "vfb.close",
       "forwho": "-fighter",
       "everyPulse": true,
@@ -775,10 +783,9 @@
           ]
         },
         {
-          "distance": {
-            "to": "The Voice from Below",
-            "compare": "<=",
-            "value": 2
+          "hasDet": {
+            "main": 1195,
+            "back": 1019
           }
         }
       ],
@@ -1047,6 +1054,14 @@
           "id": "checkbox_settings_nosnares",
           "value": "FALSE",
           "onFail": "proceed"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "radius": 15,
+          "forwho": "rogue|assassin",
+          "onFail": "proceed",
+          "_public_comment": "Melee scouts look only 15 m for their target: they take the secretions close by and do not chase one toward the pool. Only while the secretions are to be killed; voice.secretionsOff puts the 80 back."
         }
       ]
     },
@@ -1074,6 +1089,13 @@
           "do": "ogreBotUIOption",
           "op": "restore",
           "id": "checkbox_settings_nosnares",
+          "onFail": "proceed"
+        },
+        {
+          "do": "autotarget",
+          "op": "setScanRadius",
+          "radius": 80,
+          "forwho": "rogue|assassin",
           "onFail": "proceed"
         },
         {
@@ -1107,7 +1129,7 @@
       "id": "voice.secretionTarget",
       "_public_comment": "Non-fighters kill each accursed secretion once its Keramos Covenant (1196/33787, immune within 5 m of the Voice) has dropped, with stuns and snares on, before it reaches the pool. Auto Target takes the FIRST list entry that matches, so a secretion has to go ABOVE The Voice: take the Voice off the list, add the secretion by id, then the Voice back at the end. Earlier secretions stay, first come first. Once per secretion (var secT<id>). A secretion counts only after it was SEEN with Covenant (var secP<id>) and the Covenant is then gone: right after it spawns its effects are not loaded yet. A secretion seen 3 pulses running without Covenant (var secS<id>) also counts: the rules can start late, after a revive.",
       "forwho": "notfighter",
-      "throttleMs": 1000,
+      "throttleMs": 250,
       "when": [
         {
           "varEquals": {
@@ -1385,6 +1407,52 @@
                   ]
                 }
               ]
+            },
+            {
+              "do": "autotarget",
+              "op": "removeActor",
+              "id": "{{seq.sec.id}}",
+              "byId": true,
+              "onFail": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "secT{{seq.sec.id}}",
+                    "value": "1"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.sec.id}}",
+                    "main": 1196,
+                    "back": 33787
+                  }
+                }
+              ]
+            },
+            {
+              "do": "setVar",
+              "scope": "encounter",
+              "name": "secT{{seq.sec.id}}",
+              "value": "0",
+              "onFail": "proceed",
+              "when": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "secT{{seq.sec.id}}",
+                    "value": "1"
+                  }
+                },
+                {
+                  "hasDet": {
+                    "actor": "{{seq.sec.id}}",
+                    "main": 1196,
+                    "back": 33787
+                  }
+                }
+              ]
             }
           ]
         }
@@ -1393,8 +1461,8 @@
     },
     {
       "id": "voice.secHunt",
-      "_public_comment": "secHunt=1 while any accursed secretion has lost its Keramos Covenant (1196/33787) after being seen with it (secP), i.e. while the group should be on a secretion. voice.behind stands down only then: shielded secretions are up almost all fight at tier 10+, so standing down for any secretion within 80 m would keep the scout in front of the Voice.",
-      "forwho": "rogue|assassin",
+      "_public_comment": "secHunt=1 while any accursed secretion has lost its Keramos Covenant (1196/33787) after being seen with it (secP), i.e. while the group should be on a secretion. voice.behind stands down only then: shielded secretions are up almost all fight at tier 10+, so standing down for any secretion within 80 m would keep the scout in front of the Voice. Also for mages: voice.mageAddSpot moves them while secHunt is 1. Always 0 while the secretions are left alone (secWant 0).",
+      "forwho": "rogue|assassin|mage",
       "everyPulse": true,
       "when": [
         {
@@ -1431,6 +1499,13 @@
                 {
                   "varEquals": {
                     "scope": "encounter",
+                    "name": "secWant",
+                    "value": "1"
+                  }
+                },
+                {
+                  "varEquals": {
+                    "scope": "encounter",
                     "name": "secP{{seq.sec.id}}",
                     "value": "1"
                   }
@@ -1453,8 +1528,54 @@
       ]
     },
     {
+      "id": "voice.mageAddSpot",
+      "forwho": "mage",
+      "activeWhile": [
+        {
+          "inCombat": {}
+        },
+        {
+          "actorIs": {
+            "id": "The Voice from Below",
+            "dead": false
+          }
+        },
+        {
+          "varEquals": {
+            "scope": "encounter",
+            "name": "secHunt",
+            "value": "1"
+          }
+        }
+      ],
+      "onEnter": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -313.37,
+            50.05,
+            -519.3
+          ],
+          "onFail": "proceed"
+        }
+      ],
+      "onExit": [
+        {
+          "do": "campSpot",
+          "op": "setLoc",
+          "loc": [
+            -303.93,
+            51.68,
+            -517.92
+          ],
+          "onFail": "proceed"
+        }
+      ]
+    },
+    {
       "id": "voice.behind",
-      "_public_comment": "Melee scouts get re-set behind the Voice every 2 s, only while the tank holds him and no unshielded secretion is up (secHunt=0; otherwise Auto Target takes them to the secretions and they stay put). 4 m from his centre: out of Keramos Covenant's 2 m penalty, inside melee range. Never moves while the scout has his aggro.",
+      "_public_comment": "Melee scouts get re-set behind the Voice every 2 s, only while the tank holds him and no unshielded secretion is up (secHunt=0; otherwise Auto Target takes them to the secretions and they stay put). 4.5 m from the edge of his body, as the game's own distance counts it: Keramos Covenant says 2 m, but it stays on at 2.8 m and is gone at 3.8 m. Still inside melee range. Never moves while the scout has his aggro.",
       "forwho": "rogue|assassin",
       "everyPulse": true,
       "throttleMs": 2000,
@@ -1499,8 +1620,8 @@
           "op": "atAngleFromActor",
           "name": "The Voice from Below",
           "angle": 0,
-          "dist": 4,
-          "includeNpcSize": false,
+          "dist": 4.5,
+          "includeNpcSize": true,
           "skipIfAggro": true,
           "onFail": "proceed"
         }
