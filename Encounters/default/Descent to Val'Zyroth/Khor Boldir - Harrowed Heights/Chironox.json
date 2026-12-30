@@ -88,6 +88,18 @@
           "value": 1.5
         },
         {
+          "_public_comment": "Too much damage during a joust stacks the next one: the tank stops Auto Target and targets itself for the joust out and back, so the group (who assist it) stop hitting.",
+          "do": "autotarget",
+          "op": "suppress",
+          "forwho": "fighter",
+          "reason": "cxJoust"
+        },
+        {
+          "do": "gameCommand",
+          "command": "target_self",
+          "forwho": "fighter"
+        },
+        {
           "_public_comment": "Facing the mob throws the movement off: the bot's Face NPC is off for the run (on again at the fight spot) and the game's combat auto-face is turned off and left off.",
           "do": "ogreBotUIOption",
           "id": "checkbox_settings_facenpc",
@@ -411,6 +423,55 @@
               ]
             }
           ]
+        },
+        {
+          "wait": {
+            "distance": {
+              "to": "me",
+              "from": [
+                119.51,
+                96.12,
+                134.98
+              ],
+              "compare": "<",
+              "value": 2.5
+            }
+          },
+          "limitMs": 8000,
+          "onTimeout": "proceed",
+          "when": [
+            {
+              "not": [
+                {
+                  "varEquals": {
+                    "scope": "encounter",
+                    "name": "cxBack",
+                    "value": "yes"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "wait": "ms",
+          "limitMs": 2000,
+          "onTimeout": "proceed"
+        },
+        {
+          "_public_comment": "Back at the fight spot (or after 8 s), 2 s more, then Auto Target and the target go back to Chironox.",
+          "do": "autotarget",
+          "op": "release",
+          "forwho": "fighter",
+          "reason": "cxJoust"
+        },
+        {
+          "do": "gameCommand",
+          "command": "target",
+          "args": [
+            "Chironox"
+          ],
+          "forwho": "fighter"
         },
         {
           "_public_comment": "These last steps always run, also while parked at the back spot, so Face NPC comes back on.",
